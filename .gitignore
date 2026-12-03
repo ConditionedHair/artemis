@@ -1,0 +1,33 @@
+# Local dependencies, runtimes, game data and generated reference sources
+/.cache/
+/analysis/
+/graphify-out/
+/.fallow/
+
+# Build and IDE state (keep shared .run configurations)
+/.gradle/
+/.kotlin/
+/build/
+/.idea/
+*.iml
+
+# Never redistribute local game/OptiFine binaries; keep the Gradle wrapper
+*.jar
+!gradle/wrapper/gradle-wrapper.jar
+*.zip
+*.tar.gz
+*.hprof
+*.log
+
+# Python and OS state
+__pycache__/
+*.py[cod]
+.DS_Store
+Thumbs.db
+
+# Local credentials/configuration
+.env
+.env.*
+!.env.example
+/local.properties
+/Artemis/

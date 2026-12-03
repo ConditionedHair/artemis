@@ -1,0 +1,36 @@
+package com.github.conditioner.artemis.platform
+
+import com.github.conditioner.artemis.instrumentation.ClassTransformer
+import com.github.conditioner.artemis.ui.render.FontRenderer
+import com.github.conditioner.artemis.ui.render.GuiRenderer
+import java.awt.image.BufferedImage
+
+/** All game-version-specific access used by the shared runtime. */
+abstract class GamePlatform {
+    abstract val window: GameWindow
+    /** Current local player, or null outside a world. Never cached across world changes. */
+    abstract val player: GamePlayer?
+    abstract val items: GameItems
+    abstract val renderer: GuiRenderer
+    abstract val font: FontRenderer
+    abstract val transformers: List<ClassTransformer>
+    abstract val currentScreen: Any?
+    abstract val scaledWidth: Double
+    abstract val scaledHeight: Double
+    abstract val displayWidth: Int
+    abstract val displayHeight: Int
+    abstract val mouseX: Double
+    abstract val mouseY: Double
+
+    abstract fun displayScreen(screen: Any?)
+
+    /** Opens the native screen that routes input to client-owned screens. */
+    abstract fun openClientScreen()
+
+    abstract fun pollMouseWheel(): Int
+
+    abstract fun resourceLocation(path: String): Any
+
+    /** Called on the game/render thread after its texture manager exists. */
+    abstract fun loadTexture(name: String, image: BufferedImage): Any
+}
