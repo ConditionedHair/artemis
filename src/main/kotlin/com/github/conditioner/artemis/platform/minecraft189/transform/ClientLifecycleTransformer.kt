@@ -41,6 +41,7 @@ open class ClientLifecycleTransformer : ClassTransformer() {
         @Patch(name = "s")
         @JvmStatic
         fun transformRunTick(method: MethodNode) {
+            KeystrokesInputHooks.patch(method)
             for (instruction in method.instructions.toArray()) {
                 if (instruction.opcode == Opcodes.RETURN) {
                     method.instructions.insertBefore(instruction, hookCall("callTickEvent"))

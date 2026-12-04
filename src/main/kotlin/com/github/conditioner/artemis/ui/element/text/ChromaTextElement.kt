@@ -17,12 +17,28 @@ open class ChromaTextElement(
 ) : ElementGroup(name, x, y, xScale, yScale, Color.WHITE), TextContent {
     private val transparency: Int = alpha
 
+    override val width: Double
+        get() = ScreenController.renderer.getStringWidth(text) * xScale
+
+    override val height: Double
+        get() = ScreenController.renderer.fontHeight * yScale
+
     override fun render(left: Double, top: Double, xScale: Double, yScale: Double, color: Color) {
         allChildren.clear()
         directChildren.clear()
         var offsetX = 0.0
-        for (index in text.indices) {
-            val glyph = text[index].toString()
+        var formatting = ""
+        var index = 0
+        while (index < text.length) {
+            if (text[index] == '§' && index + 1 < text.length) {
+                val code = text[index + 1].lowercaseChar()
+                // Colour codes reset formatting, but chroma still owns the glyph colour.
+                if (code in "0123456789abcdefr") formatting = ""
+                else if (code in "klmno") formatting += "§$code"
+                index += 2
+                continue
+            }
+            val glyph = formatting + text[index]
             addChild(
                 TextElement(
                     "letter$index",
@@ -35,6 +51,7 @@ open class ChromaTextElement(
                 )
             )
             offsetX += ScreenController.renderer.getStringWidth(glyph)
+            index++
         }
         super.render(left, top, xScale, yScale, color)
     }

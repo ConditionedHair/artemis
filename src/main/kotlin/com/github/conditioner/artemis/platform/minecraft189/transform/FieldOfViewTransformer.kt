@@ -1,6 +1,7 @@
-package com.github.conditioner.artemis.feature.fieldofview
+package com.github.conditioner.artemis.platform.minecraft189.transform
 
 import com.github.conditioner.artemis.client.ArtemisClient
+import com.github.conditioner.artemis.feature.fieldofview.FieldOfViewMod
 import com.github.conditioner.artemis.instrumentation.ClassTransformer
 import com.github.conditioner.artemis.instrumentation.Hook
 import com.github.conditioner.artemis.instrumentation.Patch

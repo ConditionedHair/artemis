@@ -2,6 +2,7 @@ package com.github.conditioner.artemis.feature.fieldofview
 
 import com.github.conditioner.artemis.mod.ConfigurableMod
 import com.github.conditioner.artemis.mod.ModDescriptor
+import com.github.conditioner.artemis.platform.minecraft189.transform.FieldOfViewTransformer
 import com.github.conditioner.artemis.ui.settings.control.BooleanSettingControl
 import com.github.conditioner.artemis.ui.settings.control.ConditionalSettingControl
 import com.github.conditioner.artemis.ui.settings.control.SliderSettingControl

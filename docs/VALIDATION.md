@@ -21,6 +21,19 @@ removal, snapshot/reentrant/concurrent mutation, failure isolation, injected
 entry-point delivery and transformer listener cleanup. Native Minecraft startup
 and gameplay have not been revalidated for this refactor.
 
+The keystrokes expansion passed all 195 JUnit tests, agent smoke startup and
+Kotlin formatting on the default JDK, plus a Java 8 test/smoke rerun. Coverage
+includes real-client bytecode hooks for gameplay/menu mouse and keyboard queues and jumping,
+row controls and geometry, fade timing, CPS expiry/rebinding and isolated agent
+construction. Native Minecraft input/rendering has not been revalidated.
+
+The core potion HUD adaptation passed all 215 JUnit tests, agent smoke startup
+and Kotlin formatting on the default JDK, plus a Java 8 test/smoke rerun.
+Coverage includes layout bounds, sorting/filtering, formatting and blinking,
+legacy configuration merging, editor-only dummy selection, overlay preview
+entry/exit ordering, chroma formatting and empty-HUD resize safety.
+See [POTIONS_HUD.md](POTIONS_HUD.md). Native potion rendering has not been validated.
+
 Runtime preparation tests use local fixtures and mock downloads. For the real
 OS-specific runtime, run `./gradlew prepareClientRuntime`, then supply trusted
 OptiFine and x64 Java 8 and use `./gradlew runClient`.
@@ -33,6 +46,8 @@ horizontal Custom and Vanilla styles. This is not exhaustive compatibility
 coverage. Resource-pack replacements, every armour/text/count mode and all
 external UI integrations still need interactive validation. FPS statistics
 have automated coverage but have not had a dedicated native interaction pass.
+The expanded keystrokes HUD also has automated coverage but has not yet had
+native visual/input validation. See [KEYSTROKES_HUD.md](KEYSTROKES_HUD.md).
 
 ## Known issues
 

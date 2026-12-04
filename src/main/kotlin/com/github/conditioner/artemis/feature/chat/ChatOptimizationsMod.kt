@@ -2,6 +2,7 @@ package com.github.conditioner.artemis.feature.chat
 
 import com.github.conditioner.artemis.mod.ConfigurableMod
 import com.github.conditioner.artemis.mod.ModDescriptor
+import com.github.conditioner.artemis.platform.minecraft189.transform.ChatRendererTransformer
 import com.github.conditioner.artemis.ui.settings.control.BooleanSettingControl
 import com.github.conditioner.artemis.ui.settings.section.SettingsGroup
 import com.github.conditioner.artemis.ui.settings.section.SettingsSection

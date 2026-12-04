@@ -69,6 +69,7 @@ open class HudEditorScreen(draggableMods: List<HudMod>) : Screen(true) {
     }
 
     private fun addModuleOverlay(mod: HudMod) {
+        if (!hasContent(mod)) return
         val settings = mod.settings
         val position = settings.get("position", ScreenPosition::class.java)
         val scale = settings.getDouble("scale")
@@ -193,6 +194,10 @@ open class HudEditorScreen(draggableMods: List<HudMod>) : Screen(true) {
 
     private fun updateDraggedModule() {
         val mod = draggedMod!!
+        if (!hasContent(mod)) {
+            cancelDrag()
+            return
+        }
         val settings = mod.settings
         val savedPosition = settings.get("position", ScreenPosition::class.java)
         val position =
@@ -327,7 +332,7 @@ open class HudEditorScreen(draggableMods: List<HudMod>) : Screen(true) {
     private fun collectSnapEdges(horizontal: Boolean): List<Double> {
         val edges = ArrayList<Double>()
         for (mod in mods) {
-            if (mod != draggedMod) {
+            if (mod != draggedMod && hasContent(mod)) {
                 val position = mod.settings.get("position", ScreenPosition::class.java)
                 val start =
                     if (horizontal) position.getAbsoluteX(mod) else position.getAbsoluteY(mod)
@@ -349,6 +354,7 @@ open class HudEditorScreen(draggableMods: List<HudMod>) : Screen(true) {
 
     override fun mouseClicked(button: Int, mouseX: Double, mouseY: Double) {
         for (mod in mods) {
+            if (!hasContent(mod)) continue
             val settings = mod.settings
             val position = settings.get("position", ScreenPosition::class.java)
             val x = position.getAbsoluteX(mod)
@@ -382,6 +388,10 @@ open class HudEditorScreen(draggableMods: List<HudMod>) : Screen(true) {
     }
 
     override fun mouseReleased(button: Int, mouseX: Double, mouseY: Double) {
+        cancelDrag()
+    }
+
+    private fun cancelDrag() {
         draggedMod = null
         dragHandle = DragHandle.NONE
         mouseDown = false
@@ -403,6 +413,12 @@ open class HudEditorScreen(draggableMods: List<HudMod>) : Screen(true) {
         private val HOVERED = Color(255, 255, 255, 110)
         private val IDLE = Color(255, 255, 255, 75)
         private val GUIDE = Color(255, 255, 255, 150)
+
+        internal fun hasContent(mod: HudMod): Boolean {
+            val width = mod.width
+            val height = mod.height
+            return width.isFinite() && height.isFinite() && width > 0.0 && height > 0.0
+        }
 
         @JvmStatic
         fun anchorCoordinate(relativeCenter: Double): Double =

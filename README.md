@@ -80,7 +80,7 @@ Optional trusted external JARs retain the launcher argument format:
 
 External mods execute with game permissions. Their metadata retains `Name`, `Main-Class` and slash-separated `Versions`. Paths containing commas are unsupported. External mods using the previous package namespace **must be rebuilt against the `com.github.conditioner.artemis` interfaces**.
 
-Settings are stored under `Artemis/settings/`, with stable built-in IDs and legacy typed settings loading. Right Shift opens the HUD editor. Built-in mods are disabled unless enabled in saved settings.
+Settings are stored under `Artemis/settings/`, with stable built-in IDs and legacy typed settings loading. Right Shift opens the HUD editor. Built-in mods are disabled unless enabled in saved settings. The [Potions HUD](docs/POTIONS_HUD.md) supports configurable layouts, sorting, text, blinking and filters, with dummy effects in the editor when none are active.
 
 ## IntelliJ: standalone Run/Debug
 
@@ -133,6 +133,7 @@ Friends/database/backend integrations and other game-version implementations are
 - [`docs/BUILDING.md`](docs/BUILDING.md): reproducible inputs, source generation and GitHub setup.
 - [`docs/ARMOR_HUD.md`](docs/ARMOR_HUD.md): armour HUD behaviour and settings.
 - [`docs/FPS_HUD.md`](docs/FPS_HUD.md): FPS statistics and presentation.
+- [`docs/KEYSTROKES_HUD.md`](docs/KEYSTROKES_HUD.md): keystrokes layout, input and animation options.
 - [`docs/VALIDATION.md`](docs/VALIDATION.md): verification commands and known limitations.
 
 No redistribution licence for the supplied original client was identified. Attribution does not imply permission to redistribute original code or Minecraft binaries.

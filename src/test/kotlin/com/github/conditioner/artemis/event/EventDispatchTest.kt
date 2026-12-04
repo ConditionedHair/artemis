@@ -5,12 +5,12 @@ import com.github.conditioner.artemis.event.game.RenderGuiEvent
 import com.github.conditioner.artemis.event.game.StartGameEvent
 import com.github.conditioner.artemis.event.input.mouse.MouseClickEvent
 import com.github.conditioner.artemis.event.input.mouse.MouseReleaseEvent
-import com.github.conditioner.artemis.feature.reach.AttackDistanceTransformer
 import com.github.conditioner.artemis.feature.reach.PlayerAttackEvent
 import com.github.conditioner.artemis.instrumentation.ClassTransformer
 import com.github.conditioner.artemis.instrumentation.Hook
 import com.github.conditioner.artemis.instrumentation.Transformer
 import com.github.conditioner.artemis.platform.minecraft189.input.MouseEventDispatcher
+import com.github.conditioner.artemis.platform.minecraft189.transform.AttackDistanceTransformer
 import com.github.conditioner.artemis.platform.minecraft189.transform.ClientLifecycleTransformer
 import com.github.conditioner.artemis.platform.minecraft189.transform.WorldRendererTransformer
 import org.junit.Assert.*

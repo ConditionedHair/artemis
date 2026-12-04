@@ -6,6 +6,7 @@ import com.github.conditioner.artemis.platform.GamePlatform
 import com.github.conditioner.artemis.platform.GamePlayer
 import com.github.conditioner.artemis.platform.GameWindow
 import com.github.conditioner.artemis.platform.minecraft189.transform.ClientLifecycleTransformer
+import com.github.conditioner.artemis.platform.minecraft189.transform.JumpTransformer
 import com.github.conditioner.artemis.platform.minecraft189.transform.ScreenInputTransformer
 import com.github.conditioner.artemis.platform.minecraft189.transform.WorldRendererTransformer
 import com.github.conditioner.artemis.platform.minecraft189.ui.ClientGuiScreen
@@ -40,6 +41,7 @@ class Minecraft189Platform : GamePlatform() {
                 ClientLifecycleTransformer(),
                 WorldRendererTransformer(),
                 ScreenInputTransformer(),
+                JumpTransformer(),
             )
 
     override val currentScreen: Any?

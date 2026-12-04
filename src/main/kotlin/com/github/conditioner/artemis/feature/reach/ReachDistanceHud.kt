@@ -3,6 +3,7 @@ package com.github.conditioner.artemis.feature.reach
 import com.github.conditioner.artemis.event.EventManager
 import com.github.conditioner.artemis.mod.HudMod
 import com.github.conditioner.artemis.mod.ModDescriptor
+import com.github.conditioner.artemis.platform.minecraft189.transform.AttackDistanceTransformer
 import com.github.conditioner.artemis.ui.element.ElementGroup
 import com.github.conditioner.artemis.ui.hud.HudElements
 import com.github.conditioner.artemis.ui.settings.control.ChoiceSettingControl

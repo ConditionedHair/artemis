@@ -144,6 +144,8 @@ Production uses readable MCP stable 22 names. The build reverse-remaps typed ref
 
 Hook annotations, explicit ASM instructions and game reflection strings deliberately retain obfuscated names. Do not rename those strings as ordinary source identifiers. Injected calls must match actual JVM descriptors, including static versus instance methods and exposed JVM fields. Tests apply patches to official game bytes and verify repeated transformation, data flow and JVM linking.
 
+Minecraft 1.8.9 game transformers and their bytecode helpers live in `platform.minecraft189.transform`, not in feature packages. Features retain their settings, state and gameplay policies and register the platform transformers they need. The early OptiFine window agent remains in `agent` because it is installed before normal client bootstrap.
+
 `Transformer` validates hooks once, parses only registered targets and returns original bytes if patch invocation fails. Mapping selection is an explicit constructor dependency in tests. ASM and the Kotlin runtime are relocated to avoid loader conflicts. `COMPUTE_MAXS` does not repair arbitrary control-flow frames.
 
 ## Conventions and verification

@@ -14,6 +14,7 @@ open class ScreenInputTransformer : ClassTransformer() {
         @Patch(name = "p")
         @JvmStatic
         fun handleInputHook(method: MethodNode) {
+            KeystrokesInputHooks.patch(method)
             for (instruction in method.instructions.toArray()) {
                 if (instruction is MethodInsnNode && instruction.name == "k") {
                     method.instructions.insertBefore(

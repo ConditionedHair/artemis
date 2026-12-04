@@ -15,13 +15,17 @@ open class HudOverlayScreen : Screen(false) {
         val editingLayout = ScreenController.isScreenOpen(HudEditorScreen::class.java)
         for (mod in ModRegistry.findMods(HudMod::class.java)) {
             if (firstRender) mod.beginRender()
-            if (mod.settings.getBoolean("enabled")) addHudModule(mod, editingLayout)
+            // Preview must be selected before dimensions are queried, including empty HUDs.
+            mod.showPreview = editingLayout
+            if (mod.settings.getBoolean("enabled")) addHudModule(mod)
         }
         firstRender = false
         render()
     }
 
-    private fun addHudModule(mod: HudMod, editingLayout: Boolean) {
+    private fun addHudModule(mod: HudMod) {
+        // Configurable HUDs may have no visible content (for example, all keystrokes rows off).
+        if (mod.width <= 0.0 || mod.height <= 0.0) return
         val settings = mod.settings
         val scale = settings.getDouble("scale")
         val scaleX = scale * (mod.realWidth / mod.width)
@@ -37,7 +41,6 @@ open class HudOverlayScreen : Screen(false) {
                 Color.WHITE,
             )
         addChild(moduleGroup)
-        mod.showPreview = editingLayout
         mod.buildContent(moduleGroup)
     }
 

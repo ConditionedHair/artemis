@@ -1,14 +1,14 @@
 package com.github.conditioner.artemis.mod
 
-import com.github.conditioner.artemis.feature.attackdelay.EntityLivingBaseTransformer
-import com.github.conditioner.artemis.feature.chat.ChatRendererTransformer
-import com.github.conditioner.artemis.feature.fieldofview.FieldOfViewTransformer
-import com.github.conditioner.artemis.feature.itemphysics.DroppedItemTransformer
-import com.github.conditioner.artemis.feature.legacyanimations.ArmorAnimationTransformer
-import com.github.conditioner.artemis.feature.legacyanimations.HandAnimationTransformer
-import com.github.conditioner.artemis.feature.legacyanimations.HudAnimationTransformer
 import com.github.conditioner.artemis.instrumentation.Hook
 import com.github.conditioner.artemis.instrumentation.Patch
+import com.github.conditioner.artemis.platform.minecraft189.transform.ArmorAnimationTransformer
+import com.github.conditioner.artemis.platform.minecraft189.transform.ChatRendererTransformer
+import com.github.conditioner.artemis.platform.minecraft189.transform.DroppedItemTransformer
+import com.github.conditioner.artemis.platform.minecraft189.transform.EntityLivingBaseTransformer
+import com.github.conditioner.artemis.platform.minecraft189.transform.FieldOfViewTransformer
+import com.github.conditioner.artemis.platform.minecraft189.transform.HandAnimationTransformer
+import com.github.conditioner.artemis.platform.minecraft189.transform.HudAnimationTransformer
 import org.junit.Assert.*
 import org.junit.Test
 import org.objectweb.asm.Opcodes.*

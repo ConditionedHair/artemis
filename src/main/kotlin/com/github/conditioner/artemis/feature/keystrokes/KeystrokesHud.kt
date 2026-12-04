@@ -1,131 +1,123 @@
 package com.github.conditioner.artemis.feature.keystrokes
 
-import com.github.conditioner.artemis.client.ArtemisClient
-import com.github.conditioner.artemis.input.InputCodes
 import com.github.conditioner.artemis.mod.HudMod
 import com.github.conditioner.artemis.mod.ModDescriptor
 import com.github.conditioner.artemis.ui.element.ElementGroup
-import com.github.conditioner.artemis.ui.element.text.TextElement
 import com.github.conditioner.artemis.ui.settings.control.BooleanSettingControl
 import com.github.conditioner.artemis.ui.settings.control.ChoiceSettingControl
 import com.github.conditioner.artemis.ui.settings.control.ColorSettingControl
-import com.github.conditioner.artemis.ui.settings.control.ConditionalSettingControl
 import com.github.conditioner.artemis.ui.settings.control.SliderSettingControl
 import com.github.conditioner.artemis.ui.settings.section.SettingsGroup
 import com.github.conditioner.artemis.ui.settings.section.SettingsSection
 import java.awt.Color
 
-open class KeystrokesHud : HudMod(defaultSettings, defaultSettingsSections), ModDescriptor {
-    private val modes = mutableMapOf<Int, Array<KeystrokeTile>>()
+open class KeystrokesHud :
+    HudMod(createDefaultSettings(), createSettingsSections()), ModDescriptor {
+    private val fades = KeyBindingAccess.Keybind.values().associateWith { KeyFade() }
 
     override fun beginRender() {
-        modes[0] = createLayout(false, false)
-        modes[1] = createLayout(true, false)
-        modes[2] = createLayout(true, true)
+        KeystrokesInput.registerEvents()
     }
 
-    private fun createLayout(includeJump: Boolean, includeMouse: Boolean): Array<KeystrokeTile> {
-        val keys = mutableListOf<KeystrokeTile>()
-        keys.add(KeystrokeTile(KeyBindingAccess.Keybind.FORWARD, 21.0, 0.0, 18.0, 18.0))
-        keys.add(KeystrokeTile(KeyBindingAccess.Keybind.LEFT, 0.0, 21.0, 18.0, 18.0))
-        keys.add(KeystrokeTile(KeyBindingAccess.Keybind.BACK, 21.0, 21.0, 18.0, 18.0))
-        keys.add(KeystrokeTile(KeyBindingAccess.Keybind.RIGHT, 42.0, 21.0, 18.0, 18.0))
-        if (includeJump)
-            keys.add(
-                KeystrokeTile(
-                    KeyBindingAccess.Keybind.JUMP,
-                    0.0,
-                    42.0,
-                    60.0,
-                    18.0,
-                    centeredLabel("space", "-------", 60.0),
-                )
-            )
-        if (includeMouse) {
-            keys.add(
-                KeystrokeTile(
-                    InputCodes.MouseMapping.BUTTON_ZERO,
-                    0.0,
-                    63.0,
-                    28.5,
-                    18.0,
-                    centeredLabel("mouse", "LMB", 28.5),
-                )
-            )
-            keys.add(
-                KeystrokeTile(
-                    InputCodes.MouseMapping.BUTTON_ONE,
-                    31.5,
-                    63.0,
-                    28.5,
-                    18.0,
-                    centeredLabel("mouse", "RMB", 28.5),
-                )
-            )
-        }
-        return keys.toTypedArray()
-    }
-
-    private fun centeredLabel(id: String, label: String, width: Double): TextElement {
-        val x = width / 2.0 - ArtemisClient.platform.font.getStringWidth(label) / 2.0
-        return TextElement(id, label, x, 5.5, 1.0, 1.0, Color.WHITE)
-    }
-
-    private val selectedKeys: Array<KeystrokeTile>
-        get() = modes[settings.getInt("mode")]!!
+    private fun layout(): List<KeystrokesLayout.Tile> =
+        KeystrokesLayout.tiles(
+            KeystrokesLayout.order(settings["roworder"] as String).filter {
+                settings.getInt(it.name) == 1
+            },
+            settings.getDouble("keygap").coerceIn(0.0, 10.0),
+            settings.getDouble("spaceheight").coerceIn(4.0, 24.0),
+        )
 
     override fun buildContent(group: ElementGroup) {
-        for (key in selectedKeys) key.buildContent(this, group)
+        val now = System.nanoTime()
+        val perTick = settings.getInt("pertick") == 1
+        for (key in KeyBindingAccess.Keybind.values()) {
+            val held = !showPreview && KeyBindingAccess.held(key, perTick)
+            val pressed =
+                if (key == KeyBindingAccess.Keybind.JUMP && settings.getInt("jumppulse") == 1)
+                    KeystrokesInput.jumpShown(held, now)
+                else held
+            fades
+                .getValue(key)
+                .update(
+                    pressed,
+                    now,
+                    settings.getDouble("bgfadein"),
+                    settings.getDouble("bgfadeout"),
+                    settings.getDouble("textfadein"),
+                    settings.getDouble("textfadeout"),
+                )
+        }
+        for (tile in layout()) KeystrokeTile(tile, fades.getValue(tile.key))
+            .buildContent(this, group)
     }
 
     override val width: Double
-        get() = selectedKeys.fold(0.0) { width, key -> maxOf(width, key.x + key.width) }
+        get() = layout().maxOfOrNull { it.x + it.width } ?: 0.0
 
     override val height: Double
-        get() = selectedKeys.fold(0.0) { height, key -> maxOf(height, key.y + key.height) }
+        get() = layout().maxOfOrNull { it.y + it.height } ?: 0.0
 
-    override val displayName: String = "Keystrokes"
-
-    override val id: String = "KeystrokesDisplay"
-
+    override val displayName = "Keystrokes"
+    override val id = "KeystrokesDisplay"
     override val supportedVersions: Array<String>
         get() = arrayOf("1.8.9")
 
     companion object {
-        private val defaultSettings = createDefaultSettings()
-        private val defaultSettingsSections = createSettingsSections()
-
-        private fun createDefaultSettings(): HashMap<String, Any> =
-            hashMapOf(
-                "mode" to 0,
-                "keycolor" to Color(255, 255, 255),
-                "keychroma" to false,
-                "keyalpha" to 255,
-                "keypresscolor" to Color(255, 255, 255),
-                "keypresschroma" to false,
-                "keypressalpha" to 255,
-                "backgroundcolor" to Color(0, 0, 0),
-                "backgroundchroma" to false,
-                "backgroundalpha" to 50,
-                "backgroundpresscolor" to Color(255, 255, 255),
-                "backgroundpresschroma" to false,
-                "backgroundpressalpha" to 50,
-                "fadebetween" to 0,
-                "fadetimemillis" to 200.0,
+        internal fun createDefaultSettings(): Map<String, Any> = buildMap {
+            put("roworder", "MOVEMENT,SPACEBAR,MOUSE,SPRINT,SNEAK")
+            for (row in KeystrokesLayout.Row.values()) put(
+                row.name,
+                if (row == KeystrokesLayout.Row.MOVEMENT) 1 else 0,
             )
+            put("arrows", 0)
+            put("cpsmode", 0)
+            put("keygap", 3.0)
+            put("keyradius", 0.0)
+            put("spaceheight", 18.0)
+            put("spacelinewidth", 41.0)
+            put("spacelinethickness", 1.0)
+            put("jumppulse", 0)
+            put("pertick", 0)
+            for (key in listOf("bgfadein", "bgfadeout", "textfadein", "textfadeout")) put(key, 0.0)
+            for ((prefix, color, alpha) in
+                listOf(
+                    Triple("key", Color.WHITE, 255),
+                    Triple("keypress", Color.WHITE, 255),
+                    Triple("background", Color.BLACK, 50),
+                    Triple("backgroundpress", Color.WHITE, 50),
+                )) {
+                put("${prefix}color", color)
+                put("${prefix}chroma", false)
+                put("${prefix}alpha", alpha)
+            }
+        }
 
-        private fun createSettingsSections(): ArrayList<SettingsSection> =
-            arrayListOf(
+        private fun createSettingsSections(): List<SettingsSection> =
+            listOf(
+                SettingsGroup(8.0, KeystrokesRowsControl()),
                 SettingsGroup(
                     8.0,
+                    BooleanSettingControl("Movement Arrows", "arrows"),
                     ChoiceSettingControl(
-                        "Mode",
+                        "Click Counter",
                         20.0,
-                        "mode",
-                        "WASD",
-                        "WASD_JUMP",
-                        "WASD_JUMP_MOUSE",
+                        "cpsmode",
+                        "None",
+                        "Small",
+                        "Large",
+                        "Only",
                     ),
+                    BooleanSettingControl("Show Each Jump", "jumppulse"),
+                    BooleanSettingControl("Per-Tick Updates", "pertick"),
+                ),
+                SettingsGroup(
+                    8.0,
+                    SliderSettingControl("Key Spacing", "keygap", 0.0, 10.0),
+                    SliderSettingControl("Key Corner Radius", "keyradius", 0.0, 16.0),
+                    SliderSettingControl("Spacebar Height", "spaceheight", 4.0, 24.0),
+                    SliderSettingControl("Spacebar Line Width", "spacelinewidth", 1.0, 60.0),
+                    SliderSettingControl("Spacebar Line Thickness", "spacelinethickness", 0.5, 6.0),
                 ),
                 SettingsGroup(
                     8.0,
@@ -136,9 +128,6 @@ open class KeystrokesHud : HudMod(defaultSettings, defaultSettingsSections), Mod
                         "keypressalpha",
                         "keypresschroma",
                     ),
-                ),
-                SettingsGroup(
-                    8.0,
                     ColorSettingControl(
                         "Unpressed BG Color",
                         "backgroundcolor",
@@ -154,17 +143,10 @@ open class KeystrokesHud : HudMod(defaultSettings, defaultSettingsSections), Mod
                 ),
                 SettingsGroup(
                     8.0,
-                    BooleanSettingControl("Keystrokes Fade", "fadebetween"),
-                    ConditionalSettingControl(
-                        SliderSettingControl(
-                            "Fade Time (Milliseconds)",
-                            "fadetimemillis",
-                            0.0,
-                            500.0,
-                        ),
-                        "fadebetween",
-                        1,
-                    ),
+                    SliderSettingControl("Background Fade In (ms)", "bgfadein", 0.0, 250.0),
+                    SliderSettingControl("Background Fade Out (ms)", "bgfadeout", 0.0, 250.0),
+                    SliderSettingControl("Text Fade In (ms)", "textfadein", 0.0, 250.0),
+                    SliderSettingControl("Text Fade Out (ms)", "textfadeout", 0.0, 250.0),
                 ),
             )
     }

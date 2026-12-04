@@ -1,4 +1,4 @@
-package com.github.conditioner.artemis.feature.attackdelay
+package com.github.conditioner.artemis.platform.minecraft189.transform
 
 import com.github.conditioner.artemis.client.ArtemisClient
 import com.github.conditioner.artemis.instrumentation.ClassTransformer

@@ -119,6 +119,25 @@ class SourceArchitectureTest {
         )
     }
 
+    @Test
+    fun featurePackagesDoNotOwnBytecodeTransformers() {
+        for (file in productionFiles().filter { it.startsWith(PRODUCTION.resolve("feature")) }) {
+            val source = String(Files.readAllBytes(file), StandardCharsets.UTF_8)
+            assertFalse(
+                "Move ASM integration to minecraft189.transform: $file",
+                source.contains("import org.objectweb.asm"),
+            )
+            assertFalse(
+                "Move game transformers to minecraft189.transform: $file",
+                source.contains(": ClassTransformer("),
+            )
+            assertFalse(
+                "Move game hooks to minecraft189.transform: $file",
+                source.contains("@Hook("),
+            )
+        }
+    }
+
     private fun productionFiles(): List<Path> =
         Files.walk(PRODUCTION).use { files ->
             files.filter { it.toString().endsWith(".kt") }.collect(Collectors.toList())
