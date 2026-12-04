@@ -14,6 +14,7 @@ abstract class MenuScreen(private val skipAnimation: Boolean) : RetainedScreen()
 			width = PANEL_WIDTH
 			height = PANEL_HEIGHT
 			background = Theme.background
+			cornerRadius = Theme.panelRadius
 		}
 	protected val content =
 		Scroll().apply {

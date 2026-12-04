@@ -14,6 +14,7 @@ internal fun settingRow(text: String, width: Double, control: Element): Row =
 		gap = 10.0
 		padding = 6.0
 		background = Theme.surface
+		cornerRadius = Theme.controlRadius
 		add(Text(text).apply { fillWidth = true })
 		control.width = if (control is Toggle) 30.0 else minOf(120.0, width * 0.42)
 		control.height = 20.0

@@ -35,6 +35,31 @@ import java.util.Objects
 /** Exercises real core elements through one typed, non-GL recording adapter. */
 object GuiRendererFixture {
 	@JvmStatic
+	fun roundedSurfaces() {
+		val renderer = installRenderer()
+		val color = Color(20, 30, 40, 128)
+		renderer.drawRoundedRectangle(10.0, 20.0, 40.0, 24.0, 4.0, color)
+		equal(7, renderer.calls.size)
+		call(renderer, 0, "rectangle", 10.0, 24.0, 40.0, 16.0, color)
+		call(renderer, 1, "rectangle", 14.0, 20.0, 32.0, 4.0, color)
+		call(renderer, 2, "rectangle", 14.0, 40.0, 32.0, 4.0, color)
+		call(renderer, 3, "arc", 14.0, 24.0, 4.0, 0, 90, color)
+		call(renderer, 4, "arc", 46.0, 24.0, 4.0, 270, 360, color)
+		call(renderer, 5, "arc", 14.0, 40.0, 4.0, 90, 180, color)
+		call(renderer, 6, "arc", 46.0, 40.0, 4.0, 180, 270, color)
+		renderer.calls.clear()
+		renderer.drawRoundedRectangle(0.0, 0.0, 8.0, 8.0, 100.0, color)
+		equal(4, renderer.calls.size)
+		call(renderer, 0, "arc", 4.0, 4.0, 4.0, 0, 90, color)
+		renderer.calls.clear()
+		renderer.drawRoundedRectangle(0.0, 0.0, 8.0, 8.0, 0.0, color)
+		call(renderer, 0, "rectangle", 0.0, 0.0, 8.0, 8.0, color)
+		renderer.calls.clear()
+		renderer.drawRoundedRectangle(0.0, 0.0, 0.0, 8.0, 4.0, color)
+		equal(0, renderer.calls.size)
+	}
+
+	@JvmStatic
 	fun typedPrimitiveDrawing() {
 		val renderer = installRenderer()
 		val item = Any()

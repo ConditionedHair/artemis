@@ -24,6 +24,32 @@ abstract class GuiRenderer {
 
 	abstract fun drawRectangle(x: Double, y: Double, width: Double, height: Double, color: Color)
 
+	/** Filled rounded surface with non-overlapping regions, including translucent colours. */
+	fun drawRoundedRectangle(
+		x: Double,
+		y: Double,
+		width: Double,
+		height: Double,
+		radius: Double,
+		color: Color,
+	) {
+		if (width <= 0.0 || height <= 0.0) return
+		val r = radius.coerceIn(0.0, minOf(width, height) / 2.0)
+		if (r == 0.0) {
+			drawRectangle(x, y, width, height, color)
+			return
+		}
+		if (height > r * 2) drawRectangle(x, y + r, width, height - r * 2, color)
+		if (width > r * 2) {
+			drawRectangle(x + r, y, width - r * 2, r, color)
+			drawRectangle(x + r, y + height - r, width - r * 2, r, color)
+		}
+		drawArc(x + r, y + r, r, 0, 90, color)
+		drawArc(x + width - r, y + r, r, 270, 360, color)
+		drawArc(x + r, y + height - r, r, 90, 180, color)
+		drawArc(x + width - r, y + height - r, r, 180, 270, color)
+	}
+
 	abstract fun drawGradientRectangle(
 		x: Double,
 		y: Double,

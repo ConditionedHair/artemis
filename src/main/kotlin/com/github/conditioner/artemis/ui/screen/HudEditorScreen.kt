@@ -13,6 +13,8 @@ import com.github.conditioner.artemis.ui.control.Button
 import com.github.conditioner.artemis.ui.element.ElementGroup
 import com.github.conditioner.artemis.ui.element.HollowRectangleElement
 import com.github.conditioner.artemis.ui.element.ImageElement
+import com.github.conditioner.artemis.ui.element.RoundedRectangleElement
+import com.github.conditioner.artemis.ui.element.HollowRoundedRectangleElement
 import com.github.conditioner.artemis.ui.element.RectangleElement
 import com.github.conditioner.artemis.ui.element.text.TextElement
 import com.github.conditioner.artemis.ui.render.UiIcon
@@ -147,20 +149,22 @@ open class HudEditorScreen(draggableMods: List<HudMod>) : Screen(true) {
 				1.0,
 				1.0,
 				Color.WHITE,
-				RectangleElement(
+				RoundedRectangleElement(
 					"rect",
 					0.0,
 					0.0,
 					90.0,
 					30.0,
+					Theme.controlRadius,
 					if (hovered) Theme.hover else Theme.background,
 				),
-				HollowRectangleElement(
+				HollowRoundedRectangleElement(
 					"border",
 					0.0,
 					0.0,
 					90.0,
 					30.0,
+					Theme.controlRadius,
 					0.5,
 					if (hovered) Theme.text else Theme.disabled,
 				),

@@ -37,6 +37,7 @@ open class Button(var text: String = "", var onClick: () -> Unit = {}) : Contain
 	init {
 		focusable = true
 		padding = 6.0
+		cornerRadius = Theme.controlRadius
 	}
 
 	override fun intrinsicSize(renderer: GuiRenderer): Pair<Double, Double> {
@@ -54,9 +55,9 @@ open class Button(var text: String = "", var onClick: () -> Unit = {}) : Contain
 				pressed || focused || hovered -> Theme.hover
 				else -> background ?: Theme.control
 			}
-		rectangle(renderer, 0.0, 0.0, measuredWidth, measuredHeight, color)
+		surface(renderer, color)
 		if (focused) {
-			rectangle(renderer, 0.0, measuredHeight - 1.0, measuredWidth, 1.0, Theme.accent)
+			rectangle(renderer, 4.0, measuredHeight - 2.0, (measuredWidth - 8.0).coerceAtLeast(0.0), 1.0, Theme.accent)
 		}
 		val caption = renderer.fitText(caption(), measuredWidth - 8.0)
 		label(
@@ -104,7 +105,7 @@ class Toggle(var checked: Boolean = false, var onCheckedChange: (Boolean) -> Uni
 		val trackX = measuredWidth - trackWidth - 2.0
 		val trackY = (measuredHeight - 12.0) / 2.0
 		if (focused || hovered) {
-			rectangle(renderer, trackX - 2, trackY - 2, trackWidth + 4, 16.0, Theme.muted)
+			roundedRectangle(renderer, trackX - 2, trackY - 2, trackWidth + 4, 16.0, 8.0, Theme.muted)
 		}
 		val track =
 			when {
@@ -112,13 +113,14 @@ class Toggle(var checked: Boolean = false, var onCheckedChange: (Boolean) -> Uni
 				checked -> Theme.accent
 				else -> Theme.disabled
 			}
-		rectangle(renderer, trackX, trackY, trackWidth, 12.0, track)
-		rectangle(
+		roundedRectangle(renderer, trackX, trackY, trackWidth, 12.0, 6.0, track)
+		roundedRectangle(
 			renderer,
 			trackX + if (checked) 16.0 else 2.0,
 			trackY + 2,
 			8.0,
 			8.0,
+			4.0,
 			when {
 				!effectiveEnabled -> Theme.muted
 				checked -> Theme.background
@@ -156,19 +158,13 @@ class Slider(
 				range.start <= range.endInclusive
 		)
 		focusable = true
+		cornerRadius = Theme.controlRadius
 	}
 
 	override fun intrinsicSize(renderer: GuiRenderer) = 140.0 to 24.0
 
 	override fun draw(renderer: GuiRenderer) {
-		rectangle(
-			renderer,
-			0.0,
-			0.0,
-			measuredWidth,
-			measuredHeight,
-			if (focused) Theme.hover else Theme.control,
-		)
+		surface(renderer, if (focused) Theme.hover else Theme.control)
 		val ratio =
 			if (range.start == range.endInclusive) 0.0
 			else (value - range.start) / (range.endInclusive - range.start)
@@ -251,13 +247,14 @@ class TextField(
 
 	init {
 		focusable = true
+		cornerRadius = Theme.controlRadius
 	}
 
 	override fun intrinsicSize(renderer: GuiRenderer) = 160.0 to 24.0
 
 	override fun draw(renderer: GuiRenderer) {
-		rectangle(renderer, 0.0, 0.0, measuredWidth, measuredHeight, background ?: Theme.control)
-		if (focused) rectangle(renderer, 0.0, measuredHeight - 1, measuredWidth, 1.0, Theme.accent)
+		surface(renderer, background ?: Theme.control)
+		if (focused) rectangle(renderer, 4.0, measuredHeight - 2, (measuredWidth - 8.0).coerceAtLeast(0.0), 1.0, Theme.accent)
 		var display =
 			if (value.isEmpty() && !focused) placeholder else value + if (focused) "|" else ""
 		while (
@@ -342,12 +339,13 @@ class ColorField(var value: Color = Color.WHITE, var onValueChange: (Color) -> U
 
 	init {
 		focusable = true
+		cornerRadius = Theme.controlRadius
 	}
 
 	override fun intrinsicSize(renderer: GuiRenderer) = 160.0 to 48.0
 
 	override fun draw(renderer: GuiRenderer) {
-		rectangle(renderer, 0.0, 0.0, measuredWidth, measuredHeight, Theme.surface)
+		surface(renderer, Theme.surface)
 		val components = intArrayOf(value.red, value.green, value.blue, value.alpha)
 		val colors =
 			arrayOf(Color(220, 80, 80), Color(80, 210, 110), Color(80, 140, 240), Theme.text)

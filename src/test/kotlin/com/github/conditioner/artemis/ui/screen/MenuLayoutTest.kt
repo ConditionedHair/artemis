@@ -205,9 +205,11 @@ class MenuLayoutTest {
 		val scene = Scene(root)
 		scene.focus(button)
 		scene.render(renderer)
-		assertTrue(renderer.rectangles.any { it == Theme.background })
-		assertTrue(renderer.rectangles.any { it == Theme.hover })
-		assertFalse(renderer.rectangles.any { it.red != it.green || it.green != it.blue })
+		val fills = renderer.rectangles + renderer.arcs
+		assertTrue(fills.any { it == Theme.background })
+		assertTrue(fills.any { it == Theme.hover })
+		assertTrue(renderer.arcs.isNotEmpty())
+		assertFalse(fills.any { it.red != it.green || it.green != it.blue })
 		assertEquals(Color.WHITE, Theme.text)
 		assertTrue(Theme.surface.red < 50)
 		assertTrue(Theme.background.red < Theme.surface.red)
@@ -282,6 +284,7 @@ class MenuLayoutTest {
 	private class RecordingRenderer : GuiRenderer() {
 		val text = mutableListOf<String>()
 		val rectangles = mutableListOf<Color>()
+		val arcs = mutableListOf<Color>()
 		val images = mutableListOf<Double>()
 		override val fontHeight = 9
 
@@ -349,7 +352,9 @@ class MenuLayoutTest {
 			start: Int,
 			end: Int,
 			color: Color,
-		) {}
+		) {
+			arcs.add(color)
+		}
 
 		override fun drawHollowArc(
 			x: Double,

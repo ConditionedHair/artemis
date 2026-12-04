@@ -61,6 +61,7 @@ open class Element {
 
 	var onHoverChanged: (Boolean) -> Unit = {}
 	var background: Color? = null
+	var cornerRadius = 0.0
 	var onUpdate: (() -> Unit)? = null
 	var measuredWidth = 0.0
 		internal set
@@ -115,7 +116,37 @@ open class Element {
 	internal open fun arrange() {}
 
 	open fun draw(renderer: GuiRenderer) {
-		background?.let { renderer.drawRectangle(left, top, right - left, bottom - top, it) }
+		background?.let { surface(renderer, it) }
+	}
+
+	protected fun surface(renderer: GuiRenderer, color: Color) {
+		renderer.drawRoundedRectangle(
+			left,
+			top,
+			right - left,
+			bottom - top,
+			cornerRadius * minOf(worldScaleX, worldScaleY),
+			color,
+		)
+	}
+
+	protected fun roundedRectangle(
+		renderer: GuiRenderer,
+		x: Double,
+		y: Double,
+		width: Double,
+		height: Double,
+		radius: Double,
+		color: Color,
+	) {
+		renderer.drawRoundedRectangle(
+			left + x * worldScaleX,
+			top + y * worldScaleY,
+			width * worldScaleX,
+			height * worldScaleY,
+			radius * minOf(worldScaleX, worldScaleY),
+			color,
+		)
 	}
 
 	protected fun rectangle(
@@ -168,6 +199,8 @@ open class Element {
 }
 
 object Theme {
+	const val panelRadius = 8.0
+	const val controlRadius = 4.0
 	val text = Color.WHITE
 	val muted = Color(163, 163, 163)
 	val background = Color(16, 16, 16)

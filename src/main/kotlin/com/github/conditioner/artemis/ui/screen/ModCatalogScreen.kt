@@ -41,6 +41,7 @@ open class ModCatalogScreen(
 						width = cardWidth
 						height = 56.0
 						background = Theme.surface
+						cornerRadius = Theme.controlRadius
 						add(
 							Icon(UiIcon.forModule(loaded.id)).apply {
 								x = 8.0
