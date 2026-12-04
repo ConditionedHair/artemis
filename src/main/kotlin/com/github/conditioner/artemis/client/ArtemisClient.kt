@@ -64,6 +64,7 @@ object ArtemisClient {
 		registerImage("asciiFont.png")
 		registerImage("colorPicker.png")
 		registerImage("module-icons.png")
+		registerImage("hud-editor-actions.png")
 		EventManager.register(this, this::onKeyPressed)
 		ImageResources.registerEvents()
 		ScreenController.registerEvents()

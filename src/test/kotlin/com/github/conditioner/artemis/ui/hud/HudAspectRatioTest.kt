@@ -14,6 +14,12 @@ import com.github.conditioner.artemis.ui.element.ElementGroup
 import com.github.conditioner.artemis.ui.render.FontRenderer
 import com.github.conditioner.artemis.ui.render.GuiRenderer
 import com.github.conditioner.artemis.ui.screen.ScreenController
+import com.github.conditioner.artemis.ui.screen.HudEditorScreen
+import com.github.conditioner.artemis.ui.screen.ModSettingsScreen
+import com.github.conditioner.artemis.input.InputCodes
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
+import org.junit.Assert.assertSame
 import java.awt.Color
 import java.awt.image.BufferedImage
 import org.junit.Assert.assertEquals
@@ -87,6 +93,61 @@ class HudAspectRatioTest {
 		assertEquals(listOf(4.0, 4.0, 4.0), rows.map { it.left })
 	}
 
+	@Test
+	fun editorRendersActionsForEmptyEnabledModulesAndRemovesThemWhenDisabled() = withDisplay {
+		val empty = object : HudMod(mapOf("enabled" to true), emptyList()) {
+			override val width = 0.0
+			override val height = 0.0
+			override fun buildContent(group: ElementGroup) {}
+		}
+		val editor = HudEditorScreen(listOf(empty, SquareHud()))
+		editor.preRender()
+		editor.renderScreen()
+		val actions = editor.updateAllChildren().filter { it.localName.startsWith("actions-") }
+		assertEquals(2, actions.size)
+		val remove = actions.single { it.localName.endsWith("REMOVE") }
+		editor.mouseClicked(0, remove.left + 8.0, remove.top + 8.0)
+		assertFalse(empty.settings.getBoolean("enabled"))
+		editor.preRender()
+		editor.renderScreen()
+		assertFalse(editor.updateAllChildren().any { it.localName.startsWith("actions-") })
+	}
+
+	@Test
+	fun editorRemoveDisablesOnlyFrontmostModuleAndIgnoresNonPrimaryClicks() = withDisplay {
+		val back = SquareHud().apply { settings["enabled"] = true }
+		val front = SquareHud().apply { settings["enabled"] = true }
+		val editor = HudEditorScreen(listOf(back, front))
+		// At (0, 0), the compact toolbar sits below the 16px module.
+		editor.mouseClicked(1, 20.0, 26.0)
+		assertTrue(front.settings.getBoolean("enabled"))
+		editor.mouseClicked(0, 20.0, 26.0)
+		assertFalse(front.settings.getBoolean("enabled"))
+		assertTrue(back.settings.getBoolean("enabled"))
+		editor.mouseClicked(0, 20.0, 26.0)
+		assertFalse(back.settings.getBoolean("enabled"))
+	}
+
+	@Test
+	fun editorSettingsReturnsToSameEditorWithoutDisablingOrMovingModule() = withDisplay {
+		val hud = SquareHud().apply { settings["enabled"] = true }
+		val position = hud.settings["position"]
+		val editor = HudEditorScreen(listOf(hud))
+		ScreenController.show(editor)
+		try {
+			editor.mouseClicked(0, 4.0, 26.0)
+			val settings = ScreenController.inputScreen
+			assertTrue(settings is ModSettingsScreen)
+			settings!!.keyTyped(InputCodes.KeyMapping.KEY_ESCAPE, '\u0000', false)
+			assertSame(editor, ScreenController.inputScreen)
+			assertTrue(hud.settings.getBoolean("enabled"))
+			assertSame(position, hud.settings["position"])
+		} finally {
+			ScreenController.activeScreens.filter { it !== editor && it is ModSettingsScreen }.forEach(ScreenController::close)
+			ScreenController.close(editor)
+		}
+	}
+
 	private data class ValueHud(val hud: HudMod, val prefix: String, val suffix: String, val value: String)
 
 	private class SquareHud : HudMod(emptyMap(), emptyList()) {
@@ -95,60 +156,61 @@ class HudAspectRatioTest {
 		override fun buildContent(group: ElementGroup) {}
 	}
 
-	private fun withDisplay(test: (Display) -> Unit) {
-		val version = ArtemisClient::class.java.getDeclaredField("version").apply { isAccessible = true }
-		val adapter = GameVersion::class.java.getDeclaredField("adapter").apply { isAccessible = true }
-		val installedRenderer = ScreenController::class.java.getDeclaredField("installedRenderer").apply { isAccessible = true }
-		val previousRenderer = installedRenderer.get(null)
-		val previousVersion = version.get(null)
-		val previousAdapter = adapter.get(GameVersion.UNKNOWN)
-		try {
-			val display = Display()
-			adapter.set(GameVersion.UNKNOWN, display)
-			version.set(null, GameVersion.UNKNOWN)
-			ScreenController.renderer = display.renderer
-			test(display)
-		} finally {
-			version.set(null, previousVersion)
-			adapter.set(GameVersion.UNKNOWN, previousAdapter)
-			installedRenderer.set(null, previousRenderer)
-		}
-	}
+}
 
-	private class Display : GamePlatform() {
-		override var scaledWidth = 450.0
-		override var scaledHeight = 253.125
-		override val displayWidth = 960
-		override val displayHeight = 600
-		override val player: com.github.conditioner.artemis.platform.GamePlayer? = null
-		override val items get() = error("Not needed")
-		override val window get() = error("Not needed")
-		override val renderer = object : GuiRenderer() {
-			override val fontHeight = 9
-			override fun getStringWidth(text: String) = text.length * 6
-			override fun drawString(text: String, x: Double, y: Double, scaleX: Double, scaleY: Double, color: Color) {}
-			override fun enableScissor(x: Double, y: Double, width: Double, height: Double) {}
-			override fun disableScissor() {}
-			override fun drawRectangle(x: Double, y: Double, width: Double, height: Double, color: Color) {}
-			override fun drawGradientRectangle(x: Double, y: Double, width: Double, height: Double, top: Color, bottom: Color) {}
-			override fun drawImage(image: Any?, x: Double, y: Double, width: Double, height: Double, u: Double, v: Double, regionWidth: Double, regionHeight: Double, textureWidth: Double, textureHeight: Double) {}
-			override fun drawItem(item: Any?, x: Double, y: Double, scaleX: Double, scaleY: Double) {}
-			override fun drawArc(x: Double, y: Double, radius: Double, start: Int, end: Int, color: Color) {}
-			override fun drawHollowArc(x: Double, y: Double, radius: Double, start: Int, end: Int, thickness: Double, color: Color) {}
-		}
-		override val font = object : FontRenderer() {
-			override val fontHeight = 9
-			override fun getStringWidth(text: String) = text.length * 6
-			override fun drawString(text: String, x: Double, y: Double, scaleX: Double, scaleY: Double, color: Color) = error("Not needed")
-		}
-		override val transformers = emptyList<com.github.conditioner.artemis.instrumentation.ClassTransformer>()
-		override val currentScreen: Any? = null
-		override val mouseX = 0.0
-		override val mouseY = 0.0
-		override fun displayScreen(screen: Any?) = error("Not needed")
-		override fun openClientScreen() = error("Not needed")
-		override fun pollMouseWheel() = 0
-		override fun resourceLocation(path: String): Any = error("Not needed")
-		override fun loadTexture(name: String, image: BufferedImage): Any = error("Not needed")
+internal fun withDisplay(test: (Display) -> Unit) {
+	val version = ArtemisClient::class.java.getDeclaredField("version").apply { isAccessible = true }
+	val adapter = GameVersion::class.java.getDeclaredField("adapter").apply { isAccessible = true }
+	val installedRenderer = ScreenController::class.java.getDeclaredField("installedRenderer").apply { isAccessible = true }
+	val previousRenderer = installedRenderer.get(null)
+	val previousVersion = version.get(null)
+	val previousAdapter = adapter.get(GameVersion.UNKNOWN)
+	try {
+		val display = Display()
+		adapter.set(GameVersion.UNKNOWN, display)
+		version.set(null, GameVersion.UNKNOWN)
+		ScreenController.renderer = display.renderer
+		test(display)
+	} finally {
+		version.set(null, previousVersion)
+		adapter.set(GameVersion.UNKNOWN, previousAdapter)
+		installedRenderer.set(null, previousRenderer)
 	}
+}
+
+internal class Display : GamePlatform() {
+	override var scaledWidth = 450.0
+	override var scaledHeight = 253.125
+	override val displayWidth = 960
+	override val displayHeight = 600
+	override val player: com.github.conditioner.artemis.platform.GamePlayer? = null
+	override val items get() = error("Not needed")
+	override val window get() = error("Not needed")
+	override val renderer = object : GuiRenderer() {
+		override val fontHeight = 9
+		override fun getStringWidth(text: String) = text.length * 6
+		override fun drawString(text: String, x: Double, y: Double, scaleX: Double, scaleY: Double, color: Color) {}
+		override fun enableScissor(x: Double, y: Double, width: Double, height: Double) {}
+		override fun disableScissor() {}
+		override fun drawRectangle(x: Double, y: Double, width: Double, height: Double, color: Color) {}
+		override fun drawGradientRectangle(x: Double, y: Double, width: Double, height: Double, top: Color, bottom: Color) {}
+		override fun drawImage(image: Any?, x: Double, y: Double, width: Double, height: Double, u: Double, v: Double, regionWidth: Double, regionHeight: Double, textureWidth: Double, textureHeight: Double) {}
+		override fun drawItem(item: Any?, x: Double, y: Double, scaleX: Double, scaleY: Double) {}
+		override fun drawArc(x: Double, y: Double, radius: Double, start: Int, end: Int, color: Color) {}
+		override fun drawHollowArc(x: Double, y: Double, radius: Double, start: Int, end: Int, thickness: Double, color: Color) {}
+	}
+	override val font = object : FontRenderer() {
+		override val fontHeight = 9
+		override fun getStringWidth(text: String) = text.length * 6
+		override fun drawString(text: String, x: Double, y: Double, scaleX: Double, scaleY: Double, color: Color) = error("Not needed")
+	}
+	override val transformers = emptyList<com.github.conditioner.artemis.instrumentation.ClassTransformer>()
+	override val currentScreen: Any? = null
+	override val mouseX = 0.0
+	override val mouseY = 0.0
+	override fun displayScreen(screen: Any?) = error("Not needed")
+	override fun openClientScreen() = error("Not needed")
+	override fun pollMouseWheel() = 0
+	override fun resourceLocation(path: String): Any = path
+	override fun loadTexture(name: String, image: BufferedImage): Any = error("Not needed")
 }

@@ -41,6 +41,31 @@ class UiIconTest {
 	}
 
 	@Test
+	fun shippedHudToolbarHasSeparateGreySlidersAndRedTrashArtwork() {
+		JarFile(File(System.getProperty("artemis.agentJar"))).use { jar ->
+			val entry = jar.getJarEntry("hud-editor-actions.png")
+			assertNotNull(entry)
+			val image = jar.getInputStream(entry!!).use { ImageIO.read(it) }
+			assertEquals(192, image.width)
+			assertEquals(96, image.height)
+			for ((index, expected) in listOf(0xc4cbd2, 0xbd656e).withIndex()) {
+				var transparent = 0
+				var opaque = 0
+				for (y in 0 until 96) for (x in index * 96 until (index + 1) * 96) {
+					val pixel = image.getRGB(x, y)
+					if (pixel ushr 24 == 0) transparent++
+					if (pixel ushr 24 == 255) {
+						assertEquals(expected, pixel and 0xffffff)
+						opaque++
+					}
+				}
+				assertTrue(transparent > 0)
+				assertTrue(opaque > 0)
+			}
+		}
+	}
+
+	@Test
 	fun shippedAtlasContainsTransparentAndOpaqueWhiteArtworkInEveryCell() {
 		val artifact = System.getProperty("artemis.agentJar")
 		assertNotNull("Gradle must provide the shipped agent artifact", artifact)

@@ -12,6 +12,12 @@ The shared 420 × 280 logical frame scales down with the viewport, with surround
 
 `MenuLayoutTest` exercises card containment, search/empty states, return navigation, settings alignment/colour expansion, graphical switch input and scaled hit targets without a native game window.
 
+## HUD editor
+
+Each enabled HUD module has a compact, shared dark toolbar centred below its editor outline, including modules with empty content. Small 9px sliders and muted-red trash outline icons sit in 12px hit targets without individual button borders. The sliders icon opens that module's settings, while Back or Escape saves settings and returns to the same editor. Trash disables the module and saves immediately, preserving its appearance and position for re-enabling through Modules. The toolbar flips above at the bottom edge and clamps to the viewport.
+
+Primary clicks on these controls take priority over dragging and resizing. Overlapping controls and module bodies are hit-tested frontmost-first, and disabled modules no longer supply snapping edges. Geometry, removal, rendering and return-navigation tests run without a native game window. Native visual validation has not been performed for these controls.
+
 ## Create a screen
 
 ```kotlin

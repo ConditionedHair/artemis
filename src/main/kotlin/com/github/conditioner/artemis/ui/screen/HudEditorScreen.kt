@@ -41,7 +41,7 @@ open class HudEditorScreen(draggableMods: List<HudMod>) : Screen(true) {
 			get() = this == TOP_LEFT || this == TOP_RIGHT
 	}
 
-	private val mods = ArrayList<HudMod>()
+	private val mods = draggableMods.toList()
 	private var draggedMod: HudMod? = null
 	private var dragHandle = DragHandle.NONE
 	private var dragStartModX = 0.0
@@ -53,18 +53,16 @@ open class HudEditorScreen(draggableMods: List<HudMod>) : Screen(true) {
 	private var hoverY = 0.0
 	private var mouseDown = false
 
-	init {
-		for (mod in draggableMods) {
-			if (mod.settings.getBoolean("enabled")) mods.add(mod)
-		}
-	}
 
 	override fun renderScreen() {
 		if (!mouseDown) {
 			hoverX = InputState.mouseX
 			hoverY = InputState.mouseY
 		}
-		for (mod in mods) addModuleOverlay(mod)
+		val enabled = mods.filter { it.settings.getBoolean("enabled") }
+		for (mod in enabled) addModuleOverlay(mod)
+		// Controls sit above all module bodies and do not scale with HUD content.
+		for ((index, mod) in enabled.withIndex()) addModuleActions(mod, index)
 		addCatalogButton()
 		if (mouseDown && draggedMod != null) updateDraggedModule()
 		render()
@@ -107,6 +105,49 @@ open class HudEditorScreen(draggableMods: List<HudMod>) : Screen(true) {
 				Color(255, 255, 255, 175),
 			)
 		)
+	}
+
+	private fun moduleActions(mod: HudMod): ActionBar {
+		val position = mod.settings.get("position", ScreenPosition::class.java)
+		val scale = mod.settings.getDouble("scale")
+		val hasContent = hasContent(mod)
+		return actionBar(
+			position.getAbsoluteX(mod), position.getAbsoluteY(mod),
+			if (hasContent) mod.realWidth * scale else 0.0,
+			if (hasContent) mod.realHeight * scale else 0.0,
+			DisplayAccess.scaledWidth, DisplayAccess.scaledHeight,
+		)
+	}
+
+	private fun addModuleActions(mod: HudMod, index: Int) {
+		val bar = moduleActions(mod)
+		addChild(RoundedRectangleElement("toolbar-$index", bar.x, bar.y, ACTION_WIDTH, ACTION_HEIGHT, 4.0, Color(16, 20, 24, 225)))
+		for (action in ModuleAction.entries) {
+			val x = bar.x + ACTION_PADDING + action.ordinal * (ACTION_SIZE + ACTION_GAP)
+			val group = ElementGroup("actions-$index-${action.name}", x, bar.y + ACTION_PADDING, 1.0, 1.0, Color.WHITE)
+			addChild(group)
+			if (bar.hit(hoverX, hoverY) == action) {
+				group.addChild(RoundedRectangleElement("hover", 0.0, 0.0, ACTION_SIZE, ACTION_SIZE, 2.0, Color(255, 255, 255, 24)))
+			}
+			group.addChild(ImageElement("icon", ACTION_RESOURCE, 1.5, 1.5, 9.0, 9.0,
+				action.ordinal * UiIcon.CELL_SIZE, 0.0, UiIcon.CELL_SIZE, UiIcon.CELL_SIZE,
+				ModuleAction.entries.size * UiIcon.CELL_SIZE, UiIcon.CELL_SIZE, Color.WHITE))
+		}
+	}
+
+	internal enum class ModuleAction { SETTINGS, REMOVE }
+
+	internal data class ActionBar(val x: Double, val y: Double) {
+		fun contains(mouseX: Double, mouseY: Double): Boolean =
+			mouseX >= x && mouseX < x + ACTION_WIDTH && mouseY >= y && mouseY < y + ACTION_HEIGHT
+
+		fun hit(mouseX: Double, mouseY: Double): ModuleAction? {
+			if (mouseY < y + ACTION_PADDING || mouseY >= y + ACTION_PADDING + ACTION_SIZE) return null
+			return ModuleAction.entries.firstOrNull {
+				val left = x + ACTION_PADDING + it.ordinal * (ACTION_SIZE + ACTION_GAP)
+				mouseX >= left && mouseX < left + ACTION_SIZE
+			}
+		}
 	}
 
 	private fun addResizeHandle(
@@ -198,7 +239,7 @@ open class HudEditorScreen(draggableMods: List<HudMod>) : Screen(true) {
 
 	private fun updateDraggedModule() {
 		val mod = draggedMod!!
-		if (!hasContent(mod)) {
+		if (!mod.settings.getBoolean("enabled") || !hasContent(mod)) {
 			cancelDrag()
 			return
 		}
@@ -336,7 +377,7 @@ open class HudEditorScreen(draggableMods: List<HudMod>) : Screen(true) {
 	private fun collectSnapEdges(horizontal: Boolean): List<Double> {
 		val edges = ArrayList<Double>()
 		for (mod in mods) {
-			if (mod != draggedMod && hasContent(mod)) {
+			if (mod != draggedMod && mod.settings.getBoolean("enabled") && hasContent(mod)) {
 				val position = mod.settings.get("position", ScreenPosition::class.java)
 				val start =
 					if (horizontal) position.getAbsoluteX(mod) else position.getAbsoluteY(mod)
@@ -357,8 +398,34 @@ open class HudEditorScreen(draggableMods: List<HudMod>) : Screen(true) {
 	}
 
 	override fun mouseClicked(button: Int, mouseX: Double, mouseY: Double) {
-		for (mod in mods) {
-			if (!hasContent(mod)) continue
+		if (button != 0) return
+		cancelDrag()
+		val catalogX = DisplayAccess.scaledWidth / 2.0 - 45.0
+		val catalogY = DisplayAccess.scaledHeight / 2.0 - 15.0
+		if (mouseX >= catalogX && mouseX < catalogX + 90.0 && mouseY >= catalogY && mouseY < catalogY + 30.0) {
+			buttonPressed("settings")
+			return
+		}
+		// Match paint order: toolbars first, then the frontmost module body.
+		for (mod in mods.asReversed()) {
+			if (!mod.settings.getBoolean("enabled")) continue
+			val bar = moduleActions(mod)
+			when (bar.hit(mouseX, mouseY)) {
+				ModuleAction.REMOVE -> {
+					mod.settings["enabled"] = false
+					ModRegistry.findRegistration(mod)?.let(ModSettingsStore::saveSettings)
+					return
+				}
+				ModuleAction.SETTINGS -> {
+					// Keep this editor underneath; closing settings reveals it without rebuilding.
+					ScreenController.show(ModSettingsScreen(mod, true) {})
+					return
+				}
+				null -> if (bar.contains(mouseX, mouseY)) return
+			}
+		}
+		for (mod in mods.asReversed()) {
+			if (!mod.settings.getBoolean("enabled") || !hasContent(mod)) continue
 			val settings = mod.settings
 			val position = settings.get("position", ScreenPosition::class.java)
 			val x = position.getAbsoluteX(mod)
@@ -381,10 +448,10 @@ open class HudEditorScreen(draggableMods: List<HudMod>) : Screen(true) {
 				draggedMod = mod
 				dragStartMouseX = mouseX
 				dragStartMouseY = mouseY
+				mouseDown = true
+				return
 			}
 		}
-		mouseDown = true
-		super.mouseClicked(button, mouseX, mouseY)
 	}
 
 	override fun mouseDragged(button: Int, mouseX: Double, mouseY: Double) {
@@ -411,6 +478,23 @@ open class HudEditorScreen(draggableMods: List<HudMod>) : Screen(true) {
 	}
 
 	companion object {
+		internal const val ACTION_RESOURCE = "hud-editor-actions.png"
+		private const val ACTION_SIZE = 12.0
+		private const val ACTION_GAP = 2.0
+		private const val ACTION_PADDING = 2.0
+		private const val ACTION_WIDTH = ACTION_SIZE * 2 + ACTION_GAP + ACTION_PADDING * 2
+		private const val ACTION_HEIGHT = ACTION_SIZE + ACTION_PADDING * 2
+
+		/** Centre below the module, flipping above only when the toolbar would leave the screen. */
+		internal fun actionBar(x: Double, y: Double, width: Double, height: Double, screenWidth: Double, screenHeight: Double): ActionBar {
+			val below = y + height + 4.0
+			val top = if (below + ACTION_HEIGHT <= screenHeight) below else y - ACTION_HEIGHT - 4.0
+			return ActionBar(
+				(x + (width - ACTION_WIDTH) / 2).coerceIn(0.0, (screenWidth - ACTION_WIDTH).coerceAtLeast(0.0)),
+				top.coerceIn(0.0, (screenHeight - ACTION_HEIGHT).coerceAtLeast(0.0)),
+			)
+		}
+
 		private const val SNAP_DISTANCE = 2.0
 		private const val HANDLE_RADIUS = 1.5
 		private val SELECTED = Color(255, 255, 255, 145)

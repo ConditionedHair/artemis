@@ -59,7 +59,7 @@ class HudPreviewTest {
 	}
 
 	@Test
-	fun emptyHudCannotStartResizeOrContaminateSavedPosition() {
+	fun emptyHudCannotStartResizeOrContaminateSavedPosition() = withDisplay {
 		val hud = EmptyHud()
 		hud.settings["enabled"] = true
 		val editor = HudEditorScreen(listOf(hud))
