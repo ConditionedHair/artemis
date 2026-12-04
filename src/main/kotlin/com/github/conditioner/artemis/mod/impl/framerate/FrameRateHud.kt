@@ -38,13 +38,13 @@ open class FrameRateHud : HudMod(defaultSettings, defaultSettingsSections), ModD
 		FrameRateOptions(
 			settings.get("format", String::class.java),
 			settings.getInt("accuracy"),
-			settings.getBoolean("trailingzeros"),
-			settings.getDouble("updaterate"),
-			settings.getBoolean("colorbyvalue"),
-			settings.getDouble("qualitymin"),
-			settings.getDouble("qualitymax"),
-			settings.getInt("hideabove"),
-			settings.getInt("fpsalpha"),
+			settings.getBoolean("trailingZeros"),
+			settings.getDouble("updateRate"),
+			settings.getBoolean("colorByValue"),
+			settings.getDouble("qualityMin"),
+			settings.getDouble("qualityMax"),
+			settings.getInt("hideAbove"),
+			settings.getInt("fpsAlpha"),
 		)
 
 	private val display: FrameRateDisplay
@@ -97,7 +97,7 @@ open class FrameRateHud : HudMod(defaultSettings, defaultSettingsSections), ModD
 
 	open fun updateFPS(event: TickEvent) {
 		val currentFps = FrameRateAccess.fps
-		if (settings.getInt("smoothfps") == 1) fps += Integer.compare(currentFps, fps)
+		if (settings.getInt("smoothFps") == 1) fps += Integer.compare(currentFps, fps)
 		else fps = currentFps
 	}
 
@@ -106,7 +106,7 @@ open class FrameRateHud : HudMod(defaultSettings, defaultSettingsSections), ModD
 		val now = System.nanoTime()
 		val options = options()
 		statistics.record(now, "#low" in options.template && settings.getBoolean("enabled"))
-		val currentFps = if (settings.getInt("smoothfps") == 1) fps else FrameRateAccess.fps
+		val currentFps = if (settings.getInt("smoothFps") == 1) fps else FrameRateAccess.fps
 		cache.update(now, currentFps, statistics.latest, statistics.baseline, options)
 	}
 
@@ -126,25 +126,25 @@ open class FrameRateHud : HudMod(defaultSettings, defaultSettingsSections), ModD
 
 		private val defaultSettings =
 			hashMapOf<String, Any>(
-				"smoothfps" to 0,
+				"smoothFps" to 0,
 				"mode" to 0,
 				"format" to "#fps",
-				"updaterate" to 1.0,
+				"updateRate" to 1.0,
 				"accuracy" to 0,
-				"trailingzeros" to true,
-				"colorbyvalue" to false,
-				"qualitymin" to 0.0,
-				"qualitymax" to 100.0,
-				"hideabove" to 0,
-				"backgroundcolor" to Color(0, 0, 0),
-				"backgroundchroma" to false,
-				"backgroundalpha" to 128,
-				"tagcolor" to Color.WHITE,
-				"tagchroma" to false,
-				"tagalpha" to 255,
-				"fpscolor" to Color.WHITE,
-				"fpschroma" to false,
-				"fpsalpha" to 255,
+				"trailingZeros" to true,
+				"colorByValue" to false,
+				"qualityMin" to 0.0,
+				"qualityMax" to 100.0,
+				"hideAbove" to 0,
+				"backgroundColor" to Color(0, 0, 0),
+				"backgroundChroma" to false,
+				"backgroundAlpha" to 128,
+				"tagColor" to Color.WHITE,
+				"tagChroma" to false,
+				"tagAlpha" to 255,
+				"fpsColor" to Color.WHITE,
+				"fpsChroma" to false,
+				"fpsAlpha" to 255,
 			)
 		private val defaultSettingsSections: ArrayList<SettingsSection> =
 			arrayListOf(
@@ -156,7 +156,7 @@ open class FrameRateHud : HudMod(defaultSettings, defaultSettingsSections), ModD
 					hint("#low1 (1% low), #low01 (0.1% low), #cst (%)"),
 					SliderSettingControl(
 						"Update Rate (seconds, 0 = every frame)",
-						"updaterate",
+						"updateRate",
 						0.0,
 						5.0,
 					),
@@ -166,30 +166,30 @@ open class FrameRateHud : HudMod(defaultSettings, defaultSettingsSections), ModD
 						"accuracy",
 						*(0..8).map { it.toString() }.toTypedArray(),
 					),
-					BooleanSettingControl("Trailing Zeros", "trailingzeros"),
-					BooleanSettingControl("Smooth FPS (legacy)", "smoothfps"),
+					BooleanSettingControl("Trailing Zeros", "trailingZeros"),
+					BooleanSettingControl("Smooth FPS (legacy)", "smoothFps"),
 				),
 				SettingsGroup(
 					8.0,
-					BooleanSettingControl("Color By Value", "colorbyvalue"),
+					BooleanSettingControl("Color By Value", "colorByValue"),
 					ColorSettingControl(
 						"Background Color",
-						"backgroundcolor",
-						"backgroundalpha",
-						"backgroundchroma",
+						"backgroundColor",
+						"backgroundAlpha",
+						"backgroundChroma",
 					),
-					SliderSettingControl("Background Radius", "backgroundradius", 0.0, 16.0),
-					ColorSettingControl("FPS Tag Color", "tagcolor", "tagalpha", "tagchroma"),
-					ColorSettingControl("FPS Color", "fpscolor", "fpsalpha", "fpschroma"),
+					SliderSettingControl("Background Radius", "backgroundRadius", 0.0, 16.0),
+					ColorSettingControl("FPS Tag Color", "tagColor", "tagAlpha", "tagChroma"),
+					ColorSettingControl("FPS Color", "fpsColor", "fpsAlpha", "fpsChroma"),
 				),
 				SettingsGroup(
 					8.0,
 					hint("Quality: half usual FPS = 0%, usual = 100%"),
-					SliderSettingControl("Minimum Quality (%)", "qualitymin", 0.0, 100.0),
-					SliderSettingControl("Maximum Quality (%)", "qualitymax", 0.0, 100.0),
+					SliderSettingControl("Minimum Quality (%)", "qualityMin", 0.0, 100.0),
+					SliderSettingControl("Maximum Quality (%)", "qualityMax", 0.0, 100.0),
 					IntegerSettingControl(
 						"Hide Above FPS (0 = always show)",
-						"hideabove",
+						"hideAbove",
 						0..100000,
 					),
 				),

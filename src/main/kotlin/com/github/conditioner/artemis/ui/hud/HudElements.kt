@@ -20,9 +20,9 @@ object HudElements {
 	@JvmStatic
 	fun addBackground(hud: HudMod, group: ElementGroup) {
 		val settings = hud.settings
-		var background: Color? = settings.get("backgroundcolor", Color::class.java)
-		val alpha = settings.getInt("backgroundalpha")
-		if (settings.getBoolean("backgroundchroma")) {
+		var background: Color? = settings.get("backgroundColor", Color::class.java)
+		val alpha = settings.getInt("backgroundAlpha")
+		if (settings.getBoolean("backgroundChroma")) {
 			val position = settings.get("position", ScreenPosition::class.java)
 			background =
 				chroma(
@@ -34,7 +34,7 @@ object HudElements {
 		} else {
 			background = withAlpha(background!!, alpha)
 		}
-		val radius = settings.getDouble("backgroundradius").coerceIn(0.0, minOf(hud.width, hud.height) / 2)
+		val radius = settings.getDouble("backgroundRadius").coerceIn(0.0, minOf(hud.width, hud.height) / 2)
 		group.addChild(
 			if (radius == 0.0) RectangleElement("bg", 0.0, 0.0, hud.width, hud.height, background)
 			else RoundedRectangleElement("bg", 0.0, 0.0, hud.width, hud.height, radius, background)
@@ -51,8 +51,8 @@ object HudElements {
 		y: Double,
 		style: String,
 	): TextContent {
-		val alpha = settings.getInt(style + "alpha")
-		if (settings.getBoolean(style + "chroma")) {
+		val alpha = settings.getInt(style + "Alpha")
+		if (settings.getBoolean(style + "Chroma")) {
 			return ChromaTextElement(id, text, x, y, 1.0, 1.0, alpha, CHROMA_CYCLE_MILLIS)
 		}
 		return TextElement(
@@ -62,7 +62,7 @@ object HudElements {
 			y,
 			1.0,
 			1.0,
-			withAlpha(settings.get(style + "color", Color::class.java), alpha),
+			withAlpha(settings.get(style + "Color", Color::class.java), alpha),
 		)
 	}
 

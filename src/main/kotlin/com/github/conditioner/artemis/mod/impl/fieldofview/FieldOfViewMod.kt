@@ -30,16 +30,16 @@ open class FieldOfViewMod :
 			private set
 
 		private fun createDefaultSettings(): HashMap<String, Any> =
-			hashMapOf("customizablefov" to 0, "sprintfov" to 1.1)
+			hashMapOf("customizableFov" to 0, "sprintFov" to 1.1)
 
 		private fun createSettingsSections(): List<SettingsSection> =
 			listOf(
 				SettingsGroup(
 					8.0,
-					BooleanSettingControl("Customizable FOV", "customizablefov"),
+					BooleanSettingControl("Customizable FOV", "customizableFov"),
 					ConditionalSettingControl(
-						SliderSettingControl("Sprint FOV Change", "sprintfov", 0.5, 1.5),
-						"customizablefov",
+						SliderSettingControl("Sprint FOV Change", "sprintFov", 0.5, 1.5),
+						"customizableFov",
 						1,
 					),
 				)

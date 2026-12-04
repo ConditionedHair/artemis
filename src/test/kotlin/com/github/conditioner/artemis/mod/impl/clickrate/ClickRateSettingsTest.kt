@@ -18,26 +18,26 @@ class ClickRateSettingsTest {
 	@Test
 	fun existingConfigRetainsTagModeAndAppearanceAndGainsNewOptions() {
 		val directory = temporary.newFolder().toPath()
-		val old = ConfigurableMod(mapOf("mode" to 1, "cpscolor" to Color.PINK, "scale" to 1.5), emptyList())
+		val old = ConfigurableMod(mapOf("mode" to 1, "cpsColor" to Color.PINK, "scale" to 1.5), emptyList())
 		ModSettingsStore.saveSettings(directory, loaded(old))
 		val hud = ClickRateHud()
 		hud.settings = ModSettingsStore.loadSettings(directory, loaded(hud), hud.settings.asMap())
 		assertEquals(1, hud.settings.getInt("mode"))
-		assertEquals(Color.PINK, hud.settings["cpscolor"])
+		assertEquals(Color.PINK, hud.settings["cpsColor"])
 		assertEquals(1.5, hud.settings.getDouble("scale"), 0.0)
 		assertEquals(2, hud.settings.getInt("button"))
 		assertEquals(" | ", hud.settings["divider"])
-		assertEquals(0.0, hud.settings.getDouble("hideafter"), 0.0)
+		assertEquals(0.0, hud.settings.getDouble("hideAfter"), 0.0)
 		hud.settings["button"] = 1
 		hud.settings["divider"] = " / "
-		hud.settings["hideafter"] = 5.0
+		hud.settings["hideAfter"] = 5.0
 		ModSettingsStore.saveSettings(directory, loaded(hud))
 		val fresh = ClickRateHud()
 		fresh.settings = ModSettingsStore.loadSettings(directory, loaded(fresh), fresh.settings.asMap())
 		assertEquals(1, fresh.settings.getInt("button"))
 		assertEquals(" / ", fresh.settings["divider"])
-		assertEquals(5.0, fresh.settings.getDouble("hideafter"), 0.0)
-		assertEquals(Color.PINK, fresh.settings["cpscolor"])
+		assertEquals(5.0, fresh.settings.getDouble("hideAfter"), 0.0)
+		assertEquals(Color.PINK, fresh.settings["cpsColor"])
 	}
 
 	@Test

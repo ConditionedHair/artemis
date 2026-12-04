@@ -14,31 +14,31 @@ internal class KeystrokeTile(private val tile: KeystrokesLayout.Tile, private va
 		val settings = hud.settings
 		val position = settings.get("position", ScreenPosition::class.java)
 		fun color(prefix: String): Color =
-			if (settings.getBoolean("${prefix}chroma"))
+			if (settings.getBoolean("${prefix}Chroma"))
 				HudElements.chroma(
 					tile.x + position.getAbsoluteX(hud),
 					tile.y + position.getAbsoluteY(hud),
-					settings.getInt("${prefix}alpha"),
+					settings.getInt("${prefix}Alpha"),
 					4000,
 				)
 			else
 				HudElements.withAlpha(
-					settings.get("${prefix}color", Color::class.java),
-					settings.getInt("${prefix}alpha"),
+					settings.get("${prefix}Color", Color::class.java),
+					settings.getInt("${prefix}Alpha"),
 				)
-		val background = blend(color("background"), color("backgroundpress"), fade.background)
-		val foreground = blend(color("key"), color("keypress"), fade.text)
+		val background = blend(color("background"), color("backgroundPress"), fade.background)
+		val foreground = blend(color("key"), color("keyPress"), fade.text)
 		val keyGroup = ElementGroup("key-${tile.key}", tile.x, tile.y, 1.0, 1.0, Color.WHITE)
 		val radius =
-			settings.getDouble("keyradius").coerceIn(0.0, minOf(tile.width, tile.height) / 2)
+			settings.getDouble("keyRadius").coerceIn(0.0, minOf(tile.width, tile.height) / 2)
 		keyGroup.addChild(
 			if (radius == 0.0) RectangleElement("bg", 0.0, 0.0, tile.width, tile.height, background)
 			else
 				RoundedRectangleElement("bg", 0.0, 0.0, tile.width, tile.height, radius, background)
 		)
 		if (tile.key == KeyBindingAccess.Keybind.JUMP) {
-			val width = settings.getDouble("spacelinewidth").coerceIn(1.0, tile.width)
-			val thickness = settings.getDouble("spacelinethickness").coerceIn(0.5, tile.height)
+			val width = settings.getDouble("spaceLineWidth").coerceIn(1.0, tile.width)
+			val thickness = settings.getDouble("spaceLineThickness").coerceIn(0.5, tile.height)
 			keyGroup.addChild(
 				RectangleElement(
 					"space",
@@ -78,7 +78,7 @@ internal class KeystrokeTile(private val tile: KeystrokesLayout.Tile, private va
 				tile.key == KeyBindingAccess.Keybind.ATTACK ||
 					tile.key == KeyBindingAccess.Keybind.USE
 			val cps = if (hud.showPreview) 0 else KeystrokesInput.cps(tile.key)
-			when (if (mouse) settings.getInt("cpsmode") else 0) {
+			when (if (mouse) settings.getInt("cpsMode") else 0) {
 				1 -> {
 					val top = (tile.height - font.fontHeight * 1.5 - 1.0) / 2
 					text(label, 1.0, top)

@@ -11,6 +11,6 @@ The CPS HUD counts presses of the currently bound Attack and Use actions over a 
 
 Text refreshes every 100 ms and option changes apply on the next rendered frame. Visibility uses monotonic time, independently of the one-second count window, so timeouts longer than a second remain meaningful after the displayed count reaches zero. The editor always shows representative counts of 9 and 4, regardless of inactivity.
 
-The existing `CPSDisplay` config identity, tag-layout `mode`, colours, position, scale, and rounded background settings are preserved. Added keys are `button`, `divider`, and `hideafter`. Existing profiles retain their tag layout and gain Both as the default button selection. Select Value only for the Evergreen-style appearance. No OneConfig dependency is introduced.
+The existing `CPSDisplay` config identity, tag-layout `mode`, colours, position, scale, and rounded background settings are preserved. Added keys are `button`, `divider`, and `hideAfter`. Existing profiles retain their tag layout and gain Both as the default button selection. Select Value only for the Evergreen-style appearance. No OneConfig dependency is introduced.
 
 Regression tests cover action bindings and repeat filtering, rolling-window expiry, last-press lifetime, formatting, refresh timing, selected-action inactivity, timeout changes, editor padding, saved-config adoption/round-trip, and construction from the relocated shipped JAR. Native in-game validation has not been performed for this change.

@@ -48,9 +48,9 @@ class HudElementsTest {
 	fun backgroundUsesHudDimensionsAndConfiguredAlpha() {
 		val defaults =
 			hashMapOf<String, Any?>(
-				"backgroundcolor" to Color(4, 5, 6, 7),
-				"backgroundalpha" to 80,
-				"backgroundchroma" to false,
+				"backgroundColor" to Color(4, 5, 6, 7),
+				"backgroundAlpha" to 80,
+				"backgroundChroma" to false,
 			)
 		val hud = FixedSizeHud(defaults)
 		val group = ElementGroup("root", 0.0, 0.0, 1.0, 1.0, Color.WHITE)
@@ -66,10 +66,10 @@ class HudElementsTest {
 	@Test
 	fun zeroRadiusPreservesSquareBackgrounds() {
 		val hud = FixedSizeHud(hashMapOf(
-			"backgroundcolor" to Color.BLACK,
-			"backgroundalpha" to 50,
-			"backgroundchroma" to false,
-			"backgroundradius" to 0.0,
+			"backgroundColor" to Color.BLACK,
+			"backgroundAlpha" to 50,
+			"backgroundChroma" to false,
+			"backgroundRadius" to 0.0,
 		))
 		val group = ElementGroup("root", 0.0, 0.0, 1.0, 1.0, Color.WHITE)
 		HudElements.addBackground(hud, group)
@@ -91,9 +91,9 @@ class HudElementsTest {
 	private fun textSettings(chroma: Boolean) =
 		ModSettings(
 			hashMapOf<String, Any?>(
-				"valuecolor" to Color(10, 20, 30, 99),
-				"valuealpha" to 73,
-				"valuechroma" to chroma,
+				"valueColor" to Color(10, 20, 30, 99),
+				"valueAlpha" to 73,
+				"valueChroma" to chroma,
 			)
 		)
 

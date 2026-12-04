@@ -17,7 +17,7 @@ class ChromaFormattingTest {
 			listOf("§l", "§o", "§n", "§l§o§n")) {
 				renderer.texts.clear()
 				renderer.positions.clear()
-				val settings = ModSettings(mapOf(style + "alpha" to 255, style + "chroma" to true))
+				val settings = ModSettings(mapOf(style + "Alpha" to 255, style + "Chroma" to true))
 				val text =
 					HudElements.text(settings, style, format + "Ab", 2.0, 3.0, style) as DrawableElement
 				val expectedWidth = renderer.getStringWidth(format + "Ab").toDouble()
@@ -37,7 +37,7 @@ class ChromaFormattingTest {
 	fun resetsAndColourCodesClearFormattingButKeepChroma() {
 		val renderer = RecordingRenderer()
 		ScreenController.renderer = renderer
-		val settings = ModSettings(mapOf("namealpha" to 255, "namechroma" to true))
+		val settings = ModSettings(mapOf("nameAlpha" to 255, "nameChroma" to true))
 		val text =
 			HudElements.text(settings, "name", "§lA§rB§oC§aD", 0.0, 0.0, "name") as DrawableElement
 		text.render()

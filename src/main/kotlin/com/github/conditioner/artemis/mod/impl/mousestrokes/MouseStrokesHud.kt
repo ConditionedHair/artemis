@@ -27,11 +27,11 @@ class MouseStrokesHud : HudMod(defaults(), sections()), ModDescriptor {
 			motion.reset()
 			return
 		}
-		val raw = settings.getInt("rawinput") == 1
+		val raw = settings.getInt("rawInput") == 1
 		val sample = MouseMotionAccess.sample(raw)
 		if (sample == null) motion.reset()
 		else motion.update(now, sample.source, sample.yaw, sample.pitch, raw,
-			settings.getDouble("sensitivity"), settings.getDouble("range"), settings.getDouble("snakems"))
+			settings.getDouble("sensitivity"), settings.getDouble("range"), settings.getDouble("snakeMs"))
 	}
 
 	override fun buildContent(group: ElementGroup) {
@@ -43,9 +43,9 @@ class MouseStrokesHud : HudMod(defaults(), sections()), ModDescriptor {
 
 			override fun render(left: Double, top: Double, xScale: Double, yScale: Double, color: Color) {
 				val snake = settings.getInt("mode") == 1
-				val radius = width * settings.getDouble(if (snake) "thickness" else "dotradius") / (if (snake) 200 else 100)
-				val headRadius = width * settings.getDouble("headradius") / 100
-				val inset = if (snake && settings.getInt("snakehead") == 1) maxOf(radius, headRadius) else radius
+				val radius = width * settings.getDouble(if (snake) "thickness" else "dotRadius") / (if (snake) 200 else 100)
+				val headRadius = width * settings.getDouble("headRadius") / 100
+				val inset = if (snake && settings.getInt("snakeHead") == 1) maxOf(radius, headRadius) else radius
 				val usable = (width / 2 - inset).coerceAtLeast(0.0)
 				val discs = ArrayList<GuiRenderer.Disc>()
 				fun dot(x: Double, y: Double, r: Double, paint: Color) {
@@ -57,7 +57,7 @@ class MouseStrokesHud : HudMod(defaults(), sections()), ModDescriptor {
 				val foreground = paint("stroke")
 				val points = if (showPreview) preview else motion.points
 				if (snake) {
-					val lifetime = settings.getDouble("snakems").coerceIn(100.0, 3000.0) * 1_000_000
+					val lifetime = settings.getDouble("snakeMs").coerceIn(100.0, 3000.0) * 1_000_000
 					for (i in 1 until points.size) {
 						val a = points[i - 1]
 						val b = points[i]
@@ -74,16 +74,16 @@ class MouseStrokesHud : HudMod(defaults(), sections()), ModDescriptor {
 				val x = if (showPreview) preview.last().x else motion.x
 				val y = if (showPreview) preview.last().y else motion.y
 				if (!snake) dot(x, y, radius, foreground)
-				else if (settings.getInt("snakehead") == 1) dot(x, y, headRadius, paint("head"))
-				if (settings.getInt("middledot") == 1) dot(0.0, 0.0, width * settings.getDouble("middleradius") / 100, paint("middle"))
+				else if (settings.getInt("snakeHead") == 1) dot(x, y, headRadius, paint("head"))
+				if (settings.getInt("middleDot") == 1) dot(0.0, 0.0, width * settings.getDouble("middleRadius") / 100, paint("middle"))
 				ScreenController.renderer.drawDiscs(discs)
 			}
 		})
 	}
 
 	private fun paint(prefix: String): Color =
-		if (settings.getBoolean(prefix + "chroma")) HudElements.chroma(0.0, 0.0, settings.getInt(prefix + "alpha"), 4000)
-		else HudElements.withAlpha(settings.get(prefix + "color", Color::class.java), settings.getInt(prefix + "alpha"))
+		if (settings.getBoolean(prefix + "Chroma")) HudElements.chroma(0.0, 0.0, settings.getInt(prefix + "Alpha"), 4000)
+		else HudElements.withAlpha(settings.get(prefix + "Color", Color::class.java), settings.getInt(prefix + "Alpha"))
 
 	override val width get() = settings.getDouble("size").coerceIn(16.0, 128.0)
 	override val height get() = width
@@ -106,48 +106,48 @@ class MouseStrokesHud : HudMod(defaults(), sections()), ModDescriptor {
 
 		private fun defaults(): Map<String, Any> = buildMap {
 			put("mode", 0)
-			put("rawinput", 0)
-			put("middledot", 1)
-			put("snakehead", 1)
+			put("rawInput", 0)
+			put("middleDot", 1)
+			put("snakeHead", 1)
 			put("size", 48.0)
 			put("sensitivity", 1.0)
 			put("range", 60.0)
-			put("snakems", 750.0)
-			put("dotradius", 9.0)
-			put("middleradius", 5.0)
+			put("snakeMs", 750.0)
+			put("dotRadius", 9.0)
+			put("middleRadius", 5.0)
 			put("thickness", 5.0)
-			put("headradius", 4.5)
+			put("headRadius", 4.5)
 			for ((prefix, color, alpha) in listOf(
 				Triple("background", Color.BLACK, 128), Triple("stroke", Color.WHITE, 255),
 				Triple("middle", Color(255, 85, 85), 255), Triple("head", Color(85, 255, 255), 255),
 			)) {
-				put(prefix + "color", color)
-				put(prefix + "alpha", alpha)
-				put(prefix + "chroma", false)
+				put(prefix + "Color", color)
+				put(prefix + "Alpha", alpha)
+				put(prefix + "Chroma", false)
 			}
 		}
 
 		private fun sections() = listOf(
 			SettingsGroup(8.0,
 				ChoiceSettingControl("Style", 20.0, "mode", "Dot", "Snake"),
-				BooleanSettingControl("Raw Mouse Input", "rawinput"),
-				BooleanSettingControl("Draw Middle Dot", "middledot"),
-				BooleanSettingControl("Draw Snake Head", "snakehead"),
+				BooleanSettingControl("Raw Mouse Input", "rawInput"),
+				BooleanSettingControl("Draw Middle Dot", "middleDot"),
+				BooleanSettingControl("Draw Snake Head", "snakeHead"),
 				SliderSettingControl("HUD Size", "size", 16.0, 128.0),
 				SliderSettingControl("Sensitivity", "sensitivity", 0.1, 5.0),
 				SliderSettingControl("Movement Range", "range", 10.0, 200.0),
-				SliderSettingControl("Snake Length (ms)", "snakems", 100.0, 3000.0),
+				SliderSettingControl("Snake Length (ms)", "snakeMs", 100.0, 3000.0),
 			),
 			SettingsGroup(8.0,
-				SliderSettingControl("Dot Radius (%)", "dotradius", 1.0, 30.0),
-				SliderSettingControl("Middle Dot Radius (%)", "middleradius", 1.0, 30.0),
+				SliderSettingControl("Dot Radius (%)", "dotRadius", 1.0, 30.0),
+				SliderSettingControl("Middle Dot Radius (%)", "middleRadius", 1.0, 30.0),
 				SliderSettingControl("Snake Thickness (%)", "thickness", 1.0, 30.0),
-				SliderSettingControl("Snake Head Radius (%)", "headradius", 1.0, 30.0),
-				SliderSettingControl("Background Radius", "backgroundradius", 0.0, 16.0),
-				ColorSettingControl("Background", "backgroundcolor", "backgroundalpha", "backgroundchroma"),
-				ColorSettingControl("Dot / Snake", "strokecolor", "strokealpha", "strokechroma"),
-				ColorSettingControl("Middle Dot", "middlecolor", "middlealpha", "middlechroma"),
-				ColorSettingControl("Snake Head", "headcolor", "headalpha", "headchroma"),
+				SliderSettingControl("Snake Head Radius (%)", "headRadius", 1.0, 30.0),
+				SliderSettingControl("Background Radius", "backgroundRadius", 0.0, 16.0),
+				ColorSettingControl("Background", "backgroundColor", "backgroundAlpha", "backgroundChroma"),
+				ColorSettingControl("Dot / Snake", "strokeColor", "strokeAlpha", "strokeChroma"),
+				ColorSettingControl("Middle Dot", "middleColor", "middleAlpha", "middleChroma"),
+				ColorSettingControl("Snake Head", "headColor", "headAlpha", "headChroma"),
 			),
 		)
 	}

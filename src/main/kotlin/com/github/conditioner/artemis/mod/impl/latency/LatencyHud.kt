@@ -29,13 +29,13 @@ open class LatencyHud : HudMod(defaultSettings, defaultSettingsSections), ModDes
 		get() = state.text(settings.get("format", String::class.java), singleplayer, showPreview)
 
 	override fun buildContent(group: ElementGroup) {
-		if (!showPreview && singleplayer && !settings.getBoolean("showinsingleplayer")) return
+		if (!showPreview && singleplayer && !settings.getBoolean("showInSinglePlayer")) return
 		HudElements.addBackground(this, group)
 		val ping = if (showPreview) null else if (singleplayer) 0L else state.ping
 		val x = HudElements.TEXT_PADDING
 		val y = HudElements.TEXT_PADDING
-		val value = if (settings.getBoolean("colorbyvalue") && ping != null)
-			TextElement("ping", text, x, y, 1.0, 1.0, LatencyColor.forPing(ping, settings.getInt("pingalpha")))
+		val value = if (settings.getBoolean("colorByValue") && ping != null)
+			TextElement("ping", text, x, y, 1.0, 1.0, LatencyColor.forPing(ping, settings.getInt("pingAlpha")))
 		else HudElements.text(settings, "ping", text, x, y, "ping")
 		group.addChild(MultiTextElement("text", 0.0, 0.0, 1.0, 1.0, Color.WHITE, value))
 	}
@@ -48,7 +48,7 @@ open class LatencyHud : HudMod(defaultSettings, defaultSettingsSections), ModDes
 			connection.session,
 			connection.address,
 			settings.getBoolean("enabled") && !showPreview,
-			settings.getDouble("updaterate").toLong(),
+			settings.getDouble("updateRate").toLong(),
 		)
 	}
 
@@ -72,32 +72,32 @@ open class LatencyHud : HudMod(defaultSettings, defaultSettingsSections), ModDes
 		private fun createDefaultSettings(): HashMap<String, Any> =
 			hashMapOf(
 				"format" to "#pingms",
-				"updaterate" to 1000.0,
-				"showinsingleplayer" to true,
-				"colorbyvalue" to false,
-				"backgroundcolor" to Color(0, 0, 0),
-				"backgroundchroma" to false,
-				"backgroundalpha" to 128,
-				"pingcolor" to Color.WHITE,
-				"pingchroma" to false,
-				"pingalpha" to 255,
+				"updateRate" to 1000.0,
+				"showInSinglePlayer" to true,
+				"colorByValue" to false,
+				"backgroundColor" to Color(0, 0, 0),
+				"backgroundChroma" to false,
+				"backgroundAlpha" to 128,
+				"pingColor" to Color.WHITE,
+				"pingChroma" to false,
+				"pingAlpha" to 255,
 			)
 
 		private fun createSettingsSections(): ArrayList<SettingsSection> =
 			arrayListOf(
 				SettingsGroup(
 					8.0,
-					SliderSettingControl("Update Rate (ms)", "updaterate", 1000.0, 5000.0),
+					SliderSettingControl("Update Rate (ms)", "updateRate", 1000.0, 5000.0),
 					TextSettingControl("Format String", "format"),
 					SettingsLabel("#ping: current, #avg: average, #high: highest"),
-					BooleanSettingControl("Show in Single Player", "showinsingleplayer"),
-					BooleanSettingControl("Color By Value", "colorbyvalue"),
+					BooleanSettingControl("Show in Single Player", "showInSinglePlayer"),
+					BooleanSettingControl("Color By Value", "colorByValue"),
 				),
 				SettingsGroup(
 					8.0,
-					ColorSettingControl("Background Color", "backgroundcolor", "backgroundalpha", "backgroundchroma"),
-					SliderSettingControl("Background Radius", "backgroundradius", 0.0, 16.0),
-					ColorSettingControl("Ping Color", "pingcolor", "pingalpha", "pingchroma"),
+					ColorSettingControl("Background Color", "backgroundColor", "backgroundAlpha", "backgroundChroma"),
+					SliderSettingControl("Background Radius", "backgroundRadius", 0.0, 16.0),
+					ColorSettingControl("Ping Color", "pingColor", "pingAlpha", "pingChroma"),
 				),
 			)
 	}

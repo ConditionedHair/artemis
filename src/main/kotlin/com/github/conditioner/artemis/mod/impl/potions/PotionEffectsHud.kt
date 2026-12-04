@@ -33,9 +33,9 @@ open class PotionEffectsHud
 		private fun checked(key: String) = settings.getInt(key) == 1
 
 		private fun formatting(prefix: String) = buildString {
-			if (checked(prefix + "bold")) append("§l")
-			if (checked(prefix + "italic")) append("§o")
-			if (checked(prefix + "underline")) append("§n")
+			if (checked(prefix + "Bold")) append("§l")
+			if (checked(prefix + "Italic")) append("§o")
+			if (checked(prefix + "Underline")) append("§n")
 		}
 
 		internal fun options() =
@@ -44,22 +44,22 @@ open class PotionEffectsHud
 				horizontal = settings.getInt("direction") == 1,
 				alignment = settings.getInt("alignment"),
 				spacing = settings.getDouble("spacing").coerceIn(0.0, 10.0),
-				iconSpacing = settings.getDouble("iconspacing").coerceIn(0.0, 10.0),
+				iconSpacing = settings.getDouble("iconSpacing").coerceIn(0.0, 10.0),
 				sorting = settings.getInt("sorting"),
 				reversed = checked("reversed"),
-				icon = checked("showicon"),
-				name = checked("showname"),
-				duration = checked("showduration"),
-				amplifier = checked("showamplifier"),
-				arabic = settings.getInt("amplifierstyle") == 1,
-				customName = settings["customname"] as String,
-				case = settings.getInt("namecase"),
+				icon = checked("showIcon"),
+				name = checked("showName"),
+				duration = checked("showDuration"),
+				amplifier = checked("showAmplifier"),
+				arabic = settings.getInt("amplifierStyle") == 1,
+				customName = settings["customName"] as String,
+				case = settings.getInt("nameCase"),
 				nameFormatting = formatting("name"),
 				durationFormatting = formatting("duration"),
 				beneficial = checked("beneficial"),
 				harmful = checked("harmful"),
 				ambient = checked("ambient"),
-				nonambient = checked("nonambient"),
+				nonambient = checked("nonAmbient"),
 				finite = checked("finite"),
 				permanent = checked("permanent"),
 			)
@@ -81,11 +81,11 @@ open class PotionEffectsHud
 				val hidden =
 					PotionLayout.blinkHidden(
 						row.effect,
-						settings.getDouble("blinkthreshold"),
+						settings.getDouble("blinkThreshold"),
 						now,
 						showPreview,
 					)
-				if (row.icon != null && !(hidden && checked("blinkicon"))) {
+				if (row.icon != null && !(hidden && checked("blinkIcon"))) {
 					PotionEffectAccess.drawStatusIcon(
 						group,
 						row.icon.icon!!,
@@ -95,7 +95,7 @@ open class PotionEffectsHud
 					)
 				}
 				fun text(part: PotionLayout.Part?, style: String) {
-					if (part != null && !(hidden && checked("blink$style"))) {
+					if (part != null && !(hidden && checked("blink${style.replaceFirstChar { it.uppercaseChar() }}"))) {
 						group.addChild(
 							HudElements.text(settings, "$style$index", part.text, part.x, part.y, style)
 								as DrawableElement
@@ -121,20 +121,20 @@ open class PotionEffectsHud
 		companion object {
 			internal fun createDefaultSettings(): Map<String, Any> = buildMap {
 				for (prefix in listOf("background", "name", "duration")) {
-					put(prefix + "color", if (prefix == "background") Color.BLACK else Color.WHITE)
-					put(prefix + "chroma", false)
-					put(prefix + "alpha", if (prefix == "background") 128 else 255)
+					put(prefix + "Color", if (prefix == "background") Color.BLACK else Color.WHITE)
+					put(prefix + "Chroma", false)
+					put(prefix + "Alpha", if (prefix == "background") 128 else 255)
 				}
 				for (key in
 					listOf(
-						"showicon",
-						"showname",
-						"showduration",
-						"showamplifier",
+						"showIcon",
+						"showName",
+						"showDuration",
+						"showAmplifier",
 						"beneficial",
 						"harmful",
 						"ambient",
-						"nonambient",
+						"nonAmbient",
 						"finite",
 						"permanent",
 					)) put(key, 1)
@@ -145,22 +145,22 @@ open class PotionEffectsHud
 						"alignment",
 						"sorting",
 						"reversed",
-						"amplifierstyle",
-						"namecase",
-						"blinkicon",
-						"blinkname",
-						"blinkduration",
-						"namebold",
-						"nameitalic",
-						"nameunderline",
-						"durationbold",
-						"durationitalic",
-						"durationunderline",
+						"amplifierStyle",
+						"nameCase",
+						"blinkIcon",
+						"blinkName",
+						"blinkDuration",
+						"nameBold",
+						"nameItalic",
+						"nameUnderline",
+						"durationBold",
+						"durationItalic",
+						"durationUnderline",
 					)) put(key, 0)
 				put("spacing", 2.0)
-				put("iconspacing", 3.0)
-				put("blinkthreshold", 10.0)
-				put("customname", "#effect")
+				put("iconSpacing", 3.0)
+				put("blinkThreshold", 10.0)
+				put("customName", "#effect")
 			}
 
 			private fun choice(label: String, key: String, vararg modes: String) =
@@ -176,7 +176,7 @@ open class PotionEffectsHud
 						choice("List Direction", "direction", "Vertical", "Horizontal"),
 						choice("Text Alignment", "alignment", "Left", "Center", "Right"),
 						SliderSettingControl("Effect Spacing", "spacing", 0.0, 10.0),
-						SliderSettingControl("Icon Spacing", "iconspacing", 0.0, 10.0),
+						SliderSettingControl("Icon Spacing", "iconSpacing", 0.0, 10.0),
 						choice(
 							"Sorting",
 							"sorting",
@@ -191,51 +191,51 @@ open class PotionEffectsHud
 					),
 					SettingsGroup(
 						8.0,
-						toggle("Show Icon", "showicon"),
-						toggle("Show Name", "showname"),
-						toggle("Show Duration", "showduration"),
-						toggle("Show Amplifier", "showamplifier"),
-						choice("Amplifier Style", "amplifierstyle", "Roman", "Arabic"),
-						TextSettingControl("Custom Name (#effect)", "customname"),
-						choice("Name Case", "namecase", "Original", "UPPER", "lower"),
-						toggle("Bold Name", "namebold"),
-						toggle("Italic Name", "nameitalic"),
-						toggle("Underline Name", "nameunderline"),
-						toggle("Bold Duration", "durationbold"),
-						toggle("Italic Duration", "durationitalic"),
-						toggle("Underline Duration", "durationunderline"),
+						toggle("Show Icon", "showIcon"),
+						toggle("Show Name", "showName"),
+						toggle("Show Duration", "showDuration"),
+						toggle("Show Amplifier", "showAmplifier"),
+						choice("Amplifier Style", "amplifierStyle", "Roman", "Arabic"),
+						TextSettingControl("Custom Name (#effect)", "customName"),
+						choice("Name Case", "nameCase", "Original", "UPPER", "lower"),
+						toggle("Bold Name", "nameBold"),
+						toggle("Italic Name", "nameItalic"),
+						toggle("Underline Name", "nameUnderline"),
+						toggle("Bold Duration", "durationBold"),
+						toggle("Italic Duration", "durationItalic"),
+						toggle("Underline Duration", "durationUnderline"),
 					),
 					SettingsGroup(
 						8.0,
-						toggle("Blink Icon", "blinkicon"),
-						toggle("Blink Name", "blinkname"),
-						toggle("Blink Duration", "blinkduration"),
-						SliderSettingControl("Blink Threshold (s)", "blinkthreshold", 0.0, 60.0),
+						toggle("Blink Icon", "blinkIcon"),
+						toggle("Blink Name", "blinkName"),
+						toggle("Blink Duration", "blinkDuration"),
+						SliderSettingControl("Blink Threshold (s)", "blinkThreshold", 0.0, 60.0),
 					),
 					SettingsGroup(
 						8.0,
 						toggle("Show Beneficial Effects", "beneficial"),
 						toggle("Show Harmful Effects", "harmful"),
 						toggle("Show Ambient Effects", "ambient"),
-						toggle("Show Nonambient Effects", "nonambient"),
+						toggle("Show Nonambient Effects", "nonAmbient"),
 						toggle("Show Finite Effects", "finite"),
 						toggle("Show Permanent Effects", "permanent"),
 					),
 					SettingsGroup(
 						8.0,
-						SliderSettingControl("Background Radius", "backgroundradius", 0.0, 16.0),
+						SliderSettingControl("Background Radius", "backgroundRadius", 0.0, 16.0),
 						ColorSettingControl(
 							"Background Color",
-							"backgroundcolor",
-							"backgroundalpha",
-							"backgroundchroma",
+							"backgroundColor",
+							"backgroundAlpha",
+							"backgroundChroma",
 						),
-						ColorSettingControl("Name Color", "namecolor", "namealpha", "namechroma"),
+						ColorSettingControl("Name Color", "nameColor", "nameAlpha", "nameChroma"),
 						ColorSettingControl(
 							"Duration Color",
-							"durationcolor",
-							"durationalpha",
-							"durationchroma",
+							"durationColor",
+							"durationAlpha",
+							"durationChroma",
 						),
 					),
 				)

@@ -66,8 +66,8 @@ class HudAspectRatioTest {
 				assertEquals(4.0, segments.minOf { it.left }, 0.0)
 				assertEquals(4.0, segments.first().top, 0.0)
 			}
-			assertEquals(128, hud.settings.getInt("backgroundalpha"))
-			assertEquals(4.0, hud.settings.getDouble("backgroundradius"), 0.0)
+			assertEquals(128, hud.settings.getInt("backgroundAlpha"))
+			assertEquals(4.0, hud.settings.getDouble("backgroundRadius"), 0.0)
 		}
 		val ping = LatencyHud()
 		ping.settings["format"] = "#pingms (#avg / #high)"
@@ -78,10 +78,10 @@ class HudAspectRatioTest {
 		val pingValue = pingGroup.updateAllChildren().single { it.localName == "ping" }
 		assertEquals(4.0, pingValue.left, 0.0)
 		assertEquals(4.0, pingValue.top, 0.0)
-		assertEquals(128, ping.settings.getInt("backgroundalpha"))
+		assertEquals(128, ping.settings.getInt("backgroundAlpha"))
 		val cps = ClickRateHud()
 		cps.showPreview = true
-		cps.settings["hideafter"] = 0.1
+		cps.settings["hideAfter"] = 0.1
 		assertEquals(display.font.getStringWidth("9 | 4") + 8.0, cps.width, 0.0)
 		val cpsGroup = ElementGroup("root", 0.0, 0.0, 1.0, 1.0, Color.WHITE)
 		cps.buildContent(cpsGroup)

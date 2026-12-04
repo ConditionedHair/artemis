@@ -23,6 +23,7 @@ import java.nio.file.Path
 import java.nio.file.Paths
 import java.nio.file.StandardCopyOption
 import java.util.HashMap
+import java.util.Locale
 
 /** Owns the legacy json-io settings format, validation and file resources. */
 object ModSettingsStore {
@@ -77,6 +78,7 @@ object ModSettingsStore {
 			.build()
 
 	/**
+	 * Migrates unambiguous legacy lowercase/uppercase keys to declared names, preferring canonical keys.
 	 * Fills missing/invalid known values from defaults, preserving unknown keys. Corrupt files are
 	 * logged and treated as empty. Values are shallow-copied, including mutable positions. Files
 	 * use trusted json-io type metadata and must not come from untrusted sources.
@@ -101,6 +103,16 @@ object ModSettingsStore {
 			reportFailure("load", failure)
 		} catch (failure: RuntimeException) {
 			reportFailure("load", failure)
+		}
+		// Defaults define the spelling. Never guess word boundaries or rename unknown extension keys.
+		for ((lowercase, names) in defaults.keys.groupBy { it.lowercase(Locale.ROOT) }) {
+			val key = names.singleOrNull() ?: continue
+			// Keystroke row toggles historically used uppercase enum names.
+			for (legacy in listOf(lowercase, key.uppercase(Locale.ROOT)).distinct()) {
+				if (key == legacy || !settings.containsKey(legacy)) continue
+				if (!settings.containsKey(key)) settings[key] = settings[legacy]
+				settings.remove(legacy)
+			}
 		}
 		for ((key, fallback) in defaults) {
 			val saved = settings[key]

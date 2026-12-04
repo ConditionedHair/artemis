@@ -31,10 +31,10 @@ open class ArmorHud(private val platform: () -> GamePlatform = { ArtemisClient.p
 		get() = super.settings
 		set(value) {
 			super.settings =
-				if (value.asMap()["armorschema"] == 1) value
+				if (value.asMap()["armorSchema"] == 1) value
 				else
 					ModSettings(
-						defaults() + mapOf("armorschema" to 1, "enabled" to false, "scale" to 1.0)
+						defaults() + mapOf("armorSchema" to 1, "enabled" to false, "scale" to 1.0)
 					)
 		}
 
@@ -79,7 +79,7 @@ open class ArmorHud(private val platform: () -> GamePlatform = { ArtemisClient.p
 			}
 		return selected.map { (stack, held) ->
 			val percent = ceil(stack.durabilityFraction * 100).toInt()
-			val mode = settings.getInt("extrainfo")
+			val mode = settings.getInt("extraInfo")
 			val text =
 				when (mode) {
 					1 -> if (stack.maxDurability > 0) stack.durability.toString() else ""
@@ -90,15 +90,15 @@ open class ArmorHud(private val platform: () -> GamePlatform = { ArtemisClient.p
 				}
 			val count =
 				when {
-					settings.getInt("arrowcount") == 1 && stack.registryName == "minecraft:bow" ->
+					settings.getInt("arrowCount") == 1 && stack.registryName == "minecraft:bow" ->
 						arrows.toString()
-					settings.getInt("heldcount") == 1 && held ->
+					settings.getInt("heldCount") == 1 && held ->
 						carried(stack).takeIf { it > 1 }?.toString()
 					else -> null
 				}
 			val color =
 				if (
-					settings.getInt("dynamiccolor") == 1 && stack.maxDurability > 0 && mode in 1..2
+					settings.getInt("dynamicColor") == 1 && stack.maxDurability > 0 && mode in 1..2
 				) {
 					interpolate(endpointColor("empty"), endpointColor("full"), percent)
 				} else null
@@ -107,12 +107,12 @@ open class ArmorHud(private val platform: () -> GamePlatform = { ArtemisClient.p
 	}
 
 	private fun endpointColor(prefix: String): Color =
-		if (settings.getBoolean(prefix + "chroma"))
-			HudElements.chroma(0.0, 0.0, settings.getInt(prefix + "alpha"), 4000)
+		if (settings.getBoolean(prefix + "Chroma"))
+			HudElements.chroma(0.0, 0.0, settings.getInt(prefix + "Alpha"), 4000)
 		else
 			HudElements.withAlpha(
-				settings.get(prefix + "color", Color::class.java),
-				settings.getInt(prefix + "alpha"),
+				settings.get(prefix + "Color", Color::class.java),
+				settings.getInt(prefix + "Alpha"),
 			)
 
 	private fun layout(entries: List<Entry>): ArmorLayout.Result =
@@ -125,7 +125,7 @@ open class ArmorHud(private val platform: () -> GamePlatform = { ArtemisClient.p
 			settings.getInt("direction") == 0,
 			settings.getInt("style") == 1,
 			settings.getDouble("padding").coerceIn(0.0, 20.0).roundToInt().toDouble(),
-			settings.getInt("textposition").coerceIn(0, 3),
+			settings.getInt("textPosition").coerceIn(0, 3),
 		)
 
 	override fun buildContent(group: ElementGroup) {
@@ -193,7 +193,7 @@ open class ArmorHud(private val platform: () -> GamePlatform = { ArtemisClient.p
 		get() = arrayOf("1.8.9")
 
 	companion object {
-		private val slotKeys = listOf("helmet", "chestplate", "leggings", "boots", "mainhand")
+		private val slotKeys = listOf("helmet", "chestplate", "leggings", "boots", "mainHand")
 
 		private fun countKey(stack: GameItemStack) =
 			stack.registryName to if (stack.hasSubtypes) stack.metadata else 0
@@ -211,7 +211,7 @@ open class ArmorHud(private val platform: () -> GamePlatform = { ArtemisClient.p
 
 		private fun defaults(): Map<String, Any> =
 			mapOf(
-				"armorschema" to 0,
+				"armorSchema" to 0,
 				"position" to ScreenPosition(0.71, 1.0, ScreenPosition.Anchor.BOTTOM_LEFT),
 				"style" to 0,
 				"padding" to 5.0,
@@ -221,26 +221,26 @@ open class ArmorHud(private val platform: () -> GamePlatform = { ArtemisClient.p
 				"chestplate" to 1,
 				"leggings" to 1,
 				"boots" to 1,
-				"mainhand" to 1,
+				"mainHand" to 1,
 				"decorations" to 1,
-				"arrowcount" to 1,
-				"heldcount" to 0,
-				"extrainfo" to 0,
-				"textposition" to 1,
-				"dynamiccolor" to 0,
-				"fullcolor" to Color.WHITE,
-				"fullalpha" to 255,
-				"fullchroma" to false,
-				"emptycolor" to Color(255, 85, 85),
-				"emptyalpha" to 255,
-				"emptychroma" to false,
-				"textcolor" to Color.WHITE,
-				"textalpha" to 255,
-				"textchroma" to false,
-				"backgroundcolor" to Color.BLACK,
-				"backgroundalpha" to 128,
-				"backgroundradius" to 4.0,
-				"backgroundchroma" to false,
+				"arrowCount" to 1,
+				"heldCount" to 0,
+				"extraInfo" to 0,
+				"textPosition" to 1,
+				"dynamicColor" to 0,
+				"fullColor" to Color.WHITE,
+				"fullAlpha" to 255,
+				"fullChroma" to false,
+				"emptyColor" to Color(255, 85, 85),
+				"emptyAlpha" to 255,
+				"emptyChroma" to false,
+				"textColor" to Color.WHITE,
+				"textAlpha" to 255,
+				"textChroma" to false,
+				"backgroundColor" to Color.BLACK,
+				"backgroundAlpha" to 128,
+				"backgroundRadius" to 4.0,
+				"backgroundChroma" to false,
 			)
 
 		private fun sections(): List<SettingsSection> =
@@ -252,7 +252,7 @@ open class ArmorHud(private val platform: () -> GamePlatform = { ArtemisClient.p
 					BooleanSettingControl("Chestplate", "chestplate"),
 					BooleanSettingControl("Leggings", "leggings"),
 					BooleanSettingControl("Boots", "boots"),
-					BooleanSettingControl("Main Hand", "mainhand"),
+					BooleanSettingControl("Main Hand", "mainHand"),
 					ConditionalSettingControl(
 						SliderSettingControl("Padding", "padding", 0.0, 20.0),
 						"style",
@@ -261,12 +261,12 @@ open class ArmorHud(private val platform: () -> GamePlatform = { ArtemisClient.p
 					ChoiceSettingControl("Direction", 15.0, "direction", "Horizontal", "Vertical"),
 					BooleanSettingControl("Reversed", "reversed"),
 					BooleanSettingControl("Item Decorations", "decorations"),
-					BooleanSettingControl("Bow Arrow Count", "arrowcount"),
-					BooleanSettingControl("Held Item Count", "heldcount"),
+					BooleanSettingControl("Bow Arrow Count", "arrowCount"),
+					BooleanSettingControl("Held Item Count", "heldCount"),
 					ChoiceSettingControl(
 						"Extra Info",
 						15.0,
-						"extrainfo",
+						"extraInfo",
 						"None",
 						"Durability",
 						"Durability %",
@@ -276,45 +276,45 @@ open class ArmorHud(private val platform: () -> GamePlatform = { ArtemisClient.p
 					ChoiceSettingControl(
 						"Text Position",
 						15.0,
-						"textposition",
+						"textPosition",
 						"Left",
 						"Right",
 						"Above",
 						"Below",
 					),
-					BooleanSettingControl("Dynamic Durability Color", "dynamiccolor"),
+					BooleanSettingControl("Dynamic Durability Color", "dynamicColor"),
 					ConditionalSettingControl(
 						ColorSettingControl(
 							"Full Durability Color",
-							"fullcolor",
-							"fullalpha",
-							"fullchroma",
+							"fullColor",
+							"fullAlpha",
+							"fullChroma",
 						),
-						"dynamiccolor",
+						"dynamicColor",
 						1,
 					),
 					ConditionalSettingControl(
 						ColorSettingControl(
 							"Empty Durability Color",
-							"emptycolor",
-							"emptyalpha",
-							"emptychroma",
+							"emptyColor",
+							"emptyAlpha",
+							"emptyChroma",
 						),
-						"dynamiccolor",
+						"dynamicColor",
 						1,
 					),
-					ColorSettingControl("Text Color", "textcolor", "textalpha", "textchroma"),
+					ColorSettingControl("Text Color", "textColor", "textAlpha", "textChroma"),
 					ConditionalSettingControl(
-						SliderSettingControl("Background Radius", "backgroundradius", 0.0, 16.0),
+						SliderSettingControl("Background Radius", "backgroundRadius", 0.0, 16.0),
 						"style",
 						0,
 					),
 					ConditionalSettingControl(
 						ColorSettingControl(
 							"Background Color",
-							"backgroundcolor",
-							"backgroundalpha",
-							"backgroundchroma",
+							"backgroundColor",
+							"backgroundAlpha",
+							"backgroundChroma",
 						),
 						"style",
 						0,

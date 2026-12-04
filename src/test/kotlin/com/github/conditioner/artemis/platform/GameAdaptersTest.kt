@@ -111,8 +111,8 @@ class GameAdaptersTest {
 			com.github.conditioner.artemis.mod.ModSettings(
 				mapOf("actualdurability" to 1, "enabled" to true)
 			)
-		assertEquals(0, hud.settings.getInt("extrainfo"))
-		assertEquals(1, hud.settings.getInt("mainhand"))
+		assertEquals(0, hud.settings.getInt("extraInfo"))
+		assertEquals(1, hud.settings.getInt("mainHand"))
 		assertFalse(hud.settings.getBoolean("enabled"))
 		hud.settings["direction"] = 1
 		val saved = hud.settings
@@ -145,13 +145,13 @@ class GameAdaptersTest {
 		platform.player = Player(inventory)
 		val hud = ArmorHud { platform }
 		hud.settings["helmet"] = 0
-		hud.settings["extrainfo"] = 4
-		hud.settings["heldcount"] = 1
+		hud.settings["extraInfo"] = 4
+		hud.settings["heldCount"] = 1
 		val entries = hud.entries()
 		assertEquals(listOf(boots, bow), entries.map { it.stack })
 		assertEquals(listOf("1", "2"), entries.map { it.text })
 		assertEquals("48", entries.last().count)
-		hud.settings["arrowcount"] = 0
+		hud.settings["arrowCount"] = 0
 		assertEquals("2", hud.entries().last().count)
 		hud.settings["reversed"] = 1
 		assertEquals(listOf(bow, boots), hud.entries().map { it.stack })
@@ -184,7 +184,7 @@ class GameAdaptersTest {
 				}
 			)
 		val hud = ArmorHud { platform }
-		hud.settings["extrainfo"] = 2
+		hud.settings["extraInfo"] = 2
 		assertEquals("1%", hud.entries().single().text)
 		platform.player =
 			Player(

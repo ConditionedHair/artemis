@@ -75,15 +75,15 @@ class InventoryHudTest {
 		val hud = InventoryHud { Platform() }
 		assertEquals(176.0, hud.width, 0.0)
 		assertEquals(80.0, hud.height, 0.0)
-		hud.settings["showtitle"] = 0
+		hud.settings["showTitle"] = 0
 		assertEquals(66.0, hud.height, 0.0)
-		hud.settings["slotbounds"] = 1
-		hud.settings["slotradius"] = 3.0
+		hud.settings["slotBounds"] = 1
+		hud.settings["slotRadius"] = 3.0
 		hud.buildContent(ElementGroup("custom", 0.0, 0.0, 1.0, 1.0, java.awt.Color.WHITE))
 		hud.settings["style"] = 1
 		assertEquals(68.0, hud.height, 0.0)
 		hud.buildContent(ElementGroup("vanilla", 0.0, 0.0, 1.0, 1.0, java.awt.Color.WHITE))
-		hud.settings["showtitle"] = 1
+		hud.settings["showTitle"] = 1
 		assertEquals(78.0, hud.height, 0.0)
 		assertFalse(hud.settings.getBoolean("enabled"))
 	}
@@ -93,7 +93,7 @@ class InventoryHudTest {
 		platform.enderChestContents = List(27) { if (it == 26) Stack() else null }
 		val hud = InventoryHud { platform }
 		hud.settings["inventory"] = 1
-		hud.settings["slotbounds"] = 1
+		hud.settings["slotBounds"] = 1
 		fun tree(): List<DrawableElement> {
 			val group = ElementGroup("root", 0.0, 0.0, 1.0, 1.0, java.awt.Color.WHITE)
 			hud.buildContent(group)
@@ -106,7 +106,7 @@ class InventoryHudTest {
 		assertEquals(56.0, item.top, 0.0)
 		assertEquals(1, custom.count { it.localName == "title" })
 		hud.settings["style"] = 1
-		hud.settings["showtitle"] = 0
+		hud.settings["showTitle"] = 0
 		val native = tree()
 		assertFalse(native.any { it.localName.startsWith("slot") || it.localName == "title" || it.localName == "bg" })
 		assertEquals(1, native.count { it.localName == "container" })
@@ -120,8 +120,8 @@ class InventoryHudTest {
 			hud.settings["inventory"] = 1
 			hud.settings["style"] = 1
 			hud.settings["scale"] = 1.5
-			hud.settings["slotradius"] = 7.0
-			hud.settings["textcolor"] = java.awt.Color.PINK
+			hud.settings["slotRadius"] = 7.0
+			hud.settings["textColor"] = java.awt.Color.PINK
 			fun loaded(mod: InventoryHud) = object : LoadedMod<InventoryHud> {
 				override val mod = mod
 				override val id = mod.id

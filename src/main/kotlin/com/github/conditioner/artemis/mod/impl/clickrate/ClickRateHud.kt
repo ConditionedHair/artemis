@@ -30,7 +30,7 @@ open class ClickRateHud : HudMod(defaultSettings, defaultSettingsSections), ModD
 		ClickRateOptions(
 			settings.getInt("button"),
 			settings.get("divider", String::class.java),
-			settings.getDouble("hideafter"),
+			settings.getDouble("hideAfter"),
 		)
 
 	private val display: ClickRateDisplay
@@ -90,16 +90,16 @@ open class ClickRateHud : HudMod(defaultSettings, defaultSettingsSections), ModD
 				"mode" to 2,
 				"button" to 2,
 				"divider" to " | ",
-				"hideafter" to 0.0,
-				"backgroundcolor" to Color(0, 0, 0),
-				"backgroundchroma" to false,
-				"backgroundalpha" to 128,
-				"tagcolor" to Color.WHITE,
-				"tagchroma" to false,
-				"tagalpha" to 255,
-				"cpscolor" to Color.WHITE,
-				"cpschroma" to false,
-				"cpsalpha" to 255,
+				"hideAfter" to 0.0,
+				"backgroundColor" to Color(0, 0, 0),
+				"backgroundChroma" to false,
+				"backgroundAlpha" to 128,
+				"tagColor" to Color.WHITE,
+				"tagChroma" to false,
+				"tagAlpha" to 255,
+				"cpsColor" to Color.WHITE,
+				"cpsChroma" to false,
+				"cpsAlpha" to 255,
 			)
 
 		private fun createSettingsSections(): ArrayList<SettingsSection> =
@@ -109,19 +109,19 @@ open class ClickRateHud : HudMod(defaultSettings, defaultSettingsSections), ModD
 					ChoiceSettingControl("Mode", 20.0, "mode", "CPS: 6", "6 CPS", "Value only"),
 					ChoiceSettingControl("Button", 20.0, "button", "Left (Attack)", "Right (Use)", "Both"),
 					TextSettingControl("CPS Button Divider", "divider"),
-					SliderSettingControl("Hide After (seconds, 0 = always show)", "hideafter", 0.0, 30.0),
+					SliderSettingControl("Hide After (seconds, 0 = always show)", "hideAfter", 0.0, 30.0),
 				),
 				SettingsGroup(
 					8.0,
 					ColorSettingControl(
 						"Background Color",
-						"backgroundcolor",
-						"backgroundalpha",
-						"backgroundchroma",
+						"backgroundColor",
+						"backgroundAlpha",
+						"backgroundChroma",
 					),
-					SliderSettingControl("Background Radius", "backgroundradius", 0.0, 16.0),
-					ColorSettingControl("CPS Tag Color", "tagcolor", "tagalpha", "tagchroma"),
-					ColorSettingControl("CPS Color", "cpscolor", "cpsalpha", "cpschroma"),
+					SliderSettingControl("Background Radius", "backgroundRadius", 0.0, 16.0),
+					ColorSettingControl("CPS Tag Color", "tagColor", "tagAlpha", "tagChroma"),
+					ColorSettingControl("CPS Color", "cpsColor", "cpsAlpha", "cpsChroma"),
 				),
 			)
 	}

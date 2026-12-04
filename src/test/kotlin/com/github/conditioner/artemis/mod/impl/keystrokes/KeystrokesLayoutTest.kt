@@ -8,24 +8,24 @@ class KeystrokesLayoutTest {
 	@Test
 	fun defaultsMatchEvergreenGeometryAndColors() {
 		val defaults = KeystrokesHud.createDefaultSettings()
-		assertEquals(4.0, defaults["keyradius"])
-		assertEquals(2.0, defaults["keygap"])
-		assertEquals(11.0, defaults["spaceheight"])
-		assertEquals(11.0, defaults["spacelinewidth"])
-		assertEquals(1.0, defaults["spacelinethickness"])
+		assertEquals(4.0, defaults["keyRadius"])
+		assertEquals(2.0, defaults["keyGap"])
+		assertEquals(11.0, defaults["spaceHeight"])
+		assertEquals(11.0, defaults["spaceLineWidth"])
+		assertEquals(1.0, defaults["spaceLineThickness"])
 		for ((prefix, color, alpha) in
 		listOf(
 			Triple("key", Color.WHITE, 255),
-			Triple("keypress", Color.BLACK, 255),
+			Triple("keyPress", Color.BLACK, 255),
 			Triple("background", Color.BLACK, 128),
-			Triple("backgroundpress", Color.WHITE, 255),
+			Triple("backgroundPress", Color.WHITE, 255),
 		)) {
-			assertEquals(color, defaults["${prefix}color"])
-			assertEquals(alpha, defaults["${prefix}alpha"])
-			assertEquals(false, defaults["${prefix}chroma"])
+			assertEquals(color, defaults["${prefix}Color"])
+			assertEquals(alpha, defaults["${prefix}Alpha"])
+			assertEquals(false, defaults["${prefix}Chroma"])
 		}
 		val rows =
-			KeystrokesLayout.order(defaults["roworder"] as String).filter { defaults[it.name] == 1 }
+			KeystrokesLayout.order(defaults["rowOrder"] as String).filter { defaults[it.settingKey] == 1 }
 		assertEquals(
 			listOf(
 				KeystrokesLayout.Row.MOVEMENT,
@@ -37,8 +37,8 @@ class KeystrokesLayoutTest {
 		val tiles =
 			KeystrokesLayout.tiles(
 				rows,
-				defaults["keygap"] as Double,
-				defaults["spaceheight"] as Double,
+				defaults["keyGap"] as Double,
+				defaults["spaceHeight"] as Double,
 			)
 		assertEquals(listOf(18.0, 0.0, 18.0, 36.0), tiles.take(4).map { it.x })
 		assertEquals(listOf(0.0, 18.0, 18.0, 18.0), tiles.take(4).map { it.y })
@@ -112,19 +112,19 @@ class KeystrokesLayoutTest {
 	@Test
 	fun defaultFadesAnimateBackgroundFor75msButSwitchTextImmediately() {
 		val defaults = KeystrokesHud.createDefaultSettings()
-		assertEquals(75.0, defaults["bgfadein"])
-		assertEquals(75.0, defaults["bgfadeout"])
-		assertEquals(0.0, defaults["textfadein"])
-		assertEquals(0.0, defaults["textfadeout"])
+		assertEquals(75.0, defaults["bgFadeIn"])
+		assertEquals(75.0, defaults["bgFadeOut"])
+		assertEquals(0.0, defaults["textFadeIn"])
+		assertEquals(0.0, defaults["textFadeOut"])
 		val fade = KeyFade()
 		fun update(pressed: Boolean, now: Long) =
 			fade.update(
 				pressed,
 				now,
-				defaults["bgfadein"] as Double,
-				defaults["bgfadeout"] as Double,
-				defaults["textfadein"] as Double,
-				defaults["textfadeout"] as Double,
+				defaults["bgFadeIn"] as Double,
+				defaults["bgFadeOut"] as Double,
+				defaults["textFadeIn"] as Double,
+				defaults["textFadeOut"] as Double,
 			)
 		update(false, 0)
 		update(true, 37_500_000)

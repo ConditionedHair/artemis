@@ -4,12 +4,12 @@ package com.github.conditioner.artemis.mod.impl.keystrokes
 internal object KeystrokesLayout {
 	private const val KEY_SIZE = 16.0
 
-	enum class Row(val title: String) {
-		MOVEMENT("Movement"),
-		SPACEBAR("Spacebar"),
-		MOUSE("Mouse"),
-		SPRINT("Sprint"),
-		SNEAK("Sneak"),
+	enum class Row(val title: String, val settingKey: String) {
+		MOVEMENT("Movement", "movement"),
+		SPACEBAR("Spacebar", "spacebar"),
+		MOUSE("Mouse", "mouse"),
+		SPRINT("Sprint", "sprint"),
+		SNEAK("Sneak", "sneak"),
 	}
 
 	data class Tile(

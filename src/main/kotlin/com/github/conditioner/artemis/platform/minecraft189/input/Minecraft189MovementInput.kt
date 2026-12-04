@@ -18,7 +18,7 @@ open class Minecraft189MovementInput(private val gameSettings: GameSettings) :
 			ArtemisClient.version == GameVersion.ONE_EIGHT_NINE &&
 			!Minecraft.getMinecraft().thePlayer.isSprinting &&
 			mod.isSprintToggled &&
-			mod.settings.getInt("togglesprint") == 1 &&
+			mod.settings.getInt("toggleSprint") == 1 &&
 			mod.settings.getBoolean("enabled")
 		) {
 			Minecraft.getMinecraft().thePlayer.isSprinting = true
@@ -31,7 +31,7 @@ open class Minecraft189MovementInput(private val gameSettings: GameSettings) :
 		sneak =
 			gameSettings.keyBindSneak.isKeyDown ||
 			mod.isSneakToggled &&
-			mod.settings.getInt("togglesneak") == 1 &&
+			mod.settings.getInt("toggleSneak") == 1 &&
 			mod.settings.getBoolean("enabled")
 		if (sneak) {
 			moveStrafe = (moveStrafe * 0.3).toFloat()

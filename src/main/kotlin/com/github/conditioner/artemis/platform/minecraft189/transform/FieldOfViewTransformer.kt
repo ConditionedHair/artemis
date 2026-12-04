@@ -98,7 +98,7 @@ open class FieldOfViewTransformer : ClassTransformer() {
 			partialTicks: Float,
 		): Float {
 			if (
-				FieldOfViewMod.instance!!.settings.getInt("customizablefov") == 1 &&
+				FieldOfViewMod.instance!!.settings.getInt("customizableFov") == 1 &&
 				FieldOfViewMod.instance!!.settings.getBoolean("enabled")
 			) {
 				var targetFov = baseFov.toDouble()
@@ -106,7 +106,7 @@ open class FieldOfViewTransformer : ClassTransformer() {
 					ArtemisClient.version == GameVersion.ONE_EIGHT_NINE &&
 					Minecraft.getMinecraft().thePlayer.isSprinting
 				) {
-					targetFov *= FieldOfViewMod.instance!!.settings.getDouble("sprintfov")
+					targetFov *= FieldOfViewMod.instance!!.settings.getDouble("sprintFov")
 				}
 				val smoothedFov =
 					previousFov +

@@ -10,7 +10,7 @@ abstract class HudMod(defaults: Map<String, Any?>, settingsSections: List<Settin
 		mapOf(
 			"position" to ScreenPosition(0.0, 0.0, ScreenPosition.Anchor.TOP_LEFT),
 			"scale" to 1.0,
-			"backgroundradius" to 4.0,
+			"backgroundRadius" to 4.0,
 		) + defaults,
 		settingsSections,
 	) {

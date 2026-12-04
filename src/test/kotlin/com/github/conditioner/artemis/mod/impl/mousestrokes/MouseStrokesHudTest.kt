@@ -28,7 +28,7 @@ class MouseStrokesHudTest {
 			assertEquals(UiIcon.MOUSE_STROKES, UiIcon.forModule(hud.id))
 			assertEquals(48.0, hud.width, 0.0)
 			assertEquals(hud.width, hud.height, 0.0)
-			hud.settings["backgroundradius"] = 0.0
+			hud.settings["backgroundRadius"] = 0.0
 			fun render(mode: Int): List<Circle> {
 				renderer.circles.clear()
 				hud.settings["mode"] = mode
@@ -51,8 +51,8 @@ class MouseStrokesHudTest {
 				assertTrue(circle.x + circle.radius <= 106.0)
 				assertTrue(circle.y + circle.radius <= 116.0)
 			}
-			hud.settings["middledot"] = 0
-			hud.settings["snakehead"] = 0
+			hud.settings["middleDot"] = 0
+			hud.settings["snakeHead"] = 0
 			assertTrue(render(1).none { it.color == Color(255, 85, 85) || it.color == Color(85, 255, 255) })
 		} finally {
 			ScreenController.renderer = old

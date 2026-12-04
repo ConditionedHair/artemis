@@ -32,14 +32,14 @@ open class LegacyAnimationsMod :
 			private set
 
 		private fun createDefaultSettings(): HashMap<String, Any> =
-			hashMapOf("oldblockhit" to 0, "redarmor" to 0, "test" to 1.0)
+			hashMapOf("oldBlockHit" to 0, "redArmor" to 0, "test" to 1.0)
 
 		private fun createSettingsSections(): List<SettingsSection> =
 			listOf(
 				SettingsGroup(
 					8.0,
-					BooleanSettingControl("Old Block Hitting / Eating", "oldblockhit"),
-					BooleanSettingControl("Red Armor on Damage", "redarmor"),
+					BooleanSettingControl("Old Block Hitting / Eating", "oldBlockHit"),
+					BooleanSettingControl("Red Armor on Damage", "redArmor"),
 				)
 			)
 	}

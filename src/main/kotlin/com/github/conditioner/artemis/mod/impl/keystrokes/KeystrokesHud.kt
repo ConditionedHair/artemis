@@ -21,20 +21,20 @@ open class KeystrokesHud :
 
 	private fun layout(): List<KeystrokesLayout.Tile> =
 		KeystrokesLayout.tiles(
-			KeystrokesLayout.order(settings["roworder"] as String).filter {
-				settings.getInt(it.name) == 1
+			KeystrokesLayout.order(settings["rowOrder"] as String).filter {
+				settings.getInt(it.settingKey) == 1
 			},
-			settings.getDouble("keygap").coerceIn(0.0, 10.0),
-			settings.getDouble("spaceheight").coerceIn(4.0, 24.0),
+			settings.getDouble("keyGap").coerceIn(0.0, 10.0),
+			settings.getDouble("spaceHeight").coerceIn(4.0, 24.0),
 		)
 
 	override fun buildContent(group: ElementGroup) {
 		val now = System.nanoTime()
-		val perTick = settings.getInt("pertick") == 1
+		val perTick = settings.getInt("perTick") == 1
 		for (key in KeyBindingAccess.Keybind.values()) {
 			val held = !showPreview && KeyBindingAccess.held(key, perTick)
 			val pressed =
-				if (key == KeyBindingAccess.Keybind.JUMP && settings.getInt("jumppulse") == 1)
+				if (key == KeyBindingAccess.Keybind.JUMP && settings.getInt("jumpPulse") == 1)
 					KeystrokesInput.jumpShown(held, now)
 				else held
 			fades
@@ -42,10 +42,10 @@ open class KeystrokesHud :
 				.update(
 					pressed,
 					now,
-					settings.getDouble("bgfadein"),
-					settings.getDouble("bgfadeout"),
-					settings.getDouble("textfadein"),
-					settings.getDouble("textfadeout"),
+					settings.getDouble("bgFadeIn"),
+					settings.getDouble("bgFadeOut"),
+					settings.getDouble("textFadeIn"),
+					settings.getDouble("textFadeOut"),
 				)
 		}
 		for (tile in layout()) KeystrokeTile(tile, fades.getValue(tile.key))
@@ -65,9 +65,9 @@ open class KeystrokesHud :
 
 	companion object {
 		internal fun createDefaultSettings(): Map<String, Any> = buildMap {
-			put("roworder", "MOVEMENT,SPACEBAR,MOUSE,SPRINT,SNEAK")
+			put("rowOrder", "MOVEMENT,SPACEBAR,MOUSE,SPRINT,SNEAK")
 			for (row in KeystrokesLayout.Row.values()) put(
-				row.name,
+				row.settingKey,
 				when (row) {
 					KeystrokesLayout.Row.MOVEMENT,
 					KeystrokesLayout.Row.SPACEBAR,
@@ -76,26 +76,26 @@ open class KeystrokesHud :
 				},
 			)
 			put("arrows", 0)
-			put("cpsmode", 0)
-			put("keygap", 2.0)
-			put("keyradius", 4.0)
-			put("spaceheight", 11.0)
-			put("spacelinewidth", 11.0)
-			put("spacelinethickness", 1.0)
-			put("jumppulse", 0)
-			put("pertick", 0)
-			for (key in listOf("bgfadein", "bgfadeout")) put(key, 75.0)
-			for (key in listOf("textfadein", "textfadeout")) put(key, 0.0)
+			put("cpsMode", 0)
+			put("keyGap", 2.0)
+			put("keyRadius", 4.0)
+			put("spaceHeight", 11.0)
+			put("spaceLineWidth", 11.0)
+			put("spaceLineThickness", 1.0)
+			put("jumpPulse", 0)
+			put("perTick", 0)
+			for (key in listOf("bgFadeIn", "bgFadeOut")) put(key, 75.0)
+			for (key in listOf("textFadeIn", "textFadeOut")) put(key, 0.0)
 			for ((prefix, color, alpha) in
 			listOf(
 				Triple("key", Color.WHITE, 255),
-				Triple("keypress", Color.BLACK, 255),
+				Triple("keyPress", Color.BLACK, 255),
 				Triple("background", Color.BLACK, 128),
-				Triple("backgroundpress", Color.WHITE, 255),
+				Triple("backgroundPress", Color.WHITE, 255),
 			)) {
-				put("${prefix}color", color)
-				put("${prefix}chroma", false)
-				put("${prefix}alpha", alpha)
+				put("${prefix}Color", color)
+				put("${prefix}Chroma", false)
+				put("${prefix}Alpha", alpha)
 			}
 		}
 
@@ -108,51 +108,51 @@ open class KeystrokesHud :
 					ChoiceSettingControl(
 						"Click Counter",
 						20.0,
-						"cpsmode",
+						"cpsMode",
 						"None",
 						"Small",
 						"Large",
 						"Only",
 					),
-					BooleanSettingControl("Show Each Jump", "jumppulse"),
-					BooleanSettingControl("Per-Tick Updates", "pertick"),
+					BooleanSettingControl("Show Each Jump", "jumpPulse"),
+					BooleanSettingControl("Per-Tick Updates", "perTick"),
 				),
 				SettingsGroup(
 					8.0,
-					SliderSettingControl("Key Spacing", "keygap", 0.0, 10.0),
-					SliderSettingControl("Key Corner Radius", "keyradius", 0.0, 16.0),
-					SliderSettingControl("Spacebar Height", "spaceheight", 4.0, 24.0),
-					SliderSettingControl("Spacebar Line Width", "spacelinewidth", 1.0, 60.0),
-					SliderSettingControl("Spacebar Line Thickness", "spacelinethickness", 0.5, 6.0),
+					SliderSettingControl("Key Spacing", "keyGap", 0.0, 10.0),
+					SliderSettingControl("Key Corner Radius", "keyRadius", 0.0, 16.0),
+					SliderSettingControl("Spacebar Height", "spaceHeight", 4.0, 24.0),
+					SliderSettingControl("Spacebar Line Width", "spaceLineWidth", 1.0, 60.0),
+					SliderSettingControl("Spacebar Line Thickness", "spaceLineThickness", 0.5, 6.0),
 				),
 				SettingsGroup(
 					8.0,
-					ColorSettingControl("Unpressed Key Color", "keycolor", "keyalpha", "keychroma"),
+					ColorSettingControl("Unpressed Key Color", "keyColor", "keyAlpha", "keyChroma"),
 					ColorSettingControl(
 						"Pressed Key Color",
-						"keypresscolor",
-						"keypressalpha",
-						"keypresschroma",
+						"keyPressColor",
+						"keyPressAlpha",
+						"keyPressChroma",
 					),
 					ColorSettingControl(
 						"Unpressed BG Color",
-						"backgroundcolor",
-						"backgroundalpha",
-						"backgroundchroma",
+						"backgroundColor",
+						"backgroundAlpha",
+						"backgroundChroma",
 					),
 					ColorSettingControl(
 						"Pressed BG Color",
-						"backgroundpresscolor",
-						"backgroundpressalpha",
-						"backgroundpresschroma",
+						"backgroundPressColor",
+						"backgroundPressAlpha",
+						"backgroundPressChroma",
 					),
 				),
 				SettingsGroup(
 					8.0,
-					SliderSettingControl("Background Fade In (ms)", "bgfadein", 0.0, 250.0),
-					SliderSettingControl("Background Fade Out (ms)", "bgfadeout", 0.0, 250.0),
-					SliderSettingControl("Text Fade In (ms)", "textfadein", 0.0, 250.0),
-					SliderSettingControl("Text Fade Out (ms)", "textfadeout", 0.0, 250.0),
+					SliderSettingControl("Background Fade In (ms)", "bgFadeIn", 0.0, 250.0),
+					SliderSettingControl("Background Fade Out (ms)", "bgFadeOut", 0.0, 250.0),
+					SliderSettingControl("Text Fade In (ms)", "textFadeIn", 0.0, 250.0),
+					SliderSettingControl("Text Fade Out (ms)", "textFadeOut", 0.0, 250.0),
 				),
 			)
 	}

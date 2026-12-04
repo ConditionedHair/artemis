@@ -14,6 +14,15 @@ linkage and JVM verification. They do not open Minecraft or exercise OpenGL.
 The optional `-Pjava8Home=/path/to/java8` runs tests and smoke checks on Java 8
 while Gradle still uses JDK 17+.
 
+The camelCase mod-setting migration passes all 381 JUnit tests with Java 8,
+agent smoke startup and Kotlin formatting. Tests cover every built-in control's
+setting references, old-key load/save round trips across all configurable built-ins,
+canonical-key precedence, validation, unknown-key preservation, locale independence,
+uppercase keystroke rows and preservation of versioned armour settings. A separate
+runtime defaults comparison confirms all 252 entries retain their types and values
+modulo key casing, including 179 renamed entries. No native game/UI session was run.
+Evidence: `.cache/camel-case/{build-final.log,defaults-before.tsv,defaults-after.tsv}`.
+
 The Ping HUD adaptation passes all 375 JUnit tests with Java 8, agent smoke startup
 and Kotlin formatting. New tests cover request cadence, successful-sample statistics, server
 resets, timeout/cancellation, single-player handling, formatting and value colours.

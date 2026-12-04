@@ -28,14 +28,14 @@ open class ChatOptimizationsMod :
 			private set
 
 		private fun createDefaultSettings(): HashMap<String, Any> =
-			hashMapOf("chatbackground" to 1, "textshadow" to 1)
+			hashMapOf("chatBackground" to 1, "textShadow" to 1)
 
 		private fun createSettingsSections(): List<SettingsSection> =
 			listOf(
 				SettingsGroup(
 					8.0,
-					BooleanSettingControl("Chat Background", "chatbackground"),
-					BooleanSettingControl("Chat Text Shadow", "textshadow"),
+					BooleanSettingControl("Chat Background", "chatBackground"),
+					BooleanSettingControl("Chat Text Shadow", "textShadow"),
 				)
 			)
 	}

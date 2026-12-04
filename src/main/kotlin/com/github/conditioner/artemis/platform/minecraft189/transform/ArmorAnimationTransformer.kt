@@ -31,7 +31,7 @@ open class ArmorAnimationTransformer : ClassTransformer() {
 		/** True only while the mod and its red-armour option are both enabled. */
 		@JvmStatic
 		fun shouldCombineTextures(): Boolean =
-			LegacyAnimationsMod.instance!!.settings.getInt("redarmor") == 1 &&
+			LegacyAnimationsMod.instance!!.settings.getInt("redArmor") == 1 &&
 				LegacyAnimationsMod.instance!!.settings.getBoolean("enabled")
 	}
 }

@@ -83,14 +83,14 @@ open class ToggleMovementMod :
 			private set
 
 		private fun createDefaultSettings(): HashMap<String, Any> =
-			hashMapOf("togglesprint" to 0, "togglesneak" to 0)
+			hashMapOf("toggleSprint" to 0, "toggleSneak" to 0)
 
 		private fun createSettingsSections(): List<SettingsSection> =
 			listOf(
 				SettingsGroup(
 					8.0,
-					BooleanSettingControl("Toggle Sprint", "togglesprint"),
-					BooleanSettingControl("Toggle Sneak", "togglesneak"),
+					BooleanSettingControl("Toggle Sprint", "toggleSprint"),
+					BooleanSettingControl("Toggle Sneak", "toggleSneak"),
 				)
 			)
 

@@ -108,7 +108,7 @@ val sections = listOf(
 )
 ```
 
-Defaults must include keys and types expected by controls. Built-in declarations implement `createView(mod, width)` and bind typed callbacks directly to settings, including multi-key colour/alpha/chroma controls. Conditional views retain their child and update visibility. The old `settingKeys`/`values` array interface is isolated to external compatibility adapters. Legacy overrides of built-in declarations are detected when opening settings, rather than silently bypassed.
+Defaults must include keys and types expected by controls. Built-in setting keys use lower camelCase, including acronym words (`smoothFps`, `cpsMode`, `sprintFov`) and style suffixes (`backgroundColor`, `backgroundAlpha`, `backgroundChroma`). Computed keys must use the same spelling, such as `style + "Color"`. Built-in declarations implement `createView(mod, width)` and bind typed callbacks directly to settings, including multi-key colour/alpha/chroma controls. Conditional views retain their child and update visibility. The old `settingKeys`/`values` array interface is isolated to external compatibility adapters. Legacy overrides of built-in declarations are detected when opening settings, rather than silently bypassed.
 
 Register with `ModRegistry.register(InternalMod(ExampleMod()))`. Add built-in declarations in `registerBuiltIns`. Use `registerClientFeatures` for other client-owned listeners/resources. `ModSettings.asMap` is read-only, while typed accessors and `set` operate on declared keys. Layout collections are structurally read-only, while controls retain their own UI state.
 

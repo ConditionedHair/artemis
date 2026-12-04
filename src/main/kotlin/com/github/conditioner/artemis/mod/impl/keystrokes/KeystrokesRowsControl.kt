@@ -11,14 +11,14 @@ import com.github.conditioner.artemis.ui.settings.control.SettingControl
 
 /** Stable slots avoid rebuilding focused controls when rows move. */
 internal class KeystrokesRowsControl :
-	SettingControl("Rows (toggle and reorder)", 140.0, "roworder") {
+	SettingControl("Rows (toggle and reorder)", 140.0, "rowOrder") {
 	override fun createView(mod: ConfigurableMod, width: Double): Element {
 		val column =
 			Column().apply {
 				this.width = width
 				gap = 4.0
 			}
-		fun order() = KeystrokesLayout.order(mod.settings["roworder"] as String)
+		fun order() = KeystrokesLayout.order(mod.settings["rowOrder"] as String)
 		for (index in KeystrokesLayout.Row.values().indices) {
 			val row =
 				Row().apply {
@@ -28,11 +28,11 @@ internal class KeystrokesRowsControl :
 			val toggle =
 				Toggle().apply {
 					fillWidth = true
-					onCheckedChange = { mod.settings[order()[index].name] = if (it) 1 else 0 }
+					onCheckedChange = { mod.settings[order()[index].settingKey] = if (it) 1 else 0 }
 					onUpdate = {
 						val item = order()[index]
 						text = item.title
-						checked = mod.settings.getInt(item.name) == 1
+						checked = mod.settings.getInt(item.settingKey) == 1
 					}
 				}
 			fun move(delta: Int) {
@@ -42,7 +42,7 @@ internal class KeystrokesRowsControl :
 				val item = items[index]
 				items[index] = items[other]
 				items[other] = item
-				mod.settings["roworder"] = items.joinToString(",") { it.name }
+				mod.settings["rowOrder"] = items.joinToString(",") { it.name }
 			}
 			row.add(toggle)
 			row.add(

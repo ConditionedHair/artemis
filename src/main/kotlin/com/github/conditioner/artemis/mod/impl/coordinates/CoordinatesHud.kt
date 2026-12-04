@@ -83,15 +83,15 @@ open class CoordinatesHud : HudMod(defaultSettings, defaultSettingsSections), Mo
 
 		private fun createDefaultSettings(): HashMap<String, Any> =
 			hashMapOf(
-				"backgroundcolor" to Color(0, 0, 0),
-				"backgroundchroma" to false,
-				"backgroundalpha" to 128,
-				"tagcolor" to Color.WHITE,
-				"tagchroma" to false,
-				"tagalpha" to 255,
-				"gpscolor" to Color.WHITE,
-				"gpschroma" to false,
-				"gpsalpha" to 255,
+				"backgroundColor" to Color(0, 0, 0),
+				"backgroundChroma" to false,
+				"backgroundAlpha" to 128,
+				"tagColor" to Color.WHITE,
+				"tagChroma" to false,
+				"tagAlpha" to 255,
+				"gpsColor" to Color.WHITE,
+				"gpsChroma" to false,
+				"gpsAlpha" to 255,
 			)
 
 		private fun createSettingsSections(): ArrayList<SettingsSection> =
@@ -100,13 +100,13 @@ open class CoordinatesHud : HudMod(defaultSettings, defaultSettingsSections), Mo
 					8.0,
 					ColorSettingControl(
 						"Background Color",
-						"backgroundcolor",
-						"backgroundalpha",
-						"backgroundchroma",
+						"backgroundColor",
+						"backgroundAlpha",
+						"backgroundChroma",
 					),
-					SliderSettingControl("Background Radius", "backgroundradius", 0.0, 16.0),
-					ColorSettingControl("GPS Tag Color", "tagcolor", "tagalpha", "tagchroma"),
-					ColorSettingControl("GPS Color", "gpscolor", "gpsalpha", "gpschroma"),
+					SliderSettingControl("Background Radius", "backgroundRadius", 0.0, 16.0),
+					ColorSettingControl("GPS Tag Color", "tagColor", "tagAlpha", "tagChroma"),
+					ColorSettingControl("GPS Color", "gpsColor", "gpsAlpha", "gpsChroma"),
 				)
 			)
 	}

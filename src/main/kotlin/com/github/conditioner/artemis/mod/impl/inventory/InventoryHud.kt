@@ -26,7 +26,7 @@ import java.awt.Color
 class InventoryHud(private val platform: () -> GamePlatform = { ArtemisClient.platform }) :
 	HudMod(defaults(), sections()), ModDescriptor {
 	private val vanilla get() = settings.getInt("style") == 1
-	private val titled get() = settings.getInt("showtitle") == 1
+	private val titled get() = settings.getInt("showTitle") == 1
 
 	private val examples by lazy(LazyThreadSafetyMode.NONE) {
 		val items = platform().items
@@ -57,11 +57,11 @@ class InventoryHud(private val platform: () -> GamePlatform = { ArtemisClient.pl
 			settings, "title", if (settings.getInt("inventory") == 1) "Ender Chest" else "Inventory",
 			8.0, 6.0, "text",
 		) as DrawableElement)
-		val bounds = !vanilla && settings.getInt("slotbounds") == 1
-		val radius = settings.getDouble("slotradius").coerceIn(0.0, 8.0)
-		val color = if (settings.getBoolean("slotchroma"))
-			HudElements.chroma(0.0, 0.0, settings.getInt("slotalpha"), 4000)
-		else HudElements.withAlpha(settings.get("slotcolor", Color::class.java), settings.getInt("slotalpha"))
+		val bounds = !vanilla && settings.getInt("slotBounds") == 1
+		val radius = settings.getDouble("slotRadius").coerceIn(0.0, 8.0)
+		val color = if (settings.getBoolean("slotChroma"))
+			HudElements.chroma(0.0, 0.0, settings.getInt("slotAlpha"), 4000)
+		else HudElements.withAlpha(settings.get("slotColor", Color::class.java), settings.getInt("slotAlpha"))
 		slots().forEachIndexed { index, stack ->
 			val slot = InventoryLayout.slot(index, vanilla, titled)
 			if (bounds) group.addChild(if (radius == 0.0)
@@ -82,28 +82,28 @@ class InventoryHud(private val platform: () -> GamePlatform = { ArtemisClient.pl
 	companion object {
 		private fun defaults(): Map<String, Any> = mapOf(
 			"position" to ScreenPosition(0.0, 0.5, ScreenPosition.Anchor.TOP_LEFT),
-			"inventory" to 0, "style" to 0, "showtitle" to 1, "slotbounds" to 0,
-			"slotradius" to 0.0, "slotcolor" to Color.BLACK, "slotalpha" to 96, "slotchroma" to false,
-			"decorations" to 1, "textcolor" to Color.WHITE, "textalpha" to 255, "textchroma" to false,
-			"backgroundcolor" to Color.BLACK, "backgroundalpha" to 128, "backgroundchroma" to false,
+			"inventory" to 0, "style" to 0, "showTitle" to 1, "slotBounds" to 0,
+			"slotRadius" to 0.0, "slotColor" to Color.BLACK, "slotAlpha" to 96, "slotChroma" to false,
+			"decorations" to 1, "textColor" to Color.WHITE, "textAlpha" to 255, "textChroma" to false,
+			"backgroundColor" to Color.BLACK, "backgroundAlpha" to 128, "backgroundChroma" to false,
 		)
 
 		private fun sections(): List<SettingsSection> = listOf(SettingsGroup(
 			8.0,
 			ChoiceSettingControl("Inventory", 15.0, "inventory", "Player", "Ender Chest"),
 			ChoiceSettingControl("Style", 15.0, "style", "Custom", "Vanilla"),
-			BooleanSettingControl("Show Title", "showtitle"),
+			BooleanSettingControl("Show Title", "showTitle"),
 			BooleanSettingControl("Item Decorations", "decorations"),
-			ConditionalSettingControl(BooleanSettingControl("Slot Bounds", "slotbounds"), "style", 0),
+			ConditionalSettingControl(BooleanSettingControl("Slot Bounds", "slotBounds"), "style", 0),
 			ConditionalSettingControl(ConditionalSettingControl(
-				ColorSettingControl("Slot Bounds Color", "slotcolor", "slotalpha", "slotchroma"), "slotbounds", 1,
+				ColorSettingControl("Slot Bounds Color", "slotColor", "slotAlpha", "slotChroma"), "slotBounds", 1,
 			), "style", 0),
 			ConditionalSettingControl(ConditionalSettingControl(
-				SliderSettingControl("Slot Bounds Radius", "slotradius", 0.0, 8.0), "slotbounds", 1,
+				SliderSettingControl("Slot Bounds Radius", "slotRadius", 0.0, 8.0), "slotBounds", 1,
 			), "style", 0),
-			ConditionalSettingControl(ColorSettingControl("Title Color", "textcolor", "textalpha", "textchroma"), "showtitle", 1),
-			ConditionalSettingControl(SliderSettingControl("Background Radius", "backgroundradius", 0.0, 16.0), "style", 0),
-			ConditionalSettingControl(ColorSettingControl("Background Color", "backgroundcolor", "backgroundalpha", "backgroundchroma"), "style", 0),
+			ConditionalSettingControl(ColorSettingControl("Title Color", "textColor", "textAlpha", "textChroma"), "showTitle", 1),
+			ConditionalSettingControl(SliderSettingControl("Background Radius", "backgroundRadius", 0.0, 16.0), "style", 0),
+			ConditionalSettingControl(ColorSettingControl("Background Color", "backgroundColor", "backgroundAlpha", "backgroundChroma"), "style", 0),
 		))
 	}
 }

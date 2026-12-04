@@ -64,7 +64,7 @@ open class HandAnimationTransformer : ClassTransformer() {
 			val rendererClass = mappings[rendererName].replace('/', '.')
 			val transformMethod = mappings.method(rendererName, "transformFirstPersonItem", "(FF)V")
 			val appliedSwing =
-				if (settings.getInt("oldblockhit") == 1 && settings.getBoolean("enabled"))
+				if (settings.getInt("oldBlockHit") == 1 && settings.getBoolean("enabled"))
 					swingProgress
 				else 0.0F
 			ClassAccess.getAccess(rendererClass)!!.getMethod(

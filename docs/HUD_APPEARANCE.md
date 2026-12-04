@@ -16,6 +16,14 @@ HUD dimensions use one scale factor, `scaledWidth / 450`, on both axes. Previous
 
 This is appearance/default parity for Artemis's existing features, not a complete implementation of Evergreen's HUD system, fonts, background merging or extra features.
 
+## Setting keys
+
+Built-in setting keys use lower camelCase. Background settings are `backgroundColor`, `backgroundAlpha`, `backgroundChroma` and `backgroundRadius`, while text styles follow the same suffix convention, such as `fpsColor` and `nameAlpha`. Other examples include `updateRate`, `showInSinglePlayer`, `rawInput` and `snakeMs`. Single-word keys such as `enabled`, `position` and `scale` are unchanged. Mod IDs, settings filenames and text-format tokens are unchanged.
+
+Keystroke row visibility uses `movement`, `spacebar`, `mouse`, `sprint` and `sneak`. The `rowOrder` value still stores uppercase row identifiers, for example `MOVEMENT,SPACEBAR,MOUSE,SPRINT,SNEAK`.
+
+Loading migrates legacy lowercase keys and uppercase row-toggle keys to their declared canonical spelling before validation. If both spellings exist, the canonical value wins. Invalid values still fall back to defaults. Loading alone does not rewrite files, while the next save writes the migrated keys. Unknown settings and ambiguous extension keys are preserved. Runtime setting access is case-sensitive and uses only the declared names, so external callers must use the new spelling.
+
 ## Existing settings
 
 Saved colours, opacity, spacing, row visibility, fades, positions and scales are not overwritten. New keys such as Background Radius are merged with defaults. Corrected proportions and measured layout apply immediately, regardless of saved settings.

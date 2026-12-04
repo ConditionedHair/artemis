@@ -71,7 +71,7 @@ open class ChatRendererTransformer : ClassTransformer() {
 		val chatBackgroundScalar: Int
 			get() =
 				if (
-					ChatOptimizationsMod.instance!!.settings.getInt("chatbackground") == 0 &&
+					ChatOptimizationsMod.instance!!.settings.getInt("chatBackground") == 0 &&
 					ChatOptimizationsMod.instance!!.settings.getBoolean("enabled")
 				)
 					0
@@ -79,7 +79,7 @@ open class ChatRendererTransformer : ClassTransformer() {
 
 		@JvmStatic
 		fun shouldDrawTextShadow(): Boolean =
-			ChatOptimizationsMod.instance!!.settings.getInt("textshadow") != 0 ||
+			ChatOptimizationsMod.instance!!.settings.getInt("textShadow") != 0 ||
 				!ChatOptimizationsMod.instance!!.settings.getBoolean("enabled")
 	}
 }

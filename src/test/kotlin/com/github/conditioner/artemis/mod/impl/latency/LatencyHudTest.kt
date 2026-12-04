@@ -15,9 +15,9 @@ class LatencyHudTest {
 		try {
 			assertEquals("PingDisplay", hud.id)
 			assertEquals("#pingms", hud.settings.get("format", String::class.java))
-			assertEquals(1000.0, hud.settings.getDouble("updaterate"), 0.0)
-			assertTrue(hud.settings.getBoolean("showinsingleplayer"))
-			assertFalse(hud.settings.getBoolean("colorbyvalue"))
+			assertEquals(1000.0, hud.settings.getDouble("updateRate"), 0.0)
+			assertTrue(hud.settings.getBoolean("showInSinglePlayer"))
+			assertFalse(hud.settings.getBoolean("colorByValue"))
 			hud.settings["format"] = "Ping: #ping"
 			assertEquals("#pingms", other.settings.get("format", String::class.java))
 		} finally {
@@ -48,7 +48,7 @@ class LatencyHudTest {
 			// Isolate presentation without booting Minecraft's singleton or a world.
 			LatencyHud::class.java.getDeclaredField("singleplayer").apply { isAccessible = true }.setBoolean(hud, true)
 			assertEquals(display.font.getStringWidth("0ms") + 8.0, hud.width, 0.0)
-			hud.settings["showinsingleplayer"] = false
+			hud.settings["showInSinglePlayer"] = false
 			val hidden = group()
 			hud.buildContent(hidden)
 			assertTrue(hidden.updateAllChildren().isEmpty())

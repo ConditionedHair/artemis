@@ -35,7 +35,7 @@ open class HudAnimationTransformer : ClassTransformer() {
 			val client = Minecraft.getMinecraft()
 			if (
 				client.thePlayer.heldItem != null &&
-				LegacyAnimationsMod.instance!!.settings.getInt("oldblockhit") == 1
+				LegacyAnimationsMod.instance!!.settings.getInt("oldBlockHit") == 1
 			)
 				attemptBlockHitSwing()
 		}

@@ -323,9 +323,9 @@ class ModSettingsStoreTest {
 		val armor = com.github.conditioner.artemis.mod.impl.armor.ArmorHud()
 		val entry = loaded("Example", armor)
 		armor.settings = ModSettingsStore.loadSettings(directory, entry, armor.settings.asMap())
-		assertEquals(1, armor.settings.getInt("armorschema"))
-		assertEquals(128, armor.settings.getInt("backgroundalpha"))
-		assertEquals(4.0, armor.settings.getDouble("backgroundradius"), 0.0)
+		assertEquals(1, armor.settings.getInt("armorSchema"))
+		assertEquals(128, armor.settings.getInt("backgroundAlpha"))
+		assertEquals(4.0, armor.settings.getDouble("backgroundRadius"), 0.0)
 		assertEquals(1.0, armor.settings.getDouble("scale"), 0.0)
 		assertFalse(armor.settings.getBoolean("enabled"))
 		assertFalse(armor.settings.asMap().containsKey("actualdurability"))
@@ -341,7 +341,106 @@ class ModSettingsStoreTest {
 			)
 		assertEquals(1, fresh.settings.getInt("direction"))
 		assertTrue(fresh.settings.getBoolean("enabled"))
-		assertEquals(1, fresh.settings.getInt("armorschema"))
+		assertEquals(1, fresh.settings.getInt("armorSchema"))
+	}
+
+	@Test
+	fun migratesLowercaseKeysWithoutRewritingUntilSave() {
+		val directory = directory()
+		val values = mapOf<String, Any?>(
+			"updateRate" to 1000.0,
+			"showInSinglePlayer" to true,
+			"backgroundAlpha" to 128,
+			"pingColor" to Color.WHITE,
+		)
+		ModSettingsStore.saveSettings(directory, loaded("Example", ConfigurableMod(hashMapOf(
+			"updaterate" to 2500.0,
+			"showinsingleplayer" to false,
+			"backgroundalpha" to 180,
+			"pingcolor" to Color(12, 34, 56),
+			"unknownlowercase" to "preserved",
+		), emptyList())))
+		val document = readRaw(directory.resolve("Example.config"))
+		val mod = ConfigurableMod(values, emptyList())
+		val entry = loaded("Example", mod)
+		val restored = ModSettingsStore.loadSettings(directory, entry, values)
+		assertEquals(2500.0, restored.getDouble("updateRate"), 0.0)
+		assertFalse(restored.getBoolean("showInSinglePlayer"))
+		assertEquals(180, restored.getInt("backgroundAlpha"))
+		assertEquals(Color(12, 34, 56), restored.get("pingColor"))
+		assertEquals("preserved", restored.get("unknownlowercase"))
+		for (key in values.keys) assertFalse(restored.asMap().containsKey(key.lowercase(java.util.Locale.ROOT)))
+		assertEquals(document, readRaw(directory.resolve("Example.config")))
+		mod.settings = restored
+		ModSettingsStore.saveSettings(directory, entry)
+		val saved = readRaw(directory.resolve("Example.config"))
+		assertTrue(saved.contains("\"updateRate\""))
+		assertFalse(saved.contains("\"updaterate\""))
+		assertEquals(restored.asMap(), ModSettingsStore.loadSettings(directory, entry, values).asMap())
+	}
+
+	@Test
+	fun canonicalKeysWinEvenWhenInvalidAndLegacyValuesStillUseValidation() {
+		val directory = directory()
+		writeLegacy(directory, hashMapOf(
+			"updateRate" to 1500.0, "updaterate" to 2500.0,
+			"backgroundAlpha" to "invalid", "backgroundalpha" to 200,
+			"showinsingleplayer" to "invalid",
+			"pingalpha" to null,
+		))
+		val values = mapOf<String, Any?>(
+			"updateRate" to 1000.0, "backgroundAlpha" to 128,
+			"showInSinglePlayer" to true, "pingAlpha" to 255,
+		)
+		val restored = ModSettingsStore.loadSettings(directory, loaded("Example", null), values)
+		assertEquals(1500.0, restored.getDouble("updateRate"), 0.0)
+		assertEquals(128, restored.getInt("backgroundAlpha"))
+		assertTrue(restored.getBoolean("showInSinglePlayer"))
+		assertEquals(255, restored.getInt("pingAlpha"))
+		assertEquals(values.keys, restored.asMap().keys)
+	}
+
+	@Test
+	fun migrationIsLocaleIndependentAndDoesNotGuessAmbiguousExtensionKeys() {
+		val directory = directory()
+		writeLegacy(directory, hashMapOf("showicon" to 0, "foobar" to "legacy"))
+		val previous = java.util.Locale.getDefault()
+		try {
+			java.util.Locale.setDefault(java.util.Locale("tr", "TR"))
+			val values = mapOf<String, Any?>("showIcon" to 1, "fooBar" to "one", "foObar" to "two")
+			val restored = ModSettingsStore.loadSettings(directory, loaded("Example", null), values)
+			assertEquals(0, restored.getInt("showIcon"))
+			assertEquals("legacy", restored.get("foobar"))
+			assertEquals("one", restored.get("fooBar"))
+			assertEquals("two", restored.get("foObar"))
+		} finally {
+			java.util.Locale.setDefault(previous)
+		}
+		val values = mapOf<String, Any?>("foobar" to "lower", "fooBar" to "camel")
+		val restored = ModSettingsStore.loadSettings(directory, loaded("Example", null), values)
+		assertEquals("legacy", restored.get("foobar"))
+		assertEquals("camel", restored.get("fooBar"))
+	}
+
+	@Test
+	fun camelCaseArmorSchemaMigrationPreservesAlreadyConfiguredArmor() {
+		val directory = directory()
+		writeLegacy(directory, hashMapOf(
+			"armorschema" to 1, "backgroundalpha" to 180, "mainhand" to 1,
+			"enabled" to true, "scale" to 2.0,
+		))
+		val armor = com.github.conditioner.artemis.mod.impl.armor.ArmorHud()
+		try {
+			armor.settings = ModSettingsStore.loadSettings(directory, loaded("Example", armor), armor.settings.asMap())
+			assertEquals(1, armor.settings.getInt("armorSchema"))
+			assertEquals(180, armor.settings.getInt("backgroundAlpha"))
+			assertEquals(1, armor.settings.getInt("mainHand"))
+			assertTrue(armor.settings.getBoolean("enabled"))
+			assertEquals(2.0, armor.settings.getDouble("scale"), 0.0)
+			assertFalse(armor.settings.asMap().containsKey("armorschema"))
+		} finally {
+			com.github.conditioner.artemis.event.EventManager.unregister(armor)
+		}
 	}
 
 	private fun directory(): Path = temporary.newFolder().toPath()
