@@ -2,8 +2,8 @@ package com.github.conditioner.artemis.mod.impl.framerate
 
 import com.github.conditioner.artemis.client.ArtemisClient
 import com.github.conditioner.artemis.event.EventManager
-import com.github.conditioner.artemis.event.game.RenderGuiEvent
-import com.github.conditioner.artemis.event.game.TickEvent
+import com.github.conditioner.artemis.event.impl.game.RenderGuiEvent
+import com.github.conditioner.artemis.event.impl.game.TickEvent
 import com.github.conditioner.artemis.mod.ConfigurableMod
 import com.github.conditioner.artemis.mod.HudMod
 import com.github.conditioner.artemis.mod.ModDescriptor

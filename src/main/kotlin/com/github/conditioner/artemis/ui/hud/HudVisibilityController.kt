@@ -1,7 +1,7 @@
 package com.github.conditioner.artemis.ui.hud
 
 import com.github.conditioner.artemis.event.EventManager
-import com.github.conditioner.artemis.event.game.TickEvent
+import com.github.conditioner.artemis.event.impl.game.TickEvent
 import com.github.conditioner.artemis.game.GameAccess
 import com.github.conditioner.artemis.ui.screen.ClientScreenBridge
 import com.github.conditioner.artemis.ui.screen.ScreenController

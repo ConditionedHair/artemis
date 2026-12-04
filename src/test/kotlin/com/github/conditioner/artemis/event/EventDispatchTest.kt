@@ -1,10 +1,10 @@
 package com.github.conditioner.artemis.event
 
-import com.github.conditioner.artemis.event.game.CloseGameEvent
-import com.github.conditioner.artemis.event.game.RenderGuiEvent
-import com.github.conditioner.artemis.event.game.StartGameEvent
-import com.github.conditioner.artemis.event.input.mouse.MouseClickEvent
-import com.github.conditioner.artemis.event.input.mouse.MouseReleaseEvent
+import com.github.conditioner.artemis.event.impl.game.CloseGameEvent
+import com.github.conditioner.artemis.event.impl.game.RenderGuiEvent
+import com.github.conditioner.artemis.event.impl.game.StartGameEvent
+import com.github.conditioner.artemis.event.impl.input.mouse.MouseClickEvent
+import com.github.conditioner.artemis.event.impl.input.mouse.MouseReleaseEvent
 import com.github.conditioner.artemis.instrumentation.ClassTransformer
 import com.github.conditioner.artemis.instrumentation.Hook
 import com.github.conditioner.artemis.instrumentation.Transformer

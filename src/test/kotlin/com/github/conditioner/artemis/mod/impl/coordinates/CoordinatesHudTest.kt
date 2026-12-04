@@ -1,7 +1,7 @@
 package com.github.conditioner.artemis.mod.impl.coordinates
 
 import com.github.conditioner.artemis.event.EventManager
-import com.github.conditioner.artemis.event.game.TickEvent
+import com.github.conditioner.artemis.event.impl.game.TickEvent
 import com.github.conditioner.artemis.mod.ConfigurableMod
 import com.github.conditioner.artemis.mod.LoadedMod
 import com.github.conditioner.artemis.mod.ScreenPosition

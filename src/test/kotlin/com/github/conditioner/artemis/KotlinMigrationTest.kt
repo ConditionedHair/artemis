@@ -1,7 +1,7 @@
 package com.github.conditioner.artemis
 
-import com.github.conditioner.artemis.event.input.keyboard.KeyPressEvent
-import com.github.conditioner.artemis.event.input.keyboard.KeyReleaseEvent
+import com.github.conditioner.artemis.event.impl.input.keyboard.KeyPressEvent
+import com.github.conditioner.artemis.event.impl.input.keyboard.KeyReleaseEvent
 import com.github.conditioner.artemis.input.InputCodes
 import java.nio.file.Files
 import java.nio.file.Paths

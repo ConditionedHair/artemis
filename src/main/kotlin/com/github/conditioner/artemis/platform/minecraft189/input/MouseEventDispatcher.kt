@@ -1,9 +1,9 @@
 package com.github.conditioner.artemis.platform.minecraft189.input
 
 import com.github.conditioner.artemis.event.call
-import com.github.conditioner.artemis.event.input.mouse.MouseClickEvent
-import com.github.conditioner.artemis.event.input.mouse.MouseDragEvent
-import com.github.conditioner.artemis.event.input.mouse.MouseReleaseEvent
+import com.github.conditioner.artemis.event.impl.input.mouse.MouseClickEvent
+import com.github.conditioner.artemis.event.impl.input.mouse.MouseDragEvent
+import com.github.conditioner.artemis.event.impl.input.mouse.MouseReleaseEvent
 
 /** Tracks one held button; -1 reports pointer movement. */
 object MouseEventDispatcher {

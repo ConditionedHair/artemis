@@ -1,6 +1,6 @@
 package com.github.conditioner.artemis.platform
 
-import com.github.conditioner.artemis.event.game.TickEvent
+import com.github.conditioner.artemis.event.impl.game.TickEvent
 import com.github.conditioner.artemis.instrumentation.ClassTransformer
 import com.github.conditioner.artemis.mod.impl.armor.ArmorHud
 import com.github.conditioner.artemis.mod.impl.borderless.BorderlessWindowMod

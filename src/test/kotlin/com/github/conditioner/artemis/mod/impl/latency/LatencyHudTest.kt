@@ -1,7 +1,7 @@
 package com.github.conditioner.artemis.mod.impl.latency
 
 import com.github.conditioner.artemis.event.EventManager
-import com.github.conditioner.artemis.event.game.TickEvent
+import com.github.conditioner.artemis.event.impl.game.TickEvent
 import com.github.conditioner.artemis.ui.element.ElementGroup
 import com.github.conditioner.artemis.ui.hud.withDisplay
 import java.awt.Color

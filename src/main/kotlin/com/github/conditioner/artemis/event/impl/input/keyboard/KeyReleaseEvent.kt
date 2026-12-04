@@ -1,4 +1,4 @@
-package com.github.conditioner.artemis.event.input.keyboard
+package com.github.conditioner.artemis.event.impl.input.keyboard
 
 import com.github.conditioner.artemis.event.Event
 import com.github.conditioner.artemis.input.InputCodes

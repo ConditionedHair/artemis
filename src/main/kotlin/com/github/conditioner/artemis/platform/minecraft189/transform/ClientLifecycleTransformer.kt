@@ -1,11 +1,11 @@
 package com.github.conditioner.artemis.platform.minecraft189.transform
 
 import com.github.conditioner.artemis.event.call
-import com.github.conditioner.artemis.event.game.CloseGameEvent
-import com.github.conditioner.artemis.event.game.StartGameEvent
-import com.github.conditioner.artemis.event.game.TickEvent
-import com.github.conditioner.artemis.event.input.keyboard.KeyPressEvent
-import com.github.conditioner.artemis.event.input.keyboard.KeyReleaseEvent
+import com.github.conditioner.artemis.event.impl.game.CloseGameEvent
+import com.github.conditioner.artemis.event.impl.game.StartGameEvent
+import com.github.conditioner.artemis.event.impl.game.TickEvent
+import com.github.conditioner.artemis.event.impl.input.keyboard.KeyPressEvent
+import com.github.conditioner.artemis.event.impl.input.keyboard.KeyReleaseEvent
 import com.github.conditioner.artemis.input.InputCodes
 import com.github.conditioner.artemis.instrumentation.ClassTransformer
 import com.github.conditioner.artemis.instrumentation.Hook

@@ -1,4 +1,4 @@
-package com.github.conditioner.artemis.event.input.mouse
+package com.github.conditioner.artemis.event.impl.input.mouse
 
 import com.github.conditioner.artemis.event.Event
 

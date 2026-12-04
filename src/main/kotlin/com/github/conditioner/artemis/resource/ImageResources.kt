@@ -2,7 +2,7 @@ package com.github.conditioner.artemis.resource
 
 import com.github.conditioner.artemis.client.ArtemisClient
 import com.github.conditioner.artemis.event.EventManager
-import com.github.conditioner.artemis.event.game.TickEvent
+import com.github.conditioner.artemis.event.impl.game.TickEvent
 import java.awt.image.BufferedImage
 import java.io.IOException
 import java.io.InputStream

@@ -1,7 +1,7 @@
 package com.github.conditioner.artemis.mod.impl.clickrate
 
 import com.github.conditioner.artemis.event.EventManager
-import com.github.conditioner.artemis.event.game.RenderGuiEvent
+import com.github.conditioner.artemis.event.impl.game.RenderGuiEvent
 import com.github.conditioner.artemis.mod.HudMod
 import com.github.conditioner.artemis.mod.ModDescriptor
 import com.github.conditioner.artemis.mod.impl.keystrokes.KeyBindingAccess.Keybind

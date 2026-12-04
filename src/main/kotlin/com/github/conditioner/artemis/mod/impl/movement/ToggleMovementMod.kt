@@ -2,9 +2,9 @@ package com.github.conditioner.artemis.mod.impl.movement
 
 import com.github.conditioner.artemis.client.ArtemisClient
 import com.github.conditioner.artemis.event.EventManager
-import com.github.conditioner.artemis.event.game.TickEvent
-import com.github.conditioner.artemis.event.input.keyboard.KeyPressEvent
-import com.github.conditioner.artemis.event.input.keyboard.KeyReleaseEvent
+import com.github.conditioner.artemis.event.impl.game.TickEvent
+import com.github.conditioner.artemis.event.impl.input.keyboard.KeyPressEvent
+import com.github.conditioner.artemis.event.impl.input.keyboard.KeyReleaseEvent
 import com.github.conditioner.artemis.input.InputCodes
 import com.github.conditioner.artemis.mod.ConfigurableMod
 import com.github.conditioner.artemis.mod.ModDescriptor

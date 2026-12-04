@@ -1,5 +1,6 @@
 package fixtures.gui
 
+import com.github.conditioner.artemis.event.impl.game.RenderGuiEvent
 import com.github.conditioner.artemis.input.InputCodes.InputMapping
 import com.github.conditioner.artemis.input.InputCodes.KeyMapping
 import com.github.conditioner.artemis.resource.ImageResources
@@ -49,7 +50,7 @@ object GuiRendererFixture {
 		val screens = names.map(::screen)
 		try {
 			screens.forEach(ScreenController::show)
-			ScreenController.render(com.github.conditioner.artemis.event.game.RenderGuiEvent())
+			ScreenController.render(RenderGuiEvent())
 			equal(names.flatMap { name ->
 				listOf(listOf("layer"), listOf("prepare", name), listOf("screen", name))
 			}, renderer.calls)

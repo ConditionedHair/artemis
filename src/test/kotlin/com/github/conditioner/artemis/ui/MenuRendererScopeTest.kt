@@ -1,6 +1,6 @@
 package com.github.conditioner.artemis.ui
 
-import com.github.conditioner.artemis.event.game.RenderGuiEvent
+import com.github.conditioner.artemis.event.impl.game.RenderGuiEvent
 import com.github.conditioner.artemis.mod.ConfigurableMod
 import com.github.conditioner.artemis.ui.element.ElementGroup
 import com.github.conditioner.artemis.ui.element.text.TextElement

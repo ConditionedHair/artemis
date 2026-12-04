@@ -1,7 +1,7 @@
 package com.github.conditioner.artemis.platform.minecraft189.transform
 
 import com.github.conditioner.artemis.event.call
-import com.github.conditioner.artemis.event.game.RenderGuiEvent
+import com.github.conditioner.artemis.event.impl.game.RenderGuiEvent
 import com.github.conditioner.artemis.instrumentation.ClassTransformer
 import com.github.conditioner.artemis.instrumentation.Hook
 import com.github.conditioner.artemis.instrumentation.Patch
