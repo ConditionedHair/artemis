@@ -14,6 +14,26 @@ linkage and JVM verification. They do not open Minecraft or exercise OpenGL.
 The optional `-Pjava8Home=/path/to/java8` runs tests and smoke checks on Java 8
 while Gradle still uses JDK 17+.
 
+The independent [Nametags module](NAMETAGS.md) passes all **414 JUnit tests**
+with Java 8, zero failures/errors/skips, agent smoke startup and Kotlin formatting.
+Twelve new tests cover settings, presentation policy, official/named game bytecode,
+idempotence, packaged JVM linkage, locally supplied OptiFine bytes, preserved
+range gates, team visibility, invisibility, riders and exceptional inventory cleanup.
+Full-build evidence: `.cache/nametags/{build-final,build-java8-final}.log`.
+
+A fresh native Java 8 x86_64 OptiFine session reached the existing local world.
+Inspected screenshots confirm the styled third-person self label, rounded purple
+background, custom text/shadow, optional label in the creative inventory's player
+tab, Hide All suppression and player-label visibility with F1. Evidence:
+`.cache/nametags/screenshots/{third-person-styled,inventory-player-final,hide-all,f1-visible}.png`
+and `.cache/nametags/launch.log`. Temporary attach agents scheduled game-thread
+validation actions only. An early tab-selection probe ran after its screen had
+closed and logged a probe-only NullPointerException; the corrected combined
+open/select probe succeeded. No production nametag exception or native crash
+was observed. Temporary module/camera/F1/focus settings were restored, the world
+was saved/unloaded and the validation client exited. Multiplayer entity rendering,
+all style combinations and exhaustive GL-state restoration remain unverified live.
+
 The Resource Pack HUD adaptation passes all 402 JUnit tests with Java 8, agent
 smoke startup and Kotlin formatting. Eleven new tests cover texture-pack ZIP/directory
 inspection, missing/corrupt packs, description wrapping and Minecraft formatting,

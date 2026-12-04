@@ -16,6 +16,9 @@ import com.github.conditioner.artemis.platform.minecraft189.transform.EntityLivi
 import com.github.conditioner.artemis.platform.minecraft189.transform.JumpTransformer
 import com.github.conditioner.artemis.platform.minecraft189.transform.MainMenuTransformer
 import com.github.conditioner.artemis.platform.minecraft189.transform.MouseMotionTransformer
+import com.github.conditioner.artemis.platform.minecraft189.transform.NametagRenderTransformer
+import com.github.conditioner.artemis.platform.minecraft189.transform.NametagLivingTransformer
+import com.github.conditioner.artemis.platform.minecraft189.transform.NametagInventoryTransformer
 import com.github.conditioner.artemis.platform.minecraft189.transform.NativeBackgroundTransformer
 import com.github.conditioner.artemis.platform.minecraft189.transform.NativeOptionSliderTransformer
 import com.github.conditioner.artemis.platform.minecraft189.transform.NativePageSliderTransformer
@@ -70,6 +73,9 @@ class Minecraft189Platform : GamePlatform() {
 				ScreenInputTransformer(),
 				MouseMotionTransformer(),
 				EntityLivingBaseTransformer(),
+				NametagRenderTransformer(),
+				NametagLivingTransformer(),
+				NametagInventoryTransformer(),
 				MainMenuTransformer(),
 				NativeBackgroundTransformer(),
 				NativeOptionSliderTransformer(),

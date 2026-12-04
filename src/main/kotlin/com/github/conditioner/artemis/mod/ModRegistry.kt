@@ -15,6 +15,7 @@ import com.github.conditioner.artemis.mod.impl.latency.LatencyHud
 import com.github.conditioner.artemis.mod.impl.legacyanimations.LegacyAnimationsMod
 import com.github.conditioner.artemis.mod.impl.mousestrokes.MouseStrokesHud
 import com.github.conditioner.artemis.mod.impl.movement.ToggleMovementMod
+import com.github.conditioner.artemis.mod.impl.nametag.NametagsMod
 import com.github.conditioner.artemis.mod.impl.potions.PotionEffectsHud
 import com.github.conditioner.artemis.mod.impl.reach.ReachDistanceHud
 import com.github.conditioner.artemis.mod.impl.resourcepack.ResourcePackHud
@@ -118,6 +119,7 @@ object ModRegistry {
 		register(InternalMod(PotionEffectsHud()))
 		register(InternalMod(ReachDistanceHud()))
 		register(InternalMod(ResourcePackHud()))
+		register(InternalMod(NametagsMod()))
 		register(InternalMod(ToggleMovementMod()))
 		register(InternalMod(BorderlessWindowMod()))
 	}
