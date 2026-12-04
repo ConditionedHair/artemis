@@ -21,13 +21,13 @@ import org.junit.rules.TemporaryFolder
 
 /** Compiles real Java callers so Kotlin fixtures cannot mask JVM generic/varargs drift. */
 class JavaInteropTest {
-    @Rule @JvmField val temporary = TemporaryFolder()
+	@Rule @JvmField val temporary = TemporaryFolder()
 
-    @Test
-    fun javaWidgetsCanOverrideStateRestorationWithoutWildcardClashes() {
-        compileAndRun(
-            "WidgetExtension",
-            """
+	@Test
+	fun javaWidgetsCanOverrideStateRestorationWithoutWildcardClashes() {
+		compileAndRun(
+			"WidgetExtension",
+			"""
             import java.awt.Color;
             import java.util.*;
             import com.github.conditioner.artemis.ui.element.StatefulElement;
@@ -81,35 +81,35 @@ class JavaInteropTest {
                 }
             }
             """
-                .trimIndent(),
-        )
-        for (type in
-            listOf(
-                StatefulElement::class.java,
-                TextField::class.java,
-                ToggleSwitch::class.java,
-                ColorPicker::class.java,
-                KeyBindingField::class.java,
-                CycleButton::class.java,
-                HorizontalSlider::class.java,
-                VerticalSlider::class.java,
-            )) {
-            val method = type.getDeclaredMethod("restoreState", List::class.java)
-            val parameter =
-                method.genericParameterTypes.single() as java.lang.reflect.ParameterizedType
-            assertEquals(
-                "Java override contract for ${type.name}",
-                Any::class.java,
-                parameter.actualTypeArguments.single(),
-            )
-        }
-    }
+				.trimIndent(),
+		)
+		for (type in
+		listOf(
+			StatefulElement::class.java,
+			TextField::class.java,
+			ToggleSwitch::class.java,
+			ColorPicker::class.java,
+			KeyBindingField::class.java,
+			CycleButton::class.java,
+			HorizontalSlider::class.java,
+			VerticalSlider::class.java,
+		)) {
+			val method = type.getDeclaredMethod("restoreState", List::class.java)
+			val parameter =
+				method.genericParameterTypes.single() as java.lang.reflect.ParameterizedType
+			assertEquals(
+				"Java override contract for ${type.name}",
+				Any::class.java,
+				parameter.actualTypeArguments.single(),
+			)
+		}
+	}
 
-    @Test
-    fun javaReflectionCallersRetainNullArrayAndVariableArityBehaviour() {
-        compileAndRun(
-            "ReflectionExtension",
-            """
+	@Test
+	fun javaReflectionCallersRetainNullArrayAndVariableArityBehaviour() {
+		compileAndRun(
+			"ReflectionExtension",
+			"""
             import com.github.conditioner.artemis.reflection.*;
             public class ReflectionExtension {
                 public static void run() throws Exception {
@@ -138,46 +138,46 @@ class JavaInteropTest {
                 }
             }
             """
-                .trimIndent(),
-        )
-    }
+				.trimIndent(),
+		)
+	}
 
-    private fun compileAndRun(name: String, source: String) {
-        val directory = temporary.newFolder(name)
-        val sourceFile = File(directory, "$name.java")
-        Files.write(sourceFile.toPath(), source.toByteArray(StandardCharsets.UTF_8))
-        val compiler =
-            checkNotNull(ToolProvider.getSystemJavaCompiler()) {
-                "Java interoperability tests require a JDK"
-            }
-        val classpath =
-            listOf(StatefulElement::class.java, Unit::class.java)
-                .map { File(it.protectionDomain.codeSource.location.toURI()).path }
-                .distinct()
-                .joinToString(File.pathSeparator)
-        val diagnostics = ByteArrayOutputStream()
-        val result =
-            compiler.run(
-                null,
-                diagnostics,
-                diagnostics,
-                "-source",
-                "8",
-                "-target",
-                "8",
-                "-classpath",
-                classpath,
-                "-d",
-                directory.path,
-                sourceFile.path,
-            )
-        assertEquals(
-            "Java extension compilation failed:\n${diagnostics.toString("UTF-8")}",
-            0,
-            result,
-        )
-        URLClassLoader(arrayOf(directory.toURI().toURL()), javaClass.classLoader).use { loader ->
-            loader.loadClass(name).getMethod("run").invoke(null)
-        }
-    }
+	private fun compileAndRun(name: String, source: String) {
+		val directory = temporary.newFolder(name)
+		val sourceFile = File(directory, "$name.java")
+		Files.write(sourceFile.toPath(), source.toByteArray(StandardCharsets.UTF_8))
+		val compiler =
+			checkNotNull(ToolProvider.getSystemJavaCompiler()) {
+				"Java interoperability tests require a JDK"
+			}
+		val classpath =
+			listOf(StatefulElement::class.java, Unit::class.java)
+				.map { File(it.protectionDomain.codeSource.location.toURI()).path }
+				.distinct()
+				.joinToString(File.pathSeparator)
+		val diagnostics = ByteArrayOutputStream()
+		val result =
+			compiler.run(
+				null,
+				diagnostics,
+				diagnostics,
+				"-source",
+				"8",
+				"-target",
+				"8",
+				"-classpath",
+				classpath,
+				"-d",
+				directory.path,
+				sourceFile.path,
+			)
+		assertEquals(
+			"Java extension compilation failed:\n${diagnostics.toString("UTF-8")}",
+			0,
+			result,
+		)
+		URLClassLoader(arrayOf(directory.toURI().toURL()), javaClass.classLoader).use { loader ->
+			loader.loadClass(name).getMethod("run").invoke(null)
+		}
+	}
 }

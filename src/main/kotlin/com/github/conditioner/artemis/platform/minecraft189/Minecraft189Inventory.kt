@@ -8,22 +8,22 @@ import net.minecraft.item.Item
 import net.minecraft.item.ItemStack
 
 class Minecraft189Inventory(private val inventory: InventoryPlayer) : PlayerInventory {
-    override val armor: List<GameItemStack>
-        get() = equippedArmor.filterNotNull()
+	override val armor: List<GameItemStack>
+		get() = equippedArmor.filterNotNull()
 
-    override val equippedArmor: List<GameItemStack?>
-        get() = List(4) { inventory.armorInventory.getOrNull(it).asGameStack() }
+	override val equippedArmor: List<GameItemStack?>
+		get() = List(4) { inventory.armorInventory.getOrNull(it).asGameStack() }
 
-    override val mainHand: GameItemStack?
-        get() = inventory.getCurrentItem().asGameStack()
+	override val mainHand: GameItemStack?
+		get() = inventory.getCurrentItem().asGameStack()
 
-    override val items: List<GameItemStack>
-        get() =
-            (inventory.mainInventory.asSequence() + inventory.armorInventory.asSequence())
-                .mapNotNull { it.asGameStack() }
-                .toList()
+	override val items: List<GameItemStack>
+		get() =
+			(inventory.mainInventory.asSequence() + inventory.armorInventory.asSequence())
+				.mapNotNull { it.asGameStack() }
+				.toList()
 
-    private fun ItemStack?.asGameStack(): GameItemStack? =
-        this?.takeIf { it.stackSize > 0 && it.item != Item.getItemFromBlock(Blocks.air) }
-            ?.let { Minecraft189ItemStack(it) }
+	private fun ItemStack?.asGameStack(): GameItemStack? =
+		this?.takeIf { it.stackSize > 0 && it.item != Item.getItemFromBlock(Blocks.air) }
+			?.let { Minecraft189ItemStack(it) }
 }

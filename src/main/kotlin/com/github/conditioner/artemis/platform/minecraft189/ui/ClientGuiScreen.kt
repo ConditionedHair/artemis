@@ -5,7 +5,7 @@ import net.minecraft.client.gui.GuiScreen
 
 /** Minecraft input host for the client's own screen stack. */
 open class ClientGuiScreen : GuiScreen(), ClientScreenBridge {
-    override fun keyTyped(character: Char, keyCode: Int) {
-        // The client screen stack handles keyboard input, including Escape.
-    }
+	override fun keyTyped(character: Char, keyCode: Int) {
+		// The client screen stack handles keyboard input, including Escape.
+	}
 }

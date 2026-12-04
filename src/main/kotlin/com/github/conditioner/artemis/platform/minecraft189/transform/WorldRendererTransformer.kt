@@ -11,29 +11,29 @@ import org.objectweb.asm.tree.MethodNode
 
 @Hook("bfk")
 open class WorldRendererTransformer : ClassTransformer() {
-    companion object {
-        @Patch(name = "a", desc = "(FJ)V")
-        @JvmStatic
-        fun transformUpdateCameraAndRender(method: MethodNode) {
-            for (instruction in method.instructions.toArray()) {
-                if (instruction.opcode == Opcodes.RETURN) {
-                    method.instructions.insertBefore(
-                        instruction,
-                        MethodInsnNode(
-                            Opcodes.INVOKESTATIC,
-                            WorldRendererTransformer::class.java.name.replace('.', '/'),
-                            "callRenderGuiEvent",
-                            "()V",
-                            false,
-                        ),
-                    )
-                }
-            }
-        }
+	companion object {
+		@Patch(name = "a", desc = "(FJ)V")
+		@JvmStatic
+		fun transformUpdateCameraAndRender(method: MethodNode) {
+			for (instruction in method.instructions.toArray()) {
+				if (instruction.opcode == Opcodes.RETURN) {
+					method.instructions.insertBefore(
+						instruction,
+						MethodInsnNode(
+							Opcodes.INVOKESTATIC,
+							WorldRendererTransformer::class.java.name.replace('.', '/'),
+							"callRenderGuiEvent",
+							"()V",
+							false,
+						),
+					)
+				}
+			}
+		}
 
-        @JvmStatic
-        fun callRenderGuiEvent() {
-            RenderGuiEvent().call()
-        }
-    }
+		@JvmStatic
+		fun callRenderGuiEvent() {
+			RenderGuiEvent().call()
+		}
+	}
 }

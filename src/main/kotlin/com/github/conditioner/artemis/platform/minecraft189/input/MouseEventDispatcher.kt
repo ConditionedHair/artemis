@@ -7,20 +7,20 @@ import com.github.conditioner.artemis.event.input.mouse.MouseReleaseEvent
 
 /** Tracks one held button; -1 reports pointer movement. */
 object MouseEventDispatcher {
-    private var eventButton = 0
-    private var lastMouseEvent = 0L
+	private var eventButton = 0
+	private var lastMouseEvent = 0L
 
-    @JvmStatic
-    fun handleMouse(button: Int, pressed: Boolean) {
-        if (pressed) {
-            eventButton = button
-            lastMouseEvent = System.currentTimeMillis()
-            MouseClickEvent(eventButton).call()
-        } else if (button != -1) {
-            eventButton = -1
-            MouseReleaseEvent(button).call()
-        } else if (eventButton != -1 && lastMouseEvent > 0L) {
-            MouseDragEvent(eventButton).call()
-        }
-    }
+	@JvmStatic
+	fun handleMouse(button: Int, pressed: Boolean) {
+		if (pressed) {
+			eventButton = button
+			lastMouseEvent = System.currentTimeMillis()
+			MouseClickEvent(eventButton).call()
+		} else if (button != -1) {
+			eventButton = -1
+			MouseReleaseEvent(button).call()
+		} else if (eventButton != -1 && lastMouseEvent > 0L) {
+			MouseDragEvent(eventButton).call()
+		}
+	}
 }

@@ -18,109 +18,109 @@ import org.objectweb.asm.tree.MethodNode
 
 @Hook("ave")
 open class ClientLifecycleTransformer : ClassTransformer() {
-    companion object {
-        private val previousButtonStates = BooleanArray(15)
-        private var prevX = 0
-        private var prevY = 0
+	companion object {
+		private val previousButtonStates = BooleanArray(15)
+		private var prevX = 0
+		private var prevY = 0
 
-        @Patch(name = "am")
-        @JvmStatic
-        fun transformStartGame(method: MethodNode) {
-            for (instruction in method.instructions.toArray()) {
-                if (instruction.opcode == Opcodes.RETURN) {
-                    method.instructions.insertBefore(instruction, hookCall("callStartGameEvent"))
-                }
-            }
-        }
+		@Patch(name = "am")
+		@JvmStatic
+		fun transformStartGame(method: MethodNode) {
+			for (instruction in method.instructions.toArray()) {
+				if (instruction.opcode == Opcodes.RETURN) {
+					method.instructions.insertBefore(instruction, hookCall("callStartGameEvent"))
+				}
+			}
+		}
 
-        @JvmStatic
-        fun callStartGameEvent() {
-            StartGameEvent().call()
-        }
+		@JvmStatic
+		fun callStartGameEvent() {
+			StartGameEvent().call()
+		}
 
-        @Patch(name = "s")
-        @JvmStatic
-        fun transformRunTick(method: MethodNode) {
-            KeystrokesInputHooks.patch(method)
-            for (instruction in method.instructions.toArray()) {
-                if (instruction.opcode == Opcodes.RETURN) {
-                    method.instructions.insertBefore(instruction, hookCall("callTickEvent"))
-                }
-            }
-            for (instruction in method.instructions.toArray()) {
-                if (instruction is MethodInsnNode && instruction.name == "getEventButton") {
-                    method.instructions.insertBefore(instruction, hookCall("onClick"))
-                }
-            }
-        }
+		@Patch(name = "s")
+		@JvmStatic
+		fun transformRunTick(method: MethodNode) {
+			KeystrokesInputHooks.patch(method)
+			for (instruction in method.instructions.toArray()) {
+				if (instruction.opcode == Opcodes.RETURN) {
+					method.instructions.insertBefore(instruction, hookCall("callTickEvent"))
+				}
+			}
+			for (instruction in method.instructions.toArray()) {
+				if (instruction is MethodInsnNode && instruction.name == "getEventButton") {
+					method.instructions.insertBefore(instruction, hookCall("onClick"))
+				}
+			}
+		}
 
-        @JvmStatic
-        fun callTickEvent() {
-            TickEvent().call()
-            val mouse = ClassAccess.getAccess("org.lwjgl.input.Mouse")!!
-            for (button in previousButtonStates.indices) {
-                val pressed =
-                    mouse
-                        .getMethod("isButtonDown", Int::class.javaPrimitiveType!!)!!
-                        .invoke(null, button) as Boolean
-                if (pressed != previousButtonStates[button]) {
-                    MouseEventDispatcher.handleMouse(button, pressed)
-                    previousButtonStates[button] = pressed
-                }
-            }
-            val mouseX = mouse.getMethod("getX")!!.invoke(null) as Int
-            val mouseY = mouse.getMethod("getY")!!.invoke(null) as Int
-            if (mouseX != prevX || mouseY != prevY) {
-                prevX = mouseX
-                prevY = mouseY
-                MouseEventDispatcher.handleMouse(-1, false)
-            }
-        }
+		@JvmStatic
+		fun callTickEvent() {
+			TickEvent().call()
+			val mouse = ClassAccess.getAccess("org.lwjgl.input.Mouse")!!
+			for (button in previousButtonStates.indices) {
+				val pressed =
+					mouse
+						.getMethod("isButtonDown", Int::class.javaPrimitiveType!!)!!
+						.invoke(null, button) as Boolean
+				if (pressed != previousButtonStates[button]) {
+					MouseEventDispatcher.handleMouse(button, pressed)
+					previousButtonStates[button] = pressed
+				}
+			}
+			val mouseX = mouse.getMethod("getX")!!.invoke(null) as Int
+			val mouseY = mouse.getMethod("getY")!!.invoke(null) as Int
+			if (mouseX != prevX || mouseY != prevY) {
+				prevX = mouseX
+				prevY = mouseY
+				MouseEventDispatcher.handleMouse(-1, false)
+			}
+		}
 
-        @JvmStatic
-        fun onClick() {
-            ClassAccess.getAccess("org.lwjgl.input.Mouse")
-        }
+		@JvmStatic
+		fun onClick() {
+			ClassAccess.getAccess("org.lwjgl.input.Mouse")
+		}
 
-        @Patch(name = "Z")
-        @JvmStatic
-        fun dispatchKeypressesHook(method: MethodNode) {
-            method.instructions.insert(hookCall("onKeyPress"))
-        }
+		@Patch(name = "Z")
+		@JvmStatic
+		fun dispatchKeypressesHook(method: MethodNode) {
+			method.instructions.insert(hookCall("onKeyPress"))
+		}
 
-        @JvmStatic
-        fun onKeyPress() {
-            val keyboard = ClassAccess.getAccess("org.lwjgl.input.Keyboard")!!
-            val pressed = keyboard.getMethod("getEventKeyState")!!.invoke(null) as Boolean
-            val keyCode = keyboard.getMethod("getEventKey")!!.invoke(null) as Int
-            val key = InputCodes.KeyMapping.getKeyMapping(keyCode, InputCodes.LwjglVersion.LWJGL2)
-            if (pressed) {
-                val character = keyboard.getMethod("getEventCharacter")!!.invoke(null) as Char
-                val repeated = keyboard.getMethod("isRepeatEvent")!!.invoke(null) as Boolean
-                KeyPressEvent(key, character, repeated).call()
-            } else {
-                KeyReleaseEvent(key).call()
-            }
-        }
+		@JvmStatic
+		fun onKeyPress() {
+			val keyboard = ClassAccess.getAccess("org.lwjgl.input.Keyboard")!!
+			val pressed = keyboard.getMethod("getEventKeyState")!!.invoke(null) as Boolean
+			val keyCode = keyboard.getMethod("getEventKey")!!.invoke(null) as Int
+			val key = InputCodes.KeyMapping.getKeyMapping(keyCode, InputCodes.LwjglVersion.LWJGL2)
+			if (pressed) {
+				val character = keyboard.getMethod("getEventCharacter")!!.invoke(null) as Char
+				val repeated = keyboard.getMethod("isRepeatEvent")!!.invoke(null) as Boolean
+				KeyPressEvent(key, character, repeated).call()
+			} else {
+				KeyReleaseEvent(key).call()
+			}
+		}
 
-        @Patch(name = "g")
-        @JvmStatic
-        fun transformShutdownMinecraftApplet(method: MethodNode) {
-            method.instructions.insert(hookCall("callCloseGameEvent"))
-        }
+		@Patch(name = "g")
+		@JvmStatic
+		fun transformShutdownMinecraftApplet(method: MethodNode) {
+			method.instructions.insert(hookCall("callCloseGameEvent"))
+		}
 
-        @JvmStatic
-        fun callCloseGameEvent() {
-            CloseGameEvent().call()
-        }
+		@JvmStatic
+		fun callCloseGameEvent() {
+			CloseGameEvent().call()
+		}
 
-        private fun hookCall(name: String): MethodInsnNode =
-            MethodInsnNode(
-                Opcodes.INVOKESTATIC,
-                ClientLifecycleTransformer::class.java.name.replace('.', '/'),
-                name,
-                "()V",
-                false,
-            )
-    }
+		private fun hookCall(name: String): MethodInsnNode =
+			MethodInsnNode(
+				Opcodes.INVOKESTATIC,
+				ClientLifecycleTransformer::class.java.name.replace('.', '/'),
+				name,
+				"()V",
+				false,
+			)
+	}
 }

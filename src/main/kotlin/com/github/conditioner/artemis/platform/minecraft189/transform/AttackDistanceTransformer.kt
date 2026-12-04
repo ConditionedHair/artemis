@@ -13,28 +13,28 @@ import org.objectweb.asm.tree.VarInsnNode
 
 @Hook("pk")
 open class AttackDistanceTransformer : ClassTransformer() {
-    companion object {
-        @JvmStatic
-        @Patch(name = "l", desc = "(Lpk;)Z")
-        fun hitByEntity(method: MethodNode) {
-            val attackEvent = InsnList()
-            attackEvent.add(VarInsnNode(Opcodes.ALOAD, 0))
-            attackEvent.add(VarInsnNode(Opcodes.ALOAD, 1))
-            attackEvent.add(
-                MethodInsnNode(
-                    Opcodes.INVOKESTATIC,
-                    AttackDistanceTransformer::class.java.canonicalName.replace('.', '/'),
-                    "onHitByEntity",
-                    "(Ljava/lang/Object;Ljava/lang/Object;)V",
-                    false,
-                )
-            )
-            method.instructions.insert(attackEvent)
-        }
+	companion object {
+		@JvmStatic
+		@Patch(name = "l", desc = "(Lpk;)Z")
+		fun hitByEntity(method: MethodNode) {
+			val attackEvent = InsnList()
+			attackEvent.add(VarInsnNode(Opcodes.ALOAD, 0))
+			attackEvent.add(VarInsnNode(Opcodes.ALOAD, 1))
+			attackEvent.add(
+				MethodInsnNode(
+					Opcodes.INVOKESTATIC,
+					AttackDistanceTransformer::class.java.canonicalName.replace('.', '/'),
+					"onHitByEntity",
+					"(Ljava/lang/Object;Ljava/lang/Object;)V",
+					false,
+				)
+			)
+			method.instructions.insert(attackEvent)
+		}
 
-        @JvmStatic
-        fun onHitByEntity(victim: Any?, attacker: Any?) {
-            PlayerAttackEvent(victim, attacker).call()
-        }
-    }
+		@JvmStatic
+		fun onHitByEntity(victim: Any?, attacker: Any?) {
+			PlayerAttackEvent(victim, attacker).call()
+		}
+	}
 }

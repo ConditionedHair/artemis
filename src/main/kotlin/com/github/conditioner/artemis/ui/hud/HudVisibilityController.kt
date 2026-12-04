@@ -8,31 +8,31 @@ import com.github.conditioner.artemis.ui.screen.ScreenController
 
 /** Keeps the HUD visible during gameplay and client-owned screens, not native menus. */
 object HudVisibilityController {
-    private var showing = false
+	private var showing = false
 
-    fun registerEvents() {
-        EventManager.register(this, this::onTick)
-    }
+	fun registerEvents() {
+		EventManager.register(this, this::onTick)
+	}
 
-    @JvmStatic
-    fun onTick(event: TickEvent) {
-        val shouldShow = allowsHud(GameAccess.currentScreen)
-        if (shouldShow && !showing) {
-            ScreenController.show(HudOverlayScreen())
-            showing = true
-        } else if (!shouldShow && showing) {
-            hideHud()
-            showing = false
-        }
-    }
+	@JvmStatic
+	fun onTick(event: TickEvent) {
+		val shouldShow = allowsHud(GameAccess.currentScreen)
+		if (shouldShow && !showing) {
+			ScreenController.show(HudOverlayScreen())
+			showing = true
+		} else if (!shouldShow && showing) {
+			hideHud()
+			showing = false
+		}
+	}
 
-    @JvmStatic
-    fun allowsHud(nativeScreen: Any?): Boolean =
-        nativeScreen == null || nativeScreen is ClientScreenBridge
+	@JvmStatic
+	fun allowsHud(nativeScreen: Any?): Boolean =
+		nativeScreen == null || nativeScreen is ClientScreenBridge
 
-    private fun hideHud() {
-        for (screen in ScreenController.activeScreens) {
-            if (screen is HudOverlayScreen) ScreenController.close(screen)
-        }
-    }
+	private fun hideHud() {
+		for (screen in ScreenController.activeScreens) {
+			if (screen is HudOverlayScreen) ScreenController.close(screen)
+		}
+	}
 }

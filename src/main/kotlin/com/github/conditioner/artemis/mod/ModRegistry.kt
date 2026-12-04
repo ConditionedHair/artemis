@@ -27,141 +27,141 @@ import java.util.jar.JarFile
 
 /** Startup-thread registry. Queries return mutable snapshots in registration order. */
 object ModRegistry {
-    private val mods = mutableListOf<LoadedMod<out Mod>>()
+	private val mods = mutableListOf<LoadedMod<out Mod>>()
 
-    /** Validates metadata before loading trusted code into the runtime's classloader. */
-    @JvmStatic
-    fun loadExternalMods(instrumentation: Instrumentation?, files: List<File>?) {
-        if (files == null) return
-        for (file in files) loadExternalMod(instrumentation, file)
-    }
+	/** Validates metadata before loading trusted code into the runtime's classloader. */
+	@JvmStatic
+	fun loadExternalMods(instrumentation: Instrumentation?, files: List<File>?) {
+		if (files == null) return
+		for (file in files) loadExternalMod(instrumentation, file)
+	}
 
-    private fun loadExternalMod(instrumentation: Instrumentation?, file: File) {
-        var jar: JarFile? = null
-        var retained = false
-        try {
-            val base = file.toURI().toURL()
-            val info = ExternalModMetadata(URL("jar:$base!/mod.info"))
-            if (
-                !isCompatible(
-                    info.get("Versions")!!.split('/').dropLastWhile { it.isEmpty() }.toTypedArray()
-                )
-            )
-                return
-            val opened = JarFile(file)
-            jar = opened
-            Transformer.appendJar(instrumentation, opened)
-            val type =
-                Class.forName(info.get("Main-Class"), true, ModRegistry::class.java.classLoader)
-                    .asSubclass(Mod::class.java)
-            val external = ExternalMod(type.getDeclaredConstructor().newInstance(), opened, info)
-            retained = register(external)
-            if (retained) registerExternalResources(base, opened)
-        } catch (failure: ReflectiveOperationException) {
-            reportLoadFailure(file, failure)
-        } catch (failure: IOException) {
-            reportLoadFailure(file, failure)
-        } catch (failure: RuntimeException) {
-            reportLoadFailure(file, failure)
-        } catch (failure: LinkageError) {
-            reportLoadFailure(file, failure)
-        } finally {
-            if (jar != null && !retained) {
-                try {
-                    jar.close()
-                } catch (failure: IOException) {
-                    failure.printStackTrace(System.err)
-                }
-            }
-        }
-    }
+	private fun loadExternalMod(instrumentation: Instrumentation?, file: File) {
+		var jar: JarFile? = null
+		var retained = false
+		try {
+			val base = file.toURI().toURL()
+			val info = ExternalModMetadata(URL("jar:$base!/mod.info"))
+			if (
+				!isCompatible(
+					info.get("Versions")!!.split('/').dropLastWhile { it.isEmpty() }.toTypedArray()
+				)
+			)
+				return
+			val opened = JarFile(file)
+			jar = opened
+			Transformer.appendJar(instrumentation, opened)
+			val type =
+				Class.forName(info.get("Main-Class"), true, ModRegistry::class.java.classLoader)
+					.asSubclass(Mod::class.java)
+			val external = ExternalMod(type.getDeclaredConstructor().newInstance(), opened, info)
+			retained = register(external)
+			if (retained) registerExternalResources(base, opened)
+		} catch (failure: ReflectiveOperationException) {
+			reportLoadFailure(file, failure)
+		} catch (failure: IOException) {
+			reportLoadFailure(file, failure)
+		} catch (failure: RuntimeException) {
+			reportLoadFailure(file, failure)
+		} catch (failure: LinkageError) {
+			reportLoadFailure(file, failure)
+		} finally {
+			if (jar != null && !retained) {
+				try {
+					jar.close()
+				} catch (failure: IOException) {
+					failure.printStackTrace(System.err)
+				}
+			}
+		}
+	}
 
-    private fun reportLoadFailure(file: File, failure: Throwable) {
-        System.err.println("[Artemis] Cannot load external mod $file: $failure")
-        failure.printStackTrace(System.err)
-    }
+	private fun reportLoadFailure(file: File, failure: Throwable) {
+		System.err.println("[Artemis] Cannot load external mod $file: $failure")
+		failure.printStackTrace(System.err)
+	}
 
-    private fun registerExternalResources(base: URL, jar: JarFile) {
-        val entries = jar.entries()
-        while (entries.hasMoreElements()) {
-            val entry = entries.nextElement()
-            if (entry.name.endsWith(".png")) {
-                // ImageResources owns and closes every supplied stream.
-                ImageResources.addResourceToLoad(
-                    URL("jar:$base!/${entry.name}"),
-                    jar.getInputStream(entry),
-                )
-            }
-        }
-    }
+	private fun registerExternalResources(base: URL, jar: JarFile) {
+		val entries = jar.entries()
+		while (entries.hasMoreElements()) {
+			val entry = entries.nextElement()
+			if (entry.name.endsWith(".png")) {
+				// ImageResources owns and closes every supplied stream.
+				ImageResources.addResourceToLoad(
+					URL("jar:$base!/${entry.name}"),
+					jar.getInputStream(entry),
+				)
+			}
+		}
+	}
 
-    private fun isCompatible(versions: Array<String>): Boolean =
-        versions.contains(ArtemisClient.version.versionString)
+	private fun isCompatible(versions: Array<String>): Boolean =
+		versions.contains(ArtemisClient.version.versionString)
 
-    /** Historical built-in display order. */
-    @JvmStatic
-    fun registerBuiltIns() {
-        register(InternalMod(ArmorHud()))
-        register(InternalMod(ClickRateHud()))
-        register(InternalMod(FieldOfViewMod()))
-        register(InternalMod(FrameRateHud()))
-        register(InternalMod(CoordinatesHud()))
-        register(InternalMod(ItemPhysicsMod()))
-        register(InternalMod(KeystrokesHud()))
-        register(InternalMod(AttackDelayFixMod()))
-        register(InternalMod(LegacyAnimationsMod()))
-        register(InternalMod(ChatOptimizationsMod()))
-        register(InternalMod(LatencyHud()))
-        register(InternalMod(PotionEffectsHud()))
-        register(InternalMod(ReachDistanceHud()))
-        register(InternalMod(ToggleMovementMod()))
-        register(InternalMod(BorderlessWindowMod()))
-    }
+	/** Historical built-in display order. */
+	@JvmStatic
+	fun registerBuiltIns() {
+		register(InternalMod(ArmorHud()))
+		register(InternalMod(ClickRateHud()))
+		register(InternalMod(FieldOfViewMod()))
+		register(InternalMod(FrameRateHud()))
+		register(InternalMod(CoordinatesHud()))
+		register(InternalMod(ItemPhysicsMod()))
+		register(InternalMod(KeystrokesHud()))
+		register(InternalMod(AttackDelayFixMod()))
+		register(InternalMod(LegacyAnimationsMod()))
+		register(InternalMod(ChatOptimizationsMod()))
+		register(InternalMod(LatencyHud()))
+		register(InternalMod(PotionEffectsHud()))
+		register(InternalMod(ReachDistanceHud()))
+		register(InternalMod(ToggleMovementMod()))
+		register(InternalMod(BorderlessWindowMod()))
+	}
 
-    @JvmStatic
-    @Suppress("UNCHECKED_CAST")
-    fun <T : Mod> findLoadedMods(type: Class<T>): ArrayList<LoadedMod<T>> {
-        val matches = arrayListOf<LoadedMod<T>>()
-        for (loaded in mods) {
-            if (type.isInstance(loaded.mod)) matches.add(loaded as LoadedMod<T>)
-        }
-        return matches
-    }
+	@JvmStatic
+	@Suppress("UNCHECKED_CAST")
+	fun <T : Mod> findLoadedMods(type: Class<T>): ArrayList<LoadedMod<T>> {
+		val matches = arrayListOf<LoadedMod<T>>()
+		for (loaded in mods) {
+			if (type.isInstance(loaded.mod)) matches.add(loaded as LoadedMod<T>)
+		}
+		return matches
+	}
 
-    /** First wrapper with the same concrete mod class, or null if not loaded. */
-    @JvmStatic
-    @Suppress("UNCHECKED_CAST")
-    fun <T : Mod> findRegistration(mod: T): LoadedMod<T>? {
-        for (loaded in mods) {
-            if (loaded.mod.javaClass == mod.javaClass) return loaded as LoadedMod<T>
-        }
-        return null
-    }
+	/** First wrapper with the same concrete mod class, or null if not loaded. */
+	@JvmStatic
+	@Suppress("UNCHECKED_CAST")
+	fun <T : Mod> findRegistration(mod: T): LoadedMod<T>? {
+		for (loaded in mods) {
+			if (loaded.mod.javaClass == mod.javaClass) return loaded as LoadedMod<T>
+		}
+		return null
+	}
 
-    @JvmStatic
-    fun <T : Mod> findMods(type: Class<T>): ArrayList<T> {
-        val matches = arrayListOf<T>()
-        for (loaded in mods) {
-            if (type.isInstance(loaded.mod)) matches.add(type.cast(loaded.mod))
-        }
-        return matches
-    }
+	@JvmStatic
+	fun <T : Mod> findMods(type: Class<T>): ArrayList<T> {
+		val matches = arrayListOf<T>()
+		for (loaded in mods) {
+			if (type.isInstance(loaded.mod)) matches.add(type.cast(loaded.mod))
+		}
+		return matches
+	}
 
-    /** Registers compatible wrappers without deduplication. Select the runtime version first. */
-    @JvmStatic
-    fun register(loaded: LoadedMod<out Mod>): Boolean {
-        if (!isCompatible(loaded.supportedVersions)) return false
-        mods.add(loaded)
-        return true
-    }
+	/** Registers compatible wrappers without deduplication. Select the runtime version first. */
+	@JvmStatic
+	fun register(loaded: LoadedMod<out Mod>): Boolean {
+		if (!isCompatible(loaded.supportedVersions)) return false
+		mods.add(loaded)
+		return true
+	}
 
-    @JvmStatic
-    fun restoreSettings() {
-        for (loaded in mods) {
-            val mod = loaded.mod
-            if (mod is ConfigurableMod) {
-                mod.settings = ModSettingsStore.loadSettings(loaded, mod.settings.asMap())
-            }
-        }
-    }
+	@JvmStatic
+	fun restoreSettings() {
+		for (loaded in mods) {
+			val mod = loaded.mod
+			if (mod is ConfigurableMod) {
+				mod.settings = ModSettingsStore.loadSettings(loaded, mod.settings.asMap())
+			}
+		}
+	}
 }

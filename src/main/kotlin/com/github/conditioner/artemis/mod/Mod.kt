@@ -5,7 +5,7 @@ import com.github.conditioner.artemis.instrumentation.Transformer
 
 /** Base for mods that register bytecode patches during construction. */
 open class Mod {
-    protected fun addTransformer(transformer: ClassTransformer) {
-        Transformer.addTransformer(transformer)
-    }
+	protected fun addTransformer(transformer: ClassTransformer) {
+		Transformer.addTransformer(transformer)
+	}
 }

@@ -9,34 +9,34 @@ import com.github.conditioner.artemis.ui.settings.section.SettingsSection
 
 /** Optional chat background and text-shadow rendering reductions. */
 open class ChatOptimizationsMod :
-    ConfigurableMod(createDefaultSettings(), createSettingsSections()), ModDescriptor {
-    init {
-        instance = this
-        addTransformer(ChatRendererTransformer())
-    }
+	ConfigurableMod(createDefaultSettings(), createSettingsSections()), ModDescriptor {
+	init {
+		instance = this
+		addTransformer(ChatRendererTransformer())
+	}
 
-    override val displayName: String = "Optimizations"
+	override val displayName: String = "Optimizations"
 
-    override val id: String = "Optimizations"
+	override val id: String = "Optimizations"
 
-    override val supportedVersions: Array<String>
-        get() = arrayOf("1.8.9")
+	override val supportedVersions: Array<String>
+		get() = arrayOf("1.8.9")
 
-    companion object {
-        @get:JvmStatic
-        var instance: ChatOptimizationsMod? = null
-            private set
+	companion object {
+		@get:JvmStatic
+		var instance: ChatOptimizationsMod? = null
+			private set
 
-        private fun createDefaultSettings(): HashMap<String, Any> =
-            hashMapOf("chatbackground" to 1, "textshadow" to 1)
+		private fun createDefaultSettings(): HashMap<String, Any> =
+			hashMapOf("chatbackground" to 1, "textshadow" to 1)
 
-        private fun createSettingsSections(): List<SettingsSection> =
-            listOf(
-                SettingsGroup(
-                    8.0,
-                    BooleanSettingControl("Chat Background", "chatbackground"),
-                    BooleanSettingControl("Chat Text Shadow", "textshadow"),
-                )
-            )
-    }
+		private fun createSettingsSections(): List<SettingsSection> =
+			listOf(
+				SettingsGroup(
+					8.0,
+					BooleanSettingControl("Chat Background", "chatbackground"),
+					BooleanSettingControl("Chat Text Shadow", "textshadow"),
+				)
+			)
+	}
 }

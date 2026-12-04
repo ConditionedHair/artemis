@@ -13,83 +13,83 @@ import org.junit.Test
 
 /** Pure HUD construction contracts, without starting Minecraft or rendering GL. */
 class HudElementsTest {
-    @Test
-    fun plainTextKeepsLabelCoordinatesIdAndConfiguredAlpha() {
-        val settings = textSettings(false)
-        val text = HudElements.text(settings, "durability", "42%", 21.0, 37.0, "value")
-        assertTrue(text is TextElement)
-        assertEquals("42%", text.text)
-        val drawable = text as DrawableElement
-        assertEquals("durability", drawable.localName)
-        assertEquals(21.0, drawable.left, 0.0)
-        assertEquals(37.0, drawable.top, 0.0)
-        assertEquals(Color(10, 20, 30, 73), drawable.color)
-    }
+	@Test
+	fun plainTextKeepsLabelCoordinatesIdAndConfiguredAlpha() {
+		val settings = textSettings(false)
+		val text = HudElements.text(settings, "durability", "42%", 21.0, 37.0, "value")
+		assertTrue(text is TextElement)
+		assertEquals("42%", text.text)
+		val drawable = text as DrawableElement
+		assertEquals("durability", drawable.localName)
+		assertEquals(21.0, drawable.left, 0.0)
+		assertEquals(37.0, drawable.top, 0.0)
+		assertEquals(Color(10, 20, 30, 73), drawable.color)
+	}
 
-    @Test
-    fun chromaTextKeepsLabelCoordinatesIdAlphaAndCycle() {
-        val text = HudElements.text(textSettings(true), "gps", "-6", 3.0, 13.0, "value")
-        assertTrue(text is ChromaTextElement)
-        assertEquals("-6", text.text)
-        val drawable = text as DrawableElement
-        assertEquals("gps", drawable.localName)
-        assertEquals(3.0, drawable.left, 0.0)
-        assertEquals(13.0, drawable.top, 0.0)
-        val transparency = ChromaTextElement::class.java.getDeclaredField("transparency")
-        transparency.isAccessible = true
-        assertEquals(73, transparency.getInt(text))
-        val cycleTime = ChromaTextElement::class.java.getDeclaredField("cycleTime")
-        cycleTime.isAccessible = true
-        assertEquals(4000, cycleTime.getInt(text))
-    }
+	@Test
+	fun chromaTextKeepsLabelCoordinatesIdAlphaAndCycle() {
+		val text = HudElements.text(textSettings(true), "gps", "-6", 3.0, 13.0, "value")
+		assertTrue(text is ChromaTextElement)
+		assertEquals("-6", text.text)
+		val drawable = text as DrawableElement
+		assertEquals("gps", drawable.localName)
+		assertEquals(3.0, drawable.left, 0.0)
+		assertEquals(13.0, drawable.top, 0.0)
+		val transparency = ChromaTextElement::class.java.getDeclaredField("transparency")
+		transparency.isAccessible = true
+		assertEquals(73, transparency.getInt(text))
+		val cycleTime = ChromaTextElement::class.java.getDeclaredField("cycleTime")
+		cycleTime.isAccessible = true
+		assertEquals(4000, cycleTime.getInt(text))
+	}
 
-    @Test
-    fun backgroundUsesHudDimensionsAndConfiguredAlpha() {
-        val defaults =
-            hashMapOf<String, Any?>(
-                "backgroundcolor" to Color(4, 5, 6, 7),
-                "backgroundalpha" to 80,
-                "backgroundchroma" to false,
-            )
-        val hud = FixedSizeHud(defaults)
-        val group = ElementGroup("root", 0.0, 0.0, 1.0, 1.0, Color.WHITE)
-        HudElements.addBackground(hud, group)
-        val children = group.updateAllChildren()
-        assertEquals(1, children.size)
-        val background = children[0]
-        assertTrue(background is RectangleElement)
-        assertEquals("bg", background.localName)
-        assertEquals(60.0, background.width, 0.0)
-        assertEquals(35.0, background.height, 0.0)
-        assertEquals(Color(4, 5, 6, 80), background.color)
-    }
+	@Test
+	fun backgroundUsesHudDimensionsAndConfiguredAlpha() {
+		val defaults =
+			hashMapOf<String, Any?>(
+				"backgroundcolor" to Color(4, 5, 6, 7),
+				"backgroundalpha" to 80,
+				"backgroundchroma" to false,
+			)
+		val hud = FixedSizeHud(defaults)
+		val group = ElementGroup("root", 0.0, 0.0, 1.0, 1.0, Color.WHITE)
+		HudElements.addBackground(hud, group)
+		val children = group.updateAllChildren()
+		assertEquals(1, children.size)
+		val background = children[0]
+		assertTrue(background is RectangleElement)
+		assertEquals("bg", background.localName)
+		assertEquals(60.0, background.width, 0.0)
+		assertEquals(35.0, background.height, 0.0)
+		assertEquals(Color(4, 5, 6, 80), background.color)
+	}
 
-    @Test
-    fun alphaReplacementDoesNotMutateOriginalColor() {
-        val original = Color(1, 2, 3, 4)
-        assertEquals(Color(1, 2, 3, 90), HudElements.withAlpha(original, 90))
-        assertEquals(4, original.alpha)
-    }
+	@Test
+	fun alphaReplacementDoesNotMutateOriginalColor() {
+		val original = Color(1, 2, 3, 4)
+		assertEquals(Color(1, 2, 3, 90), HudElements.withAlpha(original, 90))
+		assertEquals(4, original.alpha)
+	}
 
-    @Test
-    fun chromaKeepsExplicitAlpha() {
-        assertEquals(41, HudElements.chroma(-20.0, 15.0, 41, 4000).alpha)
-    }
+	@Test
+	fun chromaKeepsExplicitAlpha() {
+		assertEquals(41, HudElements.chroma(-20.0, 15.0, 41, 4000).alpha)
+	}
 
-    private fun textSettings(chroma: Boolean) =
-        ModSettings(
-            hashMapOf<String, Any?>(
-                "valuecolor" to Color(10, 20, 30, 99),
-                "valuealpha" to 73,
-                "valuechroma" to chroma,
-            )
-        )
+	private fun textSettings(chroma: Boolean) =
+		ModSettings(
+			hashMapOf<String, Any?>(
+				"valuecolor" to Color(10, 20, 30, 99),
+				"valuealpha" to 73,
+				"valuechroma" to chroma,
+			)
+		)
 
-    private class FixedSizeHud(defaults: HashMap<String, Any?>) : HudMod(defaults, emptyList()) {
-        override fun buildContent(group: ElementGroup) {}
+	private class FixedSizeHud(defaults: HashMap<String, Any?>) : HudMod(defaults, emptyList()) {
+		override fun buildContent(group: ElementGroup) {}
 
-        override val width = 60.0
+		override val width = 60.0
 
-        override val height = 35.0
-    }
+		override val height = 35.0
+	}
 }

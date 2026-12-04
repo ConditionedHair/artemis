@@ -10,31 +10,31 @@ import org.objectweb.asm.tree.*
 /** Makes the local player use Entity's immediate look-vector calculation. */
 @Hook("pr")
 open class EntityLivingBaseTransformer : ClassTransformer() {
-    companion object {
-        @JvmStatic
-        @Patch(name = "d", desc = "(F)Laui;")
-        fun patchPlayerLookVector(method: MethodNode) {
-            var clientPlayerClass = "bew"
-            var entityClass = "pk"
-            val mappings = ArtemisClient.mappings
-            if (mappings != null) {
-                clientPlayerClass =
-                    mappings.getClassMappingFromObf(clientPlayerClass)!!.classNameDeobf
-                entityClass = mappings.getClassMappingFromObf(entityClass)!!.classNameDeobf
-            }
-            val immediatePlayerLook = InsnList()
-            immediatePlayerLook.add(VarInsnNode(ALOAD, 0))
-            immediatePlayerLook.add(TypeInsnNode(INSTANCEOF, clientPlayerClass))
-            val vanillaLook = LabelNode()
-            immediatePlayerLook.add(JumpInsnNode(IFEQ, vanillaLook))
-            immediatePlayerLook.add(VarInsnNode(ALOAD, 0))
-            immediatePlayerLook.add(VarInsnNode(FLOAD, 1))
-            immediatePlayerLook.add(
-                MethodInsnNode(INVOKESPECIAL, entityClass, method.name, method.desc, false)
-            )
-            immediatePlayerLook.add(InsnNode(ARETURN))
-            immediatePlayerLook.add(vanillaLook)
-            method.instructions.insert(immediatePlayerLook)
-        }
-    }
+	companion object {
+		@JvmStatic
+		@Patch(name = "d", desc = "(F)Laui;")
+		fun patchPlayerLookVector(method: MethodNode) {
+			var clientPlayerClass = "bew"
+			var entityClass = "pk"
+			val mappings = ArtemisClient.mappings
+			if (mappings != null) {
+				clientPlayerClass =
+					mappings.getClassMappingFromObf(clientPlayerClass)!!.classNameDeobf
+				entityClass = mappings.getClassMappingFromObf(entityClass)!!.classNameDeobf
+			}
+			val immediatePlayerLook = InsnList()
+			immediatePlayerLook.add(VarInsnNode(ALOAD, 0))
+			immediatePlayerLook.add(TypeInsnNode(INSTANCEOF, clientPlayerClass))
+			val vanillaLook = LabelNode()
+			immediatePlayerLook.add(JumpInsnNode(IFEQ, vanillaLook))
+			immediatePlayerLook.add(VarInsnNode(ALOAD, 0))
+			immediatePlayerLook.add(VarInsnNode(FLOAD, 1))
+			immediatePlayerLook.add(
+				MethodInsnNode(INVOKESPECIAL, entityClass, method.name, method.desc, false)
+			)
+			immediatePlayerLook.add(InsnNode(ARETURN))
+			immediatePlayerLook.add(vanillaLook)
+			method.instructions.insert(immediatePlayerLook)
+		}
+	}
 }

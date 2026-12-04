@@ -49,14 +49,14 @@ To run tests and the native-agent smoke check on the locally cached Java 8 insta
 
 The build runs JUnit tests, a real `-javaagent` smoke JVM and formatting checks. Validation covers behaviour, packaged serialization, game linkage, hooks and compiled Java-extension interoperability. No JVM module-opening flags are needed. These checks do **not** launch Minecraft or validate native OpenGL interaction. See [`docs/VALIDATION.md`](docs/VALIDATION.md) for limitations.
 
-All active sources and tests use `src/*/kotlin`. Kotlin interfaces use native `val`/`var` properties, including abstract declarations, and singleton helpers use `object` rather than Java-style static wrappers. To format or check Kotlin conventions:
+All active sources and tests use `src/*/kotlin`. Kotlin interfaces use native `val`/`var` properties, including abstract declarations, and singleton helpers use `object` rather than Java-style static wrappers. To format or check Kotlin and Gradle Kotlin DSL whitespace:
 
 ```sh
 ./gradlew formatKotlin
 ./gradlew checkKotlinFormat
 ```
 
-The formatting check is also part of `build`.
+The formatting check is also part of `build`. ktlint enforces real tabs (displayed as four spaces), trailing-whitespace removal and a final newline in active Kotlin sources and Gradle Kotlin DSL scripts. `.editorconfig` configures matching editor indentation, with spaces retained for Python, YAML, JSON and Markdown. Naming and other style rules are intentionally disabled.
 
 The first build downloads checksum-verified official client/mapping inputs into `.cache/minecraft/`. Minecraft and its platform libraries are compile-only and never bundled into the agent. Python and OptiFine are not required to build. `./gradlew minecraftSources` optionally generates readable game sources for local browsing.
 

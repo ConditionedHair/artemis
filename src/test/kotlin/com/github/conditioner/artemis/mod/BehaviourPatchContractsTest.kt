@@ -15,91 +15,91 @@ import org.objectweb.asm.Opcodes.*
 import org.objectweb.asm.tree.*
 
 class BehaviourPatchContractsTest {
-    @Test
-    fun obfuscatedHookContractsRemainUnchanged() {
-        assertHook(FieldOfViewTransformer::class.java, "bfk", "a", "(FZ)F")
-        assertHook(DroppedItemTransformer::class.java, "bjf", "a", "(Luz;DDDFLboq;)I")
-        assertHook(EntityLivingBaseTransformer::class.java, "pr", "d", "(F)Laui;")
-        assertHook(HudAnimationTransformer::class.java, "avo", "a", "(F)V")
-        assertHook(HandAnimationTransformer::class.java, "bfn", "a", "(F)V")
-        assertHook(ArmorAnimationTransformer::class.java, "bkn", "b", "()Z")
-        assertHook(ChatRendererTransformer::class.java, "avt", "a", "(I)V")
-    }
+	@Test
+	fun obfuscatedHookContractsRemainUnchanged() {
+		assertHook(FieldOfViewTransformer::class.java, "bfk", "a", "(FZ)F")
+		assertHook(DroppedItemTransformer::class.java, "bjf", "a", "(Luz;DDDFLboq;)I")
+		assertHook(EntityLivingBaseTransformer::class.java, "pr", "d", "(F)Laui;")
+		assertHook(HudAnimationTransformer::class.java, "avo", "a", "(F)V")
+		assertHook(HandAnimationTransformer::class.java, "bfn", "a", "(F)V")
+		assertHook(ArmorAnimationTransformer::class.java, "bkn", "b", "()Z")
+		assertHook(ChatRendererTransformer::class.java, "avt", "a", "(I)V")
+	}
 
-    @Test
-    fun fovPatchReplacesTheVanillaCalculationAndHasNoPersistentSearchState() {
-        val first = fovFixture()
-        val second = fovFixture()
-        FieldOfViewTransformer.patchFovCalculation(first)
-        FieldOfViewTransformer.patchFovCalculation(second)
-        assertEquals(first.instructions.size(), second.instructions.size())
-        assertEquals(11, first.instructions.size())
-        val call = findCall(first, "calculateFov")
-        assertEquals("(FFFF)F", call.desc)
-        assertEquals(INVOKESTATIC, call.opcode)
-        assertEquals(FieldOfViewTransformer::class.java.name.replace('.', '/'), call.owner)
-        assertEquals(FSTORE, call.next.opcode)
-        assertEquals(4, (call.next as VarInsnNode).`var`)
-    }
+	@Test
+	fun fovPatchReplacesTheVanillaCalculationAndHasNoPersistentSearchState() {
+		val first = fovFixture()
+		val second = fovFixture()
+		FieldOfViewTransformer.patchFovCalculation(first)
+		FieldOfViewTransformer.patchFovCalculation(second)
+		assertEquals(first.instructions.size(), second.instructions.size())
+		assertEquals(11, first.instructions.size())
+		val call = findCall(first, "calculateFov")
+		assertEquals("(FFFF)F", call.desc)
+		assertEquals(INVOKESTATIC, call.opcode)
+		assertEquals(FieldOfViewTransformer::class.java.name.replace('.', '/'), call.owner)
+		assertEquals(FSTORE, call.next.opcode)
+		assertEquals(4, (call.next as VarInsnNode).`var`)
+	}
 
-    @Test(expected = IllegalStateException::class)
-    fun missingFovPatternFailsExplicitly() {
-        FieldOfViewTransformer.patchFovCalculation(MethodNode())
-    }
+	@Test(expected = IllegalStateException::class)
+	fun missingFovPatternFailsExplicitly() {
+		FieldOfViewTransformer.patchFovCalculation(MethodNode())
+	}
 
-    @Test
-    fun armourPatchReturnsTheHookDecisionImmediately() {
-        val method = MethodNode()
-        method.instructions.add(InsnNode(ICONST_0))
-        method.instructions.add(InsnNode(IRETURN))
-        ArmorAnimationTransformer.patchTextureCombining(method)
-        assertEquals("shouldCombineTextures", (method.instructions.first as MethodInsnNode).name)
-        assertEquals(IRETURN, method.instructions.first.next.opcode)
-    }
+	@Test
+	fun armourPatchReturnsTheHookDecisionImmediately() {
+		val method = MethodNode()
+		method.instructions.add(InsnNode(ICONST_0))
+		method.instructions.add(InsnNode(IRETURN))
+		ArmorAnimationTransformer.patchTextureCombining(method)
+		assertEquals("shouldCombineTextures", (method.instructions.first as MethodInsnNode).name)
+		assertEquals(IRETURN, method.instructions.first.next.opcode)
+	}
 
-    @Test
-    fun chatPatchScalesOnlyTheFirstBackgroundAndAddsTheShadowFlag() {
-        val method = MethodNode()
-        val firstAlpha = IntInsnNode(BIPUSH, 24)
-        val secondAlpha = IntInsnNode(BIPUSH, 24)
-        method.instructions.add(firstAlpha)
-        method.instructions.add(secondAlpha)
-        val drawString =
-            MethodInsnNode(INVOKEVIRTUAL, "avn", "a", "(Ljava/lang/String;FFI)I", false)
-        method.instructions.add(drawString)
-        ChatRendererTransformer.patchChatRendering(method)
-        assertEquals("getChatBackgroundScalar", (firstAlpha.next as MethodInsnNode).name)
-        assertEquals(IMUL, firstAlpha.next.next.opcode)
-        assertSame(secondAlpha, firstAlpha.next.next.next)
-        assertEquals("shouldDrawTextShadow", (drawString.previous as MethodInsnNode).name)
-        assertEquals("(Ljava/lang/String;FFIZ)I", drawString.desc)
-    }
+	@Test
+	fun chatPatchScalesOnlyTheFirstBackgroundAndAddsTheShadowFlag() {
+		val method = MethodNode()
+		val firstAlpha = IntInsnNode(BIPUSH, 24)
+		val secondAlpha = IntInsnNode(BIPUSH, 24)
+		method.instructions.add(firstAlpha)
+		method.instructions.add(secondAlpha)
+		val drawString =
+			MethodInsnNode(INVOKEVIRTUAL, "avn", "a", "(Ljava/lang/String;FFI)I", false)
+		method.instructions.add(drawString)
+		ChatRendererTransformer.patchChatRendering(method)
+		assertEquals("getChatBackgroundScalar", (firstAlpha.next as MethodInsnNode).name)
+		assertEquals(IMUL, firstAlpha.next.next.opcode)
+		assertSame(secondAlpha, firstAlpha.next.next.next)
+		assertEquals("shouldDrawTextShadow", (drawString.previous as MethodInsnNode).name)
+		assertEquals("(Ljava/lang/String;FFIZ)I", drawString.desc)
+	}
 
-    private fun fovFixture(): MethodNode {
-        val method = MethodNode()
-        method.instructions.add(InsnNode(NOP))
-        method.instructions.add(VarInsnNode(FLOAD, 4))
-        method.instructions.add(VarInsnNode(ALOAD, 0))
-        method.instructions.add(FieldInsnNode(GETFIELD, "bfk", "x", "F"))
-        method.instructions.add(InsnNode(FMUL))
-        method.instructions.add(VarInsnNode(FSTORE, 4))
-        method.instructions.add(VarInsnNode(FLOAD, 4))
-        method.instructions.add(InsnNode(FRETURN))
-        return method
-    }
+	private fun fovFixture(): MethodNode {
+		val method = MethodNode()
+		method.instructions.add(InsnNode(NOP))
+		method.instructions.add(VarInsnNode(FLOAD, 4))
+		method.instructions.add(VarInsnNode(ALOAD, 0))
+		method.instructions.add(FieldInsnNode(GETFIELD, "bfk", "x", "F"))
+		method.instructions.add(InsnNode(FMUL))
+		method.instructions.add(VarInsnNode(FSTORE, 4))
+		method.instructions.add(VarInsnNode(FLOAD, 4))
+		method.instructions.add(InsnNode(FRETURN))
+		return method
+	}
 
-    private fun findCall(method: MethodNode, name: String): MethodInsnNode {
-        for (instruction in method.instructions.toArray()) {
-            if (instruction is MethodInsnNode && instruction.name == name) return instruction
-        }
-        throw AssertionError("Missing call: $name")
-    }
+	private fun findCall(method: MethodNode, name: String): MethodInsnNode {
+		for (instruction in method.instructions.toArray()) {
+			if (instruction is MethodInsnNode && instruction.name == name) return instruction
+		}
+		throw AssertionError("Missing call: $name")
+	}
 
-    private fun assertHook(type: Class<*>, target: String, name: String, descriptor: String) {
-        assertEquals(target, type.getAnnotation(Hook::class.java).value)
-        val patches = type.declaredMethods.filter { it.isAnnotationPresent(Patch::class.java) }
-        assertEquals(1, patches.size)
-        assertEquals(name, patches[0].getAnnotation(Patch::class.java).name)
-        assertEquals(descriptor, patches[0].getAnnotation(Patch::class.java).desc)
-    }
+	private fun assertHook(type: Class<*>, target: String, name: String, descriptor: String) {
+		assertEquals(target, type.getAnnotation(Hook::class.java).value)
+		val patches = type.declaredMethods.filter { it.isAnnotationPresent(Patch::class.java) }
+		assertEquals(1, patches.size)
+		assertEquals(name, patches[0].getAnnotation(Patch::class.java).name)
+		assertEquals(descriptor, patches[0].getAnnotation(Patch::class.java).desc)
+	}
 }

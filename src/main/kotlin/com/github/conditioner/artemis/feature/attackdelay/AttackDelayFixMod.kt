@@ -6,14 +6,14 @@ import com.github.conditioner.artemis.platform.minecraft189.transform.EntityLivi
 
 /** Always-on local-player look-vector correction for Minecraft 1.8.9. */
 open class AttackDelayFixMod : Mod(), ModDescriptor {
-    init {
-        addTransformer(EntityLivingBaseTransformer())
-    }
+	init {
+		addTransformer(EntityLivingBaseTransformer())
+	}
 
-    override val displayName: String = "MouseDelayFix"
+	override val displayName: String = "MouseDelayFix"
 
-    override val id: String = "MouseDelayFix"
+	override val id: String = "MouseDelayFix"
 
-    override val supportedVersions: Array<String>
-        get() = arrayOf("1.8.9")
+	override val supportedVersions: Array<String>
+		get() = arrayOf("1.8.9")
 }

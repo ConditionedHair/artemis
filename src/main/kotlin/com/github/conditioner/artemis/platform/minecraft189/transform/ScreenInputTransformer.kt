@@ -10,30 +10,30 @@ import org.objectweb.asm.tree.MethodNode
 
 @Hook("axu")
 open class ScreenInputTransformer : ClassTransformer() {
-    companion object {
-        @Patch(name = "p")
-        @JvmStatic
-        fun handleInputHook(method: MethodNode) {
-            KeystrokesInputHooks.patch(method)
-            for (instruction in method.instructions.toArray()) {
-                if (instruction is MethodInsnNode && instruction.name == "k") {
-                    method.instructions.insertBefore(
-                        instruction,
-                        MethodInsnNode(
-                            Opcodes.INVOKESTATIC,
-                            ScreenInputTransformer::class.java.name.replace('.', '/'),
-                            "onClick",
-                            "()V",
-                            false,
-                        ),
-                    )
-                }
-            }
-        }
+	companion object {
+		@Patch(name = "p")
+		@JvmStatic
+		fun handleInputHook(method: MethodNode) {
+			KeystrokesInputHooks.patch(method)
+			for (instruction in method.instructions.toArray()) {
+				if (instruction is MethodInsnNode && instruction.name == "k") {
+					method.instructions.insertBefore(
+						instruction,
+						MethodInsnNode(
+							Opcodes.INVOKESTATIC,
+							ScreenInputTransformer::class.java.name.replace('.', '/'),
+							"onClick",
+							"()V",
+							false,
+						),
+					)
+				}
+			}
+		}
 
-        @JvmStatic
-        fun onClick() {
-            ClassAccess.getAccess("org.lwjgl.input.Mouse")
-        }
-    }
+		@JvmStatic
+		fun onClick() {
+			ClassAccess.getAccess("org.lwjgl.input.Mouse")
+		}
+	}
 }

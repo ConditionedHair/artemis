@@ -150,7 +150,7 @@ Minecraft 1.8.9 game transformers and their bytecode helpers live in `platform.m
 
 ## Conventions and verification
 
-The Gradle Kotlin DSL build targets Java 8 and includes `formatKotlin`/`checkKotlinFormat` using ktfmt's Kotlin style. Kotlin compilation also restricts JDK API usage to Java 8. See [BUILDING.md](BUILDING.md) for build inputs and generated game sources.
+The Gradle Kotlin DSL build targets Java 8 and includes `formatKotlin`/`checkKotlinFormat` using ktlint's whitespace rules with real tabs and four-column tab stops. Kotlin compilation also restricts JDK API usage to Java 8. See [BUILDING.md](BUILDING.md) for build inputs and generated game sources.
 
 Behaviour, temporary-file settings, typed rendering, isolated packaged classloaders, Java external mods, member linkage and transformations are checked by tests. Native `premain` smoke tests install the agent without launching Minecraft. See [VALIDATION.md](VALIDATION.md) for observed build evidence and remaining gaps.
 

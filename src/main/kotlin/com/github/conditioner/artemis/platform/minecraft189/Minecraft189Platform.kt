@@ -22,72 +22,72 @@ import org.lwjgl.input.Mouse
 
 /** OptiFine 1.8.9 adapter. Shared runtime code does not depend on Minecraft types. */
 class Minecraft189Platform : GamePlatform() {
-    override val window: GameWindow = Minecraft189Window()
-    override val items: GameItems = Minecraft189Items()
-    override val player: GamePlayer?
-        get() = Minecraft.getMinecraft().thePlayer?.let { Minecraft189Player(it) }
+	override val window: GameWindow = Minecraft189Window()
+	override val items: GameItems = Minecraft189Items()
+	override val player: GamePlayer?
+		get() = Minecraft.getMinecraft().thePlayer?.let { Minecraft189Player(it) }
 
-    // Texture allocation and replacement are game-thread-owned.
-    private val textureLocations = HashMap<String, ResourceLocation>()
+	// Texture allocation and replacement are game-thread-owned.
+	private val textureLocations = HashMap<String, ResourceLocation>()
 
-    override val renderer: GuiRenderer by lazy(LazyThreadSafetyMode.NONE) { Minecraft189Renderer() }
+	override val renderer: GuiRenderer by lazy(LazyThreadSafetyMode.NONE) { Minecraft189Renderer() }
 
-    override val font: FontRenderer by
-        lazy(LazyThreadSafetyMode.NONE) { Minecraft189FontRenderer() }
+	override val font: FontRenderer by
+		lazy(LazyThreadSafetyMode.NONE) { Minecraft189FontRenderer() }
 
-    override val transformers: List<ClassTransformer>
-        get() =
-            listOf(
-                ClientLifecycleTransformer(),
-                WorldRendererTransformer(),
-                ScreenInputTransformer(),
-                JumpTransformer(),
-            )
+	override val transformers: List<ClassTransformer>
+		get() =
+			listOf(
+				ClientLifecycleTransformer(),
+				WorldRendererTransformer(),
+				ScreenInputTransformer(),
+				JumpTransformer(),
+			)
 
-    override val currentScreen: Any?
-        get() = Minecraft.getMinecraft().currentScreen
+	override val currentScreen: Any?
+		get() = Minecraft.getMinecraft().currentScreen
 
-    override fun displayScreen(screen: Any?) {
-        Minecraft.getMinecraft().displayGuiScreen(screen as GuiScreen?)
-    }
+	override fun displayScreen(screen: Any?) {
+		Minecraft.getMinecraft().displayGuiScreen(screen as GuiScreen?)
+	}
 
-    override fun openClientScreen() {
-        displayScreen(ClientGuiScreen())
-    }
+	override fun openClientScreen() {
+		displayScreen(ClientGuiScreen())
+	}
 
-    override val scaledWidth: Double
-        get() = ScaledResolution(Minecraft.getMinecraft()).scaledWidth_double
+	override val scaledWidth: Double
+		get() = ScaledResolution(Minecraft.getMinecraft()).scaledWidth_double
 
-    override val scaledHeight: Double
-        get() = ScaledResolution(Minecraft.getMinecraft()).scaledHeight_double
+	override val scaledHeight: Double
+		get() = ScaledResolution(Minecraft.getMinecraft()).scaledHeight_double
 
-    override val displayWidth: Int
-        get() = Minecraft.getMinecraft().displayWidth
+	override val displayWidth: Int
+		get() = Minecraft.getMinecraft().displayWidth
 
-    override val displayHeight: Int
-        get() = Minecraft.getMinecraft().displayHeight
+	override val displayHeight: Int
+		get() = Minecraft.getMinecraft().displayHeight
 
-    override val mouseX: Double
-        get() = Mouse.getX() * scaledWidth / displayWidth.coerceAtLeast(1)
+	override val mouseX: Double
+		get() = Mouse.getX() * scaledWidth / displayWidth.coerceAtLeast(1)
 
-    override val mouseY: Double
-        get() = scaledHeight - Mouse.getY() * scaledHeight / displayHeight.coerceAtLeast(1)
+	override val mouseY: Double
+		get() = scaledHeight - Mouse.getY() * scaledHeight / displayHeight.coerceAtLeast(1)
 
-    override fun pollMouseWheel(): Int = Mouse.getDWheel()
+	override fun pollMouseWheel(): Int = Mouse.getDWheel()
 
-    override fun resourceLocation(path: String): Any = ResourceLocation(path)
+	override fun resourceLocation(path: String): Any = ResourceLocation(path)
 
-    override fun loadTexture(name: String, image: BufferedImage): Any {
-        val texture = DynamicTexture(image)
-        val location =
-            try {
-                Minecraft.getMinecraft().textureManager.getDynamicTextureLocation(name, texture)
-            } catch (failure: RuntimeException) {
-                texture.deleteGlTexture()
-                throw failure
-            }
-        val previous = textureLocations.put(name, location)
-        if (previous != null) Minecraft.getMinecraft().textureManager.deleteTexture(previous)
-        return location
-    }
+	override fun loadTexture(name: String, image: BufferedImage): Any {
+		val texture = DynamicTexture(image)
+		val location =
+			try {
+				Minecraft.getMinecraft().textureManager.getDynamicTextureLocation(name, texture)
+			} catch (failure: RuntimeException) {
+				texture.deleteGlTexture()
+				throw failure
+			}
+		val previous = textureLocations.put(name, location)
+		if (previous != null) Minecraft.getMinecraft().textureManager.deleteTexture(previous)
+		return location
+	}
 }

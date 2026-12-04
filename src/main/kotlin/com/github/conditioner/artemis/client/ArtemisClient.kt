@@ -24,83 +24,83 @@ import java.util.concurrent.atomic.AtomicBoolean
 
 /** Client lifecycle, defined in Minecraft's loader, with one feature registration location. */
 object ArtemisClient {
-    private val started = AtomicBoolean()
-    @Volatile
-    lateinit var version: GameVersion
-        private set
+	private val started = AtomicBoolean()
+	@Volatile
+	lateinit var version: GameVersion
+		private set
 
-    @Volatile
-    var mappings: Mappings? = null
-        private set
+	@Volatile
+	var mappings: Mappings? = null
+		private set
 
-    val platform: GamePlatform
-        get() = version.platform
+	val platform: GamePlatform
+		get() = version.platform
 
-    /** Static JVM entry called reflectively by the agent before game event dispatch begins. */
-    @JvmStatic
-    fun initialize(
-        instrumentation: Instrumentation,
-        versionName: String,
-        mappingName: String?,
-        externalModFiles: Array<File>?,
-    ) {
-        val selectedVersion = GameVersion.parse(versionName)
-        require(selectedVersion != GameVersion.UNKNOWN) {
-            "Unsupported Minecraft version: $versionName"
-        }
-        if (!started.compareAndSet(false, true)) return
-        version = selectedVersion
-        mappings = loadMappings(mappingName)
-        platform.transformers.forEach(Transformer::addTransformer)
-        registerClientFeatures(instrumentation, externalModFiles?.asList().orEmpty())
-        Transformer.applyTransformers(instrumentation)
-    }
+	/** Static JVM entry called reflectively by the agent before game event dispatch begins. */
+	@JvmStatic
+	fun initialize(
+		instrumentation: Instrumentation,
+		versionName: String,
+		mappingName: String?,
+		externalModFiles: Array<File>?,
+	) {
+		val selectedVersion = GameVersion.parse(versionName)
+		require(selectedVersion != GameVersion.UNKNOWN) {
+			"Unsupported Minecraft version: $versionName"
+		}
+		if (!started.compareAndSet(false, true)) return
+		version = selectedVersion
+		mappings = loadMappings(mappingName)
+		platform.transformers.forEach(Transformer::addTransformer)
+		registerClientFeatures(instrumentation, externalModFiles?.asList().orEmpty())
+		Transformer.applyTransformers(instrumentation)
+	}
 
-    private fun registerClientFeatures(instrumentation: Instrumentation, externalMods: List<File>) {
-        ScreenController.renderer = platform.renderer
-        ModRegistry.registerBuiltIns()
-        ModRegistry.loadExternalMods(instrumentation, externalMods)
-        ModRegistry.restoreSettings()
-        registerImage("asciiFont.png")
-        registerImage("colorPicker.png")
-        registerImage("module-icons.png")
-        EventManager.register(this, this::onKeyPressed)
-        ImageResources.registerEvents()
-        ScreenController.registerEvents()
-        HudVisibilityController.registerEvents()
-    }
+	private fun registerClientFeatures(instrumentation: Instrumentation, externalMods: List<File>) {
+		ScreenController.renderer = platform.renderer
+		ModRegistry.registerBuiltIns()
+		ModRegistry.loadExternalMods(instrumentation, externalMods)
+		ModRegistry.restoreSettings()
+		registerImage("asciiFont.png")
+		registerImage("colorPicker.png")
+		registerImage("module-icons.png")
+		EventManager.register(this, this::onKeyPressed)
+		ImageResources.registerEvents()
+		ScreenController.registerEvents()
+		HudVisibilityController.registerEvents()
+	}
 
-    private fun loadMappings(mappingName: String?): Mappings? {
-        if (mappingName == null || mappingName == "null") return null
-        val file = File(File("Artemis", "mappings"), "$mappingName.txt")
-        return try {
-            Mappings(file)
-        } catch (failure: FileNotFoundException) {
-            throw IllegalArgumentException("Cannot read mappings $mappingName", failure)
-        }
-    }
+	private fun loadMappings(mappingName: String?): Mappings? {
+		if (mappingName == null || mappingName == "null") return null
+		val file = File(File("Artemis", "mappings"), "$mappingName.txt")
+		return try {
+			Mappings(file)
+		} catch (failure: FileNotFoundException) {
+			throw IllegalArgumentException("Cannot read mappings $mappingName", failure)
+		}
+	}
 
-    private fun registerImage(name: String) {
-        val resource =
-            ArtemisClient::class.java.getResource("/$name")
-                ?: error("Missing packaged resource: $name")
-        try {
-            ImageResources.addResourceToLoad(resource, resource.openStream())
-        } catch (failure: IOException) {
-            throw IllegalStateException("Cannot load resource $name", failure)
-        }
-    }
+	private fun registerImage(name: String) {
+		val resource =
+			ArtemisClient::class.java.getResource("/$name")
+				?: error("Missing packaged resource: $name")
+		try {
+			ImageResources.addResourceToLoad(resource, resource.openStream())
+		} catch (failure: IOException) {
+			throw IllegalStateException("Cannot load resource $name", failure)
+		}
+	}
 
-    fun onKeyPressed(event: KeyPressEvent) {
-        if (
-            event.key == InputCodes.KeyMapping.KEY_RSHIFT &&
-                !event.isRepeatEvent &&
-                GameAccess.currentScreen == null &&
-                !ScreenController.isScreenOpen(HudEditorScreen::class.java) &&
-                !ScreenController.isScreenOpen(ModCatalogScreen::class.java) &&
-                !ScreenController.isScreenOpen(ModSettingsScreen::class.java)
-        ) {
-            ScreenController.show(HudEditorScreen(ModRegistry.findMods(HudMod::class.java)))
-        }
-    }
+	fun onKeyPressed(event: KeyPressEvent) {
+		if (
+			event.key == InputCodes.KeyMapping.KEY_RSHIFT &&
+			!event.isRepeatEvent &&
+			GameAccess.currentScreen == null &&
+			!ScreenController.isScreenOpen(HudEditorScreen::class.java) &&
+			!ScreenController.isScreenOpen(ModCatalogScreen::class.java) &&
+			!ScreenController.isScreenOpen(ModSettingsScreen::class.java)
+		) {
+			ScreenController.show(HudEditorScreen(ModRegistry.findMods(HudMod::class.java)))
+		}
+	}
 }
