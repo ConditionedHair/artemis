@@ -21,6 +21,29 @@ font-dependent geometry. The private atlas uses smooth filtering and does not
 initialise desktop fonts. Unsupported glyphs become `?`, vanilla colour/reset
 codes remain supported, and decorative font styles have no atlas variants.
 
+## Minecraft main menu and native buttons
+
+The Minecraft main menu uses the same charcoal background, drawn-bow mark,
+warm-white title and lavender-accented controls as the splash and module menus.
+Its asymmetric composition pairs an oversized bow, angular trajectory marks
+and a faint survey grid with a separate native play panel and compact,
+right-aligned Options, Language and Quit icons. Utility captions appear only
+on hover, and the icon controls retain their native IDs and actions. Geometry scales with the viewport, including actual native hit boxes.
+Minecraft continues to own button actions and navigation, including demo-mode
+actions and graphics warnings.
+
+Standard Minecraft buttons use the shared surfaces, fine rounded borders,
+hover accent and disabled colours. ASCII captions use the bundled menu font,
+while localised captions with unsupported characters retain Minecraft's font.
+Native option, volume and page sliders, plus OptiFine option/shader sliders,
+use lavender tracks and moving thumbs. Native press/drag/release, value ranges,
+snapping and callbacks remain responsible for changes. Super Secret Settings
+and skin-option buttons share the standard skin without replacing their actions.
+
+The out-of-world settings background uses a matching charcoal gradient rather
+than dirt, while in-world dimming remains unchanged. Unknown third-party
+controls retain their own painting rather than losing custom behaviour.
+
 ## Built-in menus
 
 The catalogue uses bordered three-column cards with live enabled/disabled labels, independent settings buttons and lavender on/off switches. A result count follows the search query. Search filters names case-insensitively, trims whitespace and displays an empty state. Filtering retains card objects and resets the scroll position. Opening settings saves the catalogue and closes it, while Back or Escape saves settings and reopens the same catalogue instance, preserving its query and scroll position. Directly opened settings still close normally.
@@ -31,7 +54,7 @@ The shared 480 × 340 logical frame scales down with the viewport and keeps an o
 
 ## HUD editor
 
-The HUD editor uses a compact centred bow-branded header and a bottom-centred Modules/Done dock instead of a central button. Branding is decorative and allows dragging through it, so it cannot trap a module beneath it. Dock actions and padding consume primary clicks, with Done closing through the normal save lifecycle. The header, dock and module toolbars fit small viewports using the same geometry for painting and input. Lavender outlines, resize handles and snap guides leave actual HUD content untinted.
+The HUD editor has no header card or instructional overlay, leaving the upper viewport unobstructed. A bottom-centred Modules/Done dock provides navigation. Dock actions and padding consume primary clicks, with Done closing through the normal save lifecycle. The dock and module toolbars fit small viewports using the same geometry for painting and input. Lavender outlines, resize handles and snap guides leave actual HUD content untinted.
 
 Each enabled HUD module has a compact, shared dark toolbar centred below its editor outline, including modules with empty content. Small 9px sliders and muted-red trash outline icons sit in 12px hit targets without individual button borders. The sliders icon opens that module's settings, while Back or Escape saves settings and returns to the same editor. Trash disables the module and saves immediately, preserving its appearance and position for re-enabling through Modules. The toolbar flips above at the bottom edge and clamps to the viewport.
 

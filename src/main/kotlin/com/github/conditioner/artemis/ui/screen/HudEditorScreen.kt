@@ -61,7 +61,6 @@ open class HudEditorScreen(draggableMods: List<HudMod>) : Screen(true) {
 		for (mod in enabled) addModuleOverlay(mod)
 		if (mouseDown && draggedMod != null) updateDraggedModule()
 		val chrome = chromeLayout(DisplayAccess.scaledWidth, DisplayAccess.scaledHeight)
-		addHeader(chrome)
 		// Controls sit above all module bodies and do not scale with HUD content.
 		for ((index, mod) in enabled.withIndex()) addModuleActions(mod, index)
 		addDock(chrome)
@@ -168,22 +167,6 @@ open class HudEditorScreen(draggableMods: List<HudMod>) : Screen(true) {
 
 	private fun overlayColor(mod: HudMod, handle: DragHandle, hovered: Boolean): Color {
 		return alpha(Theme.accent, if (mod == draggedMod && dragHandle == handle) 255 else if (hovered) 210 else 120)
-	}
-
-	private fun addHeader(chrome: ChromeLayout) {
-		if (chrome.headerScale <= 0.0) return
-		val header = ElementGroup("editor-header", chrome.header.x, chrome.header.y, chrome.headerScale, chrome.headerScale, Color.WHITE)
-		addChild(header)
-		header.addChild(RoundedRectangleElement("surface", 0.0, 0.0, HEADER_WIDTH, HEADER_HEIGHT, Theme.panelRadius, Theme.surface))
-		header.addChild(ImageElement("artemis-mark", "artemis-mark-small.png", 9.0, 5.0, 20.0, 20.0,
-			0.0, 0.0, 96.0, 96.0, 96.0, 96.0, Color.WHITE))
-		val brandScale = labelScale("artemis", 148.0, 9.0, 0.75)
-		val titleScale = labelScale("HUD editor", 148.0, 12.0)
-		header.addChild(TextElement("brand", "artemis", 34.0, 6.0, brandScale, brandScale, Theme.muted))
-		header.addChild(TextElement("title", "HUD editor", 34.0, 17.0, titleScale, titleScale, Theme.text))
-		val instructions = "Drag to move / corners to resize"
-		val scale = labelScale(instructions, 170.0, 8.0, 0.65)
-		header.addChild(TextElement("instructions", instructions, 12.0, 31.0, scale, scale, Theme.muted))
 	}
 
 	private fun addDock(chrome: ChromeLayout) {
@@ -469,7 +452,7 @@ open class HudEditorScreen(draggableMods: List<HudMod>) : Screen(true) {
 			mouseX >= x && mouseX < x + width && mouseY >= y && mouseY < y + height
 	}
 
-	internal data class ChromeLayout(val header: ChromeRect, val dock: ChromeRect, val headerScale: Double, val dockScale: Double) {
+	internal data class ChromeLayout(val dock: ChromeRect, val dockScale: Double) {
 		fun action(action: DockAction): ChromeRect = ChromeRect(
 			dock.x + (if (action == DockAction.MODULES) 6.0 else 106.0) * dockScale,
 			dock.y + 6.0 * dockScale,
@@ -482,8 +465,6 @@ open class HudEditorScreen(draggableMods: List<HudMod>) : Screen(true) {
 	}
 
 	companion object {
-		private const val HEADER_WIDTH = 194.0
-		private const val HEADER_HEIGHT = 42.0
 		private const val DOCK_WIDTH = 172.0
 		private const val DOCK_HEIGHT = 34.0
 
@@ -492,12 +473,10 @@ open class HudEditorScreen(draggableMods: List<HudMod>) : Screen(true) {
 			val width = screenWidth.coerceAtLeast(0.0)
 			val height = screenHeight.coerceAtLeast(0.0)
 			val margin = minOf(12.0, width / 20.0, height / 20.0)
-			val headerScale = minOf(1.0, (width - margin * 2) / HEADER_WIDTH, (height - margin * 2) / HEADER_HEIGHT)
 			val dockScale = minOf(1.0, (width - margin * 2) / DOCK_WIDTH, (height - margin * 2) / DOCK_HEIGHT)
 			return ChromeLayout(
-				ChromeRect((width - HEADER_WIDTH * headerScale) / 2, margin, HEADER_WIDTH * headerScale, HEADER_HEIGHT * headerScale),
 				ChromeRect((width - DOCK_WIDTH * dockScale) / 2, height - margin - DOCK_HEIGHT * dockScale, DOCK_WIDTH * dockScale, DOCK_HEIGHT * dockScale),
-				headerScale, dockScale,
+				dockScale,
 			)
 		}
 

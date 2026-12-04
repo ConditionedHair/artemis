@@ -134,6 +134,10 @@ class AgentArtifactTest {
 					val targetField = registration!!.javaClass.getDeclaredField("target")
 					targetField.isAccessible = true
 					val target = targetField.get(registration) as String
+					// This suite's fixture is the official Minecraft JAR, without optional
+					// OptiFine classes. NativeControlTransformersTest verifies the shader
+					// patch against a locally supplied OptiFine JAR when available.
+					if (target == "net/optifine/shaders/gui/GuiSliderShaderOption") continue
 					targets.add(target)
 					val patchField = registration.javaClass.getDeclaredField("patches")
 					patchField.isAccessible = true

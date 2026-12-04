@@ -41,17 +41,18 @@ class HudEditorChromeTest {
 	}
 
 	@Test
-	fun headerUsesTheBowInsteadOfMoonCutouts() = withDisplay {
+	fun editorHasNoHeaderCardAndRetainsItsActionDock() = withDisplay {
 		val editor = HudEditorScreen(emptyList())
 		editor.preRender()
 		editor.renderScreen()
-		assertNotNull(editor.getElement("screen.editor-header.artemis-mark"))
-		assertNull(editor.getElement("screen.editor-header.moon"))
-		assertNull(editor.getElement("screen.editor-header.moon-cutout"))
+		assertFalse(editor.updateAllChildren().any { it.name?.startsWith("screen.editor-header") == true })
+		assertNotNull(editor.getElement("screen.editor-dock"))
+		assertNotNull(editor.getElement("screen.editor-dock.modules"))
+		assertNotNull(editor.getElement("screen.editor-dock.done"))
 	}
 
 	@Test
-	fun dockPaddingBlocksDraggingButDecorativeBrandingAndTheWorldRemainEditable() = withDisplay { display ->
+	fun dockPaddingBlocksDraggingButTheTopOfTheWorldRemainsEditable() = withDisplay { display ->
 		val hud = FullScreenHud()
 		val editor = HudEditorScreen(listOf(hud))
 		val chrome = HudEditorScreen.chromeLayout(display.scaledWidth, display.scaledHeight)
@@ -60,7 +61,7 @@ class HudEditorChromeTest {
 		editor.mouseReleased(0, 225.0, 125.0)
 		editor.mouseClicked(0, chrome.dock.x + 1.0, chrome.dock.y + 1.0)
 		assertNull(draggedMod(editor))
-		editor.mouseClicked(0, chrome.header.x + 1.0, chrome.header.y + 1.0)
+		editor.mouseClicked(0, display.scaledWidth / 2 - 70.0, 13.0)
 		assertSame(hud, draggedMod(editor))
 	}
 
@@ -128,20 +129,21 @@ class HudEditorChromeTest {
 	}
 
 	@Test
-	fun aSmallModuleFullyCoveredByBrandingCanStillBeMoved() = withDisplay { display ->
-		val chrome = HudEditorScreen.chromeLayout(display.scaledWidth, display.scaledHeight)
+	fun aSmallModuleAtTheFormerHeaderLocationCanStillBeMoved() = withDisplay { display ->
+		val x = display.scaledWidth / 2 - 25
+		val y = 12.0
 		val mod = object : HudMod(mapOf("enabled" to true), emptyList()) {
 			override val width = 50.0
 			override val height = 16.0
 			override fun buildContent(group: ElementGroup) {}
 		}
 		mod.settings["position"] = com.github.conditioner.artemis.mod.ScreenPosition(
-			(chrome.header.x + 8) / display.scaledWidth,
-			(chrome.header.y + 8) / display.scaledHeight,
+			x / display.scaledWidth,
+			y / display.scaledHeight,
 			com.github.conditioner.artemis.mod.ScreenPosition.Anchor.TOP_LEFT,
 		)
 		val editor = HudEditorScreen(listOf(mod))
-		editor.mouseClicked(0, chrome.header.x + 20, chrome.header.y + 16)
+		editor.mouseClicked(0, x + 20, y + 8)
 		assertSame(mod, draggedMod(editor))
 	}
 

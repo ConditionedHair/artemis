@@ -33,7 +33,7 @@ class StartupSplashTransformer : ClassFileTransformer {
 			}
 		val node = ClassNode()
 		ClassReader(bytes).accept(node, 0)
-		val obfuscated = name!!.indexOf('/') < 0
+		val obfuscated = name.indexOf('/') < 0
 		var changed = false
 		for (method in node.methods) {
 			// Also tolerate a transformer chain handing us our already-patched output.

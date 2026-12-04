@@ -78,7 +78,6 @@
     const label = stages.reduce((value, stage) => p >= stage[0] ? stage[1] : value, stages[0][1]);
     text(label, left, 455, 12, muted, 'left');
     text(`${Math.round(p * 100)}%`, right, 455, 12, muted, 'right');
-    text('A little closer to your world.', 480, 554, 12, muted);
     if (p < 1) frame = requestAnimationFrame(draw);
   }
   theme.onclick = () => { dark = !dark; theme.textContent = dark ? 'Light theme' : 'Dark theme'; draw(performance.now()); };

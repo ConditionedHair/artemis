@@ -109,6 +109,20 @@ internal object MenuFontMetrics {
 			.use { it.readText().trim().split(Regex("\\s+")).map(String::toInt).toIntArray() }
 			.also { check(it.size == 95 && it.all { width -> width in 0..60 }) }
 
+	/** Native localised captions fall back as a whole, keeping matching draw/measure metrics. */
+	fun supports(text: String): Boolean {
+		var position = 0
+		while (position < text.length) {
+			val character = text[position++]
+			if (character == '\u00a7' && position < text.length) {
+				position++
+				continue
+			}
+			if (character !in ' '..'~') return false
+		}
+		return true
+	}
+
 	fun advance(index: Int): Double = widths[index] * SCALE
 
 	/** Never sample the unused part of a cell, which may contain neighbouring marks. */

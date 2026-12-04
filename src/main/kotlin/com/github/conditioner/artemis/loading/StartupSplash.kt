@@ -175,7 +175,6 @@ object StartupSplash {
 		line(300.0, 425.0, 300 + 360 * fraction, 425.0, accent, 2.0)
 		font.draw(current.label, 300.0, 455.0, 12.0, muted)
 		font.draw("${(fraction * 100).roundToInt()}%", 660.0, 455.0, 12.0, muted, align = 1.0)
-		font.draw("A little closer to your world.", 480.0, 554.0, 12.0, muted, align = .5)
 	}
 
 	private fun color(rgb: Int) {

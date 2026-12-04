@@ -48,7 +48,7 @@ class HudEditorGeometryTest {
 	fun allChromeFitsNarrowShortAndZeroViewports() {
 		for ((width, height) in listOf(450.0 to 250.0, 120.0 to 80.0, 10.0 to 10.0, 200.0 to 15.0, 0.0 to 0.0)) {
 			val chrome = HudEditorScreen.chromeLayout(width, height)
-			val rects = listOf(chrome.header, chrome.dock) + HudEditorScreen.DockAction.entries.map(chrome::action)
+			val rects = listOf(chrome.dock) + HudEditorScreen.DockAction.entries.map(chrome::action)
 			for (rect in rects) {
 				assertEquals(true, rect.x >= -1e-9 && rect.y >= -1e-9)
 				assertEquals(true, rect.x + rect.width <= width + 1e-9)

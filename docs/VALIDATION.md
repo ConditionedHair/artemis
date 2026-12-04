@@ -87,6 +87,41 @@ under `.cache/icon-concepts/`. This update did not repeat the full OptiFine
 client/menu launch, so prior full-client visual validation above applies to
 the previous branding only.
 
+The native menu/control redesign passed all 324 JUnit tests, agent smoke startup,
+formatting and the build with Java 8 test/smoke runtimes. Coverage includes
+real-client ASM and JVM verification, main-menu geometry and hit bounds down to
+64×48, warning separation, asymmetric artwork bounds, native slider ranges,
+callbacks and release, localisation fallback, and optional OptiFine classes.
+Named OptiFine shader-hook registration is also checked locally against the
+supplied OptiFine JAR. Official-client artifact checks exclude only that external
+OptiFine target, which is not distributed with Minecraft.
+
+Fresh native OptiFine sessions rendered the new main menu and themed options,
+including Super Secret Settings and the FOV track/thumb. A game-thread probe
+exercised native FOV press/drag/release and restored its normalised value from
+0.5 to 0.25 and back to 0.5. Captures and build/launch logs are under
+`.cache/main-menu/`. An initial first-frame branding texture warning was fixed
+by waiting for the upload; subsequent launches did not log that warning.
+The final source change adds the named OptiFine shader-hook path and has full
+build/test coverage, but the observed native session used the immediately
+preceding artifact. Shader-screen and volume-slider native interaction are not
+claimed. An offline Realms connection failure was logged when Realms was opened,
+not a successful authenticated Realms validation.
+
+The subsequent copy/icon cleanup passed all 325 tests, agent smoke and the
+Java 8 build. Main-menu utility controls are compact vector icons with hover
+labels. Tests verify square/scaled hit boxes, native IDs and disabled state,
+absence of main-menu taglines and removal of the HUD editor instructions. The
+splash tagline was removed from both runtime drawing and the design preview.
+A fresh native launch rendered the final icon-only main menu without launch
+errors; its capture is `.cache/main-menu/main-cleanup.png`. This cleanup did
+not repeat native HUD-editor interaction or capture the splash mid-loading.
+The follow-up removes the entire HUD editor header card and its unused layout
+geometry, retaining the bottom dock and per-module actions. All 325 tests and
+the Java 8 build pass, including header absence, dock navigation and dragging
+modules at the former header location. No new native launch was performed for
+this header-only change.
+
 Runtime preparation tests use local fixtures and mock downloads. For the real
 OS-specific runtime, run `./gradlew prepareClientRuntime`, then supply trusted
 OptiFine and x64 Java 8 and use `./gradlew runClient`.
