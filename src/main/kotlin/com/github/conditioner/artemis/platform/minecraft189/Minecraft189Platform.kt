@@ -4,6 +4,7 @@ import com.github.conditioner.artemis.event.EventManager
 import com.github.conditioner.artemis.event.impl.game.CloseGameEvent
 import com.github.conditioner.artemis.event.impl.game.TickEvent
 import com.github.conditioner.artemis.instrumentation.ClassTransformer
+import com.github.conditioner.artemis.mod.impl.resourcepack.ResourcePackInfo
 import com.github.conditioner.artemis.platform.GameItemStack
 import com.github.conditioner.artemis.platform.GameItems
 import com.github.conditioner.artemis.platform.GamePlatform
@@ -109,6 +110,11 @@ class Minecraft189Platform : GamePlatform() {
 		get() = scaledHeight - Mouse.getY() * scaledHeight / displayHeight.coerceAtLeast(1)
 
 	override fun pollMouseWheel(): Int = Mouse.getDWheel()
+
+	override fun defaultResourcePack(): ResourcePackInfo = Minecraft189ResourcePacks.defaultPack
+
+	override fun resourcePack(ignoreOverlay: Boolean): ResourcePackInfo =
+		Minecraft189ResourcePacks.current(ignoreOverlay)
 
 	override fun resourceLocation(path: String): Any = ResourceLocation(path)
 

@@ -14,6 +14,15 @@ linkage and JVM verification. They do not open Minecraft or exercise OpenGL.
 The optional `-Pjava8Home=/path/to/java8` runs tests and smoke checks on Java 8
 while Gradle still uses JDK 17+.
 
+The Resource Pack HUD adaptation passes all 402 JUnit tests with Java 8, agent
+smoke startup and Kotlin formatting. Eleven new tests cover texture-pack ZIP/directory
+inspection, missing/corrupt packs, description wrapping and Minecraft formatting,
+card dimensions, preview isolation, tick refresh, fallback and the default icon's colour.
+The colour regression fails against the grey unknown-pack asset and passes against
+Minecraft's full-colour `/pack.png`. No native Minecraft or OpenGL session was run
+for the icon fix. Evidence: `.cache/resource-pack-hud/icon-{red,build-final}.log`.
+See [RESOURCE_PACK_HUD.md](RESOURCE_PACK_HUD.md).
+
 The Coordinates HUD adaptation passes all 391 JUnit tests with Java 8, agent smoke
 startup and Kotlin formatting. Ten new tests cover manually renamed profiles, dimension
 conversion, exact facing signs, angles, field toggles, precision, measured layouts,

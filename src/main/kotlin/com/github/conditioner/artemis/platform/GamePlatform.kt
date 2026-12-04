@@ -1,6 +1,7 @@
 package com.github.conditioner.artemis.platform
 
 import com.github.conditioner.artemis.instrumentation.ClassTransformer
+import com.github.conditioner.artemis.mod.impl.resourcepack.ResourcePackInfo
 import com.github.conditioner.artemis.ui.render.FontRenderer
 import com.github.conditioner.artemis.ui.render.GuiRenderer
 import java.awt.image.BufferedImage
@@ -35,6 +36,14 @@ abstract class GamePlatform {
 	abstract fun openClientScreen()
 
 	abstract fun pollMouseWheel(): Int
+
+	/** Vanilla pack metadata and full-colour icon, also used by the HUD editor. Game thread only. */
+	open fun defaultResourcePack(): ResourcePackInfo = ResourcePackInfo.DEFAULT.copy(
+		icon = resourceLocation("textures/misc/unknown_pack.png"),
+	)
+
+	/** Active texture pack snapshot. Called on the game/render thread. */
+	open fun resourcePack(ignoreOverlay: Boolean): ResourcePackInfo = ResourcePackInfo.DEFAULT
 
 	abstract fun resourceLocation(path: String): Any
 
