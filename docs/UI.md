@@ -4,19 +4,38 @@ New screens use `ui.retained` and `ui.screen.RetainedScreen`. Elements are ordin
 
 The existing `ui.element`, `ui.control` and frame-built `Screen` interface remain for HUD drawing and external declarations. They are a compatibility path, not the recommended interface for new menus. Built-in catalog and settings screens use the retained interface.
 
+## Lunar design system
+
+The catalogue, module settings and HUD editor chrome share the startup splash's
+charcoal `#151617`, warm off-white `#edece8`, muted `#92938f` and lavender
+`#afa9ec`. `ui.retained.Theme` owns surface, border, interaction, spacing and
+radius tokens. Menus use fine borders, quiet lunar branding and a short eased
+entrance instead of a zoom from zero size. This theme affects UI chrome, not
+saved HUD appearance, resource-pack fonts or module colours.
+
+The built-in menu renderer uses the splash's bundled sans-serif atlas. Renderer
+selection is scoped to each built-in menu/editor render and restored on failure.
+HUD overlays and external screens retain their original renderer. Embedded
+legacy settings also build and draw with the original renderer, preserving their
+font-dependent geometry. The private atlas uses smooth filtering and does not
+initialise desktop fonts. Unsupported glyphs become `?`, vanilla colour/reset
+codes remain supported, and decorative font styles have no atlas variants.
+
 ## Built-in menus
 
-The catalogue uses compact three-column cards with independent settings buttons and graphical on/off switches. Search filters names case-insensitively, trims whitespace and displays an empty state. Filtering retains card objects and resets the scroll position. Opening settings saves the catalogue and closes it, while Back or Escape saves settings and reopens the same catalogue instance, preserving its query and scroll position. Directly opened settings still close normally.
+The catalogue uses bordered three-column cards with live enabled/disabled labels, independent settings buttons and lavender on/off switches. A result count follows the search query. Search filters names case-insensitively, trims whitespace and displays an empty state. Filtering retains card objects and resets the scroll position. Opening settings saves the catalogue and closes it, while Back or Escape saves settings and reopens the same catalogue instance, preserving its query and scroll position. Directly opened settings still close normally.
 
-The shared 420 × 280 logical frame scales down with the viewport, with surrounding space reserved so large Minecraft GUI scales do not produce oversized text. Settings use padded, aligned rows with compact right-aligned controls, and colour rows expand through Edit/Done. Overflowing content has a scroll-position indicator and supports wheel scrolling and keyboard focus reveal. Changes apply immediately, while persistence remains tied to screen exit.
+The shared 480 × 340 logical frame scales down with the viewport and keeps an outer margin. Settings use padded, aligned rows with compact right-aligned controls, and colour rows expand through Edit/Done. Overflowing content has a scroll-position indicator and supports wheel scrolling and keyboard focus reveal. Changes apply immediately, while persistence remains tied to screen exit.
 
 `MenuLayoutTest` exercises card containment, search/empty states, return navigation, settings alignment/colour expansion, graphical switch input and scaled hit targets without a native game window.
 
 ## HUD editor
 
+The HUD editor uses a compact centred lunar header and a bottom-centred Modules/Done dock instead of a central button. Branding is decorative and allows dragging through it, so it cannot trap a module beneath it. Dock actions and padding consume primary clicks, with Done closing through the normal save lifecycle. The header, dock and module toolbars fit small viewports using the same geometry for painting and input. Lavender outlines, resize handles and snap guides leave actual HUD content untinted.
+
 Each enabled HUD module has a compact, shared dark toolbar centred below its editor outline, including modules with empty content. Small 9px sliders and muted-red trash outline icons sit in 12px hit targets without individual button borders. The sliders icon opens that module's settings, while Back or Escape saves settings and returns to the same editor. Trash disables the module and saves immediately, preserving its appearance and position for re-enabling through Modules. The toolbar flips above at the bottom edge and clamps to the viewport.
 
-Primary clicks on these controls take priority over dragging and resizing. Overlapping controls and module bodies are hit-tested frontmost-first, and disabled modules no longer supply snapping edges. Geometry, removal, rendering and return-navigation tests run without a native game window. Native visual validation has not been performed for these controls.
+Primary clicks on these controls take priority over dragging and resizing. Overlapping controls and module bodies are hit-tested frontmost-first, and disabled modules no longer supply snapping edges. Geometry, removal, rendering and return-navigation tests run without a native game window. The lunar catalogue, settings and editor were also visually checked in an actual local OptiFine client. This is not exhaustive input or gameplay compatibility coverage.
 
 ## Create a screen
 

@@ -1,5 +1,6 @@
 package com.github.conditioner.artemis.platform.minecraft189
 
+import com.github.conditioner.artemis.ui.render.FontRenderer
 import com.github.conditioner.artemis.ui.render.GuiRenderer
 import java.awt.Color
 import net.minecraft.client.Minecraft
@@ -13,8 +14,10 @@ import net.minecraft.util.ResourceLocation
 import org.lwjgl.opengl.GL11
 
 /** Minecraft 1.8.9 drawing and GUI-to-framebuffer clipping adapter. */
-class Minecraft189Renderer : GuiRenderer() {
-	private val font = Minecraft189FontRenderer()
+class Minecraft189Renderer(private val font: FontRenderer = Minecraft189FontRenderer()) : GuiRenderer() {
+	override val menuRenderer: GuiRenderer by lazy {
+		if (font is Minecraft189MenuFont) this else Minecraft189Renderer(Minecraft189MenuFont())
+	}
 
 	override fun beginScreenLayer() {
 		// State restoration cannot undo depth written by raised vanilla GUI item geometry.

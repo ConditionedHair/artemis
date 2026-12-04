@@ -4,6 +4,10 @@ import java.awt.Color
 
 /** GUI-space drawing seam; version adapters own game objects, font access and GL state. */
 abstract class GuiRenderer {
+	/** Built-in menu typography; HUD and external legacy drawing keep this renderer. */
+	open val menuRenderer: GuiRenderer
+		get() = this
+
 	/** Starts a foreground screen without inheriting depth written by earlier screens. */
 	open fun beginScreenLayer() {}
 

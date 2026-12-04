@@ -62,6 +62,7 @@ object ArtemisClient {
 		ModRegistry.loadExternalMods(instrumentation, externalMods)
 		ModRegistry.restoreSettings()
 		registerImage("asciiFont.png")
+		registerImage("startup-font.png")
 		registerImage("colorPicker.png")
 		registerImage("module-icons.png")
 		registerImage("hud-editor-actions.png")

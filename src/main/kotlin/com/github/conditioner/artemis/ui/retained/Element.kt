@@ -61,6 +61,7 @@ open class Element {
 
 	var onHoverChanged: (Boolean) -> Unit = {}
 	var background: Color? = null
+	var borderColor: Color? = null
 	var cornerRadius = 0.0
 	var onUpdate: (() -> Unit)? = null
 	var measuredWidth = 0.0
@@ -120,14 +121,20 @@ open class Element {
 	}
 
 	protected fun surface(renderer: GuiRenderer, color: Color) {
-		renderer.drawRoundedRectangle(
-			left,
-			top,
-			right - left,
-			bottom - top,
-			cornerRadius * minOf(worldScaleX, worldScaleY),
-			color,
-		)
+		val radius = cornerRadius * minOf(worldScaleX, worldScaleY)
+		val border = borderColor
+		if (border != null) {
+			val inset = minOf(worldScaleX, worldScaleY) * Theme.stroke
+			renderer.drawRoundedRectangle(left, top, right - left, bottom - top, radius, border)
+			renderer.drawRoundedRectangle(
+				left + inset, top + inset,
+				(right - left - inset * 2).coerceAtLeast(0.0),
+				(bottom - top - inset * 2).coerceAtLeast(0.0),
+				(radius - inset).coerceAtLeast(0.0), color,
+			)
+		} else {
+			renderer.drawRoundedRectangle(left, top, right - left, bottom - top, radius, color)
+		}
 	}
 
 	protected fun roundedRectangle(
@@ -198,17 +205,24 @@ open class Element {
 	open fun focusChanged(focused: Boolean) {}
 }
 
+/** Lunar design tokens shared by menus and editor chrome, matching the startup splash. */
 object Theme {
 	const val panelRadius = 8.0
 	const val controlRadius = 4.0
-	val text = Color.WHITE
-	val muted = Color(163, 163, 163)
-	val background = Color(16, 16, 16)
-	val surface = Color(32, 32, 32)
-	val control = Color(24, 24, 24)
-	val hover = Color(48, 48, 48)
-	val accent = Color.WHITE
-	val disabled = Color(69, 69, 69)
+	const val stroke = 0.5
+	const val inset = 20.0
+	const val gap = 8.0
+	val text = Color(0xedece8)
+	val muted = Color(0x92938f)
+	val background = Color(0x151617)
+	val surface = Color(0x1c1e20)
+	val control = Color(0x232528)
+	val hover = Color(0x2c2d32)
+	val border = Color(0x343638)
+	val accent = Color(0xafa9ec)
+	val disabled = Color(0x45474b)
+	val danger = Color(0xc68e91)
+	val overlay = Color(21, 22, 23, 185)
 }
 
 open class Container : Element() {

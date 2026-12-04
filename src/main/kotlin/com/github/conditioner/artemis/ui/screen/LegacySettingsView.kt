@@ -66,24 +66,26 @@ open class LegacySettingsView
 		init {
 			focusable = true
 			onUpdate = {
-				legacy.preRender()
-				group = ElementGroup("compatibility", 0.0, 0.0, 1.0, 1.0, Color.WHITE)
-				build(group, firstLoad)
-				legacy.addChild(group)
-				val synchronise = synchronise
-				if (synchronise != null) synchronise()
-				else
-					for (control in controls) {
-						if (firstLoad) {
-							control.values = control.settingKeys.map { mod.settings[it] }.toTypedArray()
-						} else {
-							val values = control.values
-							control.settingKeys.forEachIndexed { index, key ->
-								mod.settings[key] = values[index]
+				ScreenController.withBaseRenderer {
+					legacy.preRender()
+					group = ElementGroup("compatibility", 0.0, 0.0, 1.0, 1.0, Color.WHITE)
+					build(group, firstLoad)
+					legacy.addChild(group)
+					val synchronise = synchronise
+					if (synchronise != null) synchronise()
+					else
+						for (control in controls) {
+							if (firstLoad) {
+								control.values = control.settingKeys.map { mod.settings[it] }.toTypedArray()
+							} else {
+								val values = control.values
+								control.settingKeys.forEachIndexed { index, key ->
+									mod.settings[key] = values[index]
+								}
 							}
 						}
-					}
-				firstLoad = false
+					firstLoad = false
+				}
 			}
 		}
 
@@ -94,7 +96,7 @@ open class LegacySettingsView
 			group.localY = top
 			group.localScaleX = worldScaleX
 			group.localScaleY = worldScaleY
-			legacy.renderScreen()
+			ScreenController.withBaseRenderer { legacy.renderScreen() }
 		}
 
 		override fun pointerDown(button: Int, x: Double, y: Double): Boolean {

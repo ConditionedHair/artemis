@@ -18,7 +18,7 @@ open class ModSettingsScreen(
 ) : MenuScreen(skipAnimation) {
 	override val subtitle = "Module settings"
 	override val closeLabel: String
-		get() = if (onBack != null) "< Back" else "Close"
+		get() = if (onBack != null) "Back" else "Close"
 
 	override fun closeMenu() {
 		super.closeMenu()
@@ -82,6 +82,6 @@ open class ModSettingsScreen(
 	}
 
 	companion object {
-		const val SEPARATION = 6.0
+		const val SEPARATION = 10.0
 	}
 }

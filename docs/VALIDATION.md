@@ -62,6 +62,21 @@ geometry/defaults. See [HUD_APPEARANCE.md](HUD_APPEARANCE.md). No native Minecra
 launch, screenshot comparison or editor drag/resize validation was performed
 for this update.
 
+The lunar UI redesign passed all 303 JUnit tests, agent smoke startup and Kotlin
+formatting with Java 8 test/smoke runtimes. Coverage includes shared theme and
+frames, search/result counts, live module state, scaled controls, dock actions,
+small viewports, dragging beneath decorative branding, menu-only font selection,
+exception cleanup and embedded legacy settings using their original font
+metrics. A final native OptiFine launch reached a local world and rendered all
+three redesigned screens with the final JAR. Screenshots were inspected, without
+editing module values. Search, navigation and drag interactions have automated
+coverage, not an exhaustive final native input pass.
+
+One earlier native run reached a local world but crashed in Apple's Metal OpenGL
+renderer during `glClear` in Minecraft's main loop. Its cause is not established
+or fixed by the redesign. Later successful runs do not establish that this
+intermittent native issue is resolved.
+
 Runtime preparation tests use local fixtures and mock downloads. For the real
 OS-specific runtime, run `./gradlew prepareClientRuntime`, then supply trusted
 OptiFine and x64 Java 8 and use `./gradlew runClient`.

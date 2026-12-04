@@ -19,8 +19,9 @@ object ArtemisAgent {
 			"Artemis requires a JVM supporting class retransformation"
 		}
 		// Register synchronously: the asynchronous game-loader bootstrap can run too late
-		// to patch OptiFine's first display initialisation.
+		// for initial display creation and the native startup splash.
 		instrumentation.addTransformer(OptiFineWindowTransformer())
+		instrumentation.addTransformer(StartupSplashTransformer())
 		val gameLoader = AtomicReference<ClassLoader>()
 		val found = CountDownLatch(1)
 		val watcher =

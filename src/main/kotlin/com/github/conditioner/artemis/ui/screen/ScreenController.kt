@@ -22,6 +22,7 @@ object ScreenController {
 	private var inputScreenOpen = false
 	private var inputScreenNeedsUpdate = false
 	private var installedRenderer: GuiRenderer? = null
+	private var renderingRenderer: GuiRenderer? = null
 
 	fun registerEvents() {
 		EventManager.register(this, this::render)
@@ -36,10 +37,22 @@ object ScreenController {
 	@set:JvmStatic
 	var renderer: GuiRenderer
 		get() =
-			installedRenderer ?: throw NullPointerException("GUI renderer has not been installed")
+			renderingRenderer ?: installedRenderer
+				?: throw NullPointerException("GUI renderer has not been installed")
 		set(value) {
 			installedRenderer = value
 		}
+
+	/** Embedded legacy controls retain the font their original geometry was measured with. */
+	internal fun <T> withBaseRenderer(action: () -> T): T {
+		val previous = renderingRenderer
+		try {
+			renderingRenderer = installedRenderer
+			return action()
+		} finally {
+			renderingRenderer = previous
+		}
+	}
 
 	/** Returns an immutable snapshot in rendering order. */
 	@get:JvmStatic
@@ -91,9 +104,18 @@ object ScreenController {
 	fun render(event: RenderGuiEvent) {
 		if (inputScreenNeedsUpdate) synchronizeInputScreen()
 		for (screen in activeScreens) {
-			renderer.beginScreenLayer()
-			screen.preRender()
-			screen.renderScreen()
+			val previous = renderingRenderer
+			try {
+				val installed = checkNotNull(installedRenderer) { "GUI renderer has not been installed" }
+				renderingRenderer =
+					if (screen is MenuScreen || screen is HudEditorScreen) installed.menuRenderer
+					else installed
+				renderer.beginScreenLayer()
+				screen.preRender()
+				screen.renderScreen()
+			} finally {
+				renderingRenderer = previous
+			}
 		}
 	}
 

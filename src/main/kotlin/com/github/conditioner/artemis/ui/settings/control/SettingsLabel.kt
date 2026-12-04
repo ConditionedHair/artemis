@@ -5,13 +5,16 @@ import com.github.conditioner.artemis.ui.element.ElementGroup
 import com.github.conditioner.artemis.ui.element.text.TextElement
 import com.github.conditioner.artemis.ui.retained.Element
 import com.github.conditioner.artemis.ui.retained.Text
+import com.github.conditioner.artemis.ui.retained.Theme
 import java.awt.Color
 
 open class SettingsLabel(text: String) : SettingsContent(text, 19.0) {
 	override fun createView(mod: ConfigurableMod, width: Double): Element =
 		Text(text).apply {
-			scaleX = 2.0
-			scaleY = 2.0
+			scale = .9
+			this.width = width / scale
+			height = 18.0 / scale
+			color = Theme.muted
 		}
 
 	override fun buildContent(

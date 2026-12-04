@@ -9,7 +9,7 @@ import com.github.conditioner.artemis.mod.ModRegistry
 import com.github.conditioner.artemis.mod.ModSettings
 import com.github.conditioner.artemis.mod.ScreenPosition
 import com.github.conditioner.artemis.mod.settings.ModSettingsStore
-import com.github.conditioner.artemis.ui.control.Button
+import com.github.conditioner.artemis.ui.element.ArcElement
 import com.github.conditioner.artemis.ui.element.ElementGroup
 import com.github.conditioner.artemis.ui.element.HollowRectangleElement
 import com.github.conditioner.artemis.ui.element.ImageElement
@@ -53,7 +53,6 @@ open class HudEditorScreen(draggableMods: List<HudMod>) : Screen(true) {
 	private var hoverY = 0.0
 	private var mouseDown = false
 
-
 	override fun renderScreen() {
 		if (!mouseDown) {
 			hoverX = InputState.mouseX
@@ -61,10 +60,12 @@ open class HudEditorScreen(draggableMods: List<HudMod>) : Screen(true) {
 		}
 		val enabled = mods.filter { it.settings.getBoolean("enabled") }
 		for (mod in enabled) addModuleOverlay(mod)
+		if (mouseDown && draggedMod != null) updateDraggedModule()
+		val chrome = chromeLayout(DisplayAccess.scaledWidth, DisplayAccess.scaledHeight)
+		addHeader(chrome)
 		// Controls sit above all module bodies and do not scale with HUD content.
 		for ((index, mod) in enabled.withIndex()) addModuleActions(mod, index)
-		addCatalogButton()
-		if (mouseDown && draggedMod != null) updateDraggedModule()
+		addDock(chrome)
 		render()
 	}
 
@@ -80,16 +81,6 @@ open class HudEditorScreen(draggableMods: List<HudMod>) : Screen(true) {
 		val overlay = ElementGroup("group", x, y, 1.0, 1.0, Color.WHITE)
 		addChild(overlay)
 		val bodyHovered = hoverX > x && hoverX < x + width && hoverY > y && hoverY < y + height
-		overlay.addChild(
-			RectangleElement(
-				"rect",
-				0.0,
-				0.0,
-				width,
-				height,
-				overlayColor(mod, DragHandle.MOVE, bodyHovered),
-			)
-		)
 		addResizeHandle(overlay, mod, DragHandle.TOP_RIGHT, "1", width, 0.0, x, y)
 		addResizeHandle(overlay, mod, DragHandle.TOP_LEFT, "2", 0.0, 0.0, x, y)
 		addResizeHandle(overlay, mod, DragHandle.BOTTOM_LEFT, "3", 0.0, height, x, y)
@@ -102,7 +93,7 @@ open class HudEditorScreen(draggableMods: List<HudMod>) : Screen(true) {
 				width,
 				height,
 				0.5,
-				Color(255, 255, 255, 175),
+				if (mod == draggedMod || bodyHovered) Theme.accent else Theme.border,
 			)
 		)
 	}
@@ -121,13 +112,13 @@ open class HudEditorScreen(draggableMods: List<HudMod>) : Screen(true) {
 
 	private fun addModuleActions(mod: HudMod, index: Int) {
 		val bar = moduleActions(mod)
-		addChild(RoundedRectangleElement("toolbar-$index", bar.x, bar.y, ACTION_WIDTH, ACTION_HEIGHT, 4.0, Color(16, 20, 24, 225)))
+		addChild(RoundedRectangleElement("toolbar-$index", bar.x, bar.y, ACTION_WIDTH * bar.scale, ACTION_HEIGHT * bar.scale, 4.0 * bar.scale, Theme.surface))
 		for (action in ModuleAction.entries) {
-			val x = bar.x + ACTION_PADDING + action.ordinal * (ACTION_SIZE + ACTION_GAP)
-			val group = ElementGroup("actions-$index-${action.name}", x, bar.y + ACTION_PADDING, 1.0, 1.0, Color.WHITE)
+			val x = bar.x + (ACTION_PADDING + action.ordinal * (ACTION_SIZE + ACTION_GAP)) * bar.scale
+			val group = ElementGroup("actions-$index-${action.name}", x, bar.y + ACTION_PADDING * bar.scale, bar.scale, bar.scale, Color.WHITE)
 			addChild(group)
 			if (bar.hit(hoverX, hoverY) == action) {
-				group.addChild(RoundedRectangleElement("hover", 0.0, 0.0, ACTION_SIZE, ACTION_SIZE, 2.0, Color(255, 255, 255, 24)))
+				group.addChild(RoundedRectangleElement("hover", 0.0, 0.0, ACTION_SIZE, ACTION_SIZE, 2.0, Theme.hover))
 			}
 			group.addChild(ImageElement("icon", ACTION_RESOURCE, 1.5, 1.5, 9.0, 9.0,
 				action.ordinal * UiIcon.CELL_SIZE, 0.0, UiIcon.CELL_SIZE, UiIcon.CELL_SIZE,
@@ -137,15 +128,18 @@ open class HudEditorScreen(draggableMods: List<HudMod>) : Screen(true) {
 
 	internal enum class ModuleAction { SETTINGS, REMOVE }
 
-	internal data class ActionBar(val x: Double, val y: Double) {
+	internal data class ActionBar(val x: Double, val y: Double, val scale: Double = 1.0) {
 		fun contains(mouseX: Double, mouseY: Double): Boolean =
-			mouseX >= x && mouseX < x + ACTION_WIDTH && mouseY >= y && mouseY < y + ACTION_HEIGHT
+			mouseX >= x && mouseX < x + ACTION_WIDTH * scale && mouseY >= y && mouseY < y + ACTION_HEIGHT * scale
 
 		fun hit(mouseX: Double, mouseY: Double): ModuleAction? {
-			if (mouseY < y + ACTION_PADDING || mouseY >= y + ACTION_PADDING + ACTION_SIZE) return null
+			if (!contains(mouseX, mouseY) || scale <= 0.0) return null
+			val localX = (mouseX - x) / scale
+			val localY = (mouseY - y) / scale
+			if (localY < ACTION_PADDING || localY >= ACTION_PADDING + ACTION_SIZE) return null
 			return ModuleAction.entries.firstOrNull {
-				val left = x + ACTION_PADDING + it.ordinal * (ACTION_SIZE + ACTION_GAP)
-				mouseX >= left && mouseX < left + ACTION_SIZE
+				val left = ACTION_PADDING + it.ordinal * (ACTION_SIZE + ACTION_GAP)
+				localX >= left && localX < left + ACTION_SIZE
 			}
 		}
 	}
@@ -174,68 +168,56 @@ open class HudEditorScreen(draggableMods: List<HudMod>) : Screen(true) {
 	}
 
 	private fun overlayColor(mod: HudMod, handle: DragHandle, hovered: Boolean): Color {
-		if (mod == draggedMod && dragHandle == handle) return SELECTED
-		return if (hovered) HOVERED else IDLE
+		return alpha(Theme.accent, if (mod == draggedMod && dragHandle == handle) 255 else if (hovered) 210 else 120)
 	}
 
-	private fun addCatalogButton() {
-		val x = DisplayAccess.scaledWidth / 2.0 - 45.0
-		val y = DisplayAccess.scaledHeight / 2.0 - 15.0
-		val hovered = hoverX >= x && hoverX < x + 90.0 && hoverY >= y && hoverY < y + 30.0
-		addChild(
-			Button(
-				"settings",
-				x,
-				y,
-				1.0,
-				1.0,
-				Color.WHITE,
-				RoundedRectangleElement(
-					"rect",
-					0.0,
-					0.0,
-					90.0,
-					30.0,
-					Theme.controlRadius,
-					if (hovered) Theme.hover else Theme.background,
-				),
-				HollowRoundedRectangleElement(
-					"border",
-					0.0,
-					0.0,
-					90.0,
-					30.0,
-					Theme.controlRadius,
-					0.5,
-					if (hovered) Theme.text else Theme.disabled,
-				),
-				ImageElement(
-					"icon",
-					UiIcon.RESOURCE,
-					10.0,
-					7.0,
-					16.0,
-					16.0,
-					UiIcon.MODULES_GRID.ordinal * UiIcon.CELL_SIZE,
-					0.0,
-					UiIcon.CELL_SIZE,
-					UiIcon.CELL_SIZE,
-					UiIcon.entries.size * UiIcon.CELL_SIZE,
-					UiIcon.CELL_SIZE,
-					Color.WHITE,
-				),
-				TextElement(
-					"label",
-					"Modules",
-					34.0,
-					(30.0 - ScreenController.renderer.fontHeight) / 2,
-					1.0,
-					1.0,
-					Theme.text,
-				),
-			)
-		)
+	private fun addHeader(chrome: ChromeLayout) {
+		if (chrome.headerScale <= 0.0) return
+		val header = ElementGroup("editor-header", chrome.header.x, chrome.header.y, chrome.headerScale, chrome.headerScale, Color.WHITE)
+		addChild(header)
+		header.addChild(RoundedRectangleElement("surface", 0.0, 0.0, HEADER_WIDTH, HEADER_HEIGHT, Theme.panelRadius, Theme.surface))
+		header.addChild(ArcElement("moon", 12.0, 10.0, 7.0, 0, 360, Theme.accent))
+		header.addChild(ArcElement("moon-cutout", 16.0, 7.0, 6.0, 0, 360, Theme.surface))
+		val brandScale = labelScale("artemis", 148.0, 9.0, 0.75)
+		val titleScale = labelScale("HUD editor", 148.0, 12.0)
+		header.addChild(TextElement("brand", "artemis", 34.0, 6.0, brandScale, brandScale, Theme.muted))
+		header.addChild(TextElement("title", "HUD editor", 34.0, 17.0, titleScale, titleScale, Theme.text))
+		val instructions = "Drag to move / corners to resize"
+		val scale = labelScale(instructions, 170.0, 8.0, 0.65)
+		header.addChild(TextElement("instructions", instructions, 12.0, 31.0, scale, scale, Theme.muted))
 	}
+
+	private fun addDock(chrome: ChromeLayout) {
+		if (chrome.dockScale <= 0.0) return
+		val dock = ElementGroup("editor-dock", chrome.dock.x, chrome.dock.y, chrome.dockScale, chrome.dockScale, Color.WHITE)
+		addChild(dock)
+		dock.addChild(RoundedRectangleElement("surface", 0.0, 0.0, DOCK_WIDTH, DOCK_HEIGHT, Theme.panelRadius, Theme.surface))
+		dock.addChild(HollowRoundedRectangleElement("border", 0.0, 0.0, DOCK_WIDTH, DOCK_HEIGHT, Theme.panelRadius, 0.5, Theme.border))
+		for (action in DockAction.entries) {
+			val bounds = chrome.action(action)
+			val x = (bounds.x - chrome.dock.x) / chrome.dockScale
+			val y = (bounds.y - chrome.dock.y) / chrome.dockScale
+			val hovered = bounds.contains(hoverX, hoverY)
+			val group = ElementGroup(action.name.lowercase(), x, y, 1.0, 1.0, Color.WHITE)
+			dock.addChild(group)
+			val width = bounds.width / chrome.dockScale
+			val height = bounds.height / chrome.dockScale
+			group.addChild(RoundedRectangleElement("control", 0.0, 0.0, width, height, Theme.controlRadius, if (hovered) Theme.hover else Theme.control))
+			if (action == DockAction.MODULES) {
+				for (row in 0..1) for (column in 0..1) {
+					group.addChild(RectangleElement("grid-$row-$column", 10.0 + column * 4.0, 7.0 + row * 4.0, 3.0, 3.0, Theme.muted))
+				}
+			}
+			val label = if (action == DockAction.MODULES) "Modules" else "Done"
+			val scale = labelScale(label, width - if (action == DockAction.MODULES) 31.0 else 12.0, 16.0)
+			val textWidth = ScreenController.renderer.getStringWidth(label) * scale
+			val textX = if (action == DockAction.MODULES) 25.0 else (width - textWidth) / 2
+			group.addChild(TextElement("label", label, textX, (height - ScreenController.renderer.fontHeight * scale) / 2, scale, scale, if (action == DockAction.DONE) Theme.accent else Theme.text))
+		}
+	}
+
+	private fun labelScale(text: String, width: Double, height: Double, preferred: Double = 1.0): Double =
+		minOf(preferred, width / ScreenController.renderer.getStringWidth(text).coerceAtLeast(1), height / ScreenController.renderer.fontHeight.coerceAtLeast(1))
 
 	private fun updateDraggedModule() {
 		val mod = draggedMod!!
@@ -343,10 +325,10 @@ open class HudEditorScreen(draggableMods: List<HudMod>) : Screen(true) {
 
 	private fun addAlignmentGuides(xGuides: List<Double>, yGuides: List<Double>) {
 		for (x in xGuides) {
-			addChild(RectangleElement("xAlign", x, 0.0, 0.5, DisplayAccess.scaledHeight, GUIDE))
+			addChild(RectangleElement("xAlign", x, 0.0, 0.5, DisplayAccess.scaledHeight, alpha(Theme.accent, 160)))
 		}
 		for (y in yGuides) {
-			addChild(RectangleElement("yAlign", 0.0, y, DisplayAccess.scaledWidth, 0.5, GUIDE))
+			addChild(RectangleElement("yAlign", 0.0, y, DisplayAccess.scaledWidth, 0.5, alpha(Theme.accent, 160)))
 		}
 	}
 
@@ -400,10 +382,13 @@ open class HudEditorScreen(draggableMods: List<HudMod>) : Screen(true) {
 	override fun mouseClicked(button: Int, mouseX: Double, mouseY: Double) {
 		if (button != 0) return
 		cancelDrag()
-		val catalogX = DisplayAccess.scaledWidth / 2.0 - 45.0
-		val catalogY = DisplayAccess.scaledHeight / 2.0 - 15.0
-		if (mouseX >= catalogX && mouseX < catalogX + 90.0 && mouseY >= catalogY && mouseY < catalogY + 30.0) {
-			buttonPressed("settings")
+		val chrome = chromeLayout(DisplayAccess.scaledWidth, DisplayAccess.scaledHeight)
+		if (chrome.dock.contains(mouseX, mouseY)) {
+			when (chrome.hit(mouseX, mouseY)) {
+				DockAction.MODULES -> buttonPressed("settings")
+				DockAction.DONE -> ScreenController.close(this)
+				null -> Unit // Dock padding must not start a drag underneath.
+			}
 			return
 		}
 		// Match paint order: toolbars first, then the frontmost module body.
@@ -424,6 +409,7 @@ open class HudEditorScreen(draggableMods: List<HudMod>) : Screen(true) {
 				null -> if (bar.contains(mouseX, mouseY)) return
 			}
 		}
+		// Branding is decorative: modules beneath it must remain draggable.
 		for (mod in mods.asReversed()) {
 			if (!mod.settings.getBoolean("enabled") || !hasContent(mod)) continue
 			val settings = mod.settings
@@ -477,7 +463,47 @@ open class HudEditorScreen(draggableMods: List<HudMod>) : Screen(true) {
 		}
 	}
 
+	internal enum class DockAction { MODULES, DONE }
+
+	internal data class ChromeRect(val x: Double, val y: Double, val width: Double, val height: Double) {
+		fun contains(mouseX: Double, mouseY: Double): Boolean =
+			mouseX >= x && mouseX < x + width && mouseY >= y && mouseY < y + height
+	}
+
+	internal data class ChromeLayout(val header: ChromeRect, val dock: ChromeRect, val headerScale: Double, val dockScale: Double) {
+		fun action(action: DockAction): ChromeRect = ChromeRect(
+			dock.x + (if (action == DockAction.MODULES) 6.0 else 106.0) * dockScale,
+			dock.y + 6.0 * dockScale,
+			(if (action == DockAction.MODULES) 94.0 else 60.0) * dockScale,
+			22.0 * dockScale,
+		)
+
+		fun hit(mouseX: Double, mouseY: Double): DockAction? =
+			DockAction.entries.firstOrNull { action(it).contains(mouseX, mouseY) }
+	}
+
 	companion object {
+		private const val HEADER_WIDTH = 194.0
+		private const val HEADER_HEIGHT = 42.0
+		private const val DOCK_WIDTH = 172.0
+		private const val DOCK_HEIGHT = 34.0
+
+		/** Uniformly fit complete chrome, including labels and padding, inside tiny viewports. */
+		internal fun chromeLayout(screenWidth: Double, screenHeight: Double): ChromeLayout {
+			val width = screenWidth.coerceAtLeast(0.0)
+			val height = screenHeight.coerceAtLeast(0.0)
+			val margin = minOf(12.0, width / 20.0, height / 20.0)
+			val headerScale = minOf(1.0, (width - margin * 2) / HEADER_WIDTH, (height - margin * 2) / HEADER_HEIGHT)
+			val dockScale = minOf(1.0, (width - margin * 2) / DOCK_WIDTH, (height - margin * 2) / DOCK_HEIGHT)
+			return ChromeLayout(
+				ChromeRect((width - HEADER_WIDTH * headerScale) / 2, margin, HEADER_WIDTH * headerScale, HEADER_HEIGHT * headerScale),
+				ChromeRect((width - DOCK_WIDTH * dockScale) / 2, height - margin - DOCK_HEIGHT * dockScale, DOCK_WIDTH * dockScale, DOCK_HEIGHT * dockScale),
+				headerScale, dockScale,
+			)
+		}
+
+		private fun alpha(color: Color, alpha: Int) = Color(color.red, color.green, color.blue, alpha)
+
 		internal const val ACTION_RESOURCE = "hud-editor-actions.png"
 		private const val ACTION_SIZE = 12.0
 		private const val ACTION_GAP = 2.0
@@ -487,20 +513,18 @@ open class HudEditorScreen(draggableMods: List<HudMod>) : Screen(true) {
 
 		/** Centre below the module, flipping above only when the toolbar would leave the screen. */
 		internal fun actionBar(x: Double, y: Double, width: Double, height: Double, screenWidth: Double, screenHeight: Double): ActionBar {
+			val scale = minOf(1.0, screenWidth.coerceAtLeast(0.0) / ACTION_WIDTH, screenHeight.coerceAtLeast(0.0) / ACTION_HEIGHT)
 			val below = y + height + 4.0
-			val top = if (below + ACTION_HEIGHT <= screenHeight) below else y - ACTION_HEIGHT - 4.0
+			val top = if (below + ACTION_HEIGHT * scale <= screenHeight) below else y - ACTION_HEIGHT * scale - 4.0
 			return ActionBar(
-				(x + (width - ACTION_WIDTH) / 2).coerceIn(0.0, (screenWidth - ACTION_WIDTH).coerceAtLeast(0.0)),
-				top.coerceIn(0.0, (screenHeight - ACTION_HEIGHT).coerceAtLeast(0.0)),
+				(x + (width - ACTION_WIDTH * scale) / 2).coerceIn(0.0, (screenWidth - ACTION_WIDTH * scale).coerceAtLeast(0.0)),
+				top.coerceIn(0.0, (screenHeight - ACTION_HEIGHT * scale).coerceAtLeast(0.0)),
+				scale,
 			)
 		}
 
 		private const val SNAP_DISTANCE = 2.0
 		private const val HANDLE_RADIUS = 1.5
-		private val SELECTED = Color(255, 255, 255, 145)
-		private val HOVERED = Color(255, 255, 255, 110)
-		private val IDLE = Color(255, 255, 255, 75)
-		private val GUIDE = Color(255, 255, 255, 150)
 
 		internal fun hasContent(mod: HudMod): Boolean {
 			val width = mod.width

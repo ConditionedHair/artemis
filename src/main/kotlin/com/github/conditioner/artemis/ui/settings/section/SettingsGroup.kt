@@ -21,7 +21,7 @@ open class SettingsGroup(padding: Double, vararg controls: SettingsContent) : Se
 		Column().apply {
 			this.width = width
 			this.padding = retainedPadding / 2.0
-			gap = 3.0
+			gap = 5.0
 			for (control in controls) {
 				if (
 					control !is SettingControl || ArtemisClient.version in control.supportedVersions

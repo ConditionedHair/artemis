@@ -31,7 +31,7 @@ class MenuLayoutTest {
 		val (_, root) = build(ModCatalogScreen(modules(), true))
 		val grid = descendants(root).filterIsInstance<Grid>().single()
 		assertEquals(3, grid.columns)
-		assertEquals(56.0, grid.children.first().measuredHeight, 0.0)
+		assertEquals(72.0, grid.children.first().measuredHeight, 0.0)
 		for (card in grid.children) {
 			for (child in (card as Box).children) {
 				assertTrue(child.left >= card.left)
@@ -194,7 +194,7 @@ class MenuLayoutTest {
 	}
 
 	@Test
-	fun monochromeControlsKeepWhiteContentLegibleWhenFocusedOrChecked() {
+	fun lunarControlsUseTheSplashPaletteAndKeepCheckedAndFocusedStatesDistinct() {
 		val toggle = Toggle(true)
 		val button = Button("Close")
 		val root =
@@ -209,10 +209,49 @@ class MenuLayoutTest {
 		assertTrue(fills.any { it == Theme.background })
 		assertTrue(fills.any { it == Theme.hover })
 		assertTrue(renderer.arcs.isNotEmpty())
-		assertFalse(fills.any { it.red != it.green || it.green != it.blue })
-		assertEquals(Color.WHITE, Theme.text)
-		assertTrue(Theme.surface.red < 50)
+		assertTrue(fills.contains(Theme.accent))
+		assertEquals(Color(0xedece8), Theme.text)
+		assertEquals(Color(0x151617), Theme.background)
+		assertEquals(Color(0xafa9ec), Theme.accent)
 		assertTrue(Theme.background.red < Theme.surface.red)
+		assertTrue(Theme.surface.red < Theme.hover.red)
+	}
+
+	@Test
+	fun catalogShowsLiveStateAndSearchResultCountsWithoutRebuildingCards() {
+		val mods = modules()
+		val (scene, root) = build(ModCatalogScreen(mods, true))
+		val texts = descendants(root).filterIsInstance<Text>()
+		assertTrue(texts.any { it.text == "12 modules" })
+		assertEquals(12, texts.count { it.text == "Disabled" })
+		val grid = descendants(root).filterIsInstance<Grid>().single()
+		val firstCard = grid.children.first()
+		mods.first().mod.settings["enabled"] = true
+		scene.render(renderer)
+		assertSame(firstCard, grid.children.first())
+		assertEquals(1, texts.count { it.text == "Enabled" && it.color == Theme.accent })
+		val search = descendants(root).filterIsInstance<TextField>().single()
+		search.onValueChange("Armor")
+		scene.render(renderer)
+		assertTrue(texts.any { it.text == "1 module" })
+		assertSame(firstCard, grid.children.first())
+	}
+
+	@Test
+	fun catalogAndSettingsShareLunarBrandingAndBorderedFrames() {
+		for (screen in listOf(ModCatalogScreen(modules(), true), ModSettingsScreen(modules().first().mod, true))) {
+			val (_, root) = build(screen)
+			assertEquals(Theme.overlay, root.background)
+			val panel = root.children.single() as Box
+			assertEquals(Theme.background, panel.background)
+			assertEquals(Theme.border, panel.borderColor)
+			assertEquals(Theme.panelRadius, panel.cornerRadius, 0.0)
+			assertEquals(1, descendants(root).filterIsInstance<LunarMark>().size)
+			assertTrue(descendants(root).filterIsInstance<Text>().any { it.text == "artemis" })
+			val scroll = descendants(root).filterIsInstance<Scroll>().single()
+			assertTrue(scroll.left > panel.left && scroll.right < panel.right)
+			assertTrue(scroll.bottom < panel.bottom)
+		}
 	}
 
 	private fun modules(): List<LoadedMod<ConfigurableMod>> =

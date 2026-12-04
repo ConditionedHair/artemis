@@ -11,8 +11,9 @@ import java.awt.Color
 open class SettingsHeading(open val text: String) : SettingsSection(20.0) {
 	override fun createView(mod: ConfigurableMod, width: Double): Element =
 		Text(text).apply {
-			scaleX = 3.0
-			scaleY = 3.0
+			scale = 1.05
+			this.width = width / scale
+			height = 24.0 / scale
 		}
 
 	override fun buildContent(

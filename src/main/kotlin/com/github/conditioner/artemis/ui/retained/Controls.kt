@@ -38,6 +38,7 @@ open class Button(var text: String = "", var onClick: () -> Unit = {}) : Contain
 		focusable = true
 		padding = 6.0
 		cornerRadius = Theme.controlRadius
+		borderColor = Theme.border
 	}
 
 	override fun intrinsicSize(renderer: GuiRenderer): Pair<Double, Double> {
@@ -65,6 +66,7 @@ open class Button(var text: String = "", var onClick: () -> Unit = {}) : Contain
 			caption,
 			maxOf(4.0, (measuredWidth - renderer.getStringWidth(caption)) / 2),
 			(measuredHeight - renderer.fontHeight) / 2,
+			if (effectiveEnabled) Theme.text else Theme.muted,
 		)
 	}
 
@@ -105,7 +107,7 @@ class Toggle(var checked: Boolean = false, var onCheckedChange: (Boolean) -> Uni
 		val trackX = measuredWidth - trackWidth - 2.0
 		val trackY = (measuredHeight - 12.0) / 2.0
 		if (focused || hovered) {
-			roundedRectangle(renderer, trackX - 2, trackY - 2, trackWidth + 4, 16.0, 8.0, Theme.muted)
+			roundedRectangle(renderer, trackX - 2, trackY - 2, trackWidth + 4, 16.0, 8.0, if (focused) Theme.accent else Theme.hover)
 		}
 		val track =
 			when {
@@ -164,19 +166,15 @@ class Slider(
 	override fun intrinsicSize(renderer: GuiRenderer) = 140.0 to 24.0
 
 	override fun draw(renderer: GuiRenderer) {
-		surface(renderer, if (focused) Theme.hover else Theme.control)
 		val ratio =
 			if (range.start == range.endInclusive) 0.0
 			else (value - range.start) / (range.endInclusive - range.start)
-		rectangle(
-			renderer,
-			3.0,
-			measuredHeight - 6,
-			(measuredWidth - 6).coerceAtLeast(0.0) * ratio,
-			3.0,
-			Theme.accent,
-		)
-		label(renderer, String.format(java.util.Locale.ROOT, "%.2f", value), 6.0, 4.0)
+		val trackWidth = (measuredWidth - 12.0).coerceAtLeast(0.0)
+		val trackY = measuredHeight - 5.0
+		roundedRectangle(renderer, 6.0, trackY, trackWidth, 2.0, 1.0, Theme.disabled)
+		roundedRectangle(renderer, 6.0, trackY, trackWidth * ratio, 2.0, 1.0, Theme.accent)
+		roundedRectangle(renderer, 3.0 + trackWidth * ratio, trackY - 2.0, 6.0, 6.0, 3.0, if (focused || hovered) Theme.text else Theme.accent)
+		label(renderer, String.format(java.util.Locale.ROOT, "%.2f", value), 6.0, 0.0, if (effectiveEnabled) Theme.text else Theme.muted)
 	}
 
 	private fun change(next: Double) {
@@ -186,7 +184,8 @@ class Slider(
 	}
 
 	private fun at(x: Double) {
-		val ratio = if (right == left) 0.0 else ((x - left) / (right - left)).coerceIn(0.0, 1.0)
+		val trackWidth = (measuredWidth - 12.0).coerceAtLeast(1.0)
+		val ratio = (((x - left) / worldScaleX - 6.0) / trackWidth).coerceIn(0.0, 1.0)
 		change(range.start + ratio * (range.endInclusive - range.start))
 	}
 
@@ -230,7 +229,7 @@ class Choice<T>(
 		}
 	}
 
-	override fun caption() = label(value)
+	override fun caption() = "${label(value)} >"
 
 	override fun intrinsicSize(renderer: GuiRenderer) =
 		maxOf(90.0, (options.maxOfOrNull { renderer.getStringWidth(label(it)) } ?: 0) + 24.0) to
@@ -248,6 +247,7 @@ class TextField(
 	init {
 		focusable = true
 		cornerRadius = Theme.controlRadius
+		borderColor = Theme.border
 	}
 
 	override fun intrinsicSize(renderer: GuiRenderer) = 160.0 to 24.0

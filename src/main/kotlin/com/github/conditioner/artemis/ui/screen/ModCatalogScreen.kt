@@ -14,63 +14,79 @@ import com.github.conditioner.artemis.ui.retained.TextField
 import com.github.conditioner.artemis.ui.retained.Theme
 import com.github.conditioner.artemis.ui.retained.Toggle
 
-/** Compact, searchable cards. Filtering retains each card and its state. */
+/** Searchable lunar cards. Filtering retains each card, control and search state. */
 open class ModCatalogScreen(
 	private val loadedMods: List<LoadedMod<ConfigurableMod>>,
 	skipAnimation: Boolean,
 ) : MenuScreen(skipAnimation) {
 	override val title = "Modules"
-	override val subtitle = "Your client, your way"
+	override val subtitle = "A client that feels like yours."
 
 	override fun buildMenu() {
-		content.y = 82.0
-		content.height -= 30.0
+		content.y = 132.0
+		content.height = PANEL_HEIGHT - content.y - 32.0
 		val grid =
 			content.add(
 				Grid(columns = 3).apply {
 					width = content.width
-					gap = 6.0
+					gap = Theme.gap
 				}
 			)
 		val cards = loadedMods.map { loaded ->
 			val mod = loaded.mod
-			val cardWidth = (content.width - 12.0) / 3.0
+			val cardWidth = (content.width - Theme.gap * 2) / 3.0
 			val card =
 				grid.add(
 					Box().apply {
 						width = cardWidth
-						height = 56.0
+						height = 72.0
 						background = Theme.surface
+						borderColor = Theme.border
 						cornerRadius = Theme.controlRadius
+						onUpdate = {
+							background = if (hovered) Theme.control else Theme.surface
+							borderColor = if (hovered) Theme.accent else Theme.border
+						}
 						add(
 							Icon(UiIcon.forModule(loaded.id)).apply {
-								x = 8.0
-								y = 6.0
+								x = 10.0
+								y = 10.0
 								width = 16.0
 								height = 16.0
 							}
 						)
 						add(
 							Text(loaded.displayName).apply {
-								x = 30.0
-								y = 9.0
-								width = (cardWidth - 38.0) / 0.9
-								scale = 0.9
+								x = 34.0
+								y = 13.0
+								width = (cardWidth - 42.0) / .9
+								scale = .9
+							}
+						)
+						add(
+							Text().apply {
+								x = 10.0
+								y = 33.0
+								scale = .75
+								onUpdate = {
+									val enabled = mod.settings.getBoolean("enabled")
+									text = if (enabled) "Enabled" else "Disabled"
+									color = if (enabled) Theme.accent else Theme.muted
+								}
 							}
 						)
 						add(
 							IconButton(UiIcon.SETTINGS, "Settings") {
 								ScreenController.close(this@ModCatalogScreen)
 								ScreenController.show(
-									ModSettingsScreen(mod, true) {
-										ScreenController.show(this@ModCatalogScreen)
-									}
+									ModSettingsScreen(mod, true) { ScreenController.show(this@ModCatalogScreen) }
 								)
 							}
 								.apply {
 									x = 5.0
-									y = 26.0
+									y = 42.0
 									background = Theme.surface
+									borderColor = null
 								}
 						)
 						add(
@@ -78,10 +94,10 @@ open class ModCatalogScreen(
 								mod.settings["enabled"] = enabled
 							}
 								.apply {
-									x = cardWidth - 36.0
-									y = 29.0
+									x = cardWidth - 40.0
+									y = 46.0
 									width = 30.0
-									height = 21.0
+									height = 20.0
 									onUpdate = { checked = mod.settings.getBoolean("enabled") }
 								}
 						)
@@ -92,31 +108,39 @@ open class ModCatalogScreen(
 		val empty =
 			content.add(
 				Text("No modules match your search.").apply {
-					y = 12.0
+					y = 16.0
 					color = Theme.muted
 					visible = false
 				}
 			)
 		panel.add(
-			TextField(placeholder = "Search modules...") { query ->
-				cards.forEach { (name, card) ->
-					card.visible = name.contains(query.trim(), ignoreCase = true)
-				}
+			TextField(placeholder = "Find a module...") { query ->
+				cards.forEach { (name, card) -> card.visible = name.contains(query.trim(), ignoreCase = true) }
 				empty.visible = cards.none { it.second.visible }
 				content.offset = 0.0
 			}
 				.apply {
-					x = 14.0
-					y = 52.0
-					width = content.width
-					height = 23.0
+					x = Theme.inset
+					y = 98.0
+					width = content.width - 92.0
+					height = 26.0
 				}
+		)
+		panel.add(
+			Text().apply {
+				x = Theme.inset + content.width - 76.0
+				y = 107.0
+				scale = .75
+				color = Theme.muted
+				onUpdate = {
+					val count = cards.count { it.second.visible }
+					text = "$count ${if (count == 1) "module" else "modules"}"
+				}
+			}
 		)
 	}
 
 	override fun exit() {
-		for (loaded in loadedMods) {
-			ModRegistry.findRegistration(loaded.mod)?.let(ModSettingsStore::saveSettings)
-		}
+		for (loaded in loadedMods) ModRegistry.findRegistration(loaded.mod)?.let(ModSettingsStore::saveSettings)
 	}
 }
