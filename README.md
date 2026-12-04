@@ -80,6 +80,8 @@ Optional trusted external JARs retain the launcher argument format:
 
 External mods execute with game permissions. Their metadata retains `Name`, `Main-Class` and slash-separated `Versions`. Paths containing commas are unsupported. External mods using the previous package namespace **must be rebuilt against the `com.github.conditioner.artemis` interfaces**.
 
+HUDs use aspect-preserving sizing and [Evergreen-inspired appearance defaults](docs/HUD_APPEARANCE.md), including rounded backgrounds, content-sized text boxes and tighter keystroke/potion spacing. Saved appearance settings are preserved.
+
 Settings are stored under `Artemis/settings/`, with stable built-in IDs and legacy typed settings loading. Right Shift opens the HUD editor. Built-in mods are disabled unless enabled in saved settings. The [Potions HUD](docs/POTIONS_HUD.md) supports configurable layouts, sorting, text, blinking and filters, with dummy effects in the editor when none are active. The [Inventory HUD](docs/INVENTORY_HUD.md) displays player storage or remembered Ender Chest contents, with custom and resource-pack backgrounds.
 
 ## IntelliJ: standalone Run/Debug

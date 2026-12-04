@@ -2,6 +2,8 @@ package com.github.conditioner.artemis.feature.keystrokes
 
 /** Geometry is independent of input and rendering so settings and HUD bounds stay in sync. */
 internal object KeystrokesLayout {
+	private const val KEY_SIZE = 16.0
+
 	enum class Row(val title: String) {
 		MOVEMENT("Movement"),
 		SPACEBAR("Spacebar"),
@@ -24,19 +26,19 @@ internal object KeystrokesLayout {
 			.distinct()
 
 	fun tiles(rows: List<Row>, gap: Double, spaceHeight: Double): List<Tile> = buildList {
-		val width = 54.0 + gap * 2
+		val width = KEY_SIZE * 3 + gap * 2
 		var y = 0.0
-		fun tile(key: KeyBindingAccess.Keybind, x: Double, w: Double, h: Double = 18.0) {
+		fun tile(key: KeyBindingAccess.Keybind, x: Double, w: Double, h: Double = KEY_SIZE) {
 			add(Tile(key, x, y, w, h))
 		}
 		for (row in rows) {
 			when (row) {
 				Row.MOVEMENT -> {
-					tile(KeyBindingAccess.Keybind.FORWARD, 18.0 + gap, 18.0)
-					y += 18.0 + gap
-					tile(KeyBindingAccess.Keybind.LEFT, 0.0, 18.0)
-					tile(KeyBindingAccess.Keybind.BACK, 18.0 + gap, 18.0)
-					tile(KeyBindingAccess.Keybind.RIGHT, 36.0 + gap * 2, 18.0)
+					tile(KeyBindingAccess.Keybind.FORWARD, KEY_SIZE + gap, KEY_SIZE)
+					y += KEY_SIZE + gap
+					tile(KeyBindingAccess.Keybind.LEFT, 0.0, KEY_SIZE)
+					tile(KeyBindingAccess.Keybind.BACK, KEY_SIZE + gap, KEY_SIZE)
+					tile(KeyBindingAccess.Keybind.RIGHT, (KEY_SIZE + gap) * 2, KEY_SIZE)
 				}
 				Row.SPACEBAR -> tile(KeyBindingAccess.Keybind.JUMP, 0.0, width, spaceHeight)
 				Row.MOUSE -> {
@@ -47,7 +49,7 @@ internal object KeystrokesLayout {
 				Row.SPRINT -> tile(KeyBindingAccess.Keybind.SPRINT, 0.0, width)
 				Row.SNEAK -> tile(KeyBindingAccess.Keybind.SNEAK, 0.0, width)
 			}
-			y += (if (row == Row.SPACEBAR) spaceHeight else 18.0) + gap
+			y += (if (row == Row.SPACEBAR) spaceHeight else KEY_SIZE) + gap
 		}
 	}
 }

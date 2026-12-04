@@ -6,24 +6,59 @@ import org.junit.Test
 
 class KeystrokesLayoutTest {
 	@Test
-	fun defaultsPreserveArtemisGeometryAndColors() {
+	fun defaultsMatchEvergreenGeometryAndColors() {
 		val defaults = KeystrokesHud.createDefaultSettings()
-		assertEquals(0.0, defaults["keyradius"])
-		assertEquals(3.0, defaults["keygap"])
-		assertEquals(50, defaults["backgroundalpha"])
-		assertEquals(Color.WHITE, defaults["keypresscolor"])
+		assertEquals(4.0, defaults["keyradius"])
+		assertEquals(2.0, defaults["keygap"])
+		assertEquals(11.0, defaults["spaceheight"])
+		assertEquals(11.0, defaults["spacelinewidth"])
+		assertEquals(1.0, defaults["spacelinethickness"])
+		for ((prefix, color, alpha) in
+		listOf(
+			Triple("key", Color.WHITE, 255),
+			Triple("keypress", Color.BLACK, 255),
+			Triple("background", Color.BLACK, 128),
+			Triple("backgroundpress", Color.WHITE, 255),
+		)) {
+			assertEquals(color, defaults["${prefix}color"])
+			assertEquals(alpha, defaults["${prefix}alpha"])
+			assertEquals(false, defaults["${prefix}chroma"])
+		}
+		val rows =
+			KeystrokesLayout.order(defaults["roworder"] as String).filter { defaults[it.name] == 1 }
 		assertEquals(
-			listOf(KeystrokesLayout.Row.MOVEMENT),
-			KeystrokesLayout.Row.values().filter { defaults[it.name] == 1 },
+			listOf(
+				KeystrokesLayout.Row.MOVEMENT,
+				KeystrokesLayout.Row.SPACEBAR,
+				KeystrokesLayout.Row.MOUSE,
+			),
+			rows,
 		)
-		val tiles = KeystrokesLayout.tiles(listOf(KeystrokesLayout.Row.MOVEMENT), 3.0, 18.0)
-		assertEquals(listOf(21.0, 0.0, 21.0, 42.0), tiles.map { it.x })
-		assertEquals(listOf(0.0, 21.0, 21.0, 21.0), tiles.map { it.y })
-		assertTrue(tiles.all { it.width == 18.0 && it.height == 18.0 })
+		val tiles =
+			KeystrokesLayout.tiles(
+				rows,
+				defaults["keygap"] as Double,
+				defaults["spaceheight"] as Double,
+			)
+		assertEquals(listOf(18.0, 0.0, 18.0, 36.0), tiles.take(4).map { it.x })
+		assertEquals(listOf(0.0, 18.0, 18.0, 18.0), tiles.take(4).map { it.y })
+		assertTrue(tiles.take(4).all { it.width == 16.0 && it.height == 16.0 })
+		assertEquals(
+			KeystrokesLayout.Tile(KeyBindingAccess.Keybind.JUMP, 0.0, 36.0, 52.0, 11.0),
+			tiles[4],
+		)
+		assertEquals(
+			KeystrokesLayout.Tile(KeyBindingAccess.Keybind.ATTACK, 0.0, 49.0, 25.0, 16.0),
+			tiles[5],
+		)
+		assertEquals(
+			KeystrokesLayout.Tile(KeyBindingAccess.Keybind.USE, 27.0, 49.0, 25.0, 16.0),
+			tiles[6],
+		)
 	}
 
 	@Test
-	fun originalFullLayoutRemainsAvailable() {
+	fun customGapAndSpacebarHeightRemainAvailable() {
 		val tiles =
 			KeystrokesLayout.tiles(
 				listOf(
@@ -35,11 +70,11 @@ class KeystrokesLayoutTest {
 				18.0,
 			)
 		assertEquals(7, tiles.size)
-		assertEquals(42.0, tiles[4].y, 0.0)
-		assertEquals(60.0, tiles[4].width, 0.0)
-		assertEquals(63.0, tiles[5].y, 0.0)
-		assertEquals(28.5, tiles[5].width, 0.0)
-		assertEquals(31.5, tiles[6].x, 0.0)
+		assertEquals(38.0, tiles[4].y, 0.0)
+		assertEquals(54.0, tiles[4].width, 0.0)
+		assertEquals(59.0, tiles[5].y, 0.0)
+		assertEquals(25.5, tiles[5].width, 0.0)
+		assertEquals(28.5, tiles[6].x, 0.0)
 	}
 
 	@Test
@@ -47,7 +82,7 @@ class KeystrokesLayoutTest {
 		for (row in KeystrokesLayout.Row.values()) {
 			val tiles = KeystrokesLayout.tiles(listOf(row), 0.0, 4.0)
 			assertEquals(0.0, tiles.first().y, 0.0)
-			assertEquals(54.0, tiles.maxOf { it.x + it.width }, 0.0)
+			assertEquals(48.0, tiles.maxOf { it.x + it.width }, 0.0)
 		}
 		val tiles =
 			KeystrokesLayout.tiles(
@@ -60,8 +95,8 @@ class KeystrokesLayoutTest {
 				10.0,
 			)
 		assertEquals(KeyBindingAccess.Keybind.SNEAK, tiles[0].key)
-		assertEquals(23.0, tiles[1].y, 0.0)
-		assertEquals(38.0, tiles[2].y, 0.0)
+		assertEquals(21.0, tiles[1].y, 0.0)
+		assertEquals(36.0, tiles[2].y, 0.0)
 		assertTrue(KeystrokesLayout.tiles(emptyList(), 3.0, 18.0).isEmpty())
 	}
 
@@ -72,6 +107,36 @@ class KeystrokesLayoutTest {
 		assertEquals(KeystrokesLayout.Row.MOUSE, order[1])
 		assertEquals(5, order.size)
 		assertEquals(5, order.toSet().size)
+	}
+
+	@Test
+	fun defaultFadesAnimateBackgroundFor75msButSwitchTextImmediately() {
+		val defaults = KeystrokesHud.createDefaultSettings()
+		assertEquals(75.0, defaults["bgfadein"])
+		assertEquals(75.0, defaults["bgfadeout"])
+		assertEquals(0.0, defaults["textfadein"])
+		assertEquals(0.0, defaults["textfadeout"])
+		val fade = KeyFade()
+		fun update(pressed: Boolean, now: Long) =
+			fade.update(
+				pressed,
+				now,
+				defaults["bgfadein"] as Double,
+				defaults["bgfadeout"] as Double,
+				defaults["textfadein"] as Double,
+				defaults["textfadeout"] as Double,
+			)
+		update(false, 0)
+		update(true, 37_500_000)
+		assertEquals(0.5, fade.background, 0.0)
+		assertEquals(1.0, fade.text, 0.0)
+		update(true, 75_000_000)
+		assertEquals(1.0, fade.background, 0.0)
+		update(false, 112_500_000)
+		assertEquals(0.5, fade.background, 0.0)
+		assertEquals(0.0, fade.text, 0.0)
+		update(false, 150_000_000)
+		assertEquals(0.0, fade.background, 0.0)
 	}
 
 	@Test

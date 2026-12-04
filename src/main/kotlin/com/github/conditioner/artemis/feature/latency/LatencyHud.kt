@@ -8,6 +8,7 @@ import com.github.conditioner.artemis.ui.element.ElementGroup
 import com.github.conditioner.artemis.ui.hud.HudElements
 import com.github.conditioner.artemis.ui.settings.control.ChoiceSettingControl
 import com.github.conditioner.artemis.ui.settings.control.ColorSettingControl
+import com.github.conditioner.artemis.ui.settings.control.SliderSettingControl
 import com.github.conditioner.artemis.ui.settings.section.SettingsGroup
 import com.github.conditioner.artemis.ui.settings.section.SettingsSection
 import java.awt.Color
@@ -28,9 +29,11 @@ open class LatencyHud : HudMod(defaultSettings, defaultSettingsSections), ModDes
 		ping = if (NetworkLatencyAccess.clientPlayer != null) NetworkLatencyAccess.clientPing else 0
 	}
 
-	override val width: Double = 60.0
+	override val width: Double
+		get() = HudElements.textWidth(HudElements.valueText(settings, ping.toString(), "Ping: ", " ms"))
 
-	override val height: Double = 15.0
+	override val height: Double
+		get() = HudElements.textHeight()
 
 	override val displayName: String = "Ping"
 
@@ -48,7 +51,7 @@ open class LatencyHud : HudMod(defaultSettings, defaultSettingsSections), ModDes
 				"mode" to 0,
 				"backgroundcolor" to Color(0, 0, 0),
 				"backgroundchroma" to false,
-				"backgroundalpha" to 50,
+				"backgroundalpha" to 128,
 				"tagcolor" to Color.WHITE,
 				"tagchroma" to false,
 				"tagalpha" to 255,
@@ -68,6 +71,7 @@ open class LatencyHud : HudMod(defaultSettings, defaultSettingsSections), ModDes
 						"backgroundalpha",
 						"backgroundchroma",
 					),
+					SliderSettingControl("Background Radius", "backgroundradius", 0.0, 16.0),
 					ColorSettingControl("FPS Tag Color", "tagcolor", "tagalpha", "tagchroma"),
 					ColorSettingControl("FPS Color", "pingcolor", "pingalpha", "pingchroma"),
 				),

@@ -19,8 +19,8 @@ internal object PotionLayout {
 		val mode: Int = 0,
 		val horizontal: Boolean = false,
 		val alignment: Int = 0,
-		val spacing: Double = 5.0,
-		val iconSpacing: Double = 2.0,
+		val spacing: Double = 2.0,
+		val iconSpacing: Double = 3.0,
 		val sorting: Int = 0,
 		val reversed: Boolean = false,
 		val icon: Boolean = true,
@@ -141,7 +141,7 @@ internal object PotionLayout {
 			val width: Double,
 			val height: Double,
 		)
-		val lineGap = 2.0
+		val lineGap = 1.0
 		val cells =
 			effects(entries, options).mapNotNull { effect ->
 				val name = if (options.name) name(effect, options) else ""
@@ -182,8 +182,8 @@ internal object PotionLayout {
 				else -> 0.0
 			}
 		for (cell in cells) {
-			val x = 2.0 + if (options.horizontal) offset else aligned(maxWidth, cell.width)
-			val y = 2.0 + if (options.horizontal) (maxHeight - cell.height) / 2 else offset
+			val x = if (options.horizontal) offset else aligned(maxWidth, cell.width)
+			val y = if (options.horizontal) (maxHeight - cell.height) / 2 else offset
 			val hasText = cell.name.isNotEmpty() || cell.duration.isNotEmpty()
 			val gap = if (cell.icon != null && hasText) options.iconSpacing else 0.0
 			val stacked = options.mode == 2
@@ -210,12 +210,11 @@ internal object PotionLayout {
 				)
 			offset += (if (options.horizontal) cell.width else cell.height) + options.spacing
 		}
-		// Keep Artemis's original two-pixel origin and five-pixel right / three-pixel bottom
-		// padding.
+		// Evergreen's base Hud has no outer padding (TextHud's four-pixel inset is separate).
 		return Layout(
 			rows,
-			7.0 + if (options.horizontal) offset - options.spacing else maxWidth,
-			5.0 + if (options.horizontal) maxHeight else offset - options.spacing,
+			if (options.horizontal) offset - options.spacing else maxWidth,
+			if (options.horizontal) maxHeight else offset - options.spacing,
 		)
 	}
 }

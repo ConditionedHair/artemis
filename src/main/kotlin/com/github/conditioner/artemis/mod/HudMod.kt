@@ -4,12 +4,13 @@ import com.github.conditioner.artemis.game.DisplayAccess
 import com.github.conditioner.artemis.ui.element.ElementGroup
 import com.github.conditioner.artemis.ui.settings.section.SettingsSection
 
-/** HUD positioned in a 450 by 253.125 design space. */
+/** HUD sized uniformly against a 450-wide design space, with screen-relative positioning. */
 abstract class HudMod(defaults: Map<String, Any?>, settingsSections: List<SettingsSection>) :
 	ConfigurableMod(
 		mapOf(
 			"position" to ScreenPosition(0.0, 0.0, ScreenPosition.Anchor.TOP_LEFT),
 			"scale" to 1.0,
+			"backgroundradius" to 4.0,
 		) + defaults,
 		settingsSections,
 	) {
@@ -28,5 +29,7 @@ abstract class HudMod(defaults: Map<String, Any?>, settingsSections: List<Settin
 		get() = width * DisplayAccess.scaledWidth / 450.0
 
 	open val realHeight: Double
-		get() = height * DisplayAccess.scaledHeight / 253.125
+		// Use the same factor as width: independent screen-height scaling stretches every
+		// item, glyph and gap whenever the viewport is not exactly 16:9.
+		get() = height * DisplayAccess.scaledWidth / 450.0
 }

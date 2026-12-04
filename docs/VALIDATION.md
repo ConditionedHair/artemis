@@ -54,6 +54,14 @@ nesting and injected-failure cleanup with initially enabled/disabled lighting
 and a non-default colour-material mode. This is a rendering-state/pixel probe,
 not a full in-game grass-block screenshot validation.
 
+The HUD appearance/proportions update passed all 255 JUnit tests, build/format
+checks and agent smoke startup on the default JDK, plus Java 8 tests/smoke with
+`--rerun-tasks`. Tests cover non-16:9 square dimensions, scaled anchors,
+content-sized text boxes, rounded/square backgrounds and updated keystroke/potion
+geometry/defaults. See [HUD_APPEARANCE.md](HUD_APPEARANCE.md). No native Minecraft
+launch, screenshot comparison or editor drag/resize validation was performed
+for this update.
+
 Runtime preparation tests use local fixtures and mock downloads. For the real
 OS-specific runtime, run `./gradlew prepareClientRuntime`, then supply trusted
 OptiFine and x64 Java 8 and use `./gradlew runClient`.

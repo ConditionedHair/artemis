@@ -85,7 +85,7 @@ class InventoryHud(private val platform: () -> GamePlatform = { ArtemisClient.pl
 			"inventory" to 0, "style" to 0, "showtitle" to 1, "slotbounds" to 0,
 			"slotradius" to 0.0, "slotcolor" to Color.BLACK, "slotalpha" to 96, "slotchroma" to false,
 			"decorations" to 1, "textcolor" to Color.WHITE, "textalpha" to 255, "textchroma" to false,
-			"backgroundcolor" to Color.BLACK, "backgroundalpha" to 50, "backgroundchroma" to false,
+			"backgroundcolor" to Color.BLACK, "backgroundalpha" to 128, "backgroundchroma" to false,
 		)
 
 		private fun sections(): List<SettingsSection> = listOf(SettingsGroup(
@@ -102,6 +102,7 @@ class InventoryHud(private val platform: () -> GamePlatform = { ArtemisClient.pl
 				SliderSettingControl("Slot Bounds Radius", "slotradius", 0.0, 8.0), "slotbounds", 1,
 			), "style", 0),
 			ConditionalSettingControl(ColorSettingControl("Title Color", "textcolor", "textalpha", "textchroma"), "showtitle", 1),
+			ConditionalSettingControl(SliderSettingControl("Background Radius", "backgroundradius", 0.0, 16.0), "style", 0),
 			ConditionalSettingControl(ColorSettingControl("Background Color", "backgroundcolor", "backgroundalpha", "backgroundchroma"), "style", 0),
 		))
 	}

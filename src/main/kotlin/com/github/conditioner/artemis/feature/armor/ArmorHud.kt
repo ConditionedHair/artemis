@@ -238,7 +238,8 @@ open class ArmorHud(private val platform: () -> GamePlatform = { ArtemisClient.p
 				"textalpha" to 255,
 				"textchroma" to false,
 				"backgroundcolor" to Color.BLACK,
-				"backgroundalpha" to 50,
+				"backgroundalpha" to 128,
+				"backgroundradius" to 4.0,
 				"backgroundchroma" to false,
 			)
 
@@ -303,6 +304,11 @@ open class ArmorHud(private val platform: () -> GamePlatform = { ArtemisClient.p
 						1,
 					),
 					ColorSettingControl("Text Color", "textcolor", "textalpha", "textchroma"),
+					ConditionalSettingControl(
+						SliderSettingControl("Background Radius", "backgroundradius", 0.0, 16.0),
+						"style",
+						0,
+					),
 					ConditionalSettingControl(
 						ColorSettingControl(
 							"Background Color",

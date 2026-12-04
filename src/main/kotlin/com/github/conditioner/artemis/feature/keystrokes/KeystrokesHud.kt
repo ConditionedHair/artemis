@@ -68,24 +68,30 @@ open class KeystrokesHud :
 			put("roworder", "MOVEMENT,SPACEBAR,MOUSE,SPRINT,SNEAK")
 			for (row in KeystrokesLayout.Row.values()) put(
 				row.name,
-				if (row == KeystrokesLayout.Row.MOVEMENT) 1 else 0,
+				when (row) {
+					KeystrokesLayout.Row.MOVEMENT,
+					KeystrokesLayout.Row.SPACEBAR,
+					KeystrokesLayout.Row.MOUSE -> 1
+					else -> 0
+				},
 			)
 			put("arrows", 0)
 			put("cpsmode", 0)
-			put("keygap", 3.0)
-			put("keyradius", 0.0)
-			put("spaceheight", 18.0)
-			put("spacelinewidth", 41.0)
+			put("keygap", 2.0)
+			put("keyradius", 4.0)
+			put("spaceheight", 11.0)
+			put("spacelinewidth", 11.0)
 			put("spacelinethickness", 1.0)
 			put("jumppulse", 0)
 			put("pertick", 0)
-			for (key in listOf("bgfadein", "bgfadeout", "textfadein", "textfadeout")) put(key, 0.0)
+			for (key in listOf("bgfadein", "bgfadeout")) put(key, 75.0)
+			for (key in listOf("textfadein", "textfadeout")) put(key, 0.0)
 			for ((prefix, color, alpha) in
 			listOf(
 				Triple("key", Color.WHITE, 255),
-				Triple("keypress", Color.WHITE, 255),
-				Triple("background", Color.BLACK, 50),
-				Triple("backgroundpress", Color.WHITE, 50),
+				Triple("keypress", Color.BLACK, 255),
+				Triple("background", Color.BLACK, 128),
+				Triple("backgroundpress", Color.WHITE, 255),
 			)) {
 				put("${prefix}color", color)
 				put("${prefix}chroma", false)

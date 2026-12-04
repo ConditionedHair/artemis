@@ -13,7 +13,7 @@ The Potions HUD offers core controls inspired by [EvergreenHUD's potion HUD](htt
 - Global beneficial/harmful, ambient/nonambient and finite/permanent filters. Minecraft 1.8.9 uses its harmful flag for the beneficial/harmful split and its maximum-duration flag for permanent effects (`**:**`).
 - Existing background, name and duration colour, opacity and chroma controls.
 
-Defaults retain Artemis's vertical icon/two-line appearance, 25-pixel row pitch, white text and translucent black background. Existing `PotionDisplay` settings, position and scale remain compatible, with new defaults merged into older configurations.
+Defaults use a vertical icon/two-line appearance with two-pixel effect spacing, three-pixel icon/text spacing and a one-pixel text-line gap (21-pixel row pitch with the vanilla nine-pixel font). There is no asymmetric outer padding. Text is white, with a black background at alpha 128 and four-pixel corners. Existing `PotionDisplay` settings, position and scale remain compatible, with new keys merged into older configurations and saved values preserved. See [HUD_APPEARANCE.md](HUD_APPEARANCE.md).
 
 ## HUD editor
 

@@ -8,6 +8,7 @@ import com.github.conditioner.artemis.ui.element.ElementGroup
 import com.github.conditioner.artemis.ui.hud.HudElements
 import com.github.conditioner.artemis.ui.settings.control.ChoiceSettingControl
 import com.github.conditioner.artemis.ui.settings.control.ColorSettingControl
+import com.github.conditioner.artemis.ui.settings.control.SliderSettingControl
 import com.github.conditioner.artemis.ui.settings.section.SettingsGroup
 import com.github.conditioner.artemis.ui.settings.section.SettingsSection
 import com.github.conditioner.artemis.util.Maths
@@ -26,9 +27,11 @@ open class ReachDistanceHud : HudMod(defaultSettings, defaultSettingsSections), 
 		HudElements.addCenteredValue(this, group, reach.toString(), "reach", "Reach: ", " blocks")
 	}
 
-	override val width: Double = 60.0
+	override val width: Double
+		get() = HudElements.textWidth(HudElements.valueText(settings, reach.toString(), "Reach: ", " blocks"))
 
-	override val height: Double = 15.0
+	override val height: Double
+		get() = HudElements.textHeight()
 
 	open fun onPlayerAttack(event: PlayerAttackEvent) {
 		if (event.attacker!!.equals(TargetDistanceAccess.clientPlayer)) {
@@ -58,7 +61,7 @@ open class ReachDistanceHud : HudMod(defaultSettings, defaultSettingsSections), 
 				"mode" to 0,
 				"backgroundcolor" to Color(0, 0, 0),
 				"backgroundchroma" to false,
-				"backgroundalpha" to 50,
+				"backgroundalpha" to 128,
 				"tagcolor" to Color.WHITE,
 				"tagchroma" to false,
 				"tagalpha" to 255,
@@ -78,6 +81,7 @@ open class ReachDistanceHud : HudMod(defaultSettings, defaultSettingsSections), 
 						"backgroundalpha",
 						"backgroundchroma",
 					),
+					SliderSettingControl("Background Radius", "backgroundradius", 0.0, 16.0),
 					ColorSettingControl("Reach Tag Color", "tagcolor", "tagalpha", "tagchroma"),
 					ColorSettingControl("Reach Color", "reachcolor", "reachalpha", "reachchroma"),
 				),

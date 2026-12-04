@@ -5,6 +5,7 @@ import com.github.conditioner.artemis.mod.ModSettings
 import com.github.conditioner.artemis.ui.element.DrawableElement
 import com.github.conditioner.artemis.ui.element.ElementGroup
 import com.github.conditioner.artemis.ui.element.RectangleElement
+import com.github.conditioner.artemis.ui.element.RoundedRectangleElement
 import com.github.conditioner.artemis.ui.element.text.ChromaTextElement
 import com.github.conditioner.artemis.ui.element.text.TextElement
 import java.awt.Color
@@ -54,14 +55,25 @@ class HudElementsTest {
 		val hud = FixedSizeHud(defaults)
 		val group = ElementGroup("root", 0.0, 0.0, 1.0, 1.0, Color.WHITE)
 		HudElements.addBackground(hud, group)
-		val children = group.updateAllChildren()
-		assertEquals(1, children.size)
-		val background = children[0]
-		assertTrue(background is RectangleElement)
+		val background = group.updateAllChildren().single { it.localName == "bg" }
+		assertTrue(background is RoundedRectangleElement)
 		assertEquals("bg", background.localName)
 		assertEquals(60.0, background.width, 0.0)
 		assertEquals(35.0, background.height, 0.0)
 		assertEquals(Color(4, 5, 6, 80), background.color)
+	}
+
+	@Test
+	fun zeroRadiusPreservesSquareBackgrounds() {
+		val hud = FixedSizeHud(hashMapOf(
+			"backgroundcolor" to Color.BLACK,
+			"backgroundalpha" to 50,
+			"backgroundchroma" to false,
+			"backgroundradius" to 0.0,
+		))
+		val group = ElementGroup("root", 0.0, 0.0, 1.0, 1.0, Color.WHITE)
+		HudElements.addBackground(hud, group)
+		assertTrue(group.updateAllChildren().single() is RectangleElement)
 	}
 
 	@Test

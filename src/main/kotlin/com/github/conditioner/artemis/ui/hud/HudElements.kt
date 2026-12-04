@@ -6,6 +6,7 @@ import com.github.conditioner.artemis.mod.ModSettings
 import com.github.conditioner.artemis.mod.ScreenPosition
 import com.github.conditioner.artemis.ui.element.ElementGroup
 import com.github.conditioner.artemis.ui.element.RectangleElement
+import com.github.conditioner.artemis.ui.element.RoundedRectangleElement
 import com.github.conditioner.artemis.ui.element.text.ChromaTextElement
 import com.github.conditioner.artemis.ui.element.text.MultiTextElement
 import com.github.conditioner.artemis.ui.element.text.TextContent
@@ -33,7 +34,11 @@ object HudElements {
 		} else {
 			background = withAlpha(background!!, alpha)
 		}
-		group.addChild(RectangleElement("bg", 0.0, 0.0, hud.width, hud.height, background))
+		val radius = settings.getDouble("backgroundradius").coerceIn(0.0, minOf(hud.width, hud.height) / 2)
+		group.addChild(
+			if (radius == 0.0) RectangleElement("bg", 0.0, 0.0, hud.width, hud.height, background)
+			else RoundedRectangleElement("bg", 0.0, 0.0, hud.width, hud.height, radius, background)
+		)
 	}
 
 	/** Keeps element IDs separate from setting prefixes, e.g. armor's durability label. */
@@ -60,6 +65,18 @@ object HudElements {
 			withAlpha(settings.get(style + "color", Color::class.java), alpha),
 		)
 	}
+
+	/** Evergreen's TextHud uses four GUI pixels of padding on each edge. */
+	const val TEXT_PADDING = 4.0
+
+	fun textWidth(text: String): Double =
+		ArtemisClient.platform.font.getStringWidth(text) + TEXT_PADDING * 2
+
+	fun textHeight(lines: Int = 1): Double =
+		ArtemisClient.platform.font.fontHeight * lines + (lines - 1) * 2.0 + TEXT_PADDING * 2
+
+	fun valueText(settings: ModSettings, value: String, prefix: String, suffix: String): String =
+		if (settings.getInt("mode") == 0) prefix + value else value + suffix
 
 	/** Renders either "Tag: value" or "value unit", with independently styled segments. */
 	@JvmStatic

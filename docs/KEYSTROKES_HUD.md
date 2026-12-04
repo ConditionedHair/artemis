@@ -4,7 +4,7 @@ Keystrokes follows Minecraft's movement, jump, attack, use, sprint and sneak bin
 
 ## Layout and appearance
 
-The default remains Artemis's WASD layout: 18-pixel square keys, 3-pixel gaps, white text, black idle backgrounds and white pressed backgrounds (both backgrounds use alpha 50). Fades and rounded corners are off by default.
+Defaults follow Evergreen: Movement, Spacebar and Mouse rows, 16-pixel square keys, 2-pixel gaps and 4-pixel corners. Idle keys have white text on black backgrounds at alpha 128. Pressed keys have black text on opaque white backgrounds. Background fades take 75 ms in/out, while text changes immediately. The spacebar is 11 pixels high with an 11-pixel line. Existing saved appearance settings are preserved. See [HUD_APPEARANCE.md](HUD_APPEARANCE.md).
 
 The Rows control toggles Movement, Spacebar, Mouse, Sprint and Sneak independently. Use Up/Down to reorder them. Movement is a two-line block. Other rows span the same width, with Mouse split into two tiles. All rows can be switched off to hide the HUD.
 

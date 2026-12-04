@@ -1,5 +1,6 @@
 package com.github.conditioner.artemis.feature.coordinates
 
+import com.github.conditioner.artemis.client.ArtemisClient
 import com.github.conditioner.artemis.event.EventManager
 import com.github.conditioner.artemis.event.game.TickEvent
 import com.github.conditioner.artemis.mod.HudMod
@@ -8,6 +9,7 @@ import com.github.conditioner.artemis.ui.element.ElementGroup
 import com.github.conditioner.artemis.ui.element.text.MultiTextElement
 import com.github.conditioner.artemis.ui.hud.HudElements
 import com.github.conditioner.artemis.ui.settings.control.ColorSettingControl
+import com.github.conditioner.artemis.ui.settings.control.SliderSettingControl
 import com.github.conditioner.artemis.ui.settings.section.SettingsGroup
 import com.github.conditioner.artemis.ui.settings.section.SettingsSection
 import java.awt.Color
@@ -24,9 +26,9 @@ open class CoordinatesHud : HudMod(defaultSettings, defaultSettingsSections), Mo
 	override fun buildContent(group: ElementGroup) {
 		val coordinates = ElementGroup("text", 0.0, 0.0, 1.0, 1.0, Color.WHITE)
 		coordinates.addChildren(
-			coordinateRow("X: ", x, 3.0),
-			coordinateRow("Y: ", y, 13.0),
-			coordinateRow("Z: ", z, 23.0),
+			coordinateRow("X: ", x, HudElements.TEXT_PADDING),
+			coordinateRow("Y: ", y, HudElements.TEXT_PADDING + rowPitch),
+			coordinateRow("Z: ", z, HudElements.TEXT_PADDING + rowPitch * 2),
 		)
 		HudElements.addBackground(this, group)
 		group.addChild(coordinates)
@@ -34,10 +36,10 @@ open class CoordinatesHud : HudMod(defaultSettings, defaultSettingsSections), Mo
 
 	private fun coordinateRow(label: String, coordinate: Double, rowY: Double): MultiTextElement {
 		// Preserve the original narrowing through double, including extreme-coordinate behaviour.
-		val value = Math.round(coordinate).toDouble().toInt().toString()
+		val value = coordinateText(coordinate)
 		return MultiTextElement(
 			"text",
-			3.0,
+			HudElements.TEXT_PADDING,
 			rowY,
 			1.0,
 			1.0,
@@ -47,9 +49,17 @@ open class CoordinatesHud : HudMod(defaultSettings, defaultSettingsSections), Mo
 		)
 	}
 
-	override val width: Double = 60.0
+	private fun coordinateText(value: Double) = Math.round(value).toDouble().toInt().toString()
 
-	override val height: Double = 35.0
+	private val rowPitch: Double
+		get() = ArtemisClient.platform.font.fontHeight + 2.0
+
+	override val width: Double
+		get() = listOf("X: " + coordinateText(x), "Y: " + coordinateText(y), "Z: " + coordinateText(z))
+			.maxOf { HudElements.textWidth(it) }
+
+	override val height: Double
+		get() = HudElements.textHeight(3)
 
 	open fun updateCoords(event: TickEvent) {
 		val player = PlayerPositionAccess.clientPlayer
@@ -75,7 +85,7 @@ open class CoordinatesHud : HudMod(defaultSettings, defaultSettingsSections), Mo
 			hashMapOf(
 				"backgroundcolor" to Color(0, 0, 0),
 				"backgroundchroma" to false,
-				"backgroundalpha" to 50,
+				"backgroundalpha" to 128,
 				"tagcolor" to Color.WHITE,
 				"tagchroma" to false,
 				"tagalpha" to 255,
@@ -94,6 +104,7 @@ open class CoordinatesHud : HudMod(defaultSettings, defaultSettingsSections), Mo
 						"backgroundalpha",
 						"backgroundchroma",
 					),
+					SliderSettingControl("Background Radius", "backgroundradius", 0.0, 16.0),
 					ColorSettingControl("GPS Tag Color", "tagcolor", "tagalpha", "tagchroma"),
 					ColorSettingControl("GPS Color", "gpscolor", "gpsalpha", "gpschroma"),
 				)

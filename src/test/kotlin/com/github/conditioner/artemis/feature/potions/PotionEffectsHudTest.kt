@@ -55,10 +55,10 @@ class PotionEffectsHudTest {
 		assertEquals(0, dummyCalls)
 		hud.showPreview = true
 		assertTrue(hud.width > 0)
-		assertEquals(50.0, hud.height, 0.0)
+		assertEquals(40.0, hud.height, 0.0)
 		active = listOf(effect)
 		val previousCalls = dummyCalls
-		assertEquals(25.0, hud.height, 0.0)
+		assertEquals(19.0, hud.height, 0.0)
 		assertEquals(previousCalls, dummyCalls)
 		hud.settings["beneficial"] = 0
 		assertEquals(0.0, hud.width, 0.0)
@@ -73,8 +73,12 @@ class PotionEffectsHudTest {
 	fun controlsUpdateCoreOptionsAndPreserveExistingColorKeys() {
 		val hud = PotionEffectsHud({ listOf(effect) }, { emptyList() }, { font })
 		assertEquals(Color.WHITE, hud.settings["namecolor"])
-		assertEquals(50, hud.settings.getInt("backgroundalpha"))
+		assertEquals(128, hud.settings.getInt("backgroundalpha"))
 		assertEquals(PotionLayout.Options(), hud.options())
+		assertEquals(2.0, hud.settings.getDouble("spacing"), 0.0)
+		assertEquals(3.0, hud.settings.getDouble("iconspacing"), 0.0)
+		assertEquals(63.0, hud.width, 0.0)
+		assertEquals(19.0, hud.height, 0.0)
 		val row =
 			TextSettingControl("Custom Name", "customname").retainedView(hud, 400.0) as Container
 		row.children.filterIsInstance<TextField>().single().onValueChange("[#effect]")

@@ -123,7 +123,7 @@ open class PotionEffectsHud
 				for (prefix in listOf("background", "name", "duration")) {
 					put(prefix + "color", if (prefix == "background") Color.BLACK else Color.WHITE)
 					put(prefix + "chroma", false)
-					put(prefix + "alpha", if (prefix == "background") 50 else 255)
+					put(prefix + "alpha", if (prefix == "background") 128 else 255)
 				}
 				for (key in
 					listOf(
@@ -157,8 +157,8 @@ open class PotionEffectsHud
 						"durationitalic",
 						"durationunderline",
 					)) put(key, 0)
-				put("spacing", 5.0)
-				put("iconspacing", 2.0)
+				put("spacing", 2.0)
+				put("iconspacing", 3.0)
 				put("blinkthreshold", 10.0)
 				put("customname", "#effect")
 			}
@@ -223,6 +223,7 @@ open class PotionEffectsHud
 					),
 					SettingsGroup(
 						8.0,
+						SliderSettingControl("Background Radius", "backgroundradius", 0.0, 16.0),
 						ColorSettingControl(
 							"Background Color",
 							"backgroundcolor",

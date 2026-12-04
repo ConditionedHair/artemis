@@ -33,14 +33,33 @@ class PotionLayoutTest {
 	}
 
 	@Test
-	fun defaultsPreserveOriginalRowsAndCoordinates() {
+	fun defaultsMatchEvergreenSpacingAndZeroOuterPadding() {
+		assertEquals(2.0, options.spacing, 0.0)
+		assertEquals(3.0, options.iconSpacing, 0.0)
 		val result = layout(listOf(speed, strength, poison))
-		assertEquals(75.0, result.height, 0.0)
-		assertEquals(27.0 + measure("Strength II"), result.width, 0.0)
-		assertEquals(listOf(2.0, 27.0, 52.0), result.rows.map { it.name!!.y })
-		assertEquals(22.0, result.rows.first().name!!.x, 0.0)
-		assertEquals(13.0, result.rows.first().duration!!.y, 0.0)
-		assertEquals(2.0, result.rows.first().icon!!.x, 0.0)
+		assertEquals(61.0, result.height, 0.0)
+		assertEquals(21.0 + measure("Strength II"), result.width, 0.0)
+		assertEquals(listOf(0.0, 21.0, 42.0), result.rows.map { it.name!!.y })
+		assertEquals(21.0, result.rows.first().name!!.x, 0.0)
+		assertEquals(10.0, result.rows.first().duration!!.y, 0.0)
+		assertEquals(0.0, result.rows.first().icon!!.x, 0.0)
+		assertEquals(0.0, result.rows.first().icon!!.y, 0.0)
+		assertEquals(0.0, result.width - (result.rows[1].name!!.x + measure("Strength II")), 0.0)
+		assertEquals(0.0, result.height - (result.rows.last().duration!!.y + 9.0), 0.0)
+	}
+
+	@Test
+	fun defaultSpacingAlsoAppliesToHorizontalAndStackedLayouts() {
+		val horizontal = layout(listOf(speed, strength), options.copy(horizontal = true))
+		assertEquals(
+			18.0 + 3.0 + measure("Speed I") + 2.0,
+			horizontal.rows[1].icon!!.x,
+			0.0,
+		)
+		val stacked = layout(listOf(speed), options.copy(mode = 2))
+		assertEquals(21.0, stacked.rows.single().name!!.y, 0.0)
+		assertEquals(31.0, stacked.rows.single().duration!!.y, 0.0)
+		assertEquals(40.0, stacked.height, 0.0)
 	}
 
 	@Test
@@ -128,8 +147,8 @@ class PotionLayoutTest {
 		val result = layout(listOf(speed), options.copy(icon = false, duration = false))
 		assertNull(result.rows.single().icon)
 		assertNull(result.rows.single().duration)
-		assertEquals(2.0, result.rows.single().name!!.x, 0.0)
-		assertEquals(14.0, result.height, 0.0)
+		assertEquals(0.0, result.rows.single().name!!.x, 0.0)
+		assertEquals(9.0, result.height, 0.0)
 		for (entries in listOf(emptyList(), listOf(speed))) {
 			val empty = layout(entries, options.copy(icon = false, name = false, duration = false))
 			assertEquals(0.0, empty.width, 0.0)

@@ -90,9 +90,10 @@ open class FrameRateHud : HudMod(defaultSettings, defaultSettingsSections), ModD
 	}
 
 	override val width: Double
-		get() = maxOf(60.0, ArtemisClient.platform.font.getStringWidth(tag + display.text) + 10.0)
+		get() = HudElements.textWidth(tag + display.text)
 
-	override val height: Double = 15.0
+	override val height: Double
+		get() = HudElements.textHeight()
 
 	open fun updateFPS(event: TickEvent) {
 		val currentFps = FrameRateAccess.fps
@@ -137,7 +138,7 @@ open class FrameRateHud : HudMod(defaultSettings, defaultSettingsSections), ModD
 				"hideabove" to 0,
 				"backgroundcolor" to Color(0, 0, 0),
 				"backgroundchroma" to false,
-				"backgroundalpha" to 50,
+				"backgroundalpha" to 128,
 				"tagcolor" to Color.WHITE,
 				"tagchroma" to false,
 				"tagalpha" to 255,
@@ -177,6 +178,7 @@ open class FrameRateHud : HudMod(defaultSettings, defaultSettingsSections), ModD
 						"backgroundalpha",
 						"backgroundchroma",
 					),
+					SliderSettingControl("Background Radius", "backgroundradius", 0.0, 16.0),
 					ColorSettingControl("FPS Tag Color", "tagcolor", "tagalpha", "tagchroma"),
 					ColorSettingControl("FPS Color", "fpscolor", "fpsalpha", "fpschroma"),
 				),
