@@ -1,7 +1,7 @@
 package com.github.conditioner.artemis.feature.framerate
 
 import com.github.conditioner.artemis.client.ArtemisClient
-import com.github.conditioner.artemis.event.EventHook
+import com.github.conditioner.artemis.event.EventManager
 import com.github.conditioner.artemis.event.game.RenderGuiEvent
 import com.github.conditioner.artemis.event.game.TickEvent
 import com.github.conditioner.artemis.mod.ConfigurableMod
@@ -30,7 +30,8 @@ open class FrameRateHud : HudMod(defaultSettings, defaultSettingsSections), ModD
     private val cache = FrameRateCache()
 
     init {
-        ArtemisClient.events.addListener(this)
+        EventManager.register(this, this::updateFPS)
+        EventManager.register(this, this::sampleFrame)
     }
 
     private fun options() =
@@ -93,7 +94,6 @@ open class FrameRateHud : HudMod(defaultSettings, defaultSettingsSections), ModD
 
     override val height: Double = 15.0
 
-    @EventHook
     open fun updateFPS(event: TickEvent) {
         val currentFps = FrameRateAccess.fps
         if (settings.getInt("smoothfps") == 1) fps += Integer.compare(currentFps, fps)
@@ -101,7 +101,6 @@ open class FrameRateHud : HudMod(defaultSettings, defaultSettingsSections), ModD
     }
 
     /** One sample per rendered frame, including when this HUD is disabled or hidden. */
-    @EventHook
     fun sampleFrame(event: RenderGuiEvent) {
         val now = System.nanoTime()
         val options = options()

@@ -1,7 +1,7 @@
 package com.github.conditioner.artemis.resource
 
 import com.github.conditioner.artemis.client.ArtemisClient
-import com.github.conditioner.artemis.event.EventHook
+import com.github.conditioner.artemis.event.EventManager
 import com.github.conditioner.artemis.event.game.TickEvent
 import java.awt.image.BufferedImage
 import java.io.IOException
@@ -17,6 +17,10 @@ object ImageResources {
     private val TEXTURES = ConcurrentHashMap<String, Any?>()
     // This monitor guards pending uploads and image replacement ordering.
     private val PENDING_UPLOADS = linkedMapOf<String, BufferedImage>()
+
+    fun registerEvents() {
+        EventManager.register(this, this::createResources)
+    }
 
     /** Takes stream ownership on every exit, including when the URL is invalid. */
     @JvmStatic
@@ -54,7 +58,6 @@ object ImageResources {
     @JvmStatic fun getBufferedImage(name: String): BufferedImage? = IMAGES[name]
 
     /** Failed uploads are retried without blocking other images. */
-    @EventHook
     @JvmStatic
     fun createResources(event: TickEvent) {
         uploadPending { name, image -> ArtemisClient.platform.loadTexture(name, image) }

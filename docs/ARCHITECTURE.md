@@ -6,7 +6,7 @@
 
 **`ArtemisClient.registerClientFeatures` is the client registration location.** It installs the renderer before constructing features, registers built-ins/trusted external mods, restores settings, loads images and registers listeners. `ModRegistry.registerBuiltIns` is the declarative list of built-in mod instances. Transformer installation happens after feature construction because constructors can register hooks.
 
-`ArtemisClient` is a Kotlin object. Consumers read its `version`, `platform` and `mappings` properties, with runtime configuration setters restricted to the client. `events` is the shared event bus.
+`ArtemisClient` is a Kotlin object. Consumers read its `version`, `platform` and `mappings` properties, with runtime configuration setters restricted to the client. `event.EventManager` owns typed event registrations independently of client initialisation.
 
 ## Modules and seams
 
@@ -16,6 +16,7 @@ All active source is under `src/main/kotlin/com/github/conditioner/artemis`. Pac
 | --- | --- |
 | `agent` | JVM startup, loader discovery and launcher argument validation |
 | `client.ArtemisClient` | Initialisation and client registration |
+| `event.EventManager` | Typed registration, subscription lifetime and synchronous exact-type dispatch |
 | `mod.ModRegistry` | Ordered registry and trusted external JAR loading |
 | `mod.ConfigurableMod` | Settings plus a read-only sequence of settings sections |
 | `mod.HudMod` | Draggable/scalable HUD layout and independent default positions |
@@ -108,6 +109,26 @@ val sections = listOf(
 Defaults must include keys and types expected by controls. Built-in declarations implement `createView(mod, width)` and bind typed callbacks directly to settings, including multi-key colour/alpha/chroma controls. Conditional views retain their child and update visibility. The old `settingKeys`/`values` array interface is isolated to external compatibility adapters. Legacy overrides of built-in declarations are detected when opening settings, rather than silently bypassed.
 
 Register with `ModRegistry.register(InternalMod(ExampleMod()))`. Add built-in declarations in `registerBuiltIns`. Use `registerClientFeatures` for other client-owned listeners/resources. `ModSettings.asMap` is read-only, while typed accessors and `set` operate on declared keys. Layout collections are structurally read-only, while controls retain their own UI state.
+
+## Events
+
+Register typed lambdas or method references, then dispatch through `Event.call()`:
+
+```kotlin
+import com.github.conditioner.artemis.event.EventManager
+import com.github.conditioner.artemis.event.call
+import com.github.conditioner.artemis.event.game.TickEvent
+
+val subscription = EventManager.register<TickEvent> { event -> update() }
+TickEvent().call()
+subscription.close()
+```
+
+`register(this, this::onTick)` groups registrations by owner identity. `EventManager.unregister(this)` removes all of that owner's registrations across event types. Transformer removal unregisters its owned callbacks, but adding a transformer no longer discovers listeners: transformers register callbacks explicitly with themselves as owner. Each registration is independent, including repeated registrations of the same callback. Close the returned subscription to remove just that registration, or use an owner for grouped removal. Client-owned singleton listeners register once through `registerClientFeatures`.
+
+Dispatch is synchronous on the calling thread, in registration order, and matches only the exact runtime event class. It does not propagate to superclass listeners or interpret cancellation fields. Immutable snapshots make registration/removal safe during dispatch, without holding the mutation lock while invoking callbacks. Changes affect the next call, including nested dispatch, not the current snapshot. Registry mutation is thread-safe, but callbacks are not serialised: callers remain responsible for game-thread access. Ordinary listener failures are printed and delivery continues, while `VirtualMachineError` and `ThreadDeath` escape.
+
+This is a clean replacement, not an annotation compatibility adapter. External mods using `EventBus`, `@EventHook`, or `ArtemisClient.events` must migrate and rebuild. The explicit `register(Class<T>, owner, consumer)` overload is available when reified Kotlin registration is unsuitable.
 
 ## Settings and resources
 

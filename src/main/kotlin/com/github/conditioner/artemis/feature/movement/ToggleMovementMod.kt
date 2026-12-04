@@ -1,7 +1,7 @@
 package com.github.conditioner.artemis.feature.movement
 
 import com.github.conditioner.artemis.client.ArtemisClient
-import com.github.conditioner.artemis.event.EventHook
+import com.github.conditioner.artemis.event.EventManager
 import com.github.conditioner.artemis.event.game.TickEvent
 import com.github.conditioner.artemis.event.input.keyboard.KeyPressEvent
 import com.github.conditioner.artemis.event.input.keyboard.KeyReleaseEvent
@@ -28,11 +28,12 @@ open class ToggleMovementMod :
         private set
 
     init {
-        ArtemisClient.events.addListener(this)
+        EventManager.register(this, this::onTick)
+        EventManager.register(this, this::onKeyPress)
+        EventManager.register(this, this::onKeyRelease)
         instance = this
     }
 
-    @EventHook
     open fun onTick(event: TickEvent) {
         if (ArtemisClient.version != GameVersion.ONE_EIGHT_NINE) return
         val client = Minecraft.getMinecraft()
@@ -43,7 +44,6 @@ open class ToggleMovementMod :
         }
     }
 
-    @EventHook
     open fun onKeyPress(event: KeyPressEvent) {
         if (ArtemisClient.version != GameVersion.ONE_EIGHT_NINE) return
         val settings = Minecraft.getMinecraft().gameSettings
@@ -53,7 +53,6 @@ open class ToggleMovementMod :
             sneakPressTime = System.currentTimeMillis()
     }
 
-    @EventHook
     open fun onKeyRelease(event: KeyReleaseEvent) {
         if (ArtemisClient.version != GameVersion.ONE_EIGHT_NINE) return
         val settings = Minecraft.getMinecraft().gameSettings

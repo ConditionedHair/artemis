@@ -1,6 +1,6 @@
 package com.github.conditioner.artemis.feature.reach
 
-import com.github.conditioner.artemis.client.ArtemisClient
+import com.github.conditioner.artemis.event.call
 import com.github.conditioner.artemis.instrumentation.ClassTransformer
 import com.github.conditioner.artemis.instrumentation.Hook
 import com.github.conditioner.artemis.instrumentation.Patch
@@ -33,7 +33,7 @@ open class AttackDistanceTransformer : ClassTransformer() {
 
         @JvmStatic
         fun onHitByEntity(victim: Any?, attacker: Any?) {
-            ArtemisClient.events.post(PlayerAttackEvent(victim, attacker))
+            PlayerAttackEvent(victim, attacker).call()
         }
     }
 }

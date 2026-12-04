@@ -1,7 +1,6 @@
 package com.github.conditioner.artemis.feature.reach
 
-import com.github.conditioner.artemis.client.ArtemisClient
-import com.github.conditioner.artemis.event.EventHook
+import com.github.conditioner.artemis.event.EventManager
 import com.github.conditioner.artemis.mod.HudMod
 import com.github.conditioner.artemis.mod.ModDescriptor
 import com.github.conditioner.artemis.ui.element.ElementGroup
@@ -18,7 +17,7 @@ open class ReachDistanceHud : HudMod(defaultSettings, defaultSettingsSections), 
 
     init {
         addTransformer(AttackDistanceTransformer())
-        ArtemisClient.events.addListener(this)
+        EventManager.register(this, this::onPlayerAttack)
     }
 
     override fun buildContent(group: ElementGroup) {
@@ -30,7 +29,6 @@ open class ReachDistanceHud : HudMod(defaultSettings, defaultSettingsSections), 
 
     override val height: Double = 15.0
 
-    @EventHook
     open fun onPlayerAttack(event: PlayerAttackEvent) {
         if (event.attacker!!.equals(TargetDistanceAccess.clientPlayer)) {
             val playerEyes =

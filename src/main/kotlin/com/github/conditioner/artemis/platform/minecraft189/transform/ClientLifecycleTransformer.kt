@@ -1,6 +1,6 @@
 package com.github.conditioner.artemis.platform.minecraft189.transform
 
-import com.github.conditioner.artemis.client.ArtemisClient
+import com.github.conditioner.artemis.event.call
 import com.github.conditioner.artemis.event.game.CloseGameEvent
 import com.github.conditioner.artemis.event.game.StartGameEvent
 import com.github.conditioner.artemis.event.game.TickEvent
@@ -35,7 +35,7 @@ open class ClientLifecycleTransformer : ClassTransformer() {
 
         @JvmStatic
         fun callStartGameEvent() {
-            ArtemisClient.events.post(StartGameEvent())
+            StartGameEvent().call()
         }
 
         @Patch(name = "s")
@@ -55,7 +55,7 @@ open class ClientLifecycleTransformer : ClassTransformer() {
 
         @JvmStatic
         fun callTickEvent() {
-            ArtemisClient.events.post(TickEvent())
+            TickEvent().call()
             val mouse = ClassAccess.getAccess("org.lwjgl.input.Mouse")!!
             for (button in previousButtonStates.indices) {
                 val pressed =
@@ -96,9 +96,9 @@ open class ClientLifecycleTransformer : ClassTransformer() {
             if (pressed) {
                 val character = keyboard.getMethod("getEventCharacter")!!.invoke(null) as Char
                 val repeated = keyboard.getMethod("isRepeatEvent")!!.invoke(null) as Boolean
-                ArtemisClient.events.post(KeyPressEvent(key, character, repeated))
+                KeyPressEvent(key, character, repeated).call()
             } else {
-                ArtemisClient.events.post(KeyReleaseEvent(key))
+                KeyReleaseEvent(key).call()
             }
         }
 
@@ -110,7 +110,7 @@ open class ClientLifecycleTransformer : ClassTransformer() {
 
         @JvmStatic
         fun callCloseGameEvent() {
-            ArtemisClient.events.post(CloseGameEvent())
+            CloseGameEvent().call()
         }
 
         private fun hookCall(name: String): MethodInsnNode =

@@ -1,7 +1,6 @@
 package com.github.conditioner.artemis.client
 
-import com.github.conditioner.artemis.event.EventBus
-import com.github.conditioner.artemis.event.EventHook
+import com.github.conditioner.artemis.event.EventManager
 import com.github.conditioner.artemis.event.input.keyboard.KeyPressEvent
 import com.github.conditioner.artemis.game.GameAccess
 import com.github.conditioner.artemis.input.InputCodes
@@ -25,7 +24,6 @@ import java.util.concurrent.atomic.AtomicBoolean
 
 /** Client lifecycle, defined in Minecraft's loader, with one feature registration location. */
 object ArtemisClient {
-    val events = EventBus()
     private val started = AtomicBoolean()
     @Volatile
     lateinit var version: GameVersion
@@ -66,10 +64,10 @@ object ArtemisClient {
         registerImage("asciiFont.png")
         registerImage("colorPicker.png")
         registerImage("module-icons.png")
-        events.addListener(this)
-        events.addListener(ImageResources)
-        events.addListener(ScreenController)
-        events.addListener(HudVisibilityController)
+        EventManager.register(this, this::onKeyPressed)
+        ImageResources.registerEvents()
+        ScreenController.registerEvents()
+        HudVisibilityController.registerEvents()
     }
 
     private fun loadMappings(mappingName: String?): Mappings? {
@@ -93,7 +91,6 @@ object ArtemisClient {
         }
     }
 
-    @EventHook
     fun onKeyPressed(event: KeyPressEvent) {
         if (
             event.key == InputCodes.KeyMapping.KEY_RSHIFT &&

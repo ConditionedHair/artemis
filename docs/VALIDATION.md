@@ -14,6 +14,13 @@ linkage and JVM verification. They do not open Minecraft or exercise OpenGL.
 The optional `-Pjava8Home=/path/to/java8` runs tests and smoke checks on Java 8
 while Gradle still uses JDK 17+.
 
+The typed event-system refactor passed all 176 JUnit tests, agent smoke startup
+and Kotlin formatting on the default JDK and with Java 8 test/smoke runtimes.
+Fourteen event tests cover exact-type dispatch, ordering, subscriptions, owner
+removal, snapshot/reentrant/concurrent mutation, failure isolation, injected
+entry-point delivery and transformer listener cleanup. Native Minecraft startup
+and gameplay have not been revalidated for this refactor.
+
 Runtime preparation tests use local fixtures and mock downloads. For the real
 OS-specific runtime, run `./gradlew prepareClientRuntime`, then supply trusted
 OptiFine and x64 Java 8 and use `./gradlew runClient`.

@@ -1,7 +1,7 @@
 package com.github.conditioner.artemis.feature.borderless
 
 import com.github.conditioner.artemis.client.ArtemisClient
-import com.github.conditioner.artemis.event.EventHook
+import com.github.conditioner.artemis.event.EventManager
 import com.github.conditioner.artemis.event.game.TickEvent
 import com.github.conditioner.artemis.mod.Mod
 import com.github.conditioner.artemis.mod.ModDescriptor
@@ -16,10 +16,9 @@ open class BorderlessWindowMod(
     private var windowedBounds: WindowBounds? = null
 
     init {
-        ArtemisClient.events.addListener(this)
+        EventManager.register(this, this::onTick)
     }
 
-    @EventHook
     open fun onTick(event: TickEvent) {
         val window = window()
         val fullscreen = window.isFullscreen

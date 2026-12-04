@@ -1,6 +1,6 @@
 package com.github.conditioner.artemis.platform.minecraft189.transform
 
-import com.github.conditioner.artemis.client.ArtemisClient
+import com.github.conditioner.artemis.event.call
 import com.github.conditioner.artemis.event.game.RenderGuiEvent
 import com.github.conditioner.artemis.instrumentation.ClassTransformer
 import com.github.conditioner.artemis.instrumentation.Hook
@@ -33,7 +33,7 @@ open class WorldRendererTransformer : ClassTransformer() {
 
         @JvmStatic
         fun callRenderGuiEvent() {
-            ArtemisClient.events.post(RenderGuiEvent())
+            RenderGuiEvent().call()
         }
     }
 }

@@ -1,7 +1,7 @@
 package com.github.conditioner.artemis.ui.screen
 
 import com.github.conditioner.artemis.client.ArtemisClient
-import com.github.conditioner.artemis.event.EventHook
+import com.github.conditioner.artemis.event.EventManager
 import com.github.conditioner.artemis.event.game.RenderGuiEvent
 import com.github.conditioner.artemis.event.input.keyboard.KeyPressEvent
 import com.github.conditioner.artemis.event.input.mouse.MouseClickEvent
@@ -22,6 +22,14 @@ object ScreenController {
     private var inputScreenOpen = false
     private var inputScreenNeedsUpdate = false
     private var installedRenderer: GuiRenderer? = null
+
+    fun registerEvents() {
+        EventManager.register(this, this::render)
+        EventManager.register(this, this::mouseClicked)
+        EventManager.register(this, this::mouseDragged)
+        EventManager.register(this, this::mouseReleased)
+        EventManager.register(this, this::keyPressed)
+    }
 
     /** Installs a platform renderer, or a recording renderer in tests, before building screens. */
     @get:JvmStatic
@@ -79,7 +87,6 @@ object ScreenController {
         inputScreenNeedsUpdate = false
     }
 
-    @EventHook
     @JvmStatic
     fun render(event: RenderGuiEvent) {
         if (inputScreenNeedsUpdate) synchronizeInputScreen()
@@ -89,25 +96,21 @@ object ScreenController {
         }
     }
 
-    @EventHook
     @JvmStatic
     fun mouseClicked(event: MouseClickEvent) {
         inputScreen?.mouseClicked(event.button, InputState.mouseX, InputState.mouseY)
     }
 
-    @EventHook
     @JvmStatic
     fun mouseDragged(event: MouseDragEvent) {
         inputScreen?.mouseDragged(event.button, InputState.mouseX, InputState.mouseY)
     }
 
-    @EventHook
     @JvmStatic
     fun mouseReleased(event: MouseReleaseEvent) {
         inputScreen?.mouseReleased(event.button, InputState.mouseX, InputState.mouseY)
     }
 
-    @EventHook
     @JvmStatic
     fun keyPressed(event: KeyPressEvent) {
         inputScreen?.keyTyped(event.key, event.character, event.isRepeatEvent)

@@ -1,7 +1,6 @@
 package com.github.conditioner.artemis.feature.coordinates
 
-import com.github.conditioner.artemis.client.ArtemisClient
-import com.github.conditioner.artemis.event.EventHook
+import com.github.conditioner.artemis.event.EventManager
 import com.github.conditioner.artemis.event.game.TickEvent
 import com.github.conditioner.artemis.mod.HudMod
 import com.github.conditioner.artemis.mod.ModDescriptor
@@ -19,7 +18,7 @@ open class CoordinatesHud : HudMod(defaultSettings, defaultSettingsSections), Mo
     private var z = 0.0
 
     init {
-        ArtemisClient.events.addListener(this)
+        EventManager.register(this, this::updateCoords)
     }
 
     override fun buildContent(group: ElementGroup) {
@@ -52,7 +51,6 @@ open class CoordinatesHud : HudMod(defaultSettings, defaultSettingsSections), Mo
 
     override val height: Double = 35.0
 
-    @EventHook
     open fun updateCoords(event: TickEvent) {
         val player = PlayerPositionAccess.clientPlayer
         if (player != null) {

@@ -1,7 +1,6 @@
 package com.github.conditioner.artemis.feature.clickrate
 
-import com.github.conditioner.artemis.client.ArtemisClient
-import com.github.conditioner.artemis.event.EventHook
+import com.github.conditioner.artemis.event.EventManager
 import com.github.conditioner.artemis.event.game.TickEvent
 import com.github.conditioner.artemis.event.input.mouse.MouseClickEvent
 import com.github.conditioner.artemis.mod.HudMod
@@ -19,7 +18,8 @@ open class ClickRateHud : HudMod(defaultSettings, defaultSettingsSections), ModD
     private var cps = 0
 
     init {
-        ArtemisClient.events.addListener(this)
+        EventManager.register(this, this::updateCPS)
+        EventManager.register(this, this::onClick)
     }
 
     override fun buildContent(group: ElementGroup) {
@@ -31,13 +31,11 @@ open class ClickRateHud : HudMod(defaultSettings, defaultSettingsSections), ModD
 
     override val height: Double = 15.0
 
-    @EventHook
     open fun updateCPS(event: TickEvent) {
         clicks.removeIf { clickTime -> System.currentTimeMillis() - clickTime > 2000L }
         cps = clicks.size / 2
     }
 
-    @EventHook
     open fun onClick(event: MouseClickEvent) {
         clicks.add(System.currentTimeMillis())
     }

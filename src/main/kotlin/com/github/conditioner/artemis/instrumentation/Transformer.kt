@@ -1,6 +1,7 @@
 package com.github.conditioner.artemis.instrumentation
 
 import com.github.conditioner.artemis.client.ArtemisClient
+import com.github.conditioner.artemis.event.EventManager
 import com.github.conditioner.artemis.mapping.Mappings
 import java.io.File
 import java.lang.instrument.ClassFileTransformer
@@ -137,7 +138,6 @@ open class Transformer(private val mappings: Mappings?) : ClassFileTransformer {
                 TRANSFORMERS[transformer] = registration
                 snapshot = TRANSFORMERS.values.toTypedArray()
             }
-            ArtemisClient.events.addListener(transformer)
         }
 
         @JvmStatic
@@ -146,7 +146,7 @@ open class Transformer(private val mappings: Mappings?) : ClassFileTransformer {
                 TRANSFORMERS.remove(transformer)
                 snapshot = TRANSFORMERS.values.toTypedArray()
             }
-            ArtemisClient.events.removeListener(transformer)
+            EventManager.unregister(transformer)
         }
 
         private fun targetName(registration: Registration, mappings: Mappings?): String =

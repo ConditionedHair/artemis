@@ -1,6 +1,6 @@
 package com.github.conditioner.artemis.ui.hud
 
-import com.github.conditioner.artemis.event.EventHook
+import com.github.conditioner.artemis.event.EventManager
 import com.github.conditioner.artemis.event.game.TickEvent
 import com.github.conditioner.artemis.game.GameAccess
 import com.github.conditioner.artemis.ui.screen.ClientScreenBridge
@@ -10,7 +10,10 @@ import com.github.conditioner.artemis.ui.screen.ScreenController
 object HudVisibilityController {
     private var showing = false
 
-    @EventHook
+    fun registerEvents() {
+        EventManager.register(this, this::onTick)
+    }
+
     @JvmStatic
     fun onTick(event: TickEvent) {
         val shouldShow = allowsHud(GameAccess.currentScreen)

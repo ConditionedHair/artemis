@@ -1,6 +1,6 @@
 package com.github.conditioner.artemis.platform.minecraft189.input
 
-import com.github.conditioner.artemis.client.ArtemisClient
+import com.github.conditioner.artemis.event.call
 import com.github.conditioner.artemis.event.input.mouse.MouseClickEvent
 import com.github.conditioner.artemis.event.input.mouse.MouseDragEvent
 import com.github.conditioner.artemis.event.input.mouse.MouseReleaseEvent
@@ -15,12 +15,12 @@ object MouseEventDispatcher {
         if (pressed) {
             eventButton = button
             lastMouseEvent = System.currentTimeMillis()
-            ArtemisClient.events.post(MouseClickEvent(eventButton))
+            MouseClickEvent(eventButton).call()
         } else if (button != -1) {
             eventButton = -1
-            ArtemisClient.events.post(MouseReleaseEvent(button))
+            MouseReleaseEvent(button).call()
         } else if (eventButton != -1 && lastMouseEvent > 0L) {
-            ArtemisClient.events.post(MouseDragEvent(eventButton))
+            MouseDragEvent(eventButton).call()
         }
     }
 }
