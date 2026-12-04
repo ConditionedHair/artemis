@@ -2,7 +2,6 @@ package com.github.conditioner.artemis.mod
 
 import com.github.conditioner.artemis.client.ArtemisClient
 import com.github.conditioner.artemis.feature.armor.ArmorHud
-import com.github.conditioner.artemis.feature.attackdelay.AttackDelayFixMod
 import com.github.conditioner.artemis.feature.borderless.BorderlessWindowMod
 import com.github.conditioner.artemis.feature.chat.ChatOptimizationsMod
 import com.github.conditioner.artemis.feature.clickrate.ClickRateHud
@@ -112,7 +111,6 @@ object ModRegistry {
 		register(InternalMod(InventoryHud()))
 		register(InternalMod(KeystrokesHud()))
 		register(InternalMod(MouseStrokesHud()))
-		register(InternalMod(AttackDelayFixMod()))
 		register(InternalMod(LegacyAnimationsMod()))
 		register(InternalMod(ChatOptimizationsMod()))
 		register(InternalMod(LatencyHud()))

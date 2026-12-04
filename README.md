@@ -84,6 +84,8 @@ HUDs use aspect-preserving sizing and [Evergreen-inspired appearance defaults](d
 
 Settings are stored under `Artemis/settings/`, with stable built-in IDs and legacy typed settings loading. Right Shift opens the HUD editor. Built-in mods are disabled unless enabled in saved settings. The [Potions HUD](docs/POTIONS_HUD.md) supports configurable layouts, sorting, text, blinking and filters, with dummy effects in the editor when none are active. The [Inventory HUD](docs/INVENTORY_HUD.md) displays player storage or remembered Ender Chest contents, with custom and resource-pack backgrounds. [Mouse Strokes](docs/MOUSE_STROKES_HUD.md) visualises camera or raw mouse movement as a dot or fading trail, with its own catalogue icon.
 
+The Minecraft 1.8.9 mouse-delay correction is permanently installed by the platform, not listed as a mod. Local-player targeting uses camera yaw instead of tick-updated head yaw, while preserving partial-tick interpolation and other entities' behaviour. It does not remove attack/miss cooldowns or change raw mouse polling.
+
 ## IntelliJ: standalone Run/Debug
 
 **Minecraft Launcher is not required.** The shared **Run Minecraft with Artemis** configuration builds the agent, prepares official Minecraft 1.8.9 dependencies and launches the game directly. Gradle uses JDK 17+, while the game uses a separate **x64 Java 8** runtime. Python 3.10+ is required for runtime preparation.

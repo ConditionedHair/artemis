@@ -34,7 +34,7 @@ open class ReachDistanceHud : HudMod(defaultSettings, defaultSettingsSections), 
 		get() = HudElements.textHeight()
 
 	open fun onPlayerAttack(event: PlayerAttackEvent) {
-		if (event.attacker!!.equals(TargetDistanceAccess.clientPlayer)) {
+		if (event.attacker!! == TargetDistanceAccess.clientPlayer) {
 			val playerEyes =
 				TargetDistanceAccess.getEntityPositionEyes(TargetDistanceAccess.clientPlayer)
 			reach =

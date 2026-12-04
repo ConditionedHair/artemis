@@ -8,7 +8,11 @@ import com.github.conditioner.artemis.mapping.RuntimeMappings
 import org.objectweb.asm.Opcodes.*
 import org.objectweb.asm.tree.*
 
-/** Makes the local player use Entity's immediate look-vector calculation. */
+/**
+ * Permanent 1.8.9 mouse-delay correction: local targeting uses Entity's camera yaw,
+ * not EntityLivingBase's tick-updated head yaw. Preserve partial-tick interpolation
+ * and the vanilla head-based look calculation for every other living entity.
+ */
 @Hook("net/minecraft/entity/EntityLivingBase")
 open class EntityLivingBaseTransformer : ClassTransformer() {
 	companion object {

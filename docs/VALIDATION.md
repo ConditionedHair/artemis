@@ -14,6 +14,18 @@ linkage and JVM verification. They do not open Minecraft or exercise OpenGL.
 The optional `-Pjava8Home=/path/to/java8` runs tests and smoke checks on Java 8
 while Gradle still uses JDK 17+.
 
+The permanent mouse-delay integration passed all 364 JUnit tests, real agent
+smoke startup and Kotlin formatting with Java 8 test/smoke runtimes. Its regression
+tests verify platform-owned registration without mod construction, absence of the
+removed mod in the shipped agent, and execute the actual obfuscated 1.8.9
+`Entity.getLook` / patched `EntityLivingBase.getLook` methods in a minimal JVM
+hierarchy. Deliberately divergent head/camera yaw demonstrates vanilla's stale
+local direction and the corrected camera direction at partial ticks 0, 0.5 and 1,
+while other living entities retain head yaw. The vector factory records rotation
+inputs instead of performing vector maths. This does not establish the cause of
+any remaining perceived input latency. No native game/input session was run.
+Evidence: `.cache/mouse-delay-fix/{test-red,test-green,build-final}.log`.
+
 The Mouse Strokes addition passed all 360 JUnit tests, real agent smoke startup
 and Kotlin formatting with Java 8 test/smoke runtimes. Coverage includes motion
 clamping/decay, yaw wrapping, input continuity and history expiry, preview rendering

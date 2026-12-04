@@ -8,6 +8,8 @@
 
 `ArtemisClient` is a Kotlin object. Consumers read its `version`, `platform` and `mappings` properties, with runtime configuration setters restricted to the client. `event.EventManager` owns typed event registrations independently of client initialisation.
 
+The permanent 1.8.9 mouse-delay correction is registered in `Minecraft189Platform.transformers` as `EntityLivingBaseTransformer`, independent of mod construction/settings. Its local-player-only `getLook` branch delegates to `Entity.getLook`, which uses camera yaw rather than tick-updated head yaw. Partial-tick interpolation and non-local entities remain vanilla. There is no MouseDelayFix mod entry.
+
 ## Modules and seams
 
 All active source is under `src/main/kotlin/com/github/conditioner/artemis`. Packages follow the directory structure, types and files use PascalCase and member names use lowerCamelCase.
