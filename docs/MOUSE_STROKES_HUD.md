@@ -19,10 +19,10 @@ The editor displays representative dot/trail content without reading game input.
 
 ## Implementation
 
-- `feature/mousestrokes/MouseStrokesHud.kt`: settings, preview and rendering.
-- `feature/mousestrokes/MouseStrokesState.kt`: game-free motion/decay/history.
-- `feature/mousestrokes/MouseMotionAccess.kt`: guarded live input sampling and continuity identity.
-- `feature/mousestrokes/MouseMotionInput.kt`: non-consuming cumulative physical deltas.
+- `mod/impl/mousestrokes/MouseStrokesHud.kt`: settings, preview and rendering.
+- `mod/impl/mousestrokes/MouseStrokesState.kt`: game-free motion/decay/history.
+- `mod/impl/mousestrokes/MouseMotionAccess.kt`: guarded live input sampling and continuity identity.
+- `mod/impl/mousestrokes/MouseMotionInput.kt`: non-consuming cumulative physical deltas.
 - `platform/minecraft189/transform/MouseMotionTransformer.kt`: readable `MouseHelper.mouseXYChange` return hook.
 - `design/icons/mouse-strokes.svg`: editable catalogue icon source.
 

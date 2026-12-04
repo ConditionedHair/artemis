@@ -1,6 +1,6 @@
 package com.github.conditioner.artemis.platform.minecraft189.transform
 
-import com.github.conditioner.artemis.feature.keystrokes.KeystrokesInput
+import com.github.conditioner.artemis.mod.impl.keystrokes.KeystrokesInput
 import org.objectweb.asm.Opcodes
 import org.objectweb.asm.tree.MethodInsnNode
 import org.objectweb.asm.tree.MethodNode

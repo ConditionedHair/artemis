@@ -320,7 +320,7 @@ class ModSettingsStoreTest {
 				"backgroundalpha" to 180,
 			),
 		)
-		val armor = com.github.conditioner.artemis.feature.armor.ArmorHud()
+		val armor = com.github.conditioner.artemis.mod.impl.armor.ArmorHud()
 		val entry = loaded("Example", armor)
 		armor.settings = ModSettingsStore.loadSettings(directory, entry, armor.settings.asMap())
 		assertEquals(1, armor.settings.getInt("armorschema"))
@@ -332,7 +332,7 @@ class ModSettingsStoreTest {
 		armor.settings["direction"] = 1
 		armor.settings["enabled"] = true
 		ModSettingsStore.saveSettings(directory, entry)
-		val fresh = com.github.conditioner.artemis.feature.armor.ArmorHud()
+		val fresh = com.github.conditioner.artemis.mod.impl.armor.ArmorHud()
 		fresh.settings =
 			ModSettingsStore.loadSettings(
 				directory,

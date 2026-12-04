@@ -1,10 +1,10 @@
 package com.github.conditioner.artemis.platform.minecraft189.transform
 
 import com.github.conditioner.artemis.event.call
-import com.github.conditioner.artemis.feature.reach.PlayerAttackEvent
 import com.github.conditioner.artemis.instrumentation.ClassTransformer
 import com.github.conditioner.artemis.instrumentation.Hook
 import com.github.conditioner.artemis.instrumentation.Patch
+import com.github.conditioner.artemis.mod.impl.reach.PlayerAttackEvent
 import org.objectweb.asm.Opcodes
 import org.objectweb.asm.tree.InsnList
 import org.objectweb.asm.tree.MethodInsnNode

@@ -1,9 +1,9 @@
 package com.github.conditioner.artemis.platform
 
 import com.github.conditioner.artemis.event.game.TickEvent
-import com.github.conditioner.artemis.feature.armor.ArmorHud
-import com.github.conditioner.artemis.feature.borderless.BorderlessWindowMod
 import com.github.conditioner.artemis.instrumentation.ClassTransformer
+import com.github.conditioner.artemis.mod.impl.armor.ArmorHud
+import com.github.conditioner.artemis.mod.impl.borderless.BorderlessWindowMod
 import com.github.conditioner.artemis.ui.render.FontRenderer
 import com.github.conditioner.artemis.ui.render.GuiRenderer
 import java.awt.image.BufferedImage

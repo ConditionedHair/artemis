@@ -19,7 +19,7 @@ ArtemisAgent.premain
 | Responsibility | Production package |
 | --- | --- |
 | Client startup and registration | `client` |
-| HUDs and gameplay mods | `feature.<purpose>` |
+| HUDs and gameplay mods | `mod.impl.<purpose>` |
 | Mod registration, metadata and configuration | `mod`, `mod.settings` |
 | Screen lifecycle and input routing | `ui.screen` |
 | HUD composition and visibility | `ui.hud` |

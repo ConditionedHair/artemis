@@ -1,9 +1,9 @@
 package com.github.conditioner.artemis.platform.minecraft189.transform
 
-import com.github.conditioner.artemis.feature.mousestrokes.MouseMotionInput
 import com.github.conditioner.artemis.instrumentation.ClassTransformer
 import com.github.conditioner.artemis.instrumentation.Hook
 import com.github.conditioner.artemis.instrumentation.Patch
+import com.github.conditioner.artemis.mod.impl.mousestrokes.MouseMotionInput
 import org.objectweb.asm.Opcodes
 import org.objectweb.asm.tree.InsnList
 import org.objectweb.asm.tree.MethodInsnNode

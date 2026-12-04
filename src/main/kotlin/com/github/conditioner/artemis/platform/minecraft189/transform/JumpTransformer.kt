@@ -1,9 +1,9 @@
 package com.github.conditioner.artemis.platform.minecraft189.transform
 
-import com.github.conditioner.artemis.feature.keystrokes.KeystrokesInput
 import com.github.conditioner.artemis.instrumentation.ClassTransformer
 import com.github.conditioner.artemis.instrumentation.Hook
 import com.github.conditioner.artemis.instrumentation.Patch
+import com.github.conditioner.artemis.mod.impl.keystrokes.KeystrokesInput
 import org.objectweb.asm.Opcodes
 import org.objectweb.asm.tree.InsnList
 import org.objectweb.asm.tree.MethodInsnNode

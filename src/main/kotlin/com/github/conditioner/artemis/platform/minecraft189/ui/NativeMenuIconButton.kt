@@ -25,7 +25,7 @@ internal class NativeMenuIconButton(original: GuiButton, private val icon: Nativ
 			val font = if (MenuFontMetrics.supports(displayString)) renderer else baseRenderer
 			val scale = 0.7
 			val labelWidth = font.getStringWidth(displayString) * scale
-			val screenWidth = mc.currentScreen?.width ?: xPosition + width
+			val screenWidth = mc.currentScreen?.width ?: (xPosition + width)
 			val left = (xPosition + (width - labelWidth) / 2).coerceIn(2.0, (screenWidth - labelWidth - 2).coerceAtLeast(2.0))
 			val top = (yPosition - font.fontHeight * scale - 6).coerceAtLeast(2.0)
 			val colors = NativeButtonTheme.colors(enabled, false)

@@ -1,13 +1,13 @@
 package com.github.conditioner.artemis.ui.hud
 
 import com.github.conditioner.artemis.client.ArtemisClient
-import com.github.conditioner.artemis.feature.clickrate.ClickRateHud
-import com.github.conditioner.artemis.feature.coordinates.CoordinatesHud
-import com.github.conditioner.artemis.feature.framerate.FrameRateHud
-import com.github.conditioner.artemis.feature.latency.LatencyHud
-import com.github.conditioner.artemis.feature.reach.ReachDistanceHud
 import com.github.conditioner.artemis.mod.HudMod
 import com.github.conditioner.artemis.mod.ScreenPosition
+import com.github.conditioner.artemis.mod.impl.clickrate.ClickRateHud
+import com.github.conditioner.artemis.mod.impl.coordinates.CoordinatesHud
+import com.github.conditioner.artemis.mod.impl.framerate.FrameRateHud
+import com.github.conditioner.artemis.mod.impl.latency.LatencyHud
+import com.github.conditioner.artemis.mod.impl.reach.ReachDistanceHud
 import com.github.conditioner.artemis.platform.GamePlatform
 import com.github.conditioner.artemis.platform.GameVersion
 import com.github.conditioner.artemis.ui.element.ElementGroup

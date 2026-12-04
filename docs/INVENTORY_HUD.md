@@ -24,6 +24,6 @@ The editor supplies detached example stacks only when the selected inventory has
 
 ## Implementation
 
-`feature.inventory` owns the HUD and pure grid geometry. The platform boundary exposes nullable storage slots and session-scoped Ender Chest snapshots. Minecraft-specific observation stays under `platform.minecraft189`, not in the feature. `ContainerBackgroundElement` draws the native resource-pack texture through the existing renderer seam.
+`mod.impl.inventory` owns the HUD and pure grid geometry. The platform boundary exposes nullable storage slots and session-scoped Ender Chest snapshots. Minecraft-specific observation stays under `platform.minecraft189`, not in the feature. `ContainerBackgroundElement` draws the native resource-pack texture through the existing renderer seam.
 
 The presentation is inspired by [EvergreenHUD's InventoryHud](https://github.com/Polyfrost/EvergreenHUD/blob/oneconfig/src/main/kotlin/org/polyfrost/evergreenhud/client/hud/InventoryHud.kt), reimplemented for Artemis's HUD, settings and rendering architecture without adding OneConfig or Compose. Shulker previews are not applicable to Minecraft 1.8.9.

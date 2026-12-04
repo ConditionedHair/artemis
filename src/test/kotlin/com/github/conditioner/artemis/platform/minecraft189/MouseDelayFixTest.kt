@@ -46,6 +46,7 @@ class MouseDelayFixTest {
 	fun removedModIsNotPackagedOrConstructedByTheRegistry() {
 		JarFile(System.getProperty("artemis.agentJar")).use { jar ->
 			assertFalse(jar.entries().asSequence().any { it.name.startsWith("com/github/conditioner/artemis/feature/attackdelay/") })
+			assertFalse(jar.entries().asSequence().any { it.name.startsWith("com/github/conditioner/artemis/mod/impl/attackdelay/") })
 			val registry = jar.getInputStream(jar.getJarEntry("com/github/conditioner/artemis/mod/ModRegistry.class")).use { read(it.readBytes()) }
 			assertFalse(registry.methods.flatMap { it.instructions.toArray().toList() }.filterIsInstance<TypeInsnNode>().any { it.desc.contains("MouseDelayFix") || it.desc.contains("AttackDelayFixMod") })
 		}

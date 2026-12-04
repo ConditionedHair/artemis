@@ -1,7 +1,7 @@
 package com.github.conditioner.artemis.platform.minecraft189.input
 
 import com.github.conditioner.artemis.client.ArtemisClient
-import com.github.conditioner.artemis.feature.movement.ToggleMovementMod
+import com.github.conditioner.artemis.mod.impl.movement.ToggleMovementMod
 import com.github.conditioner.artemis.platform.GameVersion
 import net.minecraft.client.Minecraft
 import net.minecraft.client.settings.GameSettings
