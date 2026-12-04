@@ -136,6 +136,7 @@ Friends/database/backend integrations and other game-version implementations are
 - [`docs/ARMOR_HUD.md`](docs/ARMOR_HUD.md): armour HUD behaviour and settings.
 - [`docs/INVENTORY_HUD.md`](docs/INVENTORY_HUD.md): player inventory, Ender Chest tracking and appearance.
 - [`docs/FPS_HUD.md`](docs/FPS_HUD.md): FPS statistics and presentation.
+- [`docs/CPS_HUD.md`](docs/CPS_HUD.md): attack/use CPS, custom divider, and inactivity hiding.
 - [`docs/KEYSTROKES_HUD.md`](docs/KEYSTROKES_HUD.md): keystrokes layout, input and animation options.
 - [`docs/VALIDATION.md`](docs/VALIDATION.md): verification commands and known limitations.
 

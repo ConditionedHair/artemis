@@ -58,6 +58,21 @@ class KeystrokesInputTest {
 	}
 
 	@Test
+	fun lastPressSurvivesExpiryButNotRebindingOrReset() {
+		assertNull(state.lastPress(Keybind.ATTACK))
+		state.press(-100)
+		now = 2_000_000_000L
+		assertEquals(0, state.cps(Keybind.ATTACK))
+		assertEquals(0L, state.lastPress(Keybind.ATTACK))
+		bindings[Keybind.ATTACK] = 30
+		assertNull(state.lastPress(Keybind.ATTACK))
+		state.press(30)
+		assertEquals(now, state.lastPress(Keybind.ATTACK))
+		state.reset()
+		assertNull(state.lastPress(Keybind.ATTACK))
+	}
+
+	@Test
 	fun heldJumpPulsesOnlyAfterAnActualJumpAndRetriggers() {
 		assertFalse(state.jumpShown(true, now))
 		state.jump()

@@ -46,7 +46,7 @@ class HudAspectRatioTest {
 	@Test
 	fun numberHudsSizeToTheirContentWithFourPixelPaddingInBothModes() = withDisplay { display ->
 		for ((hud, prefix, suffix, value) in listOf(
-			ValueHud(ClickRateHud(), "CPS: ", " CPS", "0"),
+			ValueHud(ClickRateHud(), "CPS: ", " CPS", "0 | 0"),
 			ValueHud(LatencyHud(), "Ping: ", " ms", "0"),
 			ValueHud(ReachDistanceHud(), "Reach: ", " blocks", "0.0"),
 		)) {
@@ -64,6 +64,15 @@ class HudAspectRatioTest {
 			assertEquals(128, hud.settings.getInt("backgroundalpha"))
 			assertEquals(4.0, hud.settings.getDouble("backgroundradius"), 0.0)
 		}
+		val cps = ClickRateHud()
+		cps.showPreview = true
+		cps.settings["hideafter"] = 0.1
+		assertEquals(display.font.getStringWidth("9 | 4") + 8.0, cps.width, 0.0)
+		val cpsGroup = ElementGroup("root", 0.0, 0.0, 1.0, 1.0, Color.WHITE)
+		cps.buildContent(cpsGroup)
+		val previewValue = cpsGroup.updateAllChildren().single { it.localName == "cps" }
+		assertEquals(4.0, previewValue.left, 0.0)
+		assertEquals(4.0, previewValue.top, 0.0)
 		val fps = FrameRateHud()
 		fps.showPreview = true
 		assertEquals(display.font.getStringWidth("FPS: 141") + 8.0, fps.width, 0.0)

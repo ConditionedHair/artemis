@@ -49,6 +49,9 @@ object KeystrokesInput {
 	/** Raw press count for the currently bound ATTACK or USE action over the last second. */
 	fun cps(key: Keybind): Int = state.cps(key)
 
+	/** Most recent press survives CPS expiry, but not a reset or binding change. */
+	fun lastPress(key: Keybind): Long? = state.lastPress(key)
+
 	/** A held jump tile lights for 150 ms after an actual local-player jump. */
 	fun jumpShown(held: Boolean, now: Long = System.nanoTime()): Boolean =
 		state.jumpShown(held, now)
@@ -81,6 +84,7 @@ internal class KeystrokesInputState(
 ) {
 	private class Clicks {
 		var binding = 0
+		var lastPress: Long? = null
 		val presses = ArrayDeque<Long>()
 	}
 
@@ -93,7 +97,10 @@ internal class KeystrokesInputState(
 		for ((key, history) in clicks) {
 			updateBinding(key, history)
 			expire(history, now)
-			if (history.binding == inputCode) history.presses.addLast(now)
+			if (history.binding == inputCode) {
+				history.presses.addLast(now)
+				history.lastPress = now
+			}
 		}
 	}
 
@@ -102,6 +109,12 @@ internal class KeystrokesInputState(
 		updateBinding(key, history)
 		expire(history, clock())
 		return history.presses.size
+	}
+
+	fun lastPress(key: Keybind): Long? {
+		val history = clicks[key] ?: return null
+		updateBinding(key, history)
+		return history.lastPress
 	}
 
 	fun jump() {
@@ -117,6 +130,7 @@ internal class KeystrokesInputState(
 	fun reset() {
 		clicks.values.forEach {
 			it.binding = 0
+			it.lastPress = null
 			it.presses.clear()
 		}
 		lastJump = null
@@ -126,6 +140,7 @@ internal class KeystrokesInputState(
 		val current = code(key)
 		if (current == history.binding) return
 		history.binding = current
+		history.lastPress = null
 		history.presses.clear()
 	}
 
