@@ -80,7 +80,7 @@ Optional trusted external JARs retain the launcher argument format:
 
 External mods execute with game permissions. Their metadata retains `Name`, `Main-Class` and slash-separated `Versions`. Paths containing commas are unsupported. External mods using the previous package namespace **must be rebuilt against the `com.github.conditioner.artemis` interfaces**.
 
-Settings are stored under `Artemis/settings/`, with stable built-in IDs and legacy typed settings loading. Right Shift opens the HUD editor. Built-in mods are disabled unless enabled in saved settings. The [Potions HUD](docs/POTIONS_HUD.md) supports configurable layouts, sorting, text, blinking and filters, with dummy effects in the editor when none are active.
+Settings are stored under `Artemis/settings/`, with stable built-in IDs and legacy typed settings loading. Right Shift opens the HUD editor. Built-in mods are disabled unless enabled in saved settings. The [Potions HUD](docs/POTIONS_HUD.md) supports configurable layouts, sorting, text, blinking and filters, with dummy effects in the editor when none are active. The [Inventory HUD](docs/INVENTORY_HUD.md) displays player storage or remembered Ender Chest contents, with custom and resource-pack backgrounds.
 
 ## IntelliJ: standalone Run/Debug
 
@@ -132,6 +132,7 @@ Friends/database/backend integrations and other game-version implementations are
 - [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md): module responsibilities and developer examples.
 - [`docs/BUILDING.md`](docs/BUILDING.md): reproducible inputs, source generation and GitHub setup.
 - [`docs/ARMOR_HUD.md`](docs/ARMOR_HUD.md): armour HUD behaviour and settings.
+- [`docs/INVENTORY_HUD.md`](docs/INVENTORY_HUD.md): player inventory, Ender Chest tracking and appearance.
 - [`docs/FPS_HUD.md`](docs/FPS_HUD.md): FPS statistics and presentation.
 - [`docs/KEYSTROKES_HUD.md`](docs/KEYSTROKES_HUD.md): keystrokes layout, input and animation options.
 - [`docs/VALIDATION.md`](docs/VALIDATION.md): verification commands and known limitations.

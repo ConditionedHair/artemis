@@ -14,6 +14,10 @@ interface PlayerInventory {
 			return List(4) { available.getOrNull(it) }
 		}
 
+	/** Main storage only, excluding hotbar and armor, with empty slots retained. */
+	val storageSlots: List<GameItemStack?>
+		get() = emptyList()
+
 	val mainHand: GameItemStack?
 		get() = null
 

@@ -10,6 +10,13 @@ abstract class GamePlatform {
 	abstract val window: GameWindow
 	/** Current local player, or null outside a world. Never cached across world changes. */
 	abstract val player: GamePlayer?
+	/**
+	 * Last observed Ender Chest in this session, or null when unknown. A known empty chest has
+	 * 27 null slots. Read on the game thread. Never persisted across world/player changes.
+	 */
+	open val enderChestContents: List<GameItemStack?>?
+		get() = null
+
 	abstract val items: GameItems
 	abstract val renderer: GuiRenderer
 	abstract val font: FontRenderer

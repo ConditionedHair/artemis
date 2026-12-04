@@ -1,11 +1,16 @@
 package com.github.conditioner.artemis.platform.minecraft189
 
+import com.github.conditioner.artemis.event.EventManager
+import com.github.conditioner.artemis.event.game.CloseGameEvent
+import com.github.conditioner.artemis.event.game.TickEvent
 import com.github.conditioner.artemis.instrumentation.ClassTransformer
+import com.github.conditioner.artemis.platform.GameItemStack
 import com.github.conditioner.artemis.platform.GameItems
 import com.github.conditioner.artemis.platform.GamePlatform
 import com.github.conditioner.artemis.platform.GamePlayer
 import com.github.conditioner.artemis.platform.GameWindow
 import com.github.conditioner.artemis.platform.minecraft189.transform.ClientLifecycleTransformer
+import com.github.conditioner.artemis.platform.minecraft189.transform.ContainerScreenTransformer
 import com.github.conditioner.artemis.platform.minecraft189.transform.JumpTransformer
 import com.github.conditioner.artemis.platform.minecraft189.transform.ScreenInputTransformer
 import com.github.conditioner.artemis.platform.minecraft189.transform.WorldRendererTransformer
@@ -27,6 +32,17 @@ class Minecraft189Platform : GamePlatform() {
 	override val player: GamePlayer?
 		get() = Minecraft.getMinecraft().thePlayer?.let { Minecraft189Player(it) }
 
+	private val enderChestTracker by
+		lazy(LazyThreadSafetyMode.NONE) { Minecraft189EnderChestTracker }
+
+	init {
+		EventManager.register<TickEvent>(this) { enderChestTracker.tick() }
+		EventManager.register<CloseGameEvent>(this) { enderChestTracker.reset() }
+	}
+
+	override val enderChestContents: List<GameItemStack?>?
+		get() = enderChestTracker.contents()
+
 	// Texture allocation and replacement are game-thread-owned.
 	private val textureLocations = HashMap<String, ResourceLocation>()
 
@@ -39,6 +55,7 @@ class Minecraft189Platform : GamePlatform() {
 		get() =
 			listOf(
 				ClientLifecycleTransformer(),
+				ContainerScreenTransformer(),
 				WorldRendererTransformer(),
 				ScreenInputTransformer(),
 				JumpTransformer(),

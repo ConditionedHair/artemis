@@ -10,6 +10,7 @@ import com.github.conditioner.artemis.input.InputCodes
 import com.github.conditioner.artemis.instrumentation.ClassTransformer
 import com.github.conditioner.artemis.instrumentation.Hook
 import com.github.conditioner.artemis.instrumentation.Patch
+import com.github.conditioner.artemis.platform.minecraft189.Minecraft189EnderChestTracker
 import com.github.conditioner.artemis.platform.minecraft189.input.MouseEventDispatcher
 import com.github.conditioner.artemis.reflection.ClassAccess
 import org.objectweb.asm.Opcodes
@@ -52,6 +53,17 @@ open class ClientLifecycleTransformer : ClassTransformer() {
 					method.instructions.insertBefore(instruction, hookCall("onClick"))
 				}
 			}
+		}
+
+		@Patch(name = "ax")
+		@JvmStatic
+		fun transformRightClickMouse(method: MethodNode) {
+			method.instructions.insert(hookCall("onUse"))
+		}
+
+		@JvmStatic
+		fun onUse() {
+			Minecraft189EnderChestTracker.onUse()
 		}
 
 		@JvmStatic

@@ -9,6 +9,7 @@ import com.github.conditioner.artemis.feature.clickrate.ClickRateHud
 import com.github.conditioner.artemis.feature.coordinates.CoordinatesHud
 import com.github.conditioner.artemis.feature.fieldofview.FieldOfViewMod
 import com.github.conditioner.artemis.feature.framerate.FrameRateHud
+import com.github.conditioner.artemis.feature.inventory.InventoryHud
 import com.github.conditioner.artemis.feature.itemphysics.ItemPhysicsMod
 import com.github.conditioner.artemis.feature.keystrokes.KeystrokesHud
 import com.github.conditioner.artemis.feature.latency.LatencyHud
@@ -107,6 +108,7 @@ object ModRegistry {
 		register(InternalMod(FrameRateHud()))
 		register(InternalMod(CoordinatesHud()))
 		register(InternalMod(ItemPhysicsMod()))
+		register(InternalMod(InventoryHud()))
 		register(InternalMod(KeystrokesHud()))
 		register(InternalMod(AttackDelayFixMod()))
 		register(InternalMod(LegacyAnimationsMod()))

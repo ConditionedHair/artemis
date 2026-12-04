@@ -34,6 +34,26 @@ legacy configuration merging, editor-only dummy selection, overlay preview
 entry/exit ordering, chroma formatting and empty-HUD resize safety.
 See [POTIONS_HUD.md](POTIONS_HUD.md). Native potion rendering has not been validated.
 
+The inventory HUD adaptation passed all 247 JUnit tests, agent smoke startup
+and Kotlin formatting on the default JDK, plus a Java 8 test/smoke rerun.
+Coverage includes grid geometry, player/chest source selection, editor-only
+examples, settings persistence, chest snapshot copying and session invalidation,
+renamed-chest rejection, native inventory slot access, scaled texture strips,
+item decorations and real-client use/close hooks. Close-boundary tests cover
+final mutations and containers opened and closed between tick observations.
+See [INVENTORY_HUD.md](INVENTORY_HUD.md). Native inventory rendering and actual
+server Ender Chest interactions have not been validated.
+
+The tinted-item rendering fix passed 249 JUnit tests, build/format checks and
+agent smoke startup on the default JDK, plus Java 8 tests/smoke. A native
+LWJGL 2 offscreen framebuffer probe reproduced the missing colour-material
+lighting defect (a green vertex-tinted surface became RGB 10/10/10), then
+verified the production lighting scope matches vanilla GUI lighting (75/172/32).
+It also checked light/material restoration, cache-consistent subsequent toggles,
+nesting and injected-failure cleanup with initially enabled/disabled lighting
+and a non-default colour-material mode. This is a rendering-state/pixel probe,
+not a full in-game grass-block screenshot validation.
+
 Runtime preparation tests use local fixtures and mock downloads. For the real
 OS-specific runtime, run `./gradlew prepareClientRuntime`, then supply trusted
 OptiFine and x64 Java 8 and use `./gradlew runClient`.

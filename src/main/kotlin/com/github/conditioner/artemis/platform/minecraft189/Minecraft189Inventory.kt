@@ -14,6 +14,9 @@ class Minecraft189Inventory(private val inventory: InventoryPlayer) : PlayerInve
 	override val equippedArmor: List<GameItemStack?>
 		get() = List(4) { inventory.armorInventory.getOrNull(it).asGameStack() }
 
+	override val storageSlots: List<GameItemStack?>
+		get() = List(27) { inventory.mainInventory.getOrNull(it + 9).asGameStack(copy = true) }
+
 	override val mainHand: GameItemStack?
 		get() = inventory.getCurrentItem().asGameStack()
 
@@ -23,7 +26,7 @@ class Minecraft189Inventory(private val inventory: InventoryPlayer) : PlayerInve
 				.mapNotNull { it.asGameStack() }
 				.toList()
 
-	private fun ItemStack?.asGameStack(): GameItemStack? =
+	private fun ItemStack?.asGameStack(copy: Boolean = false): GameItemStack? =
 		this?.takeIf { it.stackSize > 0 && it.item != Item.getItemFromBlock(Blocks.air) }
-			?.let { Minecraft189ItemStack(it) }
+			?.let { Minecraft189ItemStack(if (copy) it.copy() else it) }
 }

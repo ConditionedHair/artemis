@@ -135,25 +135,27 @@ class Minecraft189Renderer : GuiRenderer() {
 		val renderer = minecraft.renderItem
 		val previousZ = renderer.zLevel
 		Minecraft189RenderState().use {
-			try {
-				GlStateManager.enableBlend()
-				GlStateManager.enableTexture2D()
-				GlStateManager.tryBlendFuncSeparate(770, 771, 1, 0)
-				GlStateManager.color(1f, 1f, 1f, 1f)
-				GlStateManager.translate(x, y, 0.0)
-				GlStateManager.scale(scaleX, scaleY, 1.0)
-				renderer.renderItemAndEffectIntoGUI(stack, 0, 0)
-				if (decorations) {
-					renderer.renderItemOverlayIntoGUI(
-						minecraft.fontRendererObj,
-						stack,
-						0,
-						0,
-						countOverride,
-					)
+			Minecraft189ItemLighting().use {
+				try {
+					GlStateManager.enableBlend()
+					GlStateManager.enableTexture2D()
+					GlStateManager.tryBlendFuncSeparate(770, 771, 1, 0)
+					GlStateManager.color(1f, 1f, 1f, 1f)
+					GlStateManager.translate(x, y, 0.0)
+					GlStateManager.scale(scaleX, scaleY, 1.0)
+					renderer.renderItemAndEffectIntoGUI(stack, 0, 0)
+					if (decorations) {
+						renderer.renderItemOverlayIntoGUI(
+							minecraft.fontRendererObj,
+							stack,
+							0,
+							0,
+							countOverride,
+						)
+					}
+				} finally {
+					renderer.zLevel = previousZ
 				}
-			} finally {
-				renderer.zLevel = previousZ
 			}
 		}
 	}
