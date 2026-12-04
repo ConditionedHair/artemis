@@ -5,27 +5,22 @@ import com.github.conditioner.artemis.feature.legacyanimations.LegacyAnimationsM
 import com.github.conditioner.artemis.instrumentation.ClassTransformer
 import com.github.conditioner.artemis.instrumentation.Hook
 import com.github.conditioner.artemis.instrumentation.Patch
+import com.github.conditioner.artemis.mapping.RuntimeMappings
 import com.github.conditioner.artemis.reflection.ClassAccess
 import org.objectweb.asm.Opcodes.*
 import org.objectweb.asm.tree.*
 
 /** Redirects the first four first-person item transforms to the legacy swing policy. */
-@Hook("bfn")
+@Hook("net/minecraft/client/renderer/ItemRenderer")
 open class HandAnimationTransformer : ClassTransformer() {
 	companion object {
 		@JvmStatic
-		@Patch(name = "a", desc = "(F)V")
+		@Patch(name = "renderItemInFirstPerson", desc = "(F)V")
 		fun patchFirstPersonItem(method: MethodNode) {
 			var replacedCalls = 0
-			var transformMethod = "b"
-			val mappings = ArtemisClient.mappings
-			if (mappings != null) {
-				val rendererMapping = mappings.getClassMappingFromObf("bfn")!!
-				transformMethod =
-					rendererMapping
-						.getMethodMappingFromObf(transformMethod, "(FF)V")!!
-						.methodNameDeobf
-			}
+			val mappings = RuntimeMappings.configured(ArtemisClient.mappings)
+			val transformMethod =
+				mappings.method("net/minecraft/client/renderer/ItemRenderer", "transformFirstPersonItem", "(FF)V")
 			for (instruction in method.instructions.toArray()) {
 				if (
 					replacedCalls < 4 &&
@@ -64,15 +59,10 @@ open class HandAnimationTransformer : ClassTransformer() {
 		@JvmStatic
 		fun applyFirstPersonTransform(renderer: Any?, equipProgress: Float, swingProgress: Float) {
 			val settings = LegacyAnimationsMod.instance!!.settings
-			var rendererClass = "bfn"
-			var transformMethod = "b"
-			val mappings = ArtemisClient.mappings
-			if (mappings != null) {
-				val rendererMapping = mappings.getClassMappingFromObf("bfn")!!
-				rendererClass = rendererMapping.classNameDeobf.replace('/', '.')
-				transformMethod =
-					rendererMapping.getMethodMappingFromObf("b", "(FF)V")!!.methodNameDeobf
-			}
+			val mappings = RuntimeMappings.configured(ArtemisClient.mappings)
+			val rendererName = "net/minecraft/client/renderer/ItemRenderer"
+			val rendererClass = mappings[rendererName].replace('/', '.')
+			val transformMethod = mappings.method(rendererName, "transformFirstPersonItem", "(FF)V")
 			val appliedSwing =
 				if (settings.getInt("oldblockhit") == 1 && settings.getBoolean("enabled"))
 					swingProgress

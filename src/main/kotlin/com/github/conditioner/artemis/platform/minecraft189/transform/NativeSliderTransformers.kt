@@ -3,7 +3,9 @@ package com.github.conditioner.artemis.platform.minecraft189.transform
 import com.github.conditioner.artemis.instrumentation.ClassTransformer
 import com.github.conditioner.artemis.instrumentation.Hook
 import com.github.conditioner.artemis.instrumentation.Patch
+import com.github.conditioner.artemis.mapping.RuntimeMappings
 import org.objectweb.asm.Opcodes
+import org.objectweb.asm.Type
 import org.objectweb.asm.tree.FieldInsnNode
 import org.objectweb.asm.tree.FrameNode
 import org.objectweb.asm.tree.InsnList
@@ -16,23 +18,24 @@ import org.objectweb.asm.tree.VarInsnNode
 
 /** Only omit the vanilla thumb, after the complete native value/callback/caption update. */
 open class NativeSliderPaintingTransformer : ClassTransformer() {
-	@Patch(name = "b", desc = "(Lave;II)V")
+	@Patch(owner = "net/minecraft/client/gui/GuiButton", name = "mouseDragged", desc = "(Lnet/minecraft/client/Minecraft;II)V")
 	fun mouseDragged(method: MethodNode) {
 		// Both named and inherited-obfuscated registrations can resolve to this method.
 		if (method.instructions.toArray().filterIsInstance<MethodInsnNode>().any {
 				it.owner == "com/github/conditioner/artemis/platform/minecraft189/ui/NativeControlHooks" && it.name == "isSupported"
 			}) return
+		val mappings = RuntimeMappings.forClass(Type.getArgumentTypes(method.desc).first().internalName)
 		val caption = method.instructions.toArray().filterIsInstance<FieldInsnNode>().last {
-			it.opcode == Opcodes.PUTFIELD && (it.name == "j" || it.name == "displayString") && it.desc == "Ljava/lang/String;"
+			it.opcode == Opcodes.PUTFIELD && RuntimeMappings.matchesField("net/minecraft/client/gui/GuiButton", "displayString", it.name) && it.desc == "Ljava/lang/String;"
 		}
 		val calls = method.instructions.toArray().filterIsInstance<MethodInsnNode>()
 		val texture = calls.firstOrNull {
-			(it.owner == "ave" || it.owner == "net/minecraft/client/Minecraft") && (it.desc == "()Lbmj;" || it.desc == "()Lnet/minecraft/client/renderer/texture/TextureManager;")
+			it.owner == mappings["net/minecraft/client/Minecraft"] && it.desc == mappings.descriptor("()Lnet/minecraft/client/renderer/texture/TextureManager;")
 		}
 		val painting = if (texture != null) {
 			texture.previous.also { require(it is VarInsnNode && it.opcode == Opcodes.ALOAD && it.`var` == 1) }
 		} else {
-			val color = calls.first { (it.owner == "bfl" || it.owner == "net/minecraft/client/renderer/GlStateManager") && it.desc == "(FFFF)V" }
+			val color = calls.first { it.owner == mappings["net/minecraft/client/renderer/GlStateManager"] && it.desc == "(FFFF)V" }
 			var start = color.previous
 			repeat(4) {
 				require(start.opcode == Opcodes.FCONST_1)
@@ -46,7 +49,7 @@ open class NativeSliderPaintingTransformer : ClassTransformer() {
 		val native = LabelNode()
 		method.instructions.insertBefore(painting, InsnList().apply {
 			add(VarInsnNode(Opcodes.ALOAD, 0))
-			add(MethodInsnNode(Opcodes.INVOKESTATIC, "com/github/conditioner/artemis/platform/minecraft189/ui/NativeControlHooks", "isSupported", "(L${buttonOwner(method)};)Z", false))
+			add(MethodInsnNode(Opcodes.INVOKESTATIC, "com/github/conditioner/artemis/platform/minecraft189/ui/NativeControlHooks", "isSupported", mappings.descriptor("(Lnet/minecraft/client/gui/GuiButton;)Z"), false))
 			add(JumpInsnNode(Opcodes.IFEQ, native))
 			add(InsnNode(Opcodes.RETURN))
 			add(native)
@@ -54,17 +57,15 @@ open class NativeSliderPaintingTransformer : ClassTransformer() {
 		})
 	}
 
-	private fun buttonOwner(method: MethodNode): String =
-		if (method.desc == "(Lave;II)V") "avs" else "net/minecraft/client/gui/GuiButton"
 }
 
-@Hook("awj")
+@Hook("net/minecraft/client/gui/GuiOptionSlider")
 class NativeOptionSliderTransformer : NativeSliderPaintingTransformer()
 
-@Hook("avx")
+@Hook("net/minecraft/client/gui/GuiSlider")
 class NativePageSliderTransformer : NativeSliderPaintingTransformer()
 
-@Hook("axz\$a")
+@Hook("net/minecraft/client/gui/GuiScreenOptionsSounds\$Button")
 class NativeVolumeSliderTransformer : NativeSliderPaintingTransformer()
 
 // GuiOptionSliderOF inherits awj.mouseDragged unchanged. The shader slider has its own body.

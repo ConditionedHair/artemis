@@ -3,6 +3,7 @@ package com.github.conditioner.artemis.instrumentation
 import com.github.conditioner.artemis.client.ArtemisClient
 import com.github.conditioner.artemis.event.EventManager
 import com.github.conditioner.artemis.mapping.Mappings
+import com.github.conditioner.artemis.mapping.RuntimeMappings
 import java.io.File
 import java.lang.instrument.ClassFileTransformer
 import java.lang.instrument.Instrumentation
@@ -29,6 +30,7 @@ open class Transformer(private val mappings: Mappings?) : ClassFileTransformer {
 
 	private class Registration(val transformer: ClassTransformer) {
 		val target: String
+		val obfuscatedTarget: String
 		val patches = mutableListOf<Method>()
 
 		init {
@@ -38,6 +40,7 @@ open class Transformer(private val mappings: Mappings?) : ClassFileTransformer {
 						"Missing @Hook: ${transformer.javaClass.name}"
 					)
 			target = hook.value.replace('.', '/')
+			obfuscatedTarget = RuntimeMappings.obfuscated[target]
 			for (method in transformer.javaClass.methods) {
 				if (!method.isAnnotationPresent(Patch::class.java)) continue
 				require(
@@ -65,17 +68,9 @@ open class Transformer(private val mappings: Mappings?) : ClassFileTransformer {
 		ClassReader(bytes).accept(node, 0)
 		var changed = false
 		for (registration in matches) {
-			val owner = mappings?.getClassMappingFromObf(registration.target)
 			for (patchMethod in registration.patches) {
 				val patch = patchMethod.getAnnotation(Patch::class.java)
-				var name = patch.name
-				var descriptor = patch.desc
-				if (owner != null) {
-					owner.getMethodMappingFromObf(name, descriptor)?.let {
-						name = it.methodNameDeobf
-					}
-					descriptor = mapMethodDescriptor(descriptor, mappings)
-				}
+				val (name, descriptor) = patchTarget(registration, patch, mappings)
 				for (method in node.methods) {
 					if (method.name != name || method.desc != descriptor) continue
 					try {
@@ -150,8 +145,37 @@ open class Transformer(private val mappings: Mappings?) : ClassFileTransformer {
 		}
 
 		private fun targetName(registration: Registration, mappings: Mappings?): String =
-			mappings?.getClassMappingFromObf(registration.target)?.classNameDeobf
+			if (mappings == null) registration.obfuscatedTarget
+			else mappings.getClassMappingFromObf(registration.obfuscatedTarget)?.classNameDeobf
 				?: registration.target
+
+		private fun patchTarget(
+			registration: Registration,
+			patch: Patch,
+			mappings: Mappings?,
+		): Pair<String, String> {
+			val runtime = RuntimeMappings.obfuscated
+			val memberOwner = patch.owner.ifEmpty { registration.target }
+			val obfuscatedOwner = runtime[memberOwner]
+			val name = runtime.method(memberOwner, patch.name, patch.desc)
+			val descriptor = runtime.descriptor(patch.desc)
+			if (mappings == null) return name to descriptor
+			val owner = mappings.getClassMappingFromObf(obfuscatedOwner)
+			val namedMethod = owner?.getMethodMappingFromObf(name, descriptor)?.methodNameDeobf
+			// An explicitly mapped owner follows the custom mapping, including unchanged
+			// obfuscated members and descriptor types when that mapping is only partial.
+			val readable = memberOwner != obfuscatedOwner || patch.desc != descriptor
+			val namedDescriptor =
+				if (owner != null) mapMethodDescriptor(descriptor, mappings)
+				else if (readable) {
+					object : Remapper(Opcodes.ASM9) {
+						override fun map(internalName: String): String =
+							mappings.getClassMappingFromObf(runtime[internalName])?.classNameDeobf
+								?: internalName
+					}.mapMethodDesc(patch.desc)
+				} else patch.desc
+			return (namedMethod ?: if (owner != null) name else patch.name) to namedDescriptor
+		}
 
 		// A class-loading callback must never take the registry monitor: its owner may be
 		// loading Kotlin helpers through the very class loader currently invoking this callback.

@@ -1,5 +1,6 @@
 package com.github.conditioner.artemis.agent
 
+import com.github.conditioner.artemis.mapping.RuntimeMappings
 import java.lang.instrument.ClassFileTransformer
 import java.security.ProtectionDomain
 import org.objectweb.asm.ClassReader
@@ -23,27 +24,23 @@ class StartupSplashTransformer : ClassFileTransformer {
 		domain: ProtectionDomain?,
 		bytes: ByteArray,
 	): ByteArray? {
-		val target =
-			when (name) {
-				"ave", "net/minecraft/client/Minecraft" -> 0
-				"bmh", "net/minecraft/client/renderer/texture/TextureMap" -> 1
-				"bot", "net/minecraft/client/resources/model/ModelBakery" -> 2
-				"bnn", "net/minecraft/client/resources/SimpleReloadableResourceManager" -> 3
-				else -> return null
-			}
+		if (name == null) return null
+		val target = TARGETS[name] ?: return null
+		val mappings = RuntimeMappings.forClass(name)
 		val node = ClassNode()
 		ClassReader(bytes).accept(node, 0)
-		val obfuscated = name.indexOf('/') < 0
 		var changed = false
 		for (method in node.methods) {
 			// Also tolerate a transformer chain handing us our already-patched output.
 			if (method.instructions.any { it is MethodInsnNode && it.owner == SPLASH }) continue
-			if (target == 0) {
+			if (target == MINECRAFT) {
 				if (
-					method.name == (if (obfuscated) "a" else "drawSplashScreen") &&
-					method.desc ==
-					(if (obfuscated) "(Lbmj;)V"
-					else "(Lnet/minecraft/client/renderer/texture/TextureManager;)V")
+					method.matches(
+						mappings,
+						MINECRAFT,
+						"drawSplashScreen",
+						"(Lnet/minecraft/client/renderer/texture/TextureManager;)V",
+					)
 				) {
 					method.instructions.clear()
 					method.tryCatchBlocks.clear()
@@ -53,13 +50,10 @@ class StartupSplashTransformer : ClassFileTransformer {
 					method.instructions.add(stage(1))
 					method.instructions.add(InsnNode(Opcodes.RETURN))
 					changed = true
-				} else if (
-					method.name == (if (obfuscated) "am" else "startGame") &&
-					method.desc == "()V"
-				) {
-					changed = patchStartup(node.name, method, obfuscated) || changed
+				} else if (method.matches(mappings, MINECRAFT, "startGame", "()V")) {
+					changed = patchStartup(method, mappings) || changed
 				}
-			} else if (pulseMethod(target, method, obfuscated)) {
+			} else if (pulseMethod(target, method, mappings)) {
 				pulseLoops(method)
 				changed = true
 			}
@@ -69,51 +63,46 @@ class StartupSplashTransformer : ClassFileTransformer {
 		return ClassWriter(ClassWriter.COMPUTE_MAXS).also(node::accept).toByteArray()
 	}
 
-	private fun patchStartup(owner: String, method: MethodNode, obfuscated: Boolean): Boolean {
+	private fun patchStartup(method: MethodNode, mappings: RuntimeMappings): Boolean {
 		var changed = false
 		for (instruction in method.instructions.toArray()) {
 			when {
 				instruction is MethodInsnNode &&
-					instruction.owner == owner &&
-					instruction.name == (if (obfuscated) "ap" else "createDisplay") &&
-					instruction.desc == "()V" -> {
+					instruction.matches(mappings, MINECRAFT, "createDisplay", "()V") -> {
 					method.instructions.insert(instruction, stage(0))
 					changed = true
 				}
 				instruction is TypeInsnNode && instruction.opcode == Opcodes.NEW &&
-					instruction.desc ==
-					(if (obfuscated) "bmh" else "net/minecraft/client/renderer/texture/TextureMap") -> {
+					instruction.desc == mappings[TEXTURE_MAP] -> {
 					method.instructions.insertBefore(instruction, stage(2))
 					changed = true
 				}
 				instruction is MethodInsnNode &&
-					instruction.owner ==
-					(if (obfuscated) "bng"
-					else "net/minecraft/client/resources/IReloadableResourceManager") &&
-					instruction.name == (if (obfuscated) "a" else "registerReloadListener") &&
-					instruction.desc ==
-					(if (obfuscated) "(Lbnj;)V"
-					else "(Lnet/minecraft/client/resources/IResourceManagerReloadListener;)V") -> {
+					instruction.matches(
+						mappings,
+						"net/minecraft/client/resources/IReloadableResourceManager",
+						"registerReloadListener",
+						"(Lnet/minecraft/client/resources/IResourceManagerReloadListener;)V",
+					) -> {
 					var argument = instruction.previous
 					while (argument != null && argument.opcode < 0) argument = argument.previous
 					if (
 						argument is FieldInsnNode && argument.opcode == Opcodes.GETFIELD &&
-						argument.owner == owner &&
-						argument.name == (if (obfuscated) "aP" else "modelManager") &&
-						argument.desc ==
-						(if (obfuscated) "Lbou;"
-						else "Lnet/minecraft/client/resources/model/ModelManager;")
+						argument.owner == mappings[MINECRAFT] &&
+						argument.name == mappings.field(MINECRAFT, "modelManager") &&
+						argument.desc == mappings.descriptor("Lnet/minecraft/client/resources/model/ModelManager;")
 					) {
 						method.instructions.insert(instruction, stage(3))
 						changed = true
 					}
 				}
 				instruction is MethodInsnNode &&
-					instruction.owner == owner &&
-					instruction.name == (if (obfuscated) "a" else "displayGuiScreen") &&
-					instruction.desc ==
-					(if (obfuscated) "(Laxu;)V"
-					else "(Lnet/minecraft/client/gui/GuiScreen;)V") -> {
+					instruction.matches(
+						mappings,
+						MINECRAFT,
+						"displayGuiScreen",
+						"(Lnet/minecraft/client/gui/GuiScreen;)V",
+					) -> {
 					method.instructions.insertBefore(instruction, stage(4))
 					changed = true
 				}
@@ -126,33 +115,34 @@ class StartupSplashTransformer : ClassFileTransformer {
 		return changed
 	}
 
-	private fun pulseMethod(target: Int, method: MethodNode, obfuscated: Boolean): Boolean {
-		val resource = if (obfuscated) "Lbni;" else "Lnet/minecraft/client/resources/IResourceManager;"
-		return when (target) {
-			1 ->
-				(method.name == (if (obfuscated) "b" else "loadTextureAtlas") &&
-					method.desc == "($resource)V") ||
-					(method.name == (if (obfuscated) "a" else "loadSprites") &&
-						method.desc ==
-						(if (obfuscated) "(Lbni;Lbmb;)V"
-						else "($resource" + "Lnet/minecraft/client/renderer/texture/IIconCreator;)V"))
+	private fun pulseMethod(target: String, method: MethodNode, mappings: RuntimeMappings): Boolean =
+		when (target) {
+			TEXTURE_MAP ->
+				method.matches(mappings, target, "loadTextureAtlas", "(Lnet/minecraft/client/resources/IResourceManager;)V") ||
+					method.matches(
+						mappings,
+						target,
+						"loadSprites",
+						"(Lnet/minecraft/client/resources/IResourceManager;Lnet/minecraft/client/renderer/texture/IIconCreator;)V",
+					)
 			// Instance-only model loading/baking. Constructors, static initialisation and synthetic
 			// accessors stay untouched, and no stage hook can reactivate a later resource reload.
-			2 ->
+			MODEL_BAKERY ->
 				method.name != "<init>" && method.name != "<clinit>" &&
 					method.access and (Opcodes.ACC_STATIC or Opcodes.ACC_ABSTRACT or Opcodes.ACC_NATIVE) == 0
-			3 ->
-				(method.name == (if (obfuscated) "a" else "reloadResources") &&
-					method.desc == "(Ljava/util/List;)V") ||
-					(method.name == (if (obfuscated) "c" else "notifyReloadListeners") &&
-						method.desc == "()V") ||
-					(method.name == (if (obfuscated) "a" else "reloadResourcePack") &&
-						method.desc ==
-						(if (obfuscated) "(Lbnk;)V"
-						else "(Lnet/minecraft/client/resources/IResourcePack;)V"))
+			RESOURCE_MANAGER ->
+				method.matches(mappings, target, "reloadResources", "(Ljava/util/List;)V") ||
+					method.matches(mappings, target, "notifyReloadListeners", "()V") ||
+					method.matches(mappings, target, "reloadResourcePack", "(Lnet/minecraft/client/resources/IResourcePack;)V")
 			else -> false
 		}
-	}
+
+	private fun MethodNode.matches(mappings: RuntimeMappings, owner: String, name: String, descriptor: String) =
+		this.name == mappings.method(owner, name, descriptor) && desc == mappings.descriptor(descriptor)
+
+	private fun MethodInsnNode.matches(mappings: RuntimeMappings, owner: String, name: String, descriptor: String) =
+		this.owner == mappings[owner] && this.name == mappings.method(owner, name, descriptor) &&
+			desc == mappings.descriptor(descriptor)
 
 	private fun pulseLoops(method: MethodNode) {
 		val original = method.instructions.toArray()
@@ -178,5 +168,18 @@ class StartupSplashTransformer : ClassFileTransformer {
 
 	private companion object {
 		const val SPLASH = "com/github/conditioner/artemis/loading/StartupSplash"
+		const val MINECRAFT = "net/minecraft/client/Minecraft"
+		const val TEXTURE_MAP = "net/minecraft/client/renderer/texture/TextureMap"
+		const val MODEL_BAKERY = "net/minecraft/client/resources/model/ModelBakery"
+		const val RESOURCE_MANAGER = "net/minecraft/client/resources/SimpleReloadableResourceManager"
+		val TARGETS =
+			listOf(MINECRAFT, TEXTURE_MAP, MODEL_BAKERY, RESOURCE_MANAGER)
+				.flatMap { readable ->
+					listOf(
+						RuntimeMappings.named[readable] to readable,
+						RuntimeMappings.obfuscated[readable] to readable,
+					)
+				}
+				.toMap()
 	}
 }

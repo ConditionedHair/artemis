@@ -25,13 +25,13 @@ import org.objectweb.asm.util.TraceMethodVisitor
 class StartupSplashTransformerTest {
 	@Test
 	fun actualNamedAndProductionClientKeepVanillaCodeFramesAndSchema() {
+		val transformer = StartupSplashTransformer()
 		for (obfuscated in listOf(false, true)) {
 			val source = client(obfuscated)
 			JarFile(source).use { jar ->
 				val transformed = linkedMapOf<String, ByteArray>()
 				for (target in targets(obfuscated)) {
 					val original = jar.getInputStream(jar.getJarEntry("$target.class")).use { it.readBytes() }
-					val transformer = StartupSplashTransformer()
 					val patched = transformer.transform(null, target, null, null, original)!!
 					assertArrayEquals(patched, transformer.transform(null, target, null, null, original))
 					assertNull(transformer.transform(null, target, null, null, patched))
@@ -151,9 +151,33 @@ class StartupSplashTransformerTest {
 	}
 
 	@Test
+	fun eachClassSelectsItsOwnNamespaceAndMatchesTheFullSplashDescriptor() {
+		val transformer = StartupSplashTransformer()
+		val named = Triple("net/minecraft/client/Minecraft", "drawSplashScreen", "(Lnet/minecraft/client/renderer/texture/TextureManager;)V")
+		val production = Triple("ave", "a", "(Lbmj;)V")
+		for ((owner, name, descriptor) in listOf(production, named, production, named)) {
+			val writer = ClassWriter(0)
+			writer.visit(Opcodes.V1_8, Opcodes.ACC_PUBLIC, owner, null, "java/lang/Object", null)
+			for (desc in listOf(descriptor, "(Ljava/lang/Object;)V")) {
+				val method = writer.visitMethod(Opcodes.ACC_PUBLIC, name, desc, null, null)
+				method.visitCode()
+				method.visitInsn(Opcodes.RETURN)
+				method.visitMaxs(0, 2)
+				method.visitEnd()
+			}
+			writer.visitEnd()
+			val patched = transformer.transform(null, owner, null, null, writer.toByteArray())!!
+			val methods = node(patched).methods
+			assertEquals(listOf("stage"), calls(methods.single { it.desc == descriptor }).map { it.name })
+			assertTrue(calls(methods.single { it.desc == "(Ljava/lang/Object;)V" }).isEmpty())
+			assertNull(transformer.transform(null, owner, null, null, patched))
+		}
+	}
+
+	@Test
 	fun unrelatedClassesAreNotParsedAndUnrelatedOverloadsAreUnchanged() {
 		val transformer = StartupSplashTransformer()
-		for (name in listOf(null, "other/ave", "net/minecraft/client/gui/GuiMainMenu")) assertNull(transformer.transform(null, name, null, null, byteArrayOf(1)))
+		for (name in listOf(null, "other/ave", "net/minecraft/client/gui/GuiMainMenu", "net/minecraft/unknown/Class")) assertNull(transformer.transform(null, name, null, null, byteArrayOf(1)))
 		val writer = ClassWriter(0)
 		writer.visit(Opcodes.V1_8, Opcodes.ACC_PUBLIC, "ave", null, "java/lang/Object", null)
 		val method = writer.visitMethod(Opcodes.ACC_PUBLIC, "am", "(I)V", null, null)

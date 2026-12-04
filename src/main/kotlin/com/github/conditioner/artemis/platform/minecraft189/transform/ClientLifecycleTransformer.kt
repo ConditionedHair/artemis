@@ -17,14 +17,14 @@ import org.objectweb.asm.Opcodes
 import org.objectweb.asm.tree.MethodInsnNode
 import org.objectweb.asm.tree.MethodNode
 
-@Hook("ave")
+@Hook("net/minecraft/client/Minecraft")
 open class ClientLifecycleTransformer : ClassTransformer() {
 	companion object {
 		private val previousButtonStates = BooleanArray(15)
 		private var prevX = 0
 		private var prevY = 0
 
-		@Patch(name = "am")
+		@Patch(name = "startGame")
 		@JvmStatic
 		fun transformStartGame(method: MethodNode) {
 			for (instruction in method.instructions.toArray()) {
@@ -39,7 +39,7 @@ open class ClientLifecycleTransformer : ClassTransformer() {
 			StartGameEvent().call()
 		}
 
-		@Patch(name = "s")
+		@Patch(name = "runTick")
 		@JvmStatic
 		fun transformRunTick(method: MethodNode) {
 			KeystrokesInputHooks.patch(method)
@@ -55,7 +55,7 @@ open class ClientLifecycleTransformer : ClassTransformer() {
 			}
 		}
 
-		@Patch(name = "ax")
+		@Patch(name = "rightClickMouse")
 		@JvmStatic
 		fun transformRightClickMouse(method: MethodNode) {
 			method.instructions.insert(hookCall("onUse"))
@@ -94,7 +94,7 @@ open class ClientLifecycleTransformer : ClassTransformer() {
 			ClassAccess.getAccess("org.lwjgl.input.Mouse")
 		}
 
-		@Patch(name = "Z")
+		@Patch(name = "dispatchKeypresses")
 		@JvmStatic
 		fun dispatchKeypressesHook(method: MethodNode) {
 			method.instructions.insert(hookCall("onKeyPress"))
@@ -115,7 +115,7 @@ open class ClientLifecycleTransformer : ClassTransformer() {
 			}
 		}
 
-		@Patch(name = "g")
+		@Patch(name = "shutdownMinecraftApplet")
 		@JvmStatic
 		fun transformShutdownMinecraftApplet(method: MethodNode) {
 			method.instructions.insert(hookCall("callCloseGameEvent"))

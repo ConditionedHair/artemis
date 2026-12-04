@@ -5,6 +5,7 @@ import com.github.conditioner.artemis.feature.itemphysics.ItemPhysicsMod
 import com.github.conditioner.artemis.instrumentation.ClassTransformer
 import com.github.conditioner.artemis.instrumentation.Hook
 import com.github.conditioner.artemis.instrumentation.Patch
+import com.github.conditioner.artemis.mapping.RuntimeMappings
 import net.minecraft.client.renderer.GlStateManager
 import net.minecraft.entity.Entity
 import net.minecraft.entity.item.EntityItem
@@ -12,23 +13,18 @@ import org.objectweb.asm.Opcodes.*
 import org.objectweb.asm.tree.*
 
 /** Replaces the dropped-item translation and rotation, leaving model rendering intact. */
-@Hook("bjf")
+@Hook("net/minecraft/client/renderer/entity/RenderEntityItem")
 open class DroppedItemTransformer : ClassTransformer() {
 	companion object {
 		@JvmStatic
-		@Patch(name = "a", desc = "(Luz;DDDFLboq;)I")
+		@Patch(name = "func_177077_a", desc = "(Lnet/minecraft/entity/item/EntityItem;DDDFLnet/minecraft/client/resources/model/IBakedModel;)I")
 		fun patchItemTransform(method: MethodNode) {
 			var foundTranslation = false
 			var foundRotation = false
 			var insertionPoint: AbstractInsnNode? = null
-			var rotateMethod = "b"
-			val mappings = ArtemisClient.mappings
-			if (mappings != null)
-				rotateMethod =
-					mappings
-						.getClassMappingFromObf("bfl")!!
-						.getMethodMappingFromObf(rotateMethod, "(FFFF)V")!!
-						.methodNameDeobf
+			val mappings = RuntimeMappings.configured(ArtemisClient.mappings)
+			val rotateMethod =
+				mappings.method("net/minecraft/client/renderer/GlStateManager", "rotate", "(FFFF)V")
 			for (instruction in method.instructions.toArray()) {
 				if (foundRotation) continue
 				if (!foundTranslation) {

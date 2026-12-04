@@ -54,6 +54,20 @@ class NativeControlTransformersTest {
 	}
 
 	@Test
+	fun readableMappingsPatchActualNamedSliders() {
+		JarFile(System.getProperty("artemis.namedClientJar")).use { jar ->
+			for (name in listOf("net/minecraft/client/gui/GuiOptionSlider", "net/minecraft/client/gui/GuiSlider", "net/minecraft/client/gui/GuiScreenOptionsSounds\$Button")) {
+				val type = ClassNode().also { node -> jar.getInputStream(jar.getJarEntry("$name.class")).use { ClassReader(it).accept(node, 0) } }
+				val drag = type.methods.single { it.name == "mouseDragged" && it.desc == "(Lnet/minecraft/client/Minecraft;II)V" }
+				NativeSliderPaintingTransformer().mouseDragged(drag)
+				val hook = drag.instructions.toArray().filterIsInstance<MethodInsnNode>().single { it.owner == hooks }
+				assertEquals("(Lnet/minecraft/client/gui/GuiButton;)Z", hook.desc)
+				verify(type)
+			}
+		}
+	}
+
+	@Test
 	fun registrationsDiscoverTheInheritedPatchForEverySliderTarget() {
 		val registrations = listOf(NativeOptionSliderTransformer(), NativePageSliderTransformer(), NativeVolumeSliderTransformer(), OptiFineShaderSliderTransformer())
 		for (registration in registrations) Transformer.addTransformer(registration)

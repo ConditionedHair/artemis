@@ -1,7 +1,10 @@
 package com.github.conditioner.artemis.mod
 
+import com.github.conditioner.artemis.client.ArtemisClient
 import com.github.conditioner.artemis.instrumentation.Hook
 import com.github.conditioner.artemis.instrumentation.Patch
+import com.github.conditioner.artemis.mapping.RuntimeMappings
+import com.github.conditioner.artemis.mapping.Mappings
 import com.github.conditioner.artemis.platform.minecraft189.transform.ArmorAnimationTransformer
 import com.github.conditioner.artemis.platform.minecraft189.transform.ChatRendererTransformer
 import com.github.conditioner.artemis.platform.minecraft189.transform.DroppedItemTransformer
@@ -16,7 +19,7 @@ import org.objectweb.asm.tree.*
 
 class BehaviourPatchContractsTest {
 	@Test
-	fun obfuscatedHookContractsRemainUnchanged() {
+	fun readableHookContractsResolveToOriginalObfuscatedSignatures() {
 		assertHook(FieldOfViewTransformer::class.java, "bfk", "a", "(FZ)F")
 		assertHook(DroppedItemTransformer::class.java, "bjf", "a", "(Luz;DDDFLboq;)I")
 		assertHook(EntityLivingBaseTransformer::class.java, "pr", "d", "(F)Laui;")
@@ -40,6 +43,23 @@ class BehaviourPatchContractsTest {
 		assertEquals(FieldOfViewTransformer::class.java.name.replace('.', '/'), call.owner)
 		assertEquals(FSTORE, call.next.opcode)
 		assertEquals(4, (call.next as VarInsnNode).`var`)
+	}
+
+	@Test
+	fun gameplayInjectionHonoursCustomOwnersAndMemberNames() {
+		val field = ArtemisClient::class.java.getDeclaredField("mappings").apply { isAccessible = true }
+		val previous = field.get(null)
+		try {
+			field.set(null, Mappings(("bfk: custom/Renderer\n" +
+				" x -> customCurrent\n y -> customPrevious\n").byteInputStream()))
+			val method = fovFixture()
+			FieldOfViewTransformer.patchFovCalculation(method)
+			val fields = method.instructions.toArray().filterIsInstance<FieldInsnNode>()
+			assertEquals(listOf("customPrevious", "customCurrent"), fields.map { it.name })
+			assertTrue(fields.all { it.owner == "custom/Renderer" })
+		} finally {
+			field.set(null, previous)
+		}
 	}
 
 	@Test(expected = IllegalStateException::class)
@@ -96,10 +116,14 @@ class BehaviourPatchContractsTest {
 	}
 
 	private fun assertHook(type: Class<*>, target: String, name: String, descriptor: String) {
-		assertEquals(target, type.getAnnotation(Hook::class.java).value)
+		val mappings = RuntimeMappings.obfuscated
+		val owner = type.getAnnotation(Hook::class.java).value
+		assertTrue(owner, owner.startsWith("net/minecraft/"))
+		assertEquals(target, mappings[owner])
 		val patches = type.declaredMethods.filter { it.isAnnotationPresent(Patch::class.java) }
 		assertEquals(1, patches.size)
-		assertEquals(name, patches[0].getAnnotation(Patch::class.java).name)
-		assertEquals(descriptor, patches[0].getAnnotation(Patch::class.java).desc)
+		val patch = patches.single().getAnnotation(Patch::class.java)
+		assertEquals(name, mappings.method(owner, patch.name, patch.desc))
+		assertEquals(descriptor, mappings.descriptor(patch.desc))
 	}
 }

@@ -9,10 +9,10 @@ import org.objectweb.asm.Opcodes
 import org.objectweb.asm.tree.MethodInsnNode
 import org.objectweb.asm.tree.MethodNode
 
-@Hook("bfk")
+@Hook("net/minecraft/client/renderer/EntityRenderer")
 open class WorldRendererTransformer : ClassTransformer() {
 	companion object {
-		@Patch(name = "a", desc = "(FJ)V")
+		@Patch(name = "updateCameraAndRender", desc = "(FJ)V")
 		@JvmStatic
 		fun transformUpdateCameraAndRender(method: MethodNode) {
 			for (instruction in method.instructions.toArray()) {

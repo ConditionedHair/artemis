@@ -5,36 +5,25 @@ import com.github.conditioner.artemis.feature.chat.ChatOptimizationsMod
 import com.github.conditioner.artemis.instrumentation.ClassTransformer
 import com.github.conditioner.artemis.instrumentation.Hook
 import com.github.conditioner.artemis.instrumentation.Patch
-import com.github.conditioner.artemis.instrumentation.Transformer
+import com.github.conditioner.artemis.mapping.RuntimeMappings
 import org.objectweb.asm.Opcodes.*
 import org.objectweb.asm.tree.*
 
 /** Injects the chat background and text-shadow switches without changing chat layout. */
-@Hook("avt")
+@Hook("net/minecraft/client/gui/GuiNewChat")
 open class ChatRendererTransformer : ClassTransformer() {
 	companion object {
 		@JvmStatic
-		@Patch(name = "a", desc = "(I)V")
+		@Patch(name = "drawChat", desc = "(I)V")
 		fun patchChatRendering(method: MethodNode) {
 			var patchedBackground = false
-			var drawStringMethod = "a"
-			var drawStringWithShadowFlagMethod = "a"
-			var shadowFlagDescriptor = "(Ljava/lang/String;FFIZ)I"
-			val mappings = ArtemisClient.mappings
-			if (mappings != null) {
-				drawStringMethod =
-					mappings
-						.getClassMappingFromObf("avn")!!
-						.getMethodMappingFromObf("a", "(Ljava/lang/String;FFI)I")!!
-						.methodNameDeobf
-				drawStringWithShadowFlagMethod =
-					mappings
-						.getClassMappingFromObf("avn")!!
-						.getMethodMappingFromObf("a", "(Ljava/lang/String;FFIZ)I")!!
-						.methodNameDeobf
-				shadowFlagDescriptor =
-					Transformer.mapMethodDescriptor(shadowFlagDescriptor, mappings)
-			}
+			val mappings = RuntimeMappings.configured(ArtemisClient.mappings)
+			val fontRenderer = "net/minecraft/client/gui/FontRenderer"
+			val drawStringMethod =
+				mappings.method(fontRenderer, "drawStringWithShadow", "(Ljava/lang/String;FFI)I")
+			val drawStringWithShadowFlagMethod =
+				mappings.method(fontRenderer, "drawString", "(Ljava/lang/String;FFIZ)I")
+			val shadowFlagDescriptor = mappings.descriptor("(Ljava/lang/String;FFIZ)I")
 			for (instruction in method.instructions.toArray()) {
 				if (
 					instruction is IntInsnNode &&

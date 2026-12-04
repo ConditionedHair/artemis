@@ -10,10 +10,10 @@ import org.objectweb.asm.tree.MethodInsnNode
 import org.objectweb.asm.tree.MethodNode
 import org.objectweb.asm.tree.VarInsnNode
 
-@Hook("ayl")
+@Hook("net/minecraft/client/gui/inventory/GuiContainer")
 class ContainerScreenTransformer : ClassTransformer() {
 	companion object {
-		@Patch(name = "m")
+		@Patch(name = "onGuiClosed")
 		@JvmStatic
 		fun transformOnGuiClosed(method: MethodNode) {
 			method.instructions.insert(

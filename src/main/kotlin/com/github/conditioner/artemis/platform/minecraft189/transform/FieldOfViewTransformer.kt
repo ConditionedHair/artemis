@@ -5,20 +5,21 @@ import com.github.conditioner.artemis.feature.fieldofview.FieldOfViewMod
 import com.github.conditioner.artemis.instrumentation.ClassTransformer
 import com.github.conditioner.artemis.instrumentation.Hook
 import com.github.conditioner.artemis.instrumentation.Patch
+import com.github.conditioner.artemis.mapping.RuntimeMappings
 import com.github.conditioner.artemis.platform.GameVersion
 import net.minecraft.client.Minecraft
 import org.objectweb.asm.Opcodes.*
 import org.objectweb.asm.tree.*
 
 /** Replaces only the vanilla sprint-FOV calculation in the 1.8.9 renderer. */
-@Hook("bfk")
+@Hook("net/minecraft/client/renderer/EntityRenderer")
 open class FieldOfViewTransformer : ClassTransformer() {
 	companion object {
 		private var previousFov = 0.0
 		private var previousCheckTime = 0L
 
 		@JvmStatic
-		@Patch(name = "a", desc = "(FZ)F")
+		@Patch(name = "getFOVModifier", desc = "(FZ)F")
 		fun patchFovCalculation(method: MethodNode) {
 			var foundFovLoad = false
 			var removingVanillaCalculation = false
@@ -61,18 +62,11 @@ open class FieldOfViewTransformer : ClassTransformer() {
 					"Cannot locate the 1.8.9 FOV computation in " + method.name + method.desc
 				)
 			}
-			var rendererClass = "bfk"
-			var previousMultiplierField = "y"
-			var currentMultiplierField = "x"
-			val mappings = ArtemisClient.mappings
-			if (mappings != null) {
-				val rendererMapping = mappings.getClassMappingFromObf(rendererClass)!!
-				rendererClass = rendererMapping.classNameDeobf
-				previousMultiplierField =
-					rendererMapping.getFieldMappingFromObf(previousMultiplierField)!!.fieldNameDeobf
-				currentMultiplierField =
-					rendererMapping.getFieldMappingFromObf(currentMultiplierField)!!.fieldNameDeobf
-			}
+			val mappings = RuntimeMappings.configured(ArtemisClient.mappings)
+			val renderer = "net/minecraft/client/renderer/EntityRenderer"
+			val rendererClass = mappings[renderer]
+			val previousMultiplierField = mappings.field(renderer, "fovModifierHandPrev")
+			val currentMultiplierField = mappings.field(renderer, "fovModifierHand")
 			val replacement = InsnList()
 			replacement.add(VarInsnNode(FLOAD, 4))
 			replacement.add(VarInsnNode(ALOAD, 0))

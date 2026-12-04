@@ -8,11 +8,11 @@ import org.objectweb.asm.Opcodes.*
 import org.objectweb.asm.tree.*
 
 /** Controls whether armour shares the entity's red damage-tint pass. */
-@Hook("bkn")
+@Hook("net/minecraft/client/renderer/entity/layers/LayerArmorBase")
 open class ArmorAnimationTransformer : ClassTransformer() {
 	companion object {
 		@JvmStatic
-		@Patch(name = "b", desc = "()Z")
+		@Patch(name = "shouldCombineTextures", desc = "()Z")
 		fun patchTextureCombining(method: MethodNode) {
 			val replacement = InsnList()
 			replacement.add(

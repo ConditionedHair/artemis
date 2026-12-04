@@ -11,11 +11,11 @@ import org.objectweb.asm.tree.MethodInsnNode
 import org.objectweb.asm.tree.MethodNode
 import org.objectweb.asm.tree.VarInsnNode
 
-@Hook("pk")
+@Hook("net/minecraft/entity/Entity")
 open class AttackDistanceTransformer : ClassTransformer() {
 	companion object {
 		@JvmStatic
-		@Patch(name = "l", desc = "(Lpk;)Z")
+		@Patch(name = "hitByEntity", desc = "(Lnet/minecraft/entity/Entity;)Z")
 		fun hitByEntity(method: MethodNode) {
 			val attackEvent = InsnList()
 			attackEvent.add(VarInsnNode(Opcodes.ALOAD, 0))

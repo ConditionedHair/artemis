@@ -1,5 +1,7 @@
 package com.github.conditioner.artemis.platform.minecraft189
 
+import com.github.conditioner.artemis.instrumentation.Transformer
+import com.github.conditioner.artemis.mapping.Mappings
 import com.github.conditioner.artemis.platform.minecraft189.transform.MainMenuTransformer
 import com.github.conditioner.artemis.platform.minecraft189.transform.NativeBackgroundTransformer
 import com.github.conditioner.artemis.platform.minecraft189.transform.VanillaButtonTransformer
@@ -25,6 +27,46 @@ import org.objectweb.asm.util.TraceMethodVisitor
 
 class NativeMenuTransformersTest {
 	private val hooks = "com/github/conditioner/artemis/platform/minecraft189/ui/NativeMenuHooks"
+
+	@Test
+	fun readableMappingsPatchActualNamedMenusAndButtons() {
+		JarFile(System.getProperty("artemis.namedClientJar")).use { jar ->
+			fun namedClass(name: String) = ClassNode().also { type ->
+				jar.getInputStream(jar.getJarEntry("net/minecraft/client/gui/$name.class")).use { ClassReader(it).accept(type, 0) }
+			}
+			val menu = namedClass("GuiMainMenu")
+			MainMenuTransformer.initGui(menu.methods.single { it.name == "initGui" && it.desc == "()V" })
+			MainMenuTransformer.drawScreen(menu.methods.single { it.name == "drawScreen" && it.desc == "(IIF)V" })
+			verify(menu)
+			val button = namedClass("GuiButton")
+			VanillaButtonTransformer.drawButton(button.methods.single { it.name == "drawButton" && it.desc == "(Lnet/minecraft/client/Minecraft;II)V" })
+			VanillaButtonTransformer.setWidth(button.methods.single { it.name == "setWidth" && it.desc == "(I)V" })
+			verify(button)
+			val screen = namedClass("GuiScreen")
+			NativeBackgroundTransformer.drawBackground(screen.methods.single { it.name == "drawBackground" && it.desc == "(I)V" })
+			verify(screen)
+			assertTrue(menu.methods.flatMap { it.instructions.toArray().toList() }.filterIsInstance<MethodInsnNode>().any { it.owner == hooks && it.name == "drawMainMenu" })
+		}
+	}
+
+	@Test
+	fun partialMappingsMayRenameOwnersWithoutRenamingMembers() {
+		val mappings = Mappings(("aya: net/minecraft/client/gui/GuiMainMenu\n" +
+			"avs: net/minecraft/client/gui/GuiButton\n" +
+			"axu: net/minecraft/client/gui/GuiScreen\n" +
+			"ave: net/minecraft/client/Minecraft\n").byteInputStream())
+		val menu = gameClass("aya")
+		val button = gameClass("avs")
+		val screen = gameClass("axu")
+		for (type in listOf(menu, button, screen)) Transformer(null).applyMappings(type, mappings)
+		patchMenu(menu)
+		VanillaButtonTransformer.drawButton(button.methods.single { it.name == "a" && it.desc == "(Lnet/minecraft/client/Minecraft;II)V" })
+		val resize = button.methods.single { it.name == "a" && it.desc == "(I)V" }
+		VanillaButtonTransformer.setWidth(resize)
+		assertTrue(resize.instructions.toArray().filterIsInstance<FieldInsnNode>().any { it.opcode == Opcodes.PUTFIELD && it.name == "g" })
+		NativeBackgroundTransformer.drawBackground(screen.methods.single { it.name == "c" && it.desc == "(I)V" })
+		for (type in listOf(menu, button, screen)) verify(type)
+	}
 
 	@Test
 	fun replacesOnlyDirtBackgroundAndRetainsInWorldDimming() {

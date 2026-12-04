@@ -193,6 +193,12 @@ tasks.named("compileKotlin") { dependsOn(prepareMinecraft) }
 
 tasks.named("compileJava") { dependsOn(prepareMinecraft) }
 
+// Bundle only generated mapping data, never the compile-only Minecraft classes.
+tasks.processResources {
+	dependsOn(prepareMappings)
+	from(mappingFile) { into("com/github/conditioner/artemis/mapping") }
+}
+
 tasks.withType<AbstractArchiveTask>().configureEach {
 	isPreserveFileTimestamps = false
 	isReproducibleFileOrder = true
@@ -350,6 +356,7 @@ tasks.test {
 			layout.buildDirectory.file("libs/Artemis.jar").get().asFile.path,
 		)
 		systemProperty("artemis.clientJar", originalClient.path)
+		systemProperty("artemis.namedClientJar", namedClient.path)
 		systemProperty(
 			"artemis.gameLibraries",
 			configurations.compileClasspath

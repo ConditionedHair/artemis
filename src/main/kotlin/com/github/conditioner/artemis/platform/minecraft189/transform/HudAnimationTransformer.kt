@@ -12,11 +12,11 @@ import org.objectweb.asm.tree.MethodInsnNode
 import org.objectweb.asm.tree.MethodNode
 
 /** Adds the legacy block-hit swing check before each HUD render. */
-@Hook("avo")
+@Hook("net/minecraft/client/gui/GuiIngame")
 open class HudAnimationTransformer : ClassTransformer() {
 	companion object {
 		@JvmStatic
-		@Patch(name = "a", desc = "(F)V")
+		@Patch(name = "renderGameOverlay", desc = "(F)V")
 		fun patchGameOverlay(method: MethodNode) {
 			method.instructions.insert(
 				MethodInsnNode(

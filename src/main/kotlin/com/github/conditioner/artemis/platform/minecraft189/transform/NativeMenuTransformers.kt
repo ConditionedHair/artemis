@@ -3,6 +3,7 @@ package com.github.conditioner.artemis.platform.minecraft189.transform
 import com.github.conditioner.artemis.instrumentation.ClassTransformer
 import com.github.conditioner.artemis.instrumentation.Hook
 import com.github.conditioner.artemis.instrumentation.Patch
+import com.github.conditioner.artemis.mapping.RuntimeMappings
 import com.github.conditioner.artemis.platform.minecraft189.ui.NativeMenuHooks
 import org.objectweb.asm.Opcodes
 import org.objectweb.asm.tree.FieldInsnNode
@@ -17,23 +18,25 @@ import org.objectweb.asm.tree.VarInsnNode
 
 private val nativeMenuHooks = NativeMenuHooks::class.java.name.replace('.', '/')
 
-private fun MethodNode.field(obfuscated: String, named: String): FieldInsnNode =
-	instructions.toArray().filterIsInstance<FieldInsnNode>().first { it.name == obfuscated || it.name == named }
+private fun MethodNode.field(owner: String, name: String): FieldInsnNode =
+	instructions.toArray().filterIsInstance<FieldInsnNode>().first {
+		RuntimeMappings.matchesField(owner, name, it.name)
+	}
 
 private fun InsnList.load(field: FieldInsnNode) {
 	add(VarInsnNode(Opcodes.ALOAD, 0))
 	add(FieldInsnNode(Opcodes.GETFIELD, field.owner, field.name, field.desc))
 }
 
-@Hook("aya")
+@Hook("net/minecraft/client/gui/GuiMainMenu")
 class MainMenuTransformer : ClassTransformer() {
 	companion object {
 		@JvmStatic
-		@Patch(name = "b")
+		@Patch(name = "initGui")
 		fun initGui(method: MethodNode) {
-			val buttons = method.field("n", "buttonList")
-			val width = method.field("l", "width")
-			val height = method.field("m", "height")
+			val buttons = method.field("net/minecraft/client/gui/GuiScreen", "buttonList")
+			val width = method.field("net/minecraft/client/gui/GuiScreen", "width")
+			val height = method.field("net/minecraft/client/gui/GuiScreen", "height")
 			// Run after native/demo button creation, but before native warning bounds are measured.
 			val lock = method.instructions.toArray().filterIsInstance<FieldInsnNode>().first { it.desc == "Ljava/lang/Object;" }
 			require(lock.previous is VarInsnNode && lock.previous.opcode == Opcodes.ALOAD)
@@ -46,16 +49,15 @@ class MainMenuTransformer : ClassTransformer() {
 		}
 
 		@JvmStatic
-		@Patch(name = "a", desc = "(IIF)V")
+		@Patch(name = "drawScreen", desc = "(IIF)V")
 		fun drawScreen(method: MethodNode) {
-			val buttons = method.field("n", "buttonList")
-			val width = method.field("l", "width")
-			val height = method.field("m", "height")
+			val buttons = method.field("net/minecraft/client/gui/GuiScreen", "buttonList")
+			val width = method.field("net/minecraft/client/gui/GuiScreen", "width")
+			val height = method.field("net/minecraft/client/gui/GuiScreen", "height")
 			// Keep the complete native warning, GuiScreen button/label draw, and Realms overlay tail.
 			// Only panorama, Minecraft logo, random splash and footer art are replaced.
-			val warning = method.instructions.toArray().filterIsInstance<FieldInsnNode>().first {
-				(it.name == "x" || it.name == "openGLWarning1") && it.next.opcode == Opcodes.IFNULL
-			}
+			val warning = method.field("net/minecraft/client/gui/GuiMainMenu", "openGLWarning1")
+			require(warning.next.opcode == Opcodes.IFNULL)
 			val start = warning.previous
 			require(start is VarInsnNode && start.opcode == Opcodes.ALOAD)
 			require(method.tryCatchBlocks.isEmpty())
@@ -75,14 +77,14 @@ class MainMenuTransformer : ClassTransformer() {
 	}
 }
 
-@Hook("avs")
+@Hook("net/minecraft/client/gui/GuiButton")
 class VanillaButtonTransformer : ClassTransformer() {
 	companion object {
 		@JvmStatic
-		@Patch(name = "a", desc = "(I)V")
+		@Patch(name = "setWidth", desc = "(I)V")
 		fun setWidth(method: MethodNode) {
-			val width = method.field("f", "width")
-			val height = if (width.name == "f") "g" else "height"
+			val width = method.field("net/minecraft/client/gui/GuiButton", "width")
+			val height = RuntimeMappings.forField("net/minecraft/client/gui/GuiButton", "width", width.name).field("net/minecraft/client/gui/GuiButton", "height")
 			for (instruction in method.instructions.toArray()) {
 				if (instruction.opcode != Opcodes.RETURN) continue
 				method.instructions.insertBefore(instruction, InsnList().apply {
@@ -96,16 +98,16 @@ class VanillaButtonTransformer : ClassTransformer() {
 		}
 
 		@JvmStatic
-		@Patch(name = "a", desc = "(Lave;II)V")
+		@Patch(name = "drawButton", desc = "(Lnet/minecraft/client/Minecraft;II)V")
 		fun drawButton(method: MethodNode) {
-			val width = method.field("f", "width")
-			val height = method.field("g", "height")
+			val width = method.field("net/minecraft/client/gui/GuiButton", "width")
+			val height = method.field("net/minecraft/client/gui/GuiButton", "height")
 			val hover = method.instructions.toArray().filterIsInstance<FieldInsnNode>().first {
-				it.opcode == Opcodes.PUTFIELD && (it.name == "n" || it.name == "hovered")
+				it.opcode == Opcodes.PUTFIELD && RuntimeMappings.matchesField("net/minecraft/client/gui/GuiButton", "hovered", it.name)
 			}
 			val controlHooks = "com/github/conditioner/artemis/platform/minecraft189/ui/NativeControlHooks"
 			val drag = method.instructions.toArray().filterIsInstance<MethodInsnNode>().single {
-				(it.name == "b" || it.name == "mouseDragged") && it.desc == method.desc
+				RuntimeMappings.matchesMethod("net/minecraft/client/gui/GuiButton", "mouseDragged", "(Lnet/minecraft/client/Minecraft;II)V", it.name) && it.desc == method.desc
 			}
 			val native = LabelNode()
 			// Visibility/hover stay native. Known controls still dispatch mouseDragged exactly

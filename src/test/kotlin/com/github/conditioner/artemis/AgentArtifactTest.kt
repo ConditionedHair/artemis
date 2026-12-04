@@ -1,5 +1,6 @@
 package com.github.conditioner.artemis
 
+import com.github.conditioner.artemis.mapping.RuntimeMappings
 import java.io.File
 import java.io.IOException
 import java.io.InputStream
@@ -39,6 +40,7 @@ class AgentArtifactTest {
 			assertNull(jar.manifest.mainAttributes.getValue("Main-Class"))
 			assertNotNull(jar.getEntry("asciiFont.png"))
 			assertNotNull(jar.getEntry("colorPicker.png"))
+			assertNotNull(jar.getEntry("com/github/conditioner/artemis/mapping/obf-to-mcp.srg"))
 			for (entry in Collections.list(jar.entries())) {
 				val name = entry.name
 				assertFalse(
@@ -131,7 +133,7 @@ class AgentArtifactTest {
 				val targets = LinkedHashSet<String>()
 				var patches = 0
 				for (registration in registrations.values) {
-					val targetField = registration!!.javaClass.getDeclaredField("target")
+					val targetField = registration!!.javaClass.getDeclaredField("obfuscatedTarget")
 					targetField.isAccessible = true
 					val target = targetField.get(registration) as String
 					// This suite's fixture is the official Minecraft JAR, without optional
@@ -153,8 +155,12 @@ class AgentArtifactTest {
 					val methods = patchField.get(registration) as List<Method>
 					for (patch in methods) {
 						val annotation = patch.getAnnotation(annotationType)
-						val name = annotationType.getMethod("name").invoke(annotation) as String
-						val desc = annotationType.getMethod("desc").invoke(annotation) as String
+						val readableName = annotationType.getMethod("name").invoke(annotation) as String
+						val readableDesc = annotationType.getMethod("desc").invoke(annotation) as String
+						val explicitOwner = annotationType.getMethod("owner").invoke(annotation) as String
+						val readableTarget = registration.javaClass.getDeclaredField("target").apply { isAccessible = true }.get(registration) as String
+						val name = RuntimeMappings.obfuscated.method(explicitOwner.ifEmpty { readableTarget }, readableName, readableDesc)
+						val desc = RuntimeMappings.obfuscated.descriptor(readableDesc)
 						assertTrue(
 							"Patch target absent: $target.$name$desc",
 							original.methods.any { it.name == name && it.desc == desc },

@@ -142,7 +142,17 @@ json-io uses explicit read/write options and streaming custom writers. An AWT co
 
 Production uses readable MCP stable 22 names. The build reverse-remaps typed references into Minecraft 1.8.9 runtime names after shading. Minecraft is compile-only and never packaged.
 
-Hook annotations, explicit ASM instructions and game reflection strings deliberately retain obfuscated names. Do not rename those strings as ordinary source identifiers. Injected calls must match actual JVM descriptors, including static versus instance methods and exposed JVM fields. Tests apply patches to official game bytes and verify repeated transformation, data flow and JVM linking.
+Game hook annotations use readable MCP owners, member names and descriptors. `mapping.RuntimeMappings` resolves readable symbols against the build-generated obfuscated-to-MCP SRG, which is packaged into the agent rather than read from the development cache at runtime. For example, `RuntimeMappings.obfuscated["net/minecraft/client/Minecraft"]` resolves the production owner, while `RuntimeMappings.named` preserves readable names. Normal client hooks use `RuntimeMappings.configured(ArtemisClient.mappings)` to bridge through any explicitly configured class/member mappings, retaining obfuscated spellings for unmapped symbols in partial mappings. Use `descriptor`, `method` and `field` for symbolic references inside injected instructions, supplying the member's declaring readable owner because SRG does not contain inheritance information. `forClass` selects the namespace from a known runtime class name, but external OptiFine owners alone do not establish the namespace of their Minecraft references. Do not resolve actual game class literals inside transformation callbacks. Legacy obfuscated annotations and explicit custom `Mappings` remain supported. Reflection strings outside this migration may still use obfuscated names. Injected calls must match actual JVM descriptors, including static versus instance methods and exposed JVM fields. Tests apply patches to official game bytes and verify repeated transformation, data flow and JVM linking.
+
+```kotlin
+@Hook("net/minecraft/client/Minecraft")
+class ClientHooks : ClassTransformer() {
+    @Patch(name = "displayGuiScreen", desc = "(Lnet/minecraft/client/gui/GuiScreen;)V")
+    fun patch(method: MethodNode) { /* existing ASM injection */ }
+}
+```
+
+For external overrides, `@Patch(owner = "net/minecraft/client/gui/GuiButton", name = "mouseDragged", desc = "(Lnet/minecraft/client/Minecraft;II)V")` resolves the vanilla member independently of the external hook target. Mapping matchers accept both member spellings for partially remapped input without scattering aliases through transformer code. This is symbolic name resolution only, not a new injection framework or class-literal compiler rewrite.
 
 Minecraft 1.8.9 game transformers and their bytecode helpers live in `platform.minecraft189.transform`, not in feature packages. Features retain their settings, state and gameplay policies and register the platform transformers they need. The early OptiFine window agent remains in `agent` because it is installed before normal client bootstrap.
 

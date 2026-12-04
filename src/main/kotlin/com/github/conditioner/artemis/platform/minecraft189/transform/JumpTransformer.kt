@@ -11,11 +11,11 @@ import org.objectweb.asm.tree.MethodNode
 import org.objectweb.asm.tree.VarInsnNode
 
 /** Observe the actual jump implementation, not a space press or an airborne-state transition. */
-@Hook("pr")
+@Hook("net/minecraft/entity/EntityLivingBase")
 class JumpTransformer : ClassTransformer() {
 	companion object {
 		@JvmStatic
-		@Patch(name = "bF", desc = "()V")
+		@Patch(name = "jump", desc = "()V")
 		fun patchJump(method: MethodNode) {
 			for (instruction in method.instructions.toArray()) {
 				if (instruction.opcode != Opcodes.RETURN) continue

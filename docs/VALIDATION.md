@@ -14,6 +14,18 @@ linkage and JVM verification. They do not open Minecraft or exercise OpenGL.
 The optional `-Pjava8Home=/path/to/java8` runs tests and smoke checks on Java 8
 while Gradle still uses JDK 17+.
 
+The readable-mapping migration passed all 344 JUnit tests, real agent smoke startup
+and Kotlin formatting with Java 8 test/smoke runtimes. Coverage includes bundled
+SRG lookup without game classes, class/member/array descriptor resolution,
+readable and legacy hook annotations, explicit custom and partial mappings in
+both annotation resolution and gameplay injection,
+external OptiFine overrides, real named/obfuscated splash and native-control
+bytecode, and isolated packaged-agent transformation/JVM verification. The
+mapping resource is built from the generated SRG and included in the shipped JAR,
+so runtime lookup does not require the development cache. No full Minecraft
+launch or interactive gameplay validation was repeated for this migration.
+Build evidence: `.cache/readable-mappings/build-final.log`.
+
 The typed event-system refactor passed all 176 JUnit tests, agent smoke startup
 and Kotlin formatting on the default JDK and with Java 8 test/smoke runtimes.
 Fourteen event tests cover exact-type dispatch, ordering, subscriptions, owner
