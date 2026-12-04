@@ -4,6 +4,9 @@ import java.awt.Color
 
 /** GUI-space drawing seam; version adapters own game objects, font access and GL state. */
 abstract class GuiRenderer {
+	/** Starts a foreground screen without inheriting depth written by earlier screens. */
+	open fun beginScreenLayer() {}
+
 	abstract fun drawString(
 		text: String,
 		x: Double,

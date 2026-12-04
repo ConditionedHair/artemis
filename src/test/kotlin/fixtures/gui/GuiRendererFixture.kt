@@ -35,6 +35,30 @@ import java.util.Objects
 /** Exercises real core elements through one typed, non-GL recording adapter. */
 object GuiRendererFixture {
 	@JvmStatic
+	fun screensStartIndependentDepthLayers() {
+		val renderer = installRenderer()
+		fun screen(name: String) = object : Screen(false) {
+			override fun preRender() {
+				renderer.calls.add(listOf("prepare", name))
+			}
+			override fun renderScreen() {
+				renderer.calls.add(listOf("screen", name))
+			}
+		}
+		val names = listOf("inventory", "catalog", "settings")
+		val screens = names.map(::screen)
+		try {
+			screens.forEach(ScreenController::show)
+			ScreenController.render(com.github.conditioner.artemis.event.game.RenderGuiEvent())
+			equal(names.flatMap { name ->
+				listOf(listOf("layer"), listOf("prepare", name), listOf("screen", name))
+			}, renderer.calls)
+		} finally {
+			screens.reversed().forEach(ScreenController::close)
+		}
+	}
+
+	@JvmStatic
 	fun roundedSurfaces() {
 		val renderer = installRenderer()
 		val color = Color(20, 30, 40, 128)
@@ -514,6 +538,10 @@ object GuiRendererFixture {
 	private class RecordingRenderer : GuiRenderer() {
 		val calls = ArrayList<List<Any?>>()
 		var failDrawing = false
+
+		override fun beginScreenLayer() {
+			calls.add(listOf("layer"))
+		}
 
 		private fun record(vararg call: Any?) {
 			calls.add(call.asList())

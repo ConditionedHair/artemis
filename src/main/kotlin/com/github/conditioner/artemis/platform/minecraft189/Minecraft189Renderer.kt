@@ -16,6 +16,20 @@ import org.lwjgl.opengl.GL11
 class Minecraft189Renderer : GuiRenderer() {
 	private val font = Minecraft189FontRenderer()
 
+	override fun beginScreenLayer() {
+		// State restoration cannot undo depth written by raised vanilla GUI item geometry.
+		// Native changes are scoped without calling Minecraft's cached setters in between.
+		GL11.glPushAttrib(GL11.GL_DEPTH_BUFFER_BIT or GL11.GL_SCISSOR_BIT)
+		try {
+			GL11.glDepthMask(true)
+			GL11.glDisable(GL11.GL_SCISSOR_TEST)
+			GL11.glClearDepth(1.0)
+			GL11.glClear(GL11.GL_DEPTH_BUFFER_BIT)
+		} finally {
+			GL11.glPopAttrib()
+		}
+	}
+
 	override fun drawString(
 		text: String,
 		x: Double,

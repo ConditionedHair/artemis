@@ -9,6 +9,8 @@ import org.junit.Test
 
 /** Tests packaged core elements with a typed recording renderer, never an OpenGL context. */
 class GuiRendererArtifactTest {
+	@Test fun isolatesDepthBeforeEachScreenInStackOrder() = runFixture("screensStartIndependentDepthLayers")
+
 	@Test fun drawsRoundedSurfacesAndClampsSmallCorners() = runFixture("roundedSurfaces")
 
 	@Test fun drawsTypedPrimitivesIncludingSubclasses() = runFixture("typedPrimitiveDrawing")

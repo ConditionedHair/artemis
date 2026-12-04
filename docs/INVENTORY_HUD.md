@@ -18,6 +18,8 @@ The built-in **Inventory** mod (`InventoryDisplay`) is disabled by default. Enab
 - **Item Decorations** enables vanilla stack counts and durability bars.
 - **Title Color** has colour, opacity and chroma controls. Position and scale use the shared HUD editor.
 
+Inventory items remain behind the module catalog and settings panels. Each Artemis screen starts an independent depth layer, so raised vanilla item geometry cannot occlude foreground screens.
+
 The editor supplies detached example stacks only when the selected inventory has no items. They never enter the player's inventory or the Ender Chest cache, and never appear during normal gameplay.
 
 ## Implementation

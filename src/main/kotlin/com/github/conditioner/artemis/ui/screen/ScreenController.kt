@@ -91,6 +91,7 @@ object ScreenController {
 	fun render(event: RenderGuiEvent) {
 		if (inputScreenNeedsUpdate) synchronizeInputScreen()
 		for (screen in activeScreens) {
+			renderer.beginScreenLayer()
 			screen.preRender()
 			screen.renderScreen()
 		}
