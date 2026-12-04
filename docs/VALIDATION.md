@@ -14,6 +14,17 @@ linkage and JVM verification. They do not open Minecraft or exercise OpenGL.
 The optional `-Pjava8Home=/path/to/java8` runs tests and smoke checks on Java 8
 while Gradle still uses JDK 17+.
 
+The Mouse Strokes addition passed all 360 JUnit tests, real agent smoke startup
+and Kotlin formatting with Java 8 test/smoke runtimes. Coverage includes motion
+clamping/decay, yaw wrapping, input continuity and history expiry, preview rendering
+and bounds, the dedicated icon atlas, a worst-case trail geometry budget, raw
+non-consuming input tracking, and real named/obfuscated MouseHelper hook bytecode.
+Snake geometry uses one batched native render submission, at most 512 trail discs
+plus head/centre markers, and skips fully transparent discs. No full Minecraft
+launch or native OpenGL/input validation was performed for this addition.
+Build evidence: `.cache/mouse-strokes/build-final.log`. See
+[`MOUSE_STROKES_HUD.md`](MOUSE_STROKES_HUD.md) for controls and implementation.
+
 The readable-mapping migration passed all 344 JUnit tests, real agent smoke startup
 and Kotlin formatting with Java 8 test/smoke runtimes. Coverage includes bundled
 SRG lookup without game classes, class/member/array descriptor resolution,

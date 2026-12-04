@@ -11,7 +11,7 @@ ICONS = (
     "modules-grid", "artemis-bow", "hud-frame", "armor", "cps", "fov",
     "fps", "gps", "item-physics", "keystrokes", "old-animations",
     "optimizations", "ping", "potions", "reach", "toggle-sprint",
-    "mouse-delay-fix", "windowed-fullscreen", "settings",
+    "mouse-delay-fix", "windowed-fullscreen", "settings", "mouse-strokes",
 )
 CELL_SIZE = 96
 SOURCE = Path(__file__).resolve().parent

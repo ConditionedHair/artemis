@@ -22,6 +22,7 @@ class UiIconTest {
 				"ItemPhysics" to UiIcon.ITEM_PHYSICS,
 				"KeystrokesDisplay" to UiIcon.KEYSTROKES,
 				"MouseDelayFix" to UiIcon.MOUSE_DELAY_FIX,
+				"MouseStrokesDisplay" to UiIcon.MOUSE_STROKES,
 				"OldAnimations" to UiIcon.OLD_ANIMATIONS,
 				"Optimizations" to UiIcon.OPTIMIZATIONS,
 				"PingDisplay" to UiIcon.PING,
@@ -30,8 +31,8 @@ class UiIconTest {
 				"ToggleSprintSneak" to UiIcon.TOGGLE_SPRINT,
 				"WindowedFullscreen" to UiIcon.WINDOWED_FULLSCREEN,
 			)
-		assertEquals(15, expected.size)
-		assertEquals(15, expected.values.toSet().size)
+		assertEquals(16, expected.size)
+		assertEquals(16, expected.values.toSet().size)
 		expected.forEach { (id, icon) -> assertEquals(id, icon, UiIcon.forModule(id)) }
 	}
 
@@ -75,9 +76,9 @@ class UiIconTest {
 			val image = jar.getInputStream(entry!!).use { ImageIO.read(it) }
 			assertNotNull("Shipped icon atlas must decode with ImageIO", image)
 			val atlas = image!!
-			assertEquals(1824, atlas.width)
+			assertEquals(1920, atlas.width)
 			assertEquals(96, atlas.height)
-			assertEquals(19, UiIcon.entries.size)
+			assertEquals(20, UiIcon.entries.size)
 			assertEquals(96.0, UiIcon.CELL_SIZE, 0.0)
 			assertEquals("module-icons.png", UiIcon.RESOURCE)
 			assertTrue("Atlas must preserve transparency", atlas.colorModel.hasAlpha())

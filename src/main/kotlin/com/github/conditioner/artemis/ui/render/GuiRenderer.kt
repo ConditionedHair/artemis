@@ -107,6 +107,17 @@ abstract class GuiRenderer {
 		scaleY: Double,
 	) {}
 
+	data class Disc(val x: Double, val y: Double, val radius: Double, val color: Color)
+
+	/** Ordered filled circles; adapters can batch a whole trail under one graphics-state scope. */
+	open fun drawDiscs(discs: List<Disc>) {
+		for (disc in discs) {
+			if (disc.color.alpha > 0 && disc.radius > 0.0) {
+				drawArc(disc.x, disc.y, disc.radius, 0, 360, disc.color)
+			}
+		}
+	}
+
 	abstract fun drawArc(x: Double, y: Double, radius: Double, start: Int, end: Int, color: Color)
 
 	abstract fun drawHollowArc(

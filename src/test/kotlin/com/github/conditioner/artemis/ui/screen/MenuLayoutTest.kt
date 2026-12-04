@@ -384,7 +384,7 @@ class MenuLayoutTest {
 				return
 			}
 			assertEquals(UiIcon.RESOURCE, image)
-			assertEquals(1824.0, textureWidth, 0.0)
+			assertEquals(UiIcon.entries.size * UiIcon.CELL_SIZE, textureWidth, 0.0)
 			assertEquals(96.0, textureHeight, 0.0)
 			images.add(u)
 		}

@@ -22,7 +22,8 @@ enum class UiIcon {
 	TOGGLE_SPRINT,
 	MOUSE_DELAY_FIX,
 	WINDOWED_FULLSCREEN,
-	SETTINGS;
+	SETTINGS,
+	MOUSE_STROKES;
 
 	fun draw(renderer: GuiRenderer, x: Double, y: Double, width: Double, height: Double) {
 		renderer.drawImage(
@@ -61,6 +62,7 @@ enum class UiIcon {
 				"ReachDisplay" -> REACH
 				"ToggleSprintSneak" -> TOGGLE_SPRINT
 				"MouseDelayFix" -> MOUSE_DELAY_FIX
+				"MouseStrokesDisplay" -> MOUSE_STROKES
 				"WindowedFullscreen" -> WINDOWED_FULLSCREEN
 				else -> MODULES_GRID
 			}

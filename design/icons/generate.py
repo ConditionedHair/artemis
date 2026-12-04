@@ -23,6 +23,7 @@ icons = {
     'toggle-sprint': ('ToggleSprint', '<circle cx="15" cy="4" r="2"/><path d="M10 21L13 15 9 11 12 7 16 11H20 M12 7L7 8 5 12 M9 11L6 17H2 M13 15H18L20 21"/>'),
     'mouse-delay-fix': ('MouseDelayFix', '<rect x="3" y="3" width="13" height="18" rx="6"/><path d="M9.5 3V9 M14 13L17 16 22 10"/>'),
     'windowed-fullscreen': ('Windowed fullscreen', '<rect x="2" y="3" width="20" height="18"/><path d="M2 8H22 M6 16V12H10 M14 17H18V13"/>'),
+    'mouse-strokes': ('Mouse Strokes', '<rect x="10" y="3" width="11" height="18" rx="5.5"/><path d="M15.5 3V9 M3 7H6 M2 12H6 M3 17H6"/>'),
 }
 points = []
 for i in range(6):
@@ -43,7 +44,7 @@ style = '''<style>
 :root{color-scheme:dark;--ink:#ffffff;--muted:#a3a3a3;--panel:#202020;--accent:#ffffff}body{margin:32px;background:#101010;color:var(--ink);font:15px system-ui}h1{font-size:24px}h2{font-size:18px;margin-top:32px}svg{flex-shrink:0}.launchers{display:flex;gap:16px}.launcher{display:flex;align-items:center;gap:12px;padding:16px 24px;background:var(--panel);border:1px solid #383838}.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;max-width:950px}.card{background:var(--panel);padding:18px}.name{display:flex;align-items:center;gap:12px}.name svg{color:var(--ink)}.actions{display:flex;align-items:center;justify-content:space-between;margin-top:24px}.cog{border:0;background:transparent;color:var(--ink);padding:8px;cursor:pointer}.cog:hover{color:var(--ink);background:#303030}.switch{width:34px;height:18px;background:#454545;border:0;padding:3px;cursor:pointer}.switch:before{content:'';display:block;width:12px;height:12px;background:var(--ink)}.switch.on{background:var(--accent)}.switch.on:before{margin-left:16px;background:#101010}.sheet{display:grid;grid-template-columns:repeat(6,1fr);gap:20px;max-width:950px}.sample{display:flex;align-items:center;gap:12px;font-size:13px}.sample svg{width:24px;height:24px}p{color:var(--muted)}
 </style>'''
 launchers = ''.join('<div class="launcher">' + svg(*icons[key]) + 'Modules</div>' for key in ['modules-grid', 'artemis-bow', 'hud-frame'])
-keys = ['armor','cps','fov','fps','gps','item-physics','keystrokes','old-animations','optimizations','mouse-delay-fix','ping','potions','reach','toggle-sprint','windowed-fullscreen']
+keys = ['armor','cps','fov','fps','gps','item-physics','keystrokes','old-animations','optimizations','mouse-delay-fix','ping','potions','reach','toggle-sprint','windowed-fullscreen','mouse-strokes']
 cards = ''.join('<div class="card"><div class="name">' + svg(*icons[key]) + html.escape(icons[key][0]) + '</div><div class="actions"><button class="cog" title="Settings" aria-label="' + html.escape(icons[key][0]) + ' settings">' + svg(*icons['settings'], size=20) + '</button><button class="switch' + (' on' if key in ['armor','item-physics','old-animations'] else '') + '" aria-label="Toggle ' + html.escape(icons[key][0]) + '" onclick="this.classList.toggle(\'on\')"></button></div></div>' for key in keys)
 sheet = ''.join('<div class="sample">' + svg(*value) + value[0] + '</div>' for value in icons.values())
 (OUT / 'preview.html').write_text('<!doctype html><html><head><meta charset="utf-8"><title>Artemis icon concepts</title>' + style + '</head><body><h1>Artemis icon concepts</h1><h2>Launcher options</h2><div class="launchers">' + launchers + '</div><h2>Module cards</h2><div class="grid">' + cards + '</div><h2>Icon sheet</h2><div class="sheet">' + sheet + '</div></body></html>')
@@ -53,7 +54,7 @@ SVG design sources and bundled raster assets. No runtime UI code changes.
 
 Approved theme: near-black (#101010) background, charcoal (#202020) cards, white (#ffffff) outline icons, and neutral grey secondary text. No blue accents. Enabled toggles use a white track with a dark thumb, while disabled toggles use a grey track with a white thumb. SVGs inherit currentColor from their container.
 
-19 original SVGs: three launcher alternatives, all 15 registered modules, and a settings cog.
+20 original SVGs: three launcher alternatives, all 16 registered modules, and a settings cog.
 
 Recommended launcher: modules-grid. Alternatives: artemis-bow for branding, hud-frame for a dedicated HUD editor rather than the module catalogue.
 
@@ -67,7 +68,7 @@ Regenerate SVGs and this preview documentation with `python3 design/icons/genera
 
 Run `python3 design/icons/rasterize.py` from the project root. Requires installed `rsvg-convert` and ImageMagick `magick`, with no Python dependencies. This does not import `generate.py` or modify SVG sources.
 
-Output: `src/main/resources/module-icons.png`, a transparent 1824 × 96 RGBA PNG. Each 96 × 96 cell renders the 24 × 24 art at 4×. A temporary stylesheet explicitly sets `currentColor` to white, including the filled ping dot. PNG metadata is stripped for deterministic output with the same tool versions.
+Output: `src/main/resources/module-icons.png`, a transparent 1920 × 96 RGBA PNG. Each 96 × 96 cell renders the 24 × 24 art at 4×. A temporary stylesheet explicitly sets `currentColor` to white, including the filled ping dot. PNG metadata is stripped for deterministic output with the same tool versions.
 
 Left-to-right cell order (zero-based index):
 
@@ -91,7 +92,10 @@ Left-to-right cell order (zero-based index):
 16 mouse-delay-fix
 17 windowed-fullscreen
 18 settings
+19 mouse-strokes
 ```
+
+Mouse Strokes uses a mouse silhouette with three motion trails, distinct from the CPS click rays and MouseDelayFix check mark.
 
 Cell `i` occupies pixels `[96*i, 96*(i+1))` horizontally and `[0, 96)` vertically. Generation validates atlas dimensions, transparent pixels and opaque white pixels in every cell, and requires all visible pixels to be white. Anti-aliasing is represented by partial alpha, not grey RGB.
 

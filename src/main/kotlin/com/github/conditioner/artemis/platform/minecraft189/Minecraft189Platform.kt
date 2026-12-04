@@ -13,6 +13,7 @@ import com.github.conditioner.artemis.platform.minecraft189.transform.ClientLife
 import com.github.conditioner.artemis.platform.minecraft189.transform.ContainerScreenTransformer
 import com.github.conditioner.artemis.platform.minecraft189.transform.JumpTransformer
 import com.github.conditioner.artemis.platform.minecraft189.transform.MainMenuTransformer
+import com.github.conditioner.artemis.platform.minecraft189.transform.MouseMotionTransformer
 import com.github.conditioner.artemis.platform.minecraft189.transform.NativeBackgroundTransformer
 import com.github.conditioner.artemis.platform.minecraft189.transform.NativeOptionSliderTransformer
 import com.github.conditioner.artemis.platform.minecraft189.transform.NativePageSliderTransformer
@@ -65,6 +66,7 @@ class Minecraft189Platform : GamePlatform() {
 				ContainerScreenTransformer(),
 				WorldRendererTransformer(),
 				ScreenInputTransformer(),
+				MouseMotionTransformer(),
 				MainMenuTransformer(),
 				NativeBackgroundTransformer(),
 				NativeOptionSliderTransformer(),

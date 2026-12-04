@@ -239,6 +239,31 @@ class Minecraft189Renderer(private val font: FontRenderer = Minecraft189FontRend
 		)
 	}
 
+	override fun drawDiscs(discs: List<Disc>) {
+		if (discs.isEmpty()) return
+		Minecraft189RenderState().use {
+			arcState(Color.WHITE)
+			val tessellator = Tessellator.getInstance()
+			val vertices = tessellator.worldRenderer
+			vertices.begin(4, DefaultVertexFormats.POSITION_COLOR)
+			for (disc in discs) {
+				val color = disc.color
+				if (color.alpha == 0 || disc.radius <= 0.0) continue
+				// Sixteen sides are sufficient for these small HUD indicators.
+				for (step in 0 until 16) {
+					val a = Math.PI * 2 * step / 16
+					val b = Math.PI * 2 * (step + 1) / 16
+					vertices.pos(disc.x, disc.y, 0.0).color(color.red, color.green, color.blue, color.alpha).endVertex()
+					vertices.pos(disc.x + Math.sin(a) * disc.radius, disc.y + Math.cos(a) * disc.radius, 0.0)
+						.color(color.red, color.green, color.blue, color.alpha).endVertex()
+					vertices.pos(disc.x + Math.sin(b) * disc.radius, disc.y + Math.cos(b) * disc.radius, 0.0)
+						.color(color.red, color.green, color.blue, color.alpha).endVertex()
+				}
+			}
+			tessellator.draw()
+		}
+	}
+
 	override fun drawArc(x: Double, y: Double, radius: Double, start: Int, end: Int, color: Color) {
 		Minecraft189RenderState().use {
 			arcState(color)

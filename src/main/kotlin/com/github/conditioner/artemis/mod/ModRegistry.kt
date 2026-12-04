@@ -14,6 +14,7 @@ import com.github.conditioner.artemis.feature.itemphysics.ItemPhysicsMod
 import com.github.conditioner.artemis.feature.keystrokes.KeystrokesHud
 import com.github.conditioner.artemis.feature.latency.LatencyHud
 import com.github.conditioner.artemis.feature.legacyanimations.LegacyAnimationsMod
+import com.github.conditioner.artemis.feature.mousestrokes.MouseStrokesHud
 import com.github.conditioner.artemis.feature.movement.ToggleMovementMod
 import com.github.conditioner.artemis.feature.potions.PotionEffectsHud
 import com.github.conditioner.artemis.feature.reach.ReachDistanceHud
@@ -110,6 +111,7 @@ object ModRegistry {
 		register(InternalMod(ItemPhysicsMod()))
 		register(InternalMod(InventoryHud()))
 		register(InternalMod(KeystrokesHud()))
+		register(InternalMod(MouseStrokesHud()))
 		register(InternalMod(AttackDelayFixMod()))
 		register(InternalMod(LegacyAnimationsMod()))
 		register(InternalMod(ChatOptimizationsMod()))

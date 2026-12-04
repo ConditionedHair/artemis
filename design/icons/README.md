@@ -4,7 +4,7 @@ SVG design sources and bundled raster assets. No runtime UI code changes.
 
 Approved theme: near-black (#101010) background, charcoal (#202020) cards, white (#ffffff) outline icons, and neutral grey secondary text. No blue accents. Enabled toggles use a white track with a dark thumb, while disabled toggles use a grey track with a white thumb. SVGs inherit currentColor from their container.
 
-19 original SVGs: three launcher alternatives, all 15 registered modules, and a settings cog.
+20 original SVGs: three launcher alternatives, all 16 registered modules, and a settings cog.
 
 Recommended launcher: modules-grid. Alternatives: artemis-bow for branding, hud-frame for a dedicated HUD editor rather than the module catalogue.
 
@@ -18,7 +18,7 @@ Regenerate SVGs and this preview documentation with `python3 design/icons/genera
 
 Run `python3 design/icons/rasterize.py` from the project root. Requires installed `rsvg-convert` and ImageMagick `magick`, with no Python dependencies. This does not import `generate.py` or modify SVG sources.
 
-Output: `src/main/resources/module-icons.png`, a transparent 1824 × 96 RGBA PNG. Each 96 × 96 cell renders the 24 × 24 art at 4×. A temporary stylesheet explicitly sets `currentColor` to white, including the filled ping dot. PNG metadata is stripped for deterministic output with the same tool versions.
+Output: `src/main/resources/module-icons.png`, a transparent 1920 × 96 RGBA PNG. Each 96 × 96 cell renders the 24 × 24 art at 4×. A temporary stylesheet explicitly sets `currentColor` to white, including the filled ping dot. PNG metadata is stripped for deterministic output with the same tool versions.
 
 Left-to-right cell order (zero-based index):
 
@@ -42,7 +42,10 @@ Left-to-right cell order (zero-based index):
 16 mouse-delay-fix
 17 windowed-fullscreen
 18 settings
+19 mouse-strokes
 ```
+
+Mouse Strokes uses a mouse silhouette with three motion trails, distinct from the CPS click rays and MouseDelayFix check mark.
 
 Cell `i` occupies pixels `[96*i, 96*(i+1))` horizontally and `[0, 96)` vertically. Generation validates atlas dimensions, transparent pixels and opaque white pixels in every cell, and requires all visible pixels to be white. Anti-aliasing is represented by partial alpha, not grey RGB.
 
