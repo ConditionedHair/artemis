@@ -65,6 +65,8 @@ object ArtemisClient {
 		registerImage("startup-font.png")
 		registerImage("colorPicker.png")
 		registerImage("module-icons.png")
+		registerImage("artemis-mark.png")
+		registerImage("artemis-mark-small.png")
 		registerImage("hud-editor-actions.png")
 		EventManager.register(this, this::onKeyPressed)
 		ImageResources.registerEvents()

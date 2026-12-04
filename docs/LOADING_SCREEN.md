@@ -1,8 +1,10 @@
 # Startup loading screen
 
-Artemis replaces Minecraft 1.8.9's Mojang splash with the lunar design in
-`design/loading-screen.html`: charcoal background, crescent, lavender progress
-ring and line, Artemis wordmark and current loading stage.
+Artemis replaces Minecraft 1.8.9's Mojang splash with the design in
+`design/loading-screen.html`: charcoal background, an elegant drawn bow,
+lavender progress line, Artemis wordmark and current loading stage.
+The warm-white bow and lavender arrow replace the former crescent and ring.
+Editable artwork and texture generation live in `design/branding/`.
 
 `StartupSplashTransformer` is installed synchronously in `premain`, before
 Minecraft starts. It supports MCP-named and production-obfuscated classes,
@@ -15,10 +17,9 @@ retained UI or runtime desktop-font initialisation.
 The stages are starting Artemis, loading resources, preparing textures,
 building the interface and finishing up. Percentages are weighted milestones,
 not measured fractions of bytes or estimates of remaining time. A single
-250 ms eased progress value drives the ring, its endpoint dot, the line and
-percentage. The dot never orbits independently of progress. New milestones
+250 ms eased progress value drives the line and percentage. New milestones
 continue from the current displayed value. Completion immediately snaps to
-100%, releases the font texture and hands control back to Minecraft, without
+100%, releases the font and branding textures and hands control back to Minecraft, without
 waiting for an animation or a minimum splash duration.
 
 Cooperative resource/model/texture hooks repaint on the client render thread,
@@ -55,7 +56,7 @@ operand-stack verification, hook ordering and scope, repeat transformations,
 packaged hooks and assets, milestone progression, interrupted transitions,
 reduced motion and immediate completion.
 
-Local Java 8/x64 LWJGL 2 probes rendered both themes, checked pixels and unusual
+Historical validation of the former crescent/ring design: local Java 8/x64 LWJGL 2 probes rendered both themes, checked pixels and unusual
 GL-state restoration, and completed without errors after switching to the
 bundled atlas. A pixel assertion reproduced the original free-running dot's
 misalignment, then passed with the dot fixed to the ring endpoint. Two native

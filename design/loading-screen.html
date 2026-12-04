@@ -25,7 +25,7 @@
     [.88, 'Finishing up'], [1, 'Ready when you are']
   ];
   function line(x1, y1, x2, y2, color, width = 1) {
-    ctx.beginPath(); ctx.strokeStyle = color; ctx.lineWidth = width;
+    ctx.beginPath(); ctx.strokeStyle = color; ctx.lineWidth = width; ctx.lineCap = 'butt';
     ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
   }
   function text(value, x, y, size, color, align = 'center', spacing = 0) {
@@ -56,22 +56,20 @@
     text('Artemis client', 42, 43, 12, muted, 'left');
     text('Minecraft 1.8.9', 918, 43, 12, muted, 'right');
     ctx.save(); ctx.translate(480, 234);
-    ctx.globalAlpha = .28; ctx.strokeStyle = rule; ctx.lineWidth = 1;
-    ctx.beginPath(); ctx.arc(0, 0, 64, 0, Math.PI * 2); ctx.stroke();
-    line(-78, 0, -70, 0, muted); line(70, 0, 78, 0, muted);
-    line(0, -78, 0, -70, muted); line(0, 70, 0, 78, muted);
     ctx.globalAlpha = enter;
-    ctx.save(); ctx.rotate(-.46);
-    ctx.fillStyle = ink; ctx.beginPath(); ctx.arc(0, 0, 34, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = bg; ctx.beginPath(); ctx.arc(15, -8, 32, 0, Math.PI * 2); ctx.fill();
-    ctx.restore();
-    const angle = -Math.PI / 2 + Math.PI * 2 * p;
-    ctx.strokeStyle = accent; ctx.lineWidth = 1.5;
-    ctx.beginPath(); ctx.arc(0, 0, 64, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * p); ctx.stroke();
-    if (p < 1) {
-      ctx.fillStyle = accent; ctx.beginPath();
-      ctx.arc(Math.cos(angle) * 64, Math.sin(angle) * 64, 3, 0, Math.PI * 2); ctx.fill();
-    }
+    ctx.scale(.8, .8); ctx.translate(-90, -90);
+    ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    ctx.strokeStyle = ink; ctx.lineWidth = 5.5;
+    ctx.beginPath(); ctx.moveTo(77, 24);
+    ctx.bezierCurveTo(78, 39, 104, 48, 108, 78);
+    ctx.bezierCurveTo(109, 83, 109, 87, 109, 90);
+    ctx.bezierCurveTo(109, 93, 109, 97, 108, 102);
+    ctx.bezierCurveTo(104, 132, 78, 141, 77, 156); ctx.stroke();
+    ctx.lineWidth = 2.5; ctx.beginPath();
+    ctx.moveTo(77, 24); ctx.lineTo(39, 90); ctx.lineTo(77, 156); ctx.stroke();
+    line(29, 90, 151, 90, accent, 4);
+    ctx.strokeStyle = accent; ctx.lineWidth = 3.5; ctx.beginPath();
+    ctx.moveTo(143, 82); ctx.lineTo(157, 90); ctx.lineTo(143, 98); ctx.stroke();
     ctx.restore();
     text('artemis', 480, 354, 35, ink, 'center', 8);
     const left = 300, right = 660, y = 425;

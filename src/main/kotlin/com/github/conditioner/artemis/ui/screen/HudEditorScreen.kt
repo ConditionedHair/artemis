@@ -9,7 +9,6 @@ import com.github.conditioner.artemis.mod.ModRegistry
 import com.github.conditioner.artemis.mod.ModSettings
 import com.github.conditioner.artemis.mod.ScreenPosition
 import com.github.conditioner.artemis.mod.settings.ModSettingsStore
-import com.github.conditioner.artemis.ui.element.ArcElement
 import com.github.conditioner.artemis.ui.element.ElementGroup
 import com.github.conditioner.artemis.ui.element.HollowRectangleElement
 import com.github.conditioner.artemis.ui.element.ImageElement
@@ -176,8 +175,8 @@ open class HudEditorScreen(draggableMods: List<HudMod>) : Screen(true) {
 		val header = ElementGroup("editor-header", chrome.header.x, chrome.header.y, chrome.headerScale, chrome.headerScale, Color.WHITE)
 		addChild(header)
 		header.addChild(RoundedRectangleElement("surface", 0.0, 0.0, HEADER_WIDTH, HEADER_HEIGHT, Theme.panelRadius, Theme.surface))
-		header.addChild(ArcElement("moon", 12.0, 10.0, 7.0, 0, 360, Theme.accent))
-		header.addChild(ArcElement("moon-cutout", 16.0, 7.0, 6.0, 0, 360, Theme.surface))
+		header.addChild(ImageElement("artemis-mark", "artemis-mark-small.png", 9.0, 5.0, 20.0, 20.0,
+			0.0, 0.0, 96.0, 96.0, 96.0, 96.0, Color.WHITE))
 		val brandScale = labelScale("artemis", 148.0, 9.0, 0.75)
 		val titleScale = labelScale("HUD editor", 148.0, 12.0)
 		header.addChild(TextElement("brand", "artemis", 34.0, 6.0, brandScale, brandScale, Theme.muted))

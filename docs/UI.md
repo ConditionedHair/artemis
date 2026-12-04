@@ -4,12 +4,12 @@ New screens use `ui.retained` and `ui.screen.RetainedScreen`. Elements are ordin
 
 The existing `ui.element`, `ui.control` and frame-built `Screen` interface remain for HUD drawing and external declarations. They are a compatibility path, not the recommended interface for new menus. Built-in catalog and settings screens use the retained interface.
 
-## Lunar design system
+## Artemis design system
 
 The catalogue, module settings and HUD editor chrome share the startup splash's
 charcoal `#151617`, warm off-white `#edece8`, muted `#92938f` and lavender
 `#afa9ec`. `ui.retained.Theme` owns surface, border, interaction, spacing and
-radius tokens. Menus use fine borders, quiet lunar branding and a short eased
+radius tokens. Menus use fine borders, drawn-bow branding and a short eased
 entrance instead of a zoom from zero size. This theme affects UI chrome, not
 saved HUD appearance, resource-pack fonts or module colours.
 
@@ -31,11 +31,11 @@ The shared 480 × 340 logical frame scales down with the viewport and keeps an o
 
 ## HUD editor
 
-The HUD editor uses a compact centred lunar header and a bottom-centred Modules/Done dock instead of a central button. Branding is decorative and allows dragging through it, so it cannot trap a module beneath it. Dock actions and padding consume primary clicks, with Done closing through the normal save lifecycle. The header, dock and module toolbars fit small viewports using the same geometry for painting and input. Lavender outlines, resize handles and snap guides leave actual HUD content untinted.
+The HUD editor uses a compact centred bow-branded header and a bottom-centred Modules/Done dock instead of a central button. Branding is decorative and allows dragging through it, so it cannot trap a module beneath it. Dock actions and padding consume primary clicks, with Done closing through the normal save lifecycle. The header, dock and module toolbars fit small viewports using the same geometry for painting and input. Lavender outlines, resize handles and snap guides leave actual HUD content untinted.
 
 Each enabled HUD module has a compact, shared dark toolbar centred below its editor outline, including modules with empty content. Small 9px sliders and muted-red trash outline icons sit in 12px hit targets without individual button borders. The sliders icon opens that module's settings, while Back or Escape saves settings and returns to the same editor. Trash disables the module and saves immediately, preserving its appearance and position for re-enabling through Modules. The toolbar flips above at the bottom edge and clamps to the viewport.
 
-Primary clicks on these controls take priority over dragging and resizing. Overlapping controls and module bodies are hit-tested frontmost-first, and disabled modules no longer supply snapping edges. Geometry, removal, rendering and return-navigation tests run without a native game window. The lunar catalogue, settings and editor were also visually checked in an actual local OptiFine client. This is not exhaustive input or gameplay compatibility coverage.
+Primary clicks on these controls take priority over dragging and resizing. Overlapping controls and module bodies are hit-tested frontmost-first, and disabled modules no longer supply snapping edges. Geometry, removal, rendering and return-navigation tests run without a native game window. The prior crescent-branded catalogue, settings and editor were also visually checked in an actual local OptiFine client. This is not exhaustive input or gameplay compatibility coverage.
 
 ## Create a screen
 

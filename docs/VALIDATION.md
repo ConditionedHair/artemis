@@ -77,6 +77,16 @@ renderer during `glClear` in Minecraft's main loop. Its cause is not established
 or fixed by the redesign. Later successful runs do not establish that this
 intermittent native issue is resolved.
 
+The drawn-bow branding update passed all 305 JUnit tests, agent smoke startup,
+Kotlin formatting and the build with Java 8 test/smoke runtimes. Packaged-asset
+tests cover the transparent primary, light-theme and small-size textures and
+their colours. Native Java 8/x64 LWJGL 2 probes rendered both splash themes,
+checked bow/arrow pixels and removal of the old ring, verified unusual GL-state
+restoration, and checked texture release at completion. Captures and logs are
+under `.cache/icon-concepts/`. This update did not repeat the full OptiFine
+client/menu launch, so prior full-client visual validation above applies to
+the previous branding only.
+
 Runtime preparation tests use local fixtures and mock downloads. For the real
 OS-specific runtime, run `./gradlew prepareClientRuntime`, then supply trusted
 OptiFine and x64 Java 8 and use `./gradlew runClient`.

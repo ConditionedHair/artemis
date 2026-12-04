@@ -2,12 +2,12 @@ package com.github.conditioner.artemis.ui.screen
 
 import com.github.conditioner.artemis.ui.retained.Box
 import com.github.conditioner.artemis.ui.retained.Button
-import com.github.conditioner.artemis.ui.retained.LunarMark
+import com.github.conditioner.artemis.ui.retained.ArtemisMark
 import com.github.conditioner.artemis.ui.retained.Scroll
 import com.github.conditioner.artemis.ui.retained.Text
 import com.github.conditioner.artemis.ui.retained.Theme
 
-/** Shared lunar menu frame. Drawing and input use the same viewport transform. */
+/** Shared branded menu frame. Drawing and input use the same viewport transform. */
 abstract class MenuScreen(private val skipAnimation: Boolean) : RetainedScreen() {
 	protected val panel =
 		Box().apply {
@@ -35,7 +35,7 @@ abstract class MenuScreen(private val skipAnimation: Boolean) : RetainedScreen()
 		openedAt = System.nanoTime()
 		root.background = Theme.overlay
 		root.add(panel)
-		panel.add(LunarMark().apply { x = Theme.inset; y = 15.0 })
+		panel.add(ArtemisMark().apply { x = Theme.inset; y = 15.0 })
 		panel.add(
 			Text("artemis").apply {
 				x = 42.0

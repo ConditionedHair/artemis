@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="180" height="180" viewBox="0 0 180 180" fill="none" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Artemis drawn bow">
+  <path d="M77 24 C78 39 104 48 108 78 C109 83 109 87 109 90 C109 93 109 97 108 102 C104 132 78 141 77 156" stroke="#edece8" stroke-width="5.5"/>
+  <path d="M77 24 39 90 77 156" stroke="#edece8" stroke-width="2.5"/>
+  <path d="M29 90 H151" stroke="#afa9ec" stroke-width="4"/>
+  <path d="M143 82 157 90 143 98" stroke="#afa9ec" stroke-width="3.5"/>
+</svg>

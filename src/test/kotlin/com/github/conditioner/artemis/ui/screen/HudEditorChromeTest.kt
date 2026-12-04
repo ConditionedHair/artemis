@@ -41,6 +41,16 @@ class HudEditorChromeTest {
 	}
 
 	@Test
+	fun headerUsesTheBowInsteadOfMoonCutouts() = withDisplay {
+		val editor = HudEditorScreen(emptyList())
+		editor.preRender()
+		editor.renderScreen()
+		assertNotNull(editor.getElement("screen.editor-header.artemis-mark"))
+		assertNull(editor.getElement("screen.editor-header.moon"))
+		assertNull(editor.getElement("screen.editor-header.moon-cutout"))
+	}
+
+	@Test
 	fun dockPaddingBlocksDraggingButDecorativeBrandingAndTheWorldRemainEditable() = withDisplay { display ->
 		val hud = FullScreenHud()
 		val editor = HudEditorScreen(listOf(hud))

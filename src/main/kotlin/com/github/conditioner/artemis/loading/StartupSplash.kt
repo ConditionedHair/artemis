@@ -1,18 +1,11 @@
 package com.github.conditioner.artemis.loading
 
-import java.nio.ByteBuffer
-import javax.imageio.ImageIO
-import kotlin.math.PI
-import kotlin.math.cos
 import kotlin.math.roundToInt
-import kotlin.math.sin
-import org.lwjgl.BufferUtils
 import org.lwjgl.opengl.ARBFramebufferObject
 import org.lwjgl.opengl.Display
 import org.lwjgl.opengl.EXTFramebufferObject
 import org.lwjgl.opengl.GL11
 import org.lwjgl.opengl.GL13
-import org.lwjgl.opengl.GL15
 import org.lwjgl.opengl.GL20
 import org.lwjgl.opengl.GLContext
 
@@ -21,6 +14,7 @@ object StartupSplash {
 	private var progress: StartupProgress? = null
 	private var lastFrame = Long.MIN_VALUE
 	private var font: SplashFont? = null
+	private var mark: SplashTexture? = null
 	private var failed = false
 	private val light = System.getProperty("artemis.splash.theme") == "light"
 	private val reducedMotion = java.lang.Boolean.getBoolean("artemis.splash.reducedMotion")
@@ -48,8 +42,7 @@ object StartupSplash {
 			render(force = true)
 		} finally {
 			progress = null
-			font?.close()
-			font = null
+			releaseTextures()
 		}
 	}
 
@@ -60,14 +53,33 @@ object StartupSplash {
 		lastFrame = now
 		try {
 			withDisplayState {
-				val activeFont = font ?: SplashFont().also { font = it }
-				draw(checkNotNull(progress), activeFont, now)
+				try {
+					val activeFont = font ?: SplashFont().also { font = it }
+					val activeMark = mark ?: SplashTexture.load(if (light) "/artemis-mark-light.png" else "/artemis-mark.png").also { mark = it }
+					draw(checkNotNull(progress), activeFont, activeMark, now)
+				} catch (failure: Throwable) {
+					releaseTextures()
+					throw failure
+				}
 			}
 			Display.update()
 		} catch (failure: Exception) {
 			// A cosmetic startup feature must not prevent the client from starting.
 			failed = true
 			System.err.println("[Artemis] Startup splash disabled: $failure")
+		}
+	}
+
+	private fun releaseTextures() {
+		try {
+			font?.close()
+		} finally {
+			font = null
+			try {
+				mark?.close()
+			} finally {
+				mark = null
+			}
 		}
 	}
 
@@ -142,7 +154,7 @@ object StartupSplash {
 		}
 	}
 
-	private fun draw(current: StartupProgress, font: SplashFont, now: Long) {
+	private fun draw(current: StartupProgress, font: SplashFont, mark: SplashTexture, now: Long) {
 		val background = if (light) 0xf4f3ef else 0x151617
 		val ink = if (light) 0x292a2b else 0xedece8
 		val muted = if (light) 0x6e706b else 0x92938f
@@ -156,23 +168,8 @@ object StartupSplash {
 		GL11.glScaled(scale, scale, 1.0)
 		font.draw("Artemis client", 42.0, 43.0, 12.0, muted)
 		font.draw("Minecraft 1.8.9", 918.0, 43.0, 12.0, muted, align = 1.0)
-		arc(480.0, 234.0, 64.0, 1.0, rule)
-		line(402.0, 234.0, 410.0, 234.0, rule)
-		line(550.0, 234.0, 558.0, 234.0, rule)
-		line(480.0, 156.0, 480.0, 164.0, rule)
-		line(480.0, 304.0, 480.0, 312.0, rule)
-		GL11.glPushMatrix()
-		GL11.glTranslated(480.0, 234.0, 0.0)
-		GL11.glRotated(-.46 * 180 / PI, 0.0, 0.0, 1.0)
-		circle(0.0, 0.0, 34.0, ink)
-		circle(15.0, -8.0, 32.0, background)
-		GL11.glPopMatrix()
+		mark.draw(408.0, 162.0, 144.0, 144.0)
 		val fraction = current.displayedFraction(now, reducedMotion)
-		arc(480.0, 234.0, 64.0, fraction, accent)
-		if (!current.complete) {
-			val angle = -PI / 2 + fraction * PI * 2
-			circle(480 + cos(angle) * 64, 234 + sin(angle) * 64, 3.0, accent)
-		}
 		font.draw("artemis", 480.0, 354.0, 35.0, ink, align = .5, spacing = 8.0)
 		line(300.0, 425.0, 660.0, 425.0, rule, 2.0)
 		line(300.0, 425.0, 300 + 360 * fraction, 425.0, accent, 2.0)
@@ -202,71 +199,17 @@ object StartupSplash {
 		GL11.glEnd()
 	}
 
-	private fun circle(x: Double, y: Double, radius: Double, rgb: Int) {
-		color(rgb)
-		GL11.glBegin(GL11.GL_TRIANGLE_FAN)
-		GL11.glVertex2d(x, y)
-		for (step in 0..128) {
-			val angle = step * PI / 64
-			GL11.glVertex2d(x + cos(angle) * radius, y + sin(angle) * radius)
-		}
-		GL11.glEnd()
-	}
-
-	private fun arc(x: Double, y: Double, radius: Double, fraction: Double, rgb: Int) {
-		color(rgb)
-		GL11.glBegin(GL11.GL_TRIANGLE_STRIP)
-		val steps = (fraction * 192).roundToInt().coerceAtLeast(1)
-		for (step in 0..steps) {
-			val angle = -PI / 2 + step.toDouble() / steps * PI * 2 * fraction
-			for (r in doubleArrayOf(radius - .65, radius + .65)) {
-				GL11.glVertex2d(x + cos(angle) * r, y + sin(angle) * r)
-			}
-		}
-		GL11.glEnd()
-	}
-
 	/** Private bundled atlas: no resource-pack dependency or desktop font initialisation. */
 	private class SplashFont {
 		private val widths =
 			checkNotNull(StartupSplash::class.java.getResourceAsStream("/startup-font-widths.txt"))
 				.bufferedReader(Charsets.US_ASCII)
 				.use { it.readText().trim().split(' ').map(String::toInt).toIntArray() }
-		private val texture: Int
+		private val texture: SplashTexture
 
 		init {
-			val image =
-				checkNotNull(StartupSplash::class.java.getResourceAsStream("/startup-font.png")).use {
-					checkNotNull(ImageIO.read(it))
-				}
-			check(image.width == 1024 && image.height == 512 && widths.size == 95)
-			val pixels: ByteBuffer = BufferUtils.createByteBuffer(1024 * 512 * 4)
-			for (y in 0 until 512) {
-				for (x in 0 until 1024) {
-					val pixel = image.getRGB(x, y)
-					pixels.put(255.toByte()).put(255.toByte()).put(255.toByte()).put((pixel ushr 24).toByte())
-				}
-			}
-			pixels.flip()
-			texture = GL11.glGenTextures()
-			GL11.glBindTexture(GL11.GL_TEXTURE_2D, texture)
-			GL11.glTexParameteri(GL11.GL_TEXTURE_2D, GL11.GL_TEXTURE_MIN_FILTER, GL11.GL_LINEAR)
-			GL11.glTexParameteri(GL11.GL_TEXTURE_2D, GL11.GL_TEXTURE_MAG_FILTER, GL11.GL_LINEAR)
-			val capabilities = GLContext.getCapabilities()
-			val pbo = capabilities.OpenGL21 || capabilities.GL_ARB_pixel_buffer_object
-			val unpackBuffer = if (pbo) GL11.glGetInteger(0x88EF) else 0
-			GL11.glPushClientAttrib(GL11.GL_CLIENT_PIXEL_STORE_BIT)
-			try {
-				if (pbo) GL15.glBindBuffer(0x88EC, 0)
-				GL11.glPixelStorei(GL11.GL_UNPACK_ALIGNMENT, 1)
-				GL11.glPixelStorei(GL11.GL_UNPACK_ROW_LENGTH, 0)
-				GL11.glPixelStorei(GL11.GL_UNPACK_SKIP_ROWS, 0)
-				GL11.glPixelStorei(GL11.GL_UNPACK_SKIP_PIXELS, 0)
-				GL11.glTexImage2D(GL11.GL_TEXTURE_2D, 0, GL11.GL_RGBA, 1024, 512, 0, GL11.GL_RGBA, GL11.GL_UNSIGNED_BYTE, pixels)
-			} finally {
-				GL11.glPopClientAttrib()
-				if (pbo) GL15.glBindBuffer(0x88EC, unpackBuffer)
-			}
+			check(widths.size == 95)
+			texture = SplashTexture.load("/startup-font.png", 1024, 512, white = true)
 		}
 
 		fun draw(value: String, x: Double, baseline: Double, size: Double, rgb: Int, align: Double = 0.0, spacing: Double = 0.0) {
@@ -275,7 +218,7 @@ object StartupSplash {
 			var left = x - width * align
 			color(rgb)
 			GL11.glEnable(GL11.GL_TEXTURE_2D)
-			GL11.glBindTexture(GL11.GL_TEXTURE_2D, texture)
+			texture.bind()
 			GL11.glTexEnvi(GL11.GL_TEXTURE_ENV, GL11.GL_TEXTURE_ENV_MODE, GL11.GL_MODULATE)
 			GL11.glBegin(GL11.GL_QUADS)
 			for (character in value) {
@@ -299,7 +242,7 @@ object StartupSplash {
 		}
 
 		fun close() {
-			GL11.glDeleteTextures(texture)
+			texture.close()
 		}
 	}
 }

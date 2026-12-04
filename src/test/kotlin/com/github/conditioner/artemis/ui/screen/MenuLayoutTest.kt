@@ -21,8 +21,10 @@ class MenuLayoutTest {
 
 	@Before
 	fun uploadIconAtlasWithoutOpenGL() {
-		val resource = javaClass.getResource("/${UiIcon.RESOURCE}")!!
-		ImageResources.addResourceToLoad(resource, resource.openStream())
+		for (name in listOf(UiIcon.RESOURCE, "artemis-mark-small.png")) {
+			val resource = javaClass.getResource("/$name")!!
+			ImageResources.addResourceToLoad(resource, resource.openStream())
+		}
 		ImageResources.uploadPending { name, _ -> name }
 	}
 
@@ -238,7 +240,7 @@ class MenuLayoutTest {
 	}
 
 	@Test
-	fun catalogAndSettingsShareLunarBrandingAndBorderedFrames() {
+	fun catalogAndSettingsShareBowBrandingAndBorderedFrames() {
 		for (screen in listOf(ModCatalogScreen(modules(), true), ModSettingsScreen(modules().first().mod, true))) {
 			val (_, root) = build(screen)
 			assertEquals(Theme.overlay, root.background)
@@ -246,7 +248,7 @@ class MenuLayoutTest {
 			assertEquals(Theme.background, panel.background)
 			assertEquals(Theme.border, panel.borderColor)
 			assertEquals(Theme.panelRadius, panel.cornerRadius, 0.0)
-			assertEquals(1, descendants(root).filterIsInstance<LunarMark>().size)
+			assertEquals(1, descendants(root).filterIsInstance<ArtemisMark>().size)
 			assertTrue(descendants(root).filterIsInstance<Text>().any { it.text == "artemis" })
 			val scroll = descendants(root).filterIsInstance<Scroll>().single()
 			assertTrue(scroll.left > panel.left && scroll.right < panel.right)
@@ -376,6 +378,11 @@ class MenuLayoutTest {
 			textureWidth: Double,
 			textureHeight: Double,
 		) {
+			if (image == "artemis-mark-small.png") {
+				assertEquals(96.0, textureWidth, 0.0)
+				assertEquals(96.0, textureHeight, 0.0)
+				return
+			}
 			assertEquals(UiIcon.RESOURCE, image)
 			assertEquals(1824.0, textureWidth, 0.0)
 			assertEquals(96.0, textureHeight, 0.0)

@@ -30,6 +30,28 @@ class StartupSplashAssetsTest {
 	}
 
 	@Test
+	fun bowBrandingIsPackagedWithTransparentBackgroundAndThemeColours() {
+		JarFile(File(System.getProperty("artemis.agentJar"))).use { jar ->
+			for ((name, size, colours) in listOf(
+				Triple("artemis-mark.png", 720, 0xedece8 to 0xafa9ec),
+				Triple("artemis-mark-light.png", 720, 0x292a2b to 0x7f77dd),
+				Triple("artemis-mark-small.png", 96, 0xedece8 to 0xafa9ec),
+			)) {
+				val image = jar.getInputStream(jar.getJarEntry(name)).use(ImageIO::read)
+				assertEquals(size, image.width)
+				assertEquals(size, image.height)
+				assertTrue(image.colorModel.hasAlpha())
+				assertEquals(0, image.getRGB(0, 0) ushr 24)
+				val opaque = (0 until image.height).flatMap { y ->
+					(0 until image.width).map { x -> image.getRGB(x, y) }
+				}.filter { it ushr 24 == 255 }.map { it and 0xffffff }.toSet()
+				assertTrue("$name bow colour", colours.first in opaque)
+				assertTrue("$name arrow colour", colours.second in opaque)
+			}
+		}
+	}
+
+	@Test
 	fun shippedRendererDoesNotInitialiseDesktopFontsOrDependOnGameResources() {
 		JarFile(File(System.getProperty("artemis.agentJar"))).use { jar ->
 			val classes = jar.entries().asSequence().filter {
