@@ -14,6 +14,13 @@ linkage and JVM verification. They do not open Minecraft or exercise OpenGL.
 The optional `-Pjava8Home=/path/to/java8` runs tests and smoke checks on Java 8
 while Gradle still uses JDK 17+.
 
+The Coordinates HUD adaptation passes all 391 JUnit tests with Java 8, agent smoke
+startup and Kotlin formatting. Ten new tests cover manually renamed profiles, dimension
+conversion, exact facing signs, angles, field toggles, precision, measured layouts,
+preview isolation, unavailable-player reset and label colours. No native Minecraft/UI
+or OpenGL session was run. Evidence: `.cache/gps-hud/build-final.log`.
+See [COORDINATES_HUD.md](COORDINATES_HUD.md).
+
 The camelCase mod-setting migration passes all 381 JUnit tests with Java 8,
 agent smoke startup and Kotlin formatting. Tests cover every built-in control's
 setting references, old-key load/save round trips across all configurable built-ins,

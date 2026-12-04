@@ -262,7 +262,7 @@ class MenuLayoutTest {
 			"CPS",
 			"FOV Modifier",
 			"FPS",
-			"GPS",
+			"Coordinates",
 			"Item Physics",
 			"Keystrokes",
 			"Old Animations",

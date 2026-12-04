@@ -8,106 +8,144 @@ import com.github.conditioner.artemis.mod.ModDescriptor
 import com.github.conditioner.artemis.ui.element.ElementGroup
 import com.github.conditioner.artemis.ui.element.text.MultiTextElement
 import com.github.conditioner.artemis.ui.hud.HudElements
+import com.github.conditioner.artemis.ui.settings.control.BooleanSettingControl
+import com.github.conditioner.artemis.ui.settings.control.ChoiceSettingControl
 import com.github.conditioner.artemis.ui.settings.control.ColorSettingControl
+import com.github.conditioner.artemis.ui.settings.control.ConditionalSettingControl
 import com.github.conditioner.artemis.ui.settings.control.SliderSettingControl
 import com.github.conditioner.artemis.ui.settings.section.SettingsGroup
 import com.github.conditioner.artemis.ui.settings.section.SettingsSection
 import java.awt.Color
+import java.util.Locale
 
 open class CoordinatesHud : HudMod(defaultSettings, defaultSettingsSections), ModDescriptor {
-	private var x = 0.0
-	private var y = 0.0
-	private var z = 0.0
+	private var sample = PositionSample()
 
 	init {
 		EventManager.register(this, this::updateCoords)
 	}
 
+	private val entries get() = (if (showPreview) PositionSample.PREVIEW else sample).entries(settings)
+	private val horizontal get() = settings.getInt("displayMode") == 1
+	private val aligned get() = !horizontal && settings.getBoolean("showDirection") && settings.getBoolean("alignDirection")
+	private fun textWidth(text: String) = ArtemisClient.platform.font.getStringWidth(text).toDouble()
+
 	override fun buildContent(group: ElementGroup) {
-		val coordinates = ElementGroup("text", 0.0, 0.0, 1.0, 1.0, Color.WHITE)
-		coordinates.addChildren(
-			coordinateRow("X: ", x, HudElements.TEXT_PADDING),
-			coordinateRow("Y: ", y, HudElements.TEXT_PADDING + rowPitch),
-			coordinateRow("Z: ", z, HudElements.TEXT_PADDING + rowPitch * 2),
-		)
+		val entries = entries
+		if (entries.isEmpty()) return
 		HudElements.addBackground(this, group)
-		group.addChild(coordinates)
-	}
-
-	private fun coordinateRow(label: String, coordinate: Double, rowY: Double): MultiTextElement {
-		// Preserve the original narrowing through double, including extreme-coordinate behaviour.
-		val value = coordinateText(coordinate)
-		return MultiTextElement(
-			"text",
-			HudElements.TEXT_PADDING,
-			rowY,
-			1.0,
-			1.0,
-			Color.WHITE,
-			HudElements.text(settings, "tag", label, 0.0, 0.0, "tag"),
-			HudElements.text(settings, "gps", value, 0.0, 0.0, "gps"),
-		)
-	}
-
-	private fun coordinateText(value: Double) = Math.round(value).toDouble().toInt().toString()
-
-	private val rowPitch: Double
-		get() = ArtemisClient.platform.font.fontHeight + 2.0
-
-	override val width: Double
-		get() = listOf("X: " + coordinateText(x), "Y: " + coordinateText(y), "Z: " + coordinateText(z))
-			.maxOf { HudElements.textWidth(it) }
-
-	override val height: Double
-		get() = HudElements.textHeight(3)
-
-	open fun updateCoords(event: TickEvent) {
-		val player = PlayerPositionAccess.clientPlayer
-		if (player != null) {
-			x = PlayerPositionAccess.getEntityX(player)
-			y = PlayerPositionAccess.getEntityY(player)
-			z = PlayerPositionAccess.getEntityZ(player)
+		val directionX = entries.maxOf { textWidth(it.main) }
+		var x = HudElements.TEXT_PADDING
+		for ((index, entry) in entries.withIndex()) {
+			val y = HudElements.TEXT_PADDING + if (horizontal) 0.0 else index * (ArtemisClient.platform.font.fontHeight + 2.0)
+			val style = if (settings.getBoolean("perAxisColors")) entry.axis.lowercase(Locale.ROOT) else "tag"
+			val parts = mutableListOf(
+				HudElements.text(settings, "tag", entry.label, 0.0, 0.0, style),
+				HudElements.text(settings, "gps", entry.value, 0.0, 0.0, "gps"),
+			)
+			if (!aligned) parts.add(HudElements.text(settings, "direction", entry.direction, 0.0, 0.0, "gps"))
+			group.addChild(MultiTextElement("row$index", x, y, 1.0, 1.0, Color.WHITE, *parts.toTypedArray()))
+			if (aligned && entry.direction.isNotEmpty()) {
+				group.addChild(MultiTextElement("direction$index", x + directionX, y, 1.0, 1.0, Color.WHITE,
+					HudElements.text(settings, "direction", entry.direction, 0.0, 0.0, "gps")))
+			}
+			if (horizontal) {
+				x += textWidth(entry.text)
+				if (index < entries.lastIndex) {
+					group.addChild(MultiTextElement("separator$index", x, y, 1.0, 1.0, Color.WHITE,
+						HudElements.text(settings, "separator", ", ", 0.0, 0.0, "gps")))
+					x += textWidth(", ")
+				}
+			}
 		}
 	}
 
-	override val displayName: String = "GPS"
+	override val width: Double
+		get() {
+			val entries = entries
+			if (entries.isEmpty()) return 0.0
+			val contentWidth = when {
+				horizontal -> textWidth(entries.joinToString(", ") { it.text })
+				aligned -> entries.maxOf { textWidth(it.main) } + entries.maxOf { textWidth(it.direction) }
+				else -> entries.maxOf { textWidth(it.text) }
+			}
+			return contentWidth + HudElements.TEXT_PADDING * 2
+		}
 
-	override val id: String = "GPSDisplay"
+	override val height: Double
+		get() = entries.size.let { if (it == 0) 0.0 else HudElements.textHeight(if (horizontal) 1 else it) }
 
-	override val supportedVersions: Array<String>
-		get() = arrayOf("1.8.9")
+	open fun updateCoords(event: TickEvent) {
+		sample = PlayerPositionAccess.sample() ?: PositionSample()
+	}
+
+	override val displayName: String = "Coordinates"
+	override val id: String = "Coordinates"
+	override val supportedVersions: Array<String> get() = arrayOf("1.8.9")
 
 	companion object {
+		private val axisColors = linkedMapOf("X" to Color(255, 85, 85), "Y" to Color(85, 255, 85), "Z" to Color(85, 85, 255), "Yaw" to Color.WHITE, "Pitch" to Color.WHITE)
 		private val defaultSettings = createDefaultSettings()
 		private val defaultSettingsSections = createSettingsSections()
 
-		private fun createDefaultSettings(): HashMap<String, Any> =
-			hashMapOf(
-				"backgroundColor" to Color(0, 0, 0),
-				"backgroundChroma" to false,
-				"backgroundAlpha" to 128,
-				"tagColor" to Color.WHITE,
-				"tagChroma" to false,
-				"tagAlpha" to 255,
-				"gpsColor" to Color.WHITE,
-				"gpsChroma" to false,
-				"gpsAlpha" to 255,
-			)
+		private fun createDefaultSettings(): HashMap<String, Any> = hashMapOf<String, Any>(
+			"displayMode" to 0,
+			"dimensionMode" to 2,
+			"showAxis" to true,
+			"showDirection" to false,
+			"alignDirection" to true,
+			"showX" to true,
+			"showY" to true,
+			"showZ" to true,
+			"showYaw" to false,
+			"showPitch" to false,
+			"decimalPlaces" to 0,
+			"perAxisColors" to false,
+			"backgroundColor" to Color.BLACK,
+			"backgroundChroma" to false,
+			"backgroundAlpha" to 128,
+			"tagColor" to Color.WHITE,
+			"tagChroma" to false,
+			"tagAlpha" to 255,
+			"gpsColor" to Color.WHITE,
+			"gpsChroma" to false,
+			"gpsAlpha" to 255,
+		).apply {
+			for ((axis, color) in axisColors) {
+				val key = axis.lowercase(Locale.ROOT)
+				put(key + "Color", color)
+				put(key + "Alpha", 255)
+				put(key + "Chroma", false)
+			}
+		}
 
-		private fun createSettingsSections(): ArrayList<SettingsSection> =
-			arrayListOf(
-				SettingsGroup(
-					8.0,
-					ColorSettingControl(
-						"Background Color",
-						"backgroundColor",
-						"backgroundAlpha",
-						"backgroundChroma",
-					),
-					SliderSettingControl("Background Radius", "backgroundRadius", 0.0, 16.0),
-					ColorSettingControl("GPS Tag Color", "tagColor", "tagAlpha", "tagChroma"),
-					ColorSettingControl("GPS Color", "gpsColor", "gpsAlpha", "gpsChroma"),
-				)
-			)
+		private fun createSettingsSections(): ArrayList<SettingsSection> = arrayListOf(
+			SettingsGroup(
+				8.0,
+				ChoiceSettingControl("Layout", 20.0, "displayMode", "Vertical", "Horizontal"),
+				ChoiceSettingControl("Dimension", 20.0, "dimensionMode", "Overworld", "Nether", "Current"),
+				ChoiceSettingControl("Decimal Places", 20.0, "decimalPlaces", "0", "1", "2", "3"),
+				BooleanSettingControl("Show Axis Labels", "showAxis"),
+				BooleanSettingControl("Show Direction", "showDirection"),
+				ConditionalSettingControl(BooleanSettingControl("Align Direction (Vertical)", "alignDirection"), "showDirection", true),
+				BooleanSettingControl("Show X", "showX"),
+				BooleanSettingControl("Show Y", "showY"),
+				BooleanSettingControl("Show Z", "showZ"),
+				BooleanSettingControl("Show Yaw", "showYaw"),
+				BooleanSettingControl("Show Pitch", "showPitch"),
+			),
+			SettingsGroup(
+				8.0,
+				ColorSettingControl("Background Color", "backgroundColor", "backgroundAlpha", "backgroundChroma"),
+				SliderSettingControl("Background Radius", "backgroundRadius", 0.0, 16.0),
+				ColorSettingControl("Coordinates Label Color", "tagColor", "tagAlpha", "tagChroma"),
+				ColorSettingControl("Coordinates Color", "gpsColor", "gpsAlpha", "gpsChroma"),
+				BooleanSettingControl("Per-Axis Label Colors", "perAxisColors"),
+				*axisColors.keys.map { axis ->
+					val key = axis.lowercase(Locale.ROOT)
+					ConditionalSettingControl(ColorSettingControl("$axis Label Color", key + "Color", key + "Alpha", key + "Chroma"), "perAxisColors", true)
+				}.toTypedArray(),
+			),
+		)
 	}
 }

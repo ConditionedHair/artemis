@@ -18,7 +18,7 @@ class UiIconTest {
 				"CPSDisplay" to UiIcon.CPS,
 				"FOVModifier" to UiIcon.FOV,
 				"FPSDisplay" to UiIcon.FPS,
-				"GPSDisplay" to UiIcon.GPS,
+				"Coordinates" to UiIcon.GPS,
 				"ItemPhysics" to UiIcon.ITEM_PHYSICS,
 				"KeystrokesDisplay" to UiIcon.KEYSTROKES,
 				"MouseDelayFix" to UiIcon.MOUSE_DELAY_FIX,
