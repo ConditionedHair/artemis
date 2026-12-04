@@ -4,17 +4,22 @@ import com.github.conditioner.artemis.client.ArtemisClient
 import com.github.conditioner.artemis.platform.GameVersion
 import net.minecraft.client.Minecraft
 
-object NetworkLatencyAccess {
-	val clientPing: Int
-		get() {
-			if (ArtemisClient.version != GameVersion.ONE_EIGHT_NINE) return -1
-			val minecraft = Minecraft.getMinecraft()
-			return minecraft.netHandler.getPlayerInfo(minecraft.thePlayer.uniqueID).responseTime
-		}
+internal data class LatencyConnection(
+	val session: Any? = null,
+	val address: String? = null,
+	val singleplayer: Boolean = false,
+)
 
-	val clientPlayer: Any?
-		get() =
-			if (ArtemisClient.version == GameVersion.ONE_EIGHT_NINE)
-				Minecraft.getMinecraft().thePlayer
-			else null
+object NetworkLatencyAccess {
+	internal fun connection(): LatencyConnection {
+		if (ArtemisClient.version != GameVersion.ONE_EIGHT_NINE) return LatencyConnection()
+		val minecraft = Minecraft.getMinecraft()
+		if (minecraft.theWorld == null) return LatencyConnection()
+		val local = minecraft.isSingleplayer
+		return LatencyConnection(
+			minecraft.netHandler,
+			if (local) null else minecraft.currentServerData?.serverIP,
+			local,
+		)
+	}
 }

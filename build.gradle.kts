@@ -43,6 +43,7 @@ dependencies {
 	compileOnly("com.google.guava:guava:33.8.0-jre")
 	// These versions are the game's native/authentication ABI, not bundled agent libraries.
 	compileOnly("com.mojang:authlib:1.5.21")
+	compileOnly("io.netty:netty-all:4.0.23.Final")
 	compileOnly("org.lwjgl.lwjgl:lwjgl:2.9.3")
 	compileOnly("org.lwjgl.lwjgl:lwjgl_util:2.9.3")
 	remapper("net.md-5:SpecialSource:1.11.6")

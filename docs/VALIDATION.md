@@ -14,6 +14,14 @@ linkage and JVM verification. They do not open Minecraft or exercise OpenGL.
 The optional `-Pjava8Home=/path/to/java8` runs tests and smoke checks on Java 8
 while Gradle still uses JDK 17+.
 
+The Ping HUD adaptation passes all 375 JUnit tests with Java 8, agent smoke startup
+and Kotlin formatting. New tests cover request cadence, successful-sample statistics, server
+resets, timeout/cancellation, single-player handling, formatting and value colours.
+Local Java 8 probes against real Minecraft/Netty classes also pass for named code
+and the remapped shipped JAR: protocol-47 status handshake, timed pong, cancellation
+and disconnect cleanup. No full game/UI or remote-server session was run. Evidence:
+`.cache/latency-hud/{build-final,probe,probe-production}.log`. See [LATENCY_HUD.md](LATENCY_HUD.md).
+
 The permanent mouse-delay integration passed all 364 JUnit tests, real agent
 smoke startup and Kotlin formatting with Java 8 test/smoke runtimes. Its regression
 tests verify platform-owned registration without mod construction, absence of the
@@ -174,8 +182,10 @@ native visual/input validation. See [KEYSTROKES_HUD.md](KEYSTROKES_HUD.md).
 
 ## Known issues
 
-- Offline/single-player latency HUD updates can throw a null-pointer exception
-  in `NetworkLatencyAccess.getClientPing` when network/player info is absent.
+- Earlier offline/single-player latency HUD updates threw a null-pointer exception
+  in `NetworkLatencyAccess.getClientPing` when network/player info was absent.
+  The Ping HUD adaptation removes that lookup and uses null-safe connection context
+  plus explicit single-player values. A full native offline session has not been rerun.
 - An intermittent cold-start ASM class-loading/retransformation deadlock has
   occurred before the game window opens. Successful later launches do not
   establish that it is fixed.
