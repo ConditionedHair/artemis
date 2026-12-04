@@ -47,9 +47,9 @@ open class ToggleMovementMod :
 	open fun onKeyPress(event: KeyPressEvent) {
 		if (ArtemisClient.version != GameVersion.ONE_EIGHT_NINE) return
 		val settings = Minecraft.getMinecraft().gameSettings
-		if (event.key!!.equals(getInputMapping(settings.keyBindSprint)))
+		if (event.key!! == getInputMapping(settings.keyBindSprint))
 			sprintPressTime = System.currentTimeMillis()
-		if (event.key.equals(getInputMapping(settings.keyBindSneak)))
+		if (event.key == getInputMapping(settings.keyBindSneak))
 			sneakPressTime = System.currentTimeMillis()
 	}
 
@@ -57,12 +57,12 @@ open class ToggleMovementMod :
 		if (ArtemisClient.version != GameVersion.ONE_EIGHT_NINE) return
 		val settings = Minecraft.getMinecraft().gameSettings
 		if (
-			event.key!!.equals(getInputMapping(settings.keyBindSprint)) &&
+			event.key!! == getInputMapping(settings.keyBindSprint) &&
 			System.currentTimeMillis() - sprintPressTime < TAP_THRESHOLD_MILLIS
 		)
 			isSprintToggled = !isSprintToggled
 		if (
-			event.key.equals(getInputMapping(settings.keyBindSneak)) &&
+			event.key == getInputMapping(settings.keyBindSneak) &&
 			System.currentTimeMillis() - sneakPressTime < TAP_THRESHOLD_MILLIS
 		)
 			isSneakToggled = !isSneakToggled
