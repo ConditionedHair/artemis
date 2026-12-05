@@ -37,7 +37,7 @@ open class Mappings {
 							.split(line.substring(colon + 1).trim { it <= ' ' })
 					if (obfuscated.isEmpty() || names[0].isEmpty()) throw invalid(lineNumber, line)
 					val mapping =
-						ClassMapping(obfuscated, names[0], mutableListOf(), mutableListOf())
+						ClassMapping(names[0], mutableListOf(), mutableListOf())
 					current = mapping
 					byObfuscated[obfuscated] = mapping
 					byDeobfuscated[names[0]] = mapping

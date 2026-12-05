@@ -30,7 +30,7 @@ object ModSettingsStore {
 	/** Uses Color's public contract, never reflective JDK implementation fields. */
 	private object ColorJsonAdapter : ClassFactory, JsonClassWriter<Color> {
 		override fun newInstance(type: Class<*>, obj: JsonObject, resolver: Resolver): Any =
-			Color((obj.get("value") as Number).toInt(), true)
+			Color((obj["value"] as Number).toInt(), true)
 
 		override fun isObjectFinal(): Boolean = true
 
@@ -57,7 +57,7 @@ object ModSettingsStore {
 			.aliasTypeName(ScreenPosition::class.java, "me.danterus.artemis.mod.ScreenPosition")
 			.aliasTypeName(
 				ScreenPosition.Anchor::class.java,
-				"me.danterus.artemis.mod.ScreenPosition\$Anchor",
+				$$"me.danterus.artemis.mod.ScreenPosition$Anchor",
 			)
 			.aliasTypeName(
 				ScreenPosition::class.java,
@@ -65,7 +65,7 @@ object ModSettingsStore {
 			)
 			.aliasTypeName(
 				ScreenPosition.Anchor::class.java,
-				"com.github.conditoner.artemis.mod.ScreenPosition\$Anchor",
+				$$"com.github.conditoner.artemis.mod.ScreenPosition$Anchor",
 			)
 			.addClassFactory(Color::class.java, ColorJsonAdapter)
 			.build()
@@ -151,7 +151,7 @@ object ModSettingsStore {
 					StandardCopyOption.ATOMIC_MOVE,
 					StandardCopyOption.REPLACE_EXISTING,
 				)
-			} catch (unsupported: AtomicMoveNotSupportedException) {
+			} catch (_: AtomicMoveNotSupportedException) {
 				Files.move(pending, file, StandardCopyOption.REPLACE_EXISTING)
 			}
 		} catch (failure: IOException) {
@@ -190,7 +190,7 @@ object ModSettingsStore {
 			while (true) {
 				val count = reader.read(buffer)
 				if (count == -1) break
-				json.append(buffer, 0, count)
+				json.appendRange(buffer, 0, count)
 			}
 		}
 		val decoded = JsonIo.toJava(json.toString(), READ_OPTIONS).asClass(Any::class.java)

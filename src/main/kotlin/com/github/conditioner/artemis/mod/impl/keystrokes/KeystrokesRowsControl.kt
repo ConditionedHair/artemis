@@ -19,7 +19,7 @@ internal class KeystrokesRowsControl :
 				gap = 4.0
 			}
 		fun order() = KeystrokesLayout.order(mod.settings["rowOrder"] as String)
-		for (index in KeystrokesLayout.Row.values().indices) {
+		for (index in KeystrokesLayout.Row.entries.toTypedArray().indices) {
 			val row =
 				Row().apply {
 					fillWidth = true

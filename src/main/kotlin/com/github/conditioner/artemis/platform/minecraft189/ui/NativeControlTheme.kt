@@ -19,7 +19,7 @@ internal object NativeControlTheme {
 	fun drawSlider(renderer: GuiRenderer, text: String, x: Int, y: Int, width: Int, height: Int, enabled: Boolean, hovered: Boolean, position: Double) {
 		if (width <= 0 || height <= 0) return
 		val colors = NativeButtonTheme.colors(enabled, hovered)
-		val radius = minOf(Theme.controlRadius, height / 2.0, width / 2.0)
+		val radius = minOf(Theme.CONTROL_RADIUS, height / 2.0, width / 2.0)
 		renderer.drawRoundedRectangle(x.toDouble(), y.toDouble(), width.toDouble(), height.toDouble(), radius, colors.border)
 		renderer.drawRoundedRectangle(x + 0.75, y + 0.75, (width - 1.5).coerceAtLeast(0.0), (height - 1.5).coerceAtLeast(0.0), (radius - 0.75).coerceAtLeast(0.0), colors.surface)
 		val geometry = geometry(x, y, width, height, position)

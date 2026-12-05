@@ -13,7 +13,7 @@ class Column : Container() {
 			padding * 2
 	}
 
-	internal override fun arrange() {
+	override fun arrange() {
 		val items = children.filter { it.visible && !it.absolute }
 		val flexible = items.count { it.fillHeight }
 		val remaining =
@@ -44,7 +44,7 @@ class Row : Container() {
 			(items.maxOfOrNull { it.measuredHeight * it.scaleY } ?: 0.0) + padding * 2
 	}
 
-	internal override fun arrange() {
+	override fun arrange() {
 		val items = children.filter { it.visible && !it.absolute }
 		val flexible = items.count { it.fillWidth }
 		val remaining =
@@ -85,7 +85,7 @@ class Grid(val columns: Int = 2) : Container() {
 			padding * 2
 	}
 
-	internal override fun arrange() {
+	override fun arrange() {
 		val slot = maxOf(0.0, (measuredWidth - padding * 2 - gap * (columns - 1)) / columns)
 		var offset = padding
 		rows().forEach { row ->
@@ -110,7 +110,7 @@ class Scroll : Container() {
 
 	override val clipsChildren = true
 
-	internal override fun arrange() {
+	override fun arrange() {
 		contentHeight =
 			(children.filter { it.visible }.maxOfOrNull { it.y + it.measuredHeight * it.scaleY }
 				?: 0.0) + padding * 2

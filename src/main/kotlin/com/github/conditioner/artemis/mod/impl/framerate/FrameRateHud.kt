@@ -97,7 +97,7 @@ open class FrameRateHud : HudMod(defaultSettings, defaultSettingsSections), ModD
 
 	open fun updateFPS(event: TickEvent) {
 		val currentFps = FrameRateAccess.fps
-		if (settings.getInt("smoothFps") == 1) fps += Integer.compare(currentFps, fps)
+		if (settings.getInt("smoothFps") == 1) fps += currentFps.compareTo(fps)
 		else fps = currentFps
 	}
 

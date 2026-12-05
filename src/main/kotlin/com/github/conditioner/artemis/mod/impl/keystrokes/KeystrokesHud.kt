@@ -13,7 +13,7 @@ import java.awt.Color
 
 open class KeystrokesHud :
 	HudMod(createDefaultSettings(), createSettingsSections()), ModDescriptor {
-	private val fades = KeyBindingAccess.Keybind.values().associateWith { KeyFade() }
+	private val fades = KeyBindingAccess.Keybind.entries.associateWith { KeyFade() }
 
 	override fun beginRender() {
 		KeystrokesInput.registerEvents()
@@ -31,7 +31,7 @@ open class KeystrokesHud :
 	override fun buildContent(group: ElementGroup) {
 		val now = System.nanoTime()
 		val perTick = settings.getInt("perTick") == 1
-		for (key in KeyBindingAccess.Keybind.values()) {
+		for (key in KeyBindingAccess.Keybind.entries) {
 			val held = !showPreview && KeyBindingAccess.held(key, perTick)
 			val pressed =
 				if (key == KeyBindingAccess.Keybind.JUMP && settings.getInt("jumpPulse") == 1)
@@ -66,7 +66,7 @@ open class KeystrokesHud :
 	companion object {
 		internal fun createDefaultSettings(): Map<String, Any> = buildMap {
 			put("rowOrder", "MOVEMENT,SPACEBAR,MOUSE,SPRINT,SNEAK")
-			for (row in KeystrokesLayout.Row.values()) put(
+			for (row in KeystrokesLayout.Row.entries) put(
 				row.settingKey,
 				when (row) {
 					KeystrokesLayout.Row.MOVEMENT,

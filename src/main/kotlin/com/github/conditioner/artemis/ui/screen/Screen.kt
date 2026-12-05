@@ -25,7 +25,7 @@ abstract class Screen protected constructor(open val capturesGameInput: Boolean)
 			for (added in addedElements) {
 				if (added is StatefulElement) {
 					for (cached in childrenCache) {
-						if (added.name!!.equals(cached.name)) {
+						if (added.name!! == cached.name) {
 							added.restoreState((cached as StatefulElement).captureState())
 						}
 					}

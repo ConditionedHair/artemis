@@ -37,7 +37,7 @@ open class Button(var text: String = "", var onClick: () -> Unit = {}) : Contain
 	init {
 		focusable = true
 		padding = 6.0
-		cornerRadius = Theme.controlRadius
+		cornerRadius = Theme.CONTROL_RADIUS
 		borderColor = Theme.border
 	}
 
@@ -160,7 +160,7 @@ class Slider(
 				range.start <= range.endInclusive
 		)
 		focusable = true
-		cornerRadius = Theme.controlRadius
+		cornerRadius = Theme.CONTROL_RADIUS
 	}
 
 	override fun intrinsicSize(renderer: GuiRenderer) = 140.0 to 24.0
@@ -246,7 +246,7 @@ class TextField(
 
 	init {
 		focusable = true
-		cornerRadius = Theme.controlRadius
+		cornerRadius = Theme.CONTROL_RADIUS
 		borderColor = Theme.border
 	}
 
@@ -339,7 +339,7 @@ class ColorField(var value: Color = Color.WHITE, var onValueChange: (Color) -> U
 
 	init {
 		focusable = true
-		cornerRadius = Theme.controlRadius
+		cornerRadius = Theme.CONTROL_RADIUS
 	}
 
 	override fun intrinsicSize(renderer: GuiRenderer) = 160.0 to 48.0

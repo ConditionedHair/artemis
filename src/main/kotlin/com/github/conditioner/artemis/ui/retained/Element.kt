@@ -124,7 +124,7 @@ open class Element {
 		val radius = cornerRadius * minOf(worldScaleX, worldScaleY)
 		val border = borderColor
 		if (border != null) {
-			val inset = minOf(worldScaleX, worldScaleY) * Theme.stroke
+			val inset = minOf(worldScaleX, worldScaleY) * Theme.STROKE
 			renderer.drawRoundedRectangle(left, top, right - left, bottom - top, radius, border)
 			renderer.drawRoundedRectangle(
 				left + inset, top + inset,
@@ -207,11 +207,11 @@ open class Element {
 
 /** Lunar design tokens shared by menus and editor chrome, matching the startup splash. */
 object Theme {
-	const val panelRadius = 8.0
-	const val controlRadius = 4.0
-	const val stroke = 0.5
-	const val inset = 20.0
-	const val gap = 8.0
+	const val PANEL_RADIUS = 8.0
+	const val CONTROL_RADIUS = 4.0
+	const val STROKE = 0.5
+	const val INSET = 20.0
+	const val GAP = 8.0
 	val text = Color(0xedece8)
 	val muted = Color(0x92938f)
 	val background = Color(0x151617)
@@ -264,7 +264,7 @@ open class Container : Element() {
 		children.forEach(::remove)
 	}
 
-	internal override fun measure(renderer: GuiRenderer) {
+	override fun measure(renderer: GuiRenderer) {
 		children.filter { it.visible }.forEach { it.measure(renderer) }
 		super.measure(renderer)
 	}
@@ -275,7 +275,7 @@ open class Container : Element() {
 			(items.maxOfOrNull { it.y + it.measuredHeight * it.scaleY } ?: 0.0) + padding * 2
 	}
 
-	internal override fun arrange() {
+	override fun arrange() {
 		children
 			.filter { it.visible }
 			.forEach { child ->

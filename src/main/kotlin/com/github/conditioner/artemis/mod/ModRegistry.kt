@@ -47,7 +47,7 @@ object ModRegistry {
 			val info = ExternalModMetadata(URL("jar:$base!/mod.info"))
 			if (
 				!isCompatible(
-					info.get("Versions")!!.split('/').dropLastWhile { it.isEmpty() }.toTypedArray()
+					info["Versions"]!!.split('/').dropLastWhile { it.isEmpty() }.toTypedArray()
 				)
 			)
 				return
@@ -55,7 +55,7 @@ object ModRegistry {
 			jar = opened
 			Transformer.appendJar(instrumentation, opened)
 			val type =
-				Class.forName(info.get("Main-Class"), true, ModRegistry::class.java.classLoader)
+				Class.forName(info["Main-Class"], true, ModRegistry::class.java.classLoader)
 					.asSubclass(Mod::class.java)
 			val external = ExternalMod(type.getDeclaredConstructor().newInstance(), opened, info)
 			retained = register(external)

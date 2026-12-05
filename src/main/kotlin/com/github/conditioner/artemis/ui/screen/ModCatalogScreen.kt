@@ -29,12 +29,12 @@ open class ModCatalogScreen(
 			content.add(
 				Grid(columns = 3).apply {
 					width = content.width
-					gap = Theme.gap
+					gap = Theme.GAP
 				}
 			)
 		val cards = loadedMods.map { loaded ->
 			val mod = loaded.mod
-			val cardWidth = (content.width - Theme.gap * 2) / 3.0
+			val cardWidth = (content.width - Theme.GAP * 2) / 3.0
 			val card =
 				grid.add(
 					Box().apply {
@@ -42,7 +42,7 @@ open class ModCatalogScreen(
 						height = 72.0
 						background = Theme.surface
 						borderColor = Theme.border
-						cornerRadius = Theme.controlRadius
+						cornerRadius = Theme.CONTROL_RADIUS
 						onUpdate = {
 							background = if (hovered) Theme.control else Theme.surface
 							borderColor = if (hovered) Theme.accent else Theme.border
@@ -120,7 +120,7 @@ open class ModCatalogScreen(
 				content.offset = 0.0
 			}
 				.apply {
-					x = Theme.inset
+					x = Theme.INSET
 					y = 98.0
 					width = content.width - 92.0
 					height = 26.0
@@ -128,7 +128,7 @@ open class ModCatalogScreen(
 		)
 		panel.add(
 			Text().apply {
-				x = Theme.inset + content.width - 76.0
+				x = Theme.INSET + content.width - 76.0
 				y = 107.0
 				scale = .75
 				color = Theme.muted

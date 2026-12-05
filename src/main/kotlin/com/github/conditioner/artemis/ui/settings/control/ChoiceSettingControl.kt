@@ -13,9 +13,8 @@ open class ChoiceSettingControl(
 	text: String,
 	height: Double,
 	setting: String,
-	vararg modes: String,
+	private vararg val modes: String,
 ) : SettingControl(text, height, setting) {
-	private val modes = modes
 	private lateinit var modeSelector: CycleButton
 
 	override fun createView(mod: ConfigurableMod, width: Double): Element {

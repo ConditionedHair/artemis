@@ -21,8 +21,8 @@ internal object KeystrokesLayout {
 	)
 
 	fun order(value: String): List<Row> =
-		(value.split(',').mapNotNull { name -> Row.values().find { it.name == name } } +
-			Row.values())
+		(value.split(',').mapNotNull { name -> Row.entries.find { it.name == name } } +
+			Row.entries.toTypedArray())
 			.distinct()
 
 	fun tiles(rows: List<Row>, gap: Double, spaceHeight: Double): List<Tile> = buildList {

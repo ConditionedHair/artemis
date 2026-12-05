@@ -23,7 +23,6 @@ internal data class FrameRateDisplay(
 	val color: Color? = null,
 )
 
-/** Text, colour and visibility share a cadence; changing settings bypasses the timer. */
 internal class FrameRateCache {
 	private var previous: FrameRateOptions? = null
 	private var lastUpdate: Long? = null
@@ -105,7 +104,7 @@ internal object FrameRatePresentation {
 		maximum: Double,
 		hideAbove: Int,
 	): Boolean {
-		if (hideAbove > 0 && fps > hideAbove) return false
+		if (hideAbove in 1..<fps) return false
 		if (baseline <= 0) return true
 		val low = minOf(minimum, maximum).coerceIn(0.0, 100.0)
 		val high = maxOf(minimum, maximum).coerceIn(0.0, 100.0)

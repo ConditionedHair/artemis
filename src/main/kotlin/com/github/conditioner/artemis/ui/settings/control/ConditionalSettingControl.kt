@@ -33,7 +33,7 @@ open class ConditionalSettingControl(
 		firstLoad: Boolean,
 	) {
 		this.mod = mod
-		shown = mod.settings[requiredSetting]!!.equals(requiredValue)
+		shown = mod.settings[requiredSetting]!! == requiredValue
 		if (shown) {
 			control.buildContent(group, width, mod, firstLoad)
 			height = control.height

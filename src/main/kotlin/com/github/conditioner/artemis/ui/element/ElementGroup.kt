@@ -89,7 +89,7 @@ open class ElementGroup(
 	/** Searches the current cache by relative qualified name. */
 	open fun getElement(relativeName: String): DrawableElement? {
 		for (child in allChildren) {
-			if (child.name!!.replace(Regex(name + "\\."), "") == relativeName) return child
+			if (child.name!!.replace(Regex("$name\\."), "") == relativeName) return child
 		}
 		return null
 	}

@@ -57,8 +57,6 @@ object EventManager {
 				registration.consumer(event)
 			} catch (failure: VirtualMachineError) {
 				throw failure
-			} catch (failure: ThreadDeath) {
-				throw failure
 			} catch (failure: Throwable) {
 				failure.printStackTrace()
 			}

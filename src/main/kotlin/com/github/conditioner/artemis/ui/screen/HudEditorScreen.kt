@@ -173,8 +173,8 @@ open class HudEditorScreen(draggableMods: List<HudMod>) : Screen(true) {
 		if (chrome.dockScale <= 0.0) return
 		val dock = ElementGroup("editor-dock", chrome.dock.x, chrome.dock.y, chrome.dockScale, chrome.dockScale, Color.WHITE)
 		addChild(dock)
-		dock.addChild(RoundedRectangleElement("surface", 0.0, 0.0, DOCK_WIDTH, DOCK_HEIGHT, Theme.panelRadius, Theme.surface))
-		dock.addChild(HollowRoundedRectangleElement("border", 0.0, 0.0, DOCK_WIDTH, DOCK_HEIGHT, Theme.panelRadius, 0.5, Theme.border))
+		dock.addChild(RoundedRectangleElement("surface", 0.0, 0.0, DOCK_WIDTH, DOCK_HEIGHT, Theme.PANEL_RADIUS, Theme.surface))
+		dock.addChild(HollowRoundedRectangleElement("border", 0.0, 0.0, DOCK_WIDTH, DOCK_HEIGHT, Theme.PANEL_RADIUS, 0.5, Theme.border))
 		for (action in DockAction.entries) {
 			val bounds = chrome.action(action)
 			val x = (bounds.x - chrome.dock.x) / chrome.dockScale
@@ -184,7 +184,7 @@ open class HudEditorScreen(draggableMods: List<HudMod>) : Screen(true) {
 			dock.addChild(group)
 			val width = bounds.width / chrome.dockScale
 			val height = bounds.height / chrome.dockScale
-			group.addChild(RoundedRectangleElement("control", 0.0, 0.0, width, height, Theme.controlRadius, if (hovered) Theme.hover else Theme.control))
+			group.addChild(RoundedRectangleElement("control", 0.0, 0.0, width, height, Theme.CONTROL_RADIUS, if (hovered) Theme.hover else Theme.control))
 			if (action == DockAction.MODULES) {
 				for (row in 0..1) for (column in 0..1) {
 					group.addChild(RectangleElement("grid-$row-$column", 10.0 + column * 4.0, 7.0 + row * 4.0, 3.0, 3.0, Theme.muted))

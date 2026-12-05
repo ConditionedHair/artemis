@@ -15,13 +15,13 @@ abstract class MenuScreen(private val skipAnimation: Boolean) : RetainedScreen()
 			height = PANEL_HEIGHT
 			background = Theme.background
 			borderColor = Theme.border
-			cornerRadius = Theme.panelRadius
+			cornerRadius = Theme.PANEL_RADIUS
 		}
 	protected val content =
 		Scroll().apply {
-			x = Theme.inset
+			x = Theme.INSET
 			y = 98.0
-			width = PANEL_WIDTH - Theme.inset * 2 - 6.0
+			width = PANEL_WIDTH - Theme.INSET * 2 - 6.0
 			height = PANEL_HEIGHT - y - 32.0
 		}
 	private var openedAt = 0L
@@ -35,7 +35,7 @@ abstract class MenuScreen(private val skipAnimation: Boolean) : RetainedScreen()
 		openedAt = System.nanoTime()
 		root.background = Theme.overlay
 		root.add(panel)
-		panel.add(ArtemisMark().apply { x = Theme.inset; y = 15.0 })
+		panel.add(ArtemisMark().apply { x = Theme.INSET; y = 15.0 })
 		panel.add(
 			Text("artemis").apply {
 				x = 42.0
@@ -46,14 +46,14 @@ abstract class MenuScreen(private val skipAnimation: Boolean) : RetainedScreen()
 		)
 		panel.add(
 			Text(title).apply {
-				x = Theme.inset
+				x = Theme.INSET
 				y = 43.0
-				scale = minOf(1.5, (PANEL_WIDTH - Theme.inset * 2) / maxOf(1, ScreenController.renderer.getStringWidth(text)))
+				scale = minOf(1.5, (PANEL_WIDTH - Theme.INSET * 2) / maxOf(1, ScreenController.renderer.getStringWidth(text)))
 			}
 		)
 		panel.add(
 			Text(subtitle).apply {
-				x = Theme.inset
+				x = Theme.INSET
 				y = 68.0
 				color = Theme.muted
 				scale = .8
@@ -62,7 +62,7 @@ abstract class MenuScreen(private val skipAnimation: Boolean) : RetainedScreen()
 		panel.add(
 			Button(closeLabel) { closeMenu() }
 				.apply {
-					x = PANEL_WIDTH - Theme.inset - 62.0
+					x = PANEL_WIDTH - Theme.INSET - 62.0
 					y = 16.0
 					width = 62.0
 					height = 24.0
@@ -70,16 +70,16 @@ abstract class MenuScreen(private val skipAnimation: Boolean) : RetainedScreen()
 		)
 		panel.add(
 			Box().apply {
-				x = Theme.inset
+				x = Theme.INSET
 				y = 87.0
-				width = PANEL_WIDTH - Theme.inset * 2
-				height = Theme.stroke
+				width = PANEL_WIDTH - Theme.INSET * 2
+				height = Theme.STROKE
 				background = Theme.border
 			}
 		)
 		panel.add(
 			Text("Changes apply immediately").apply {
-				x = Theme.inset
+				x = Theme.INSET
 				y = PANEL_HEIGHT - 18.0
 				scale = .75
 				color = Theme.muted
@@ -87,7 +87,7 @@ abstract class MenuScreen(private val skipAnimation: Boolean) : RetainedScreen()
 		)
 		panel.add(
 			Text("Esc to close").apply {
-				x = PANEL_WIDTH - Theme.inset - ScreenController.renderer.getStringWidth(text) * .75
+				x = PANEL_WIDTH - Theme.INSET - ScreenController.renderer.getStringWidth(text) * .75
 				y = PANEL_HEIGHT - 18.0
 				scale = .75
 				color = Theme.muted

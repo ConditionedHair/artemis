@@ -1,7 +1,6 @@
 package com.github.conditioner.artemis.mapping
 
 open class ClassMapping(
-	open val classNameObf: String,
 	open val classNameDeobf: String,
 	open val methodMappings: MutableList<MethodMapping>,
 	open val fieldMappings: MutableList<FieldMapping>,
@@ -41,15 +40,6 @@ open class ClassMapping(
 			}
 		}
 		return null
-	}
-
-	open fun getFieldMappingFromDeobf(name: String, descriptor: String): FieldMapping? =
-		fieldMappings.firstOrNull {
-			it.fieldNameDeobf == name
-		}
-
-	open fun getMethodMappingFromDeobf(name: String): MethodMapping? = methodMappings.firstOrNull {
-		it.methodNameDeobf == name
 	}
 
 	open fun addSuperClass(parent: ClassMapping?) {

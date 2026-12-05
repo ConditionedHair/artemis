@@ -8,7 +8,7 @@ object Maths {
 	/** NaN propagates; reversed limits return the minimum. */
 	@JvmStatic
 	fun clamp(value: Double, minimum: Double, maximum: Double): Double =
-		Math.max(Math.min(value, maximum), minimum)
+		value.coerceAtMost(maximum).coerceAtLeast(minimum)
 
 	/** Constrains the trailing edge, with the minimum taking precedence if it cannot fit. */
 	@JvmStatic
@@ -17,7 +17,7 @@ object Maths {
 		extent: Double,
 		minimum: Double,
 		maximum: Double,
-	): Double = Math.max(Math.min(position + extent, maximum) - extent, minimum)
+	): Double = ((position + extent).coerceAtMost(maximum) - extent).coerceAtLeast(minimum)
 
 	/** Inclusive limits. NaN is never in bounds. */
 	@JvmStatic

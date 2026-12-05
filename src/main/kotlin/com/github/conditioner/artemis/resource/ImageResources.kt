@@ -14,7 +14,7 @@ import javax.imageio.ImageIO
 /** Decodes resources at registration; uploads textures only on the game thread. */
 object ImageResources {
 	private val IMAGES = ConcurrentHashMap<String, BufferedImage>()
-	private val TEXTURES = ConcurrentHashMap<String, Any?>()
+	private val TEXTURES = ConcurrentHashMap<String, Any>()
 	// This monitor guards pending uploads and image replacement ordering.
 	private val PENDING_UPLOADS = linkedMapOf<String, BufferedImage>()
 
@@ -71,7 +71,7 @@ object ImageResources {
 			while (iterator.hasNext()) {
 				val entry = iterator.next()
 				try {
-					TEXTURES[entry.key] = upload.apply(entry.key, entry.value)
+					TEXTURES[entry.key] = upload.apply(entry.key, entry.value)!!
 					iterator.remove()
 				} catch (failure: RuntimeException) {
 					System.err.println("[Artemis] Cannot upload resource ${entry.key}: $failure")

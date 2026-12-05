@@ -49,8 +49,7 @@ private fun activePackFormatting(text: String): String {
 	var index = 0
 	while (index + 1 < text.length) {
 		if (text[index++] != '§') continue
-		val code = text[index++].lowercaseChar()
-		when (code) {
+		when (val code = text[index++].lowercaseChar()) {
 			in "0123456789abcdef" -> { color = "§$code"; styles.clear() }
 			'r' -> { color = ""; styles.clear() }
 			in "klmno" -> styles.add(code)

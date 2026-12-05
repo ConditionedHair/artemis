@@ -7,7 +7,6 @@ import kotlin.math.floor
 
 /** Integer geometry is shared by native painting and Minecraft's unmodified hit tests. */
 internal object NativeMenuLayout {
-	const val BRAND_HEIGHT = 84.0
 	// Native warnings remain two unscaled 12px lines, with a 2px backdrop and breathing room.
 	private const val WARNING_HEIGHT = 32.0
 
@@ -47,7 +46,7 @@ internal object NativeButtonTheme {
 	fun draw(renderer: GuiRenderer, text: String, x: Int, y: Int, width: Int, height: Int, enabled: Boolean, hovered: Boolean) {
 		if (width <= 0 || height <= 0) return
 		val colors = colors(enabled, hovered)
-		val radius = minOf(Theme.controlRadius, height / 2.0, width / 2.0)
+		val radius = minOf(Theme.CONTROL_RADIUS, height / 2.0, width / 2.0)
 		renderer.drawRoundedRectangle(x.toDouble(), y.toDouble(), width.toDouble(), height.toDouble(), radius, colors.border)
 		renderer.drawRoundedRectangle(x + 0.75, y + 0.75, (width - 1.5).coerceAtLeast(0.0), (height - 1.5).coerceAtLeast(0.0), (radius - 0.75).coerceAtLeast(0.0), colors.surface)
 		val textWidth = renderer.getStringWidth(text)

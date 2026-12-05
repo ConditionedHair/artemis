@@ -181,36 +181,35 @@ internal object PotionLayout {
 				2 -> available - size
 				else -> 0.0
 			}
-		for (cell in cells) {
-			val x = if (options.horizontal) offset else aligned(maxWidth, cell.width)
-			val y = if (options.horizontal) (maxHeight - cell.height) / 2 else offset
-			val hasText = cell.name.isNotEmpty() || cell.duration.isNotEmpty()
-			val gap = if (cell.icon != null && hasText) options.iconSpacing else 0.0
+		for ((effect, name, duration, icon, width, height) in cells) {
+			val x = if (options.horizontal) offset else aligned(maxWidth, width)
+			val y = if (options.horizontal) (maxHeight - height) / 2 else offset
+			val hasText = name.isNotEmpty() || duration.isNotEmpty()
+			val gap = if (icon != null && hasText) options.iconSpacing else 0.0
 			val stacked = options.mode == 2
-			val tx = x + if (stacked || cell.icon == null) 0.0 else 18.0 + gap
-			val ty = y + if (stacked && cell.icon != null) 18.0 + gap else 0.0
-			val textWidth = if (stacked) cell.width else cell.width - (tx - x)
-			val nameX = tx + if (options.mode == 1) 0.0 else aligned(textWidth, measure(cell.name))
+			val tx = x + if (stacked || icon == null) 0.0 else 18.0 + gap
+			val ty = y + if (stacked && icon != null) 18.0 + gap else 0.0
+			val textWidth = if (stacked) width else width - (tx - x)
+			val nameX = tx + if (options.mode == 1) 0.0 else aligned(textWidth, measure(name))
 			val durationX =
-				if (options.mode == 1 && cell.name.isNotEmpty())
-					tx + measure(cell.name) + measure(" ")
-				else tx + aligned(textWidth, measure(cell.duration))
+				if (options.mode == 1 && name.isNotEmpty())
+					tx + measure(name) + measure(" ")
+				else tx + aligned(textWidth, measure(duration))
 			val durationY =
-				ty + if (options.mode != 1 && cell.name.isNotEmpty()) fontHeight + lineGap else 0.0
+				ty + if (options.mode != 1 && name.isNotEmpty()) fontHeight + lineGap else 0.0
 			rows +=
 				Row(
-					cell.effect,
-					cell.name.takeIf { it.isNotEmpty() }?.let { Part(nameX, ty, it) },
-					cell.duration
+					effect,
+					name.takeIf { it.isNotEmpty() }?.let { Part(nameX, ty, it) },
+					duration
 						.takeIf { it.isNotEmpty() }
 						?.let { Part(durationX, durationY, it) },
-					cell.icon?.let {
-						Part(x + if (stacked) aligned(cell.width, 18.0) else 0.0, y, icon = it)
+					icon?.let {
+						Part(x + if (stacked) aligned(width, 18.0) else 0.0, y, icon = it)
 					},
 				)
-			offset += (if (options.horizontal) cell.width else cell.height) + options.spacing
+			offset += (if (options.horizontal) width else height) + options.spacing
 		}
-		// Evergreen's base Hud has no outer padding (TextHud's four-pixel inset is separate).
 		return Layout(
 			rows,
 			if (options.horizontal) offset - options.spacing else maxWidth,

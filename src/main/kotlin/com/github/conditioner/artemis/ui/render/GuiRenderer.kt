@@ -111,9 +111,9 @@ abstract class GuiRenderer {
 
 	/** Ordered filled circles; adapters can batch a whole trail under one graphics-state scope. */
 	open fun drawDiscs(discs: List<Disc>) {
-		for (disc in discs) {
-			if (disc.color.alpha > 0 && disc.radius > 0.0) {
-				drawArc(disc.x, disc.y, disc.radius, 0, 360, disc.color)
+		for ((x, y, radius, color) in discs) {
+			if (color.alpha > 0 && radius > 0.0) {
+				drawArc(x, y, radius, 0, 360, color)
 			}
 		}
 	}

@@ -53,7 +53,7 @@ internal class ServerStatusPing(address: String) : PingRequest {
 			if (complete) return
 			val connected = NetworkManager.createNetworkManagerAndConnect(resolved, server.port, false)
 			manager = connected
-			connected.setNetHandler(StatusHandler(connected))
+			connected.netHandler = StatusHandler(connected)
 			val accepted =
 				synchronized(stateLock) {
 					if (complete) false
