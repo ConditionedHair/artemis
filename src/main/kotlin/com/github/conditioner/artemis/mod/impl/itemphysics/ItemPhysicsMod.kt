@@ -2,7 +2,6 @@ package com.github.conditioner.artemis.mod.impl.itemphysics
 
 import com.github.conditioner.artemis.mod.ConfigurableMod
 import com.github.conditioner.artemis.mod.ModDescriptor
-import com.github.conditioner.artemis.platform.minecraft189.transform.DroppedItemTransformer
 
 /** Makes dropped items lie flat and rotate in flight when enabled. */
 open class ItemPhysicsMod : ConfigurableMod(hashMapOf(), emptyList()), ModDescriptor {

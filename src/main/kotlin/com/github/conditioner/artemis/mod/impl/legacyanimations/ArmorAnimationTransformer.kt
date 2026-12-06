@@ -1,9 +1,8 @@
-package com.github.conditioner.artemis.platform.minecraft189.transform
+package com.github.conditioner.artemis.mod.impl.legacyanimations
 
 import com.github.conditioner.artemis.instrumentation.ClassTransformer
 import com.github.conditioner.artemis.instrumentation.Hook
 import com.github.conditioner.artemis.instrumentation.Patch
-import com.github.conditioner.artemis.mod.impl.legacyanimations.LegacyAnimationsMod
 import org.objectweb.asm.Opcodes.*
 import org.objectweb.asm.Type
 import org.objectweb.asm.tree.*

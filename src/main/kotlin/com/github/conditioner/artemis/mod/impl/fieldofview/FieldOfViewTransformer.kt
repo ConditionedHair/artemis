@@ -1,11 +1,10 @@
-package com.github.conditioner.artemis.platform.minecraft189.transform
+package com.github.conditioner.artemis.mod.impl.fieldofview
 
 import com.github.conditioner.artemis.client.ArtemisClient
 import com.github.conditioner.artemis.instrumentation.ClassTransformer
 import com.github.conditioner.artemis.instrumentation.Hook
 import com.github.conditioner.artemis.instrumentation.Patch
 import com.github.conditioner.artemis.mapping.RuntimeMappings
-import com.github.conditioner.artemis.mod.impl.fieldofview.FieldOfViewMod
 import com.github.conditioner.artemis.platform.GameVersion
 import net.minecraft.client.Minecraft
 import org.objectweb.asm.Opcodes.*

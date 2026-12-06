@@ -10,7 +10,7 @@ import com.github.conditioner.artemis.instrumentation.Hook
 import com.github.conditioner.artemis.instrumentation.Transformer
 import com.github.conditioner.artemis.mod.impl.reach.PlayerAttackEvent
 import com.github.conditioner.artemis.platform.minecraft189.input.MouseEventDispatcher
-import com.github.conditioner.artemis.platform.minecraft189.transform.AttackDistanceTransformer
+import com.github.conditioner.artemis.mod.impl.reach.AttackDistanceTransformer
 import com.github.conditioner.artemis.platform.minecraft189.transform.ClientLifecycleTransformer
 import com.github.conditioner.artemis.platform.minecraft189.transform.WorldRendererTransformer
 import org.junit.Assert.*

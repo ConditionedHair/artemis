@@ -156,7 +156,7 @@ class ClientHooks : ClassTransformer() {
 
 For external overrides, `@Patch(owner = "net/minecraft/client/gui/GuiButton", name = "mouseDragged", desc = "(Lnet/minecraft/client/Minecraft;II)V")` resolves the vanilla member independently of the external hook target. Mapping matchers accept both member spellings for partially remapped input without scattering aliases through transformer code. This is symbolic name resolution only, not a new injection framework or class-literal compiler rewrite.
 
-Minecraft 1.8.9 game transformers and their bytecode helpers live in `platform.minecraft189.transform`, not in feature packages. Features retain their settings, state and gameplay policies and register the platform transformers they need. The early OptiFine window agent remains in `agent` because it is installed before normal client bootstrap.
+Minecraft 1.8.9 core game transformers and their shared bytecode helpers live in `platform.minecraft189.transform`, not in feature packages. A mod that owns the behaviour of a transformer keeps it beside the mod in `mod.impl.<mod>`, registered at construction with `Mod.addTransformer`; this keeps the patch, its settings keys and its gating policy in one package. Both locations remain ASM-only, and features retain their own settings and gameplay policies. The early OptiFine window agent remains in `agent` because it is installed before normal client bootstrap.
 
 `Transformer` validates hooks once, parses only registered targets and returns original bytes if patch invocation fails. Mapping selection is an explicit constructor dependency in tests. ASM and the Kotlin runtime are relocated to avoid loader conflicts. `COMPUTE_MAXS` does not repair arbitrary control-flow frames.
 
