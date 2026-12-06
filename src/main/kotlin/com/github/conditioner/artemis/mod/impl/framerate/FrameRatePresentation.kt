@@ -1,5 +1,6 @@
 package com.github.conditioner.artemis.mod.impl.framerate
 
+import com.github.conditioner.artemis.perf.FramePhaseData
 import java.awt.Color
 import java.text.DecimalFormat
 import java.text.DecimalFormatSymbols
@@ -23,22 +24,47 @@ internal data class FrameRateDisplay(
 	val color: Color? = null,
 )
 
+/** Phase and draw-call values behind the diagnostic tokens. */
+internal data class FrameDiagnostics(
+	val phases: FramePhaseData = FramePhaseData(),
+	val calls: Long = 0L,
+) {
+	companion object {
+		/** Representative values for the position-editor preview. */
+		val PREVIEW =
+			FrameDiagnostics(FramePhaseData(8_000_000, 400_000, 600_000, 120), 214)
+	}
+}
+
 internal class FrameRateCache {
 	private var previous: FrameRateOptions? = null
 	private var lastUpdate: Long? = null
 	var display = FrameRateDisplay("0")
 		private set
 
-	fun update(now: Long, fps: Int, data: FrameData, baseline: Double, options: FrameRateOptions) {
+	fun update(
+		now: Long,
+		fps: Int,
+		data: FrameData,
+		baseline: Double,
+		options: FrameRateOptions,
+		diagnostics: FrameDiagnostics = FrameDiagnostics(),
+	) {
 		val interval = (options.updateSeconds.coerceIn(0.0, 5.0) * 1_000_000_000).toLong()
 		if (previous == options && lastUpdate?.let { now - it < interval } == true) return
 		previous = options
 		lastUpdate = now
-		display = present(fps, data, baseline, options)
+		display = present(fps, data, baseline, options, diagnostics)
 	}
 
 	companion object {
-		fun present(fps: Int, data: FrameData, baseline: Double, options: FrameRateOptions) =
+		fun present(
+			fps: Int,
+			data: FrameData,
+			baseline: Double,
+			options: FrameRateOptions,
+			diagnostics: FrameDiagnostics = FrameDiagnostics(),
+		) =
 			FrameRateDisplay(
 				FrameRatePresentation.format(
 					options.template,
@@ -46,6 +72,7 @@ internal class FrameRateCache {
 					data,
 					options.accuracy,
 					options.trailingZeros,
+					diagnostics,
 				),
 				FrameRatePresentation.visible(
 					fps,
@@ -63,7 +90,8 @@ internal class FrameRateCache {
 
 /** Pure formatting/visibility policy, independent of Minecraft and the settings UI. */
 internal object FrameRatePresentation {
-	private val tokens = Regex("#(?:low01|low1|fps|avg|med|p50|p95|p99|cst)")
+	private val tokens =
+		Regex("#(?:low01|low1|fps|avg|med|p50|p95|p99|cst|render|overlay|gui|calls)")
 	private val colors = arrayOf(Color(0x1B7F3B), Color(0x55DD55), Color(0xFFD24A), Color(0xFF5555))
 
 	fun format(
@@ -72,12 +100,15 @@ internal object FrameRatePresentation {
 		data: FrameData,
 		accuracy: Int,
 		trailingZeros: Boolean,
+		diagnostics: FrameDiagnostics = FrameDiagnostics(),
 	): String {
 		val digits = accuracy.coerceIn(0, 8)
 		val pattern =
 			"0${if (digits > 0) "." + (if (trailingZeros) "0" else "#").repeat(digits) else ""}"
 		val formatter = DecimalFormat(pattern, DecimalFormatSymbols(Locale.ROOT))
 		return tokens.replace(template) { match ->
+			// A draw-call count is not a measurement, so the accuracy setting does not apply.
+			if (match.value == "#calls") return@replace diagnostics.calls.toString()
 			val value =
 				when (match.value) {
 					"#fps" -> fps.toDouble()
@@ -88,6 +119,12 @@ internal object FrameRatePresentation {
 					"#p99" -> data.p99Fps
 					"#low1" -> data.low1Fps
 					"#low01" -> data.low01Fps
+					"#render" -> diagnostics.phases.renderNanos / 1_000_000.0
+					"#overlay" -> diagnostics.phases.overlayNanos / 1_000_000.0
+					"#gui" ->
+						(diagnostics.phases.overlayNanos + diagnostics.phases.clientNanos) /
+							1_000_000.0
+					"#calls" -> diagnostics.calls.toDouble()
 					else -> data.consistencyPercent
 				}
 			formatter.format(value)

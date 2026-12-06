@@ -23,6 +23,7 @@ All active source is under `src/main/kotlin/com/github/conditioner/artemis`. Pac
 | `mod.ConfigurableMod` | Settings plus a read-only sequence of settings sections |
 | `mod.HudMod` | Draggable/scalable HUD layout and independent default positions |
 | `mod.settings.ModSettingsStore` | Settings validation, legacy serialization and safe replacement |
+| `perf` | `FramePhases` phase means, `GuiDrawCalls` seam submissions and the optional CSV capture |
 | `ui.screen.ScreenController` | Screen lifecycle, active-screen snapshots and input routing |
 | `ui.screen.RetainedScreen` | Build-once menu lifecycle and platform input bridge |
 | `ui.retained.Scene` | Layout, nested clips, hit-testing, focus and pointer capture |
@@ -41,6 +42,8 @@ All active source is under `src/main/kotlin/com/github/conditioner/artemis`. Pac
 | `resource.ImageResources` | Stream ownership, image decoding and queued GPU uploads |
 
 The rendering seam has a production `Minecraft189Renderer` adapter and a recording adapter in tests. Elements do not dispatch magic class-name strings or cast drawing `Any` varargs. The player/inventory/item and window adapters keep native game types in `platform.minecraft189`. Other feature implementations still contain legacy native access pending migration. Opaque game items/textures cross the shared drawing seam as objects.
+
+`perf.FramePhases` records how a frame splits between world render, the vanilla overlay and this client's GUI. Three marks feed it: `GuiIngameTransformer` at the head and every return of `GuiIngame.renderGameOverlay`, and `WorldRendererTransformer.callRenderGuiEvent` after `RenderGuiEvent` listeners. The marks are observational, unconditional and cost three `System.nanoTime` calls per frame. They are measurement only, so no mod setting can alter what is sampled.
 
 `platform.minecraft189.ui.ClientGuiScreen` is the native screen that captures input for client screens. `ClientScreenBridge` identifies client-owned native screens without class-name substring checks. Opening that native screen belongs to `GamePlatform`, not shared UI code.
 

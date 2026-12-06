@@ -7,6 +7,9 @@ import com.github.conditioner.artemis.event.impl.game.TickEvent
 import com.github.conditioner.artemis.mod.ConfigurableMod
 import com.github.conditioner.artemis.mod.HudMod
 import com.github.conditioner.artemis.mod.ModDescriptor
+import com.github.conditioner.artemis.perf.FramePhaseCsv
+import com.github.conditioner.artemis.perf.FramePhases
+import com.github.conditioner.artemis.perf.GuiDrawCalls
 import com.github.conditioner.artemis.ui.element.ElementGroup
 import com.github.conditioner.artemis.ui.element.text.MultiTextElement
 import com.github.conditioner.artemis.ui.element.text.TextElement
@@ -50,9 +53,17 @@ open class FrameRateHud : HudMod(defaultSettings, defaultSettingsSections), ModD
 	private val display: FrameRateDisplay
 		get() =
 			if (showPreview)
-				FrameRateCache.present(141, FrameData.PREVIEW, 144.0, options())
+				FrameRateCache.present(
+					141,
+					FrameData.PREVIEW,
+					144.0,
+					options(),
+					FrameDiagnostics.PREVIEW,
+				)
 					.copy(visible = true)
 			else cache.display
+
+	private fun diagnostics() = FrameDiagnostics(FramePhases.latest, GuiDrawCalls.lastTotal)
 
 	private val tag: String
 		get() =
@@ -107,7 +118,21 @@ open class FrameRateHud : HudMod(defaultSettings, defaultSettingsSections), ModD
 		val options = options()
 		statistics.record(now, "#low" in options.template && settings.getBoolean("enabled"))
 		val currentFps = if (settings.getInt("smoothFps") == 1) fps else FrameRateAccess.fps
-		cache.update(now, currentFps, statistics.latest, statistics.baseline, options)
+		cache.update(
+			now,
+			currentFps,
+			statistics.latest,
+			statistics.baseline,
+			options,
+			diagnostics(),
+		)
+		if (settings.getBoolean("recordPhases"))
+			FramePhaseCsv.append(
+				now,
+				FramePhases.latest,
+				GuiDrawCalls.lastTotal,
+				FramePhases.discarded,
+			)
 	}
 
 	override val displayName: String = "FPS"
@@ -136,6 +161,7 @@ open class FrameRateHud : HudMod(defaultSettings, defaultSettingsSections), ModD
 				"qualityMin" to 0.0,
 				"qualityMax" to 100.0,
 				"hideAbove" to 0,
+				"recordPhases" to false,
 				"backgroundColor" to Color(0, 0, 0),
 				"backgroundChroma" to false,
 				"backgroundAlpha" to 128,
@@ -192,6 +218,12 @@ open class FrameRateHud : HudMod(defaultSettings, defaultSettingsSections), ModD
 						"hideAbove",
 						0..100000,
 					),
+				),
+				SettingsGroup(
+					8.0,
+					hint("Frame phases: #render #overlay #gui (ms), #calls"),
+					BooleanSettingControl("Record Frame Phases (CSV)", "recordPhases"),
+					hint("Writes one row per second to .cache/perf"),
 				),
 			)
 	}

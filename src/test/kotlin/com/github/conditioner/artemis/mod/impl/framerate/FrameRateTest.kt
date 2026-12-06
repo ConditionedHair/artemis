@@ -1,5 +1,6 @@
 package com.github.conditioner.artemis.mod.impl.framerate
 
+import com.github.conditioner.artemis.perf.FramePhaseData
 import java.awt.Color
 import org.junit.Assert.*
 import org.junit.Test
@@ -36,6 +37,40 @@ class FrameRateTest {
 		assertEquals("60 333.33", FrameRatePresentation.format("#fps #avg", 60, data, 2, false))
 		assertEquals("0", FrameRatePresentation.format("#avg", 0, FrameData(), 0, false))
 		assertEquals("", FrameRatePresentation.format("", 0, data, 0, true))
+	}
+
+	@Test
+	fun phaseAndDrawCallTokensRenderInMilliseconds() {
+		val diagnostics = FrameDiagnostics(FramePhaseData(8_000_000, 500_000, 700_000, 120), 214)
+		assertEquals(
+			"8.00 0.50 1.20 214",
+			FrameRatePresentation.format(
+				"#render #overlay #gui #calls",
+				60,
+				FrameData(),
+				2,
+				true,
+				diagnostics,
+			),
+		)
+		assertEquals(
+			"214",
+			FrameRatePresentation.format("#calls", 60, FrameData(), 0, true, diagnostics),
+		)
+	}
+
+	@Test
+	fun phaseTokensReportZeroWhenNoPhasesHaveBeenSampled() {
+		assertEquals(
+			"0.0 0.0 0.0 0",
+			FrameRatePresentation.format(
+				"#render #overlay #gui #calls",
+				60,
+				FrameData(),
+				1,
+				true,
+			),
+		)
 	}
 
 	@Test

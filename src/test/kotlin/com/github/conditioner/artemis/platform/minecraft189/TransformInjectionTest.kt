@@ -3,18 +3,20 @@ package com.github.conditioner.artemis.platform.minecraft189
 import com.github.conditioner.artemis.client.ArtemisClient
 import com.github.conditioner.artemis.mapping.RuntimeMappings
 import com.github.conditioner.artemis.mod.impl.chat.ChatOptimizationsMod
-import com.github.conditioner.artemis.mod.impl.chat.ChatRendererTransformer
 import com.github.conditioner.artemis.mod.impl.fieldofview.FieldOfViewMod
+import com.github.conditioner.artemis.mod.impl.legacyanimations.LegacyAnimationsMod
+import com.github.conditioner.artemis.mod.impl.chat.ChatRendererTransformer
 import com.github.conditioner.artemis.mod.impl.fieldofview.FieldOfViewTransformer
 import com.github.conditioner.artemis.mod.impl.itemphysics.DroppedItemTransformer
 import com.github.conditioner.artemis.mod.impl.legacyanimations.ArmorAnimationTransformer
 import com.github.conditioner.artemis.mod.impl.legacyanimations.HandAnimationTransformer
 import com.github.conditioner.artemis.mod.impl.legacyanimations.HudAnimationTransformer
-import com.github.conditioner.artemis.mod.impl.legacyanimations.LegacyAnimationsMod
 import com.github.conditioner.artemis.mod.impl.reach.AttackDistanceTransformer
+import com.github.conditioner.artemis.perf.FramePhaseHooks
 import com.github.conditioner.artemis.platform.minecraft189.transform.ClientLifecycleTransformer
 import com.github.conditioner.artemis.platform.minecraft189.transform.ContainerScreenTransformer
 import com.github.conditioner.artemis.platform.minecraft189.transform.EntityLivingBaseTransformer
+import com.github.conditioner.artemis.platform.minecraft189.transform.GuiIngameTransformer
 import com.github.conditioner.artemis.platform.minecraft189.transform.WorldRendererTransformer
 import org.junit.Assert.*
 import org.junit.Before
@@ -260,5 +262,38 @@ class TransformInjectionTest {
 		mod.settings["customizableFov"] = 0
 		assertEquals(60.0F, FieldOfViewTransformer.calculateFov(80.0F, 0.5F, 1.0F, 0.5F), 0.0F)
 		assertEquals(49.0F, FieldOfViewTransformer.calculateFov(70.0F, 0.8F, 0.4F, 0.25F), 0.0F)
+	}
+
+	@Test
+	fun overlayPhaseMarksEveryGuiIngameReturn() {
+		val owner = Type.getInternalName(FramePhaseHooks::class.java)
+		val method = MethodNode()
+		method.instructions.add(InsnNode(NOP))
+		method.instructions.add(InsnNode(RETURN))
+		method.instructions.add(InsnNode(RETURN))
+		GuiIngameTransformer.patchOverlay(method)
+		val instructions = method.instructions.toArray().toList()
+		val start = instructions.first() as MethodInsnNode
+		assertEquals(INVOKESTATIC, start.opcode)
+		assertEquals(owner, start.owner)
+		assertEquals("overlayStart", start.name)
+		assertEquals("()V", start.desc)
+		assertEquals(2, instructions.count { it is MethodInsnNode && it.name == "overlayEnd" })
+		instructions.filter { it.opcode == RETURN }.forEach { exit ->
+			val mark = exit.previous as MethodInsnNode
+			assertEquals(owner, mark.owner)
+			assertEquals("overlayEnd", mark.name)
+		}
+	}
+
+	@Test
+	fun overlayPhasePatchSurvivesRepeatedTransformation() {
+		val method = MethodNode()
+		method.instructions.add(InsnNode(RETURN))
+		GuiIngameTransformer.patchOverlay(method)
+		GuiIngameTransformer.patchOverlay(method)
+		val calls = method.instructions.filterIsInstance<MethodInsnNode>()
+		assertEquals(1, calls.count { it.name == "overlayStart" })
+		assertEquals(1, calls.count { it.name == "overlayEnd" })
 	}
 }

@@ -11,6 +11,8 @@ Artemis's Minecraft 1.8.9 FPS HUD now supports the feature set of [EvergreenHUD'
 - `#p95` / `#p99`: FPS equivalents of the 95th/99th percentile frame durations, not percentiles of instantaneous FPS.
 - `#low1` / `#low01`: FPS equivalents of the average slowest 1%/0.1% of frames.
 - `#cst`: Evergreen's consistency percentage.
+- `#render` / `#overlay` / `#gui`: mean milliseconds per frame spent before the overlay, inside `GuiIngame.renderGameOverlay`, and after it (open screens plus this client's HUD). `#gui` is the sum of the last two.
+- `#calls`: GUI submissions into the 1.8.9 adapter during the last frame. Counts seam calls rather than GL calls, so it falls when batched submission lands. Accuracy does not apply to a count.
 - **Accuracy**: 0–8 decimal places, default 0. **Trailing Zeros** defaults on.
 - **Update Rate**: 0–5 seconds, default 1. Zero updates each rendered frame. The Artemis slider allows continuous values rather than only half-second steps.
 - **Color By Value**: off by default. Values transition through Evergreen's dark-green, light-green, yellow and red stops. Usual FPS is green, half usual FPS is red. Configured value opacity still applies, while value chroma is overridden. Tag/background colours remain independent.
@@ -34,8 +36,18 @@ Two upstream quirks are deliberately corrected: percentiles interpolate at `(cou
 
 Text and integer settings use retained `TextField` controls and commit valid input immediately. Invalid intermediate integer input does not enter the configuration, and leaving the field restores its committed value. Their legacy settings bridge is read-only.
 
+## Frame phases
+
+`perf.FramePhases` splits a frame into three buckets from marks inside the vanilla loop. `GuiIngameTransformer` marks the head and every return of `GuiIngame.renderGameOverlay`, and `WorldRendererTransformer` marks the return of `EntityRenderer.updateCameraAndRender` after `RenderGuiEvent` listeners. Buckets are `overlayStart - previousFrameEnd`, `overlayEnd - overlayStart` and `frameEnd - overlayEnd`, so they sum to the frame with nothing unaccounted. The buffer swap and vsync wait sit inside the first bucket, which is why it is named for everything before the overlay rather than for world render alone.
+
+Marks are unconditional and cost three `System.nanoTime` calls per frame. A frame that skips a mark is dropped and counted in `FramePhases.discarded`, so a wrong injection point shows up as a climbing discard count and zero samples rather than as plausible-looking numbers. The displayed values describe the last completed frame, so they lag the FPS counter by one frame.
+
+`perf.GuiDrawCalls` counts submissions per frame from the adapter itself: strings, rectangles, gradients, images, items, hotbars, discs, arcs, hollow arcs and scissor changes. It counts seam calls, not GL calls, because that is the number batching is meant to collapse.
+
+**Record Frame Phases (CSV)** is off by default. When enabled, one row per second is appended to `<artemis.perf.dir>/frame-phases-<epoch>-<n>.csv`, where the directory property defaults to `.cache/perf`. Rows carry the rolling means, the sample count, GUI calls and the discard count, which makes a baseline run comparable numerically instead of by screenshot. A write failure disables capture for the session and prints the cause.
+
 ## Validation
 
-- 16 new tests cover all tokens and aliases, decimal formatting, cold sampling, stable/uneven sampling, interpolated percentiles, low-percentile averages/history expiry and hitch retention, display cadence, live settings changes, thresholds, gradient/opacity, retained text/integer settings, existing-config preservation, save/reload and isolated construction from the shaded/remapped JAR.
-- The complete suite passes **165 JUnit tests**, agent smoke and Kotlin formatting on the default JDK and with Java 8 test/smoke runtimes.
-- Native in-game interaction and visual validation of this FPS change have not been performed. Existing offline latency and intermittent bootstrap issues are outside this change.
+- 20 new tests cover all tokens and aliases, decimal formatting, cold sampling, stable/uneven sampling, interpolated percentiles, low-percentile averages/history expiry and hitch retention, display cadence, live settings changes, thresholds, gradient/opacity, retained text/integer settings, existing-config preservation, save/reload and isolated construction from the shaded/remapped JAR. Phase tokens, draw-call counting, the discard paths, the ring window and CSV rows are covered separately.
+- The complete suite passes **444 JUnit tests**, agent smoke and Kotlin formatting on the default JDK and with Java 8 test/smoke runtimes.
+- Native in-game interaction and visual validation of this FPS change have not been performed. The phase split is asserted against synthetic method bodies only, so the first in-world run must confirm that `FramePhases.latest.samples` climbs while `FramePhases.discarded` stays flat. Existing offline latency and intermittent bootstrap issues are outside this change.

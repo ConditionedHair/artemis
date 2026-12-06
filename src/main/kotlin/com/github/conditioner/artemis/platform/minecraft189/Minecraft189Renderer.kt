@@ -1,5 +1,6 @@
 package com.github.conditioner.artemis.platform.minecraft189
 
+import com.github.conditioner.artemis.perf.GuiDrawCalls
 import com.github.conditioner.artemis.ui.render.FontRenderer
 import com.github.conditioner.artemis.ui.render.GuiRenderer
 import java.awt.Color
@@ -41,6 +42,7 @@ class Minecraft189Renderer(private val font: FontRenderer = Minecraft189FontRend
 		scaleY: Double,
 		color: Color,
 	) {
+		GuiDrawCalls.record(GuiDrawCalls.Kind.STRING)
 		font.drawString(text, x, y, scaleX, scaleY, color)
 	}
 
@@ -50,6 +52,7 @@ class Minecraft189Renderer(private val font: FontRenderer = Minecraft189FontRend
 		get() = font.fontHeight
 
 	override fun enableScissor(x: Double, y: Double, width: Double, height: Double) {
+		GuiDrawCalls.record(GuiDrawCalls.Kind.SCISSOR)
 		val minecraft = Minecraft.getMinecraft()
 		val resolution = ScaledResolution(minecraft)
 		val scaledWidth = resolution.scaledWidth_double
@@ -64,6 +67,7 @@ class Minecraft189Renderer(private val font: FontRenderer = Minecraft189FontRend
 	}
 
 	override fun disableScissor() {
+		GuiDrawCalls.record(GuiDrawCalls.Kind.SCISSOR)
 		GL11.glDisable(GL11.GL_SCISSOR_TEST)
 	}
 
@@ -75,6 +79,7 @@ class Minecraft189Renderer(private val font: FontRenderer = Minecraft189FontRend
 
 	override fun drawRectangle(x: Double, y: Double, width: Double, height: Double, color: Color) {
 		if (width == 0.0 || height == 0.0) return
+		GuiDrawCalls.record(GuiDrawCalls.Kind.RECTANGLE)
 		Minecraft189RenderState().use {
 			GlStateManager.translate(x, y, 0.0)
 			GlStateManager.scale(width, height, 1.0)
@@ -91,6 +96,7 @@ class Minecraft189Renderer(private val font: FontRenderer = Minecraft189FontRend
 		bottom: Color,
 	) {
 		if (width == 0.0 || height == 0.0) return
+		GuiDrawCalls.record(GuiDrawCalls.Kind.GRADIENT)
 		Minecraft189RenderState().use {
 			GlStateManager.translate(x, y, 0.0)
 			GlStateManager.scale(width, height, 1.0)
@@ -112,6 +118,7 @@ class Minecraft189Renderer(private val font: FontRenderer = Minecraft189FontRend
 		textureHeight: Double,
 	) {
 		if (width == 0.0 || height == 0.0 || regionWidth == 0.0 || regionHeight == 0.0) return
+		GuiDrawCalls.record(GuiDrawCalls.Kind.IMAGE)
 		Minecraft189RenderState().use {
 			GlStateManager.enableTexture2D()
 			GlStateManager.enableBlend()
@@ -147,6 +154,7 @@ class Minecraft189Renderer(private val font: FontRenderer = Minecraft189FontRend
 		countOverride: String?,
 	) {
 		if (item == null) return
+		GuiDrawCalls.record(GuiDrawCalls.Kind.ITEM)
 		val stack = item as ItemStack
 		val minecraft = Minecraft.getMinecraft()
 		val renderer = minecraft.renderItem
@@ -186,6 +194,7 @@ class Minecraft189Renderer(private val font: FontRenderer = Minecraft189FontRend
 		scaleY: Double,
 	) {
 		require(slots in 1..5) { "Hotbar slots must be between 1 and 5" }
+		GuiDrawCalls.record(GuiDrawCalls.Kind.HOTBAR)
 		Minecraft189RenderState().use {
 			GlStateManager.enableTexture2D()
 			GlStateManager.enableBlend()
@@ -241,6 +250,7 @@ class Minecraft189Renderer(private val font: FontRenderer = Minecraft189FontRend
 
 	override fun drawDiscs(discs: List<Disc>) {
 		if (discs.isEmpty()) return
+		GuiDrawCalls.record(GuiDrawCalls.Kind.DISC)
 		Minecraft189RenderState().use {
 			arcState(Color.WHITE)
 			val tessellator = Tessellator.getInstance()
@@ -265,6 +275,7 @@ class Minecraft189Renderer(private val font: FontRenderer = Minecraft189FontRend
 	}
 
 	override fun drawArc(x: Double, y: Double, radius: Double, start: Int, end: Int, color: Color) {
+		GuiDrawCalls.record(GuiDrawCalls.Kind.ARC)
 		Minecraft189RenderState().use {
 			arcState(color)
 			val vertices = Tessellator.getInstance().worldRenderer
@@ -289,6 +300,7 @@ class Minecraft189Renderer(private val font: FontRenderer = Minecraft189FontRend
 		thickness: Double,
 		color: Color,
 	) {
+		GuiDrawCalls.record(GuiDrawCalls.Kind.HOLLOW_ARC)
 		Minecraft189RenderState().use {
 			arcState(color)
 			val vertices = Tessellator.getInstance().worldRenderer
