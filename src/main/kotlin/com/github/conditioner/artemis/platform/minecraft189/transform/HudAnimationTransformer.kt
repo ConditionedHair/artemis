@@ -8,6 +8,7 @@ import net.minecraft.client.Minecraft
 import net.minecraft.potion.Potion
 import net.minecraft.util.MovingObjectPosition.MovingObjectType
 import org.objectweb.asm.Opcodes.*
+import org.objectweb.asm.Type
 import org.objectweb.asm.tree.MethodInsnNode
 import org.objectweb.asm.tree.MethodNode
 
@@ -21,7 +22,7 @@ open class HudAnimationTransformer : ClassTransformer() {
 			method.instructions.insert(
 				MethodInsnNode(
 					INVOKESTATIC,
-					HudAnimationTransformer::class.java.name.replace('.', '/'),
+					Type.getInternalName(HudAnimationTransformer::class.java),
 					"updateBlockHitSwing",
 					"()V",
 					false,

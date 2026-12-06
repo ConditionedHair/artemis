@@ -7,6 +7,7 @@ import com.github.conditioner.artemis.instrumentation.Patch
 import com.github.conditioner.artemis.mapping.RuntimeMappings
 import com.github.conditioner.artemis.mod.impl.chat.ChatOptimizationsMod
 import org.objectweb.asm.Opcodes.*
+import org.objectweb.asm.Type
 import org.objectweb.asm.tree.*
 
 /** Injects the chat background and text-shadow switches without changing chat layout. */
@@ -24,39 +25,42 @@ open class ChatRendererTransformer : ClassTransformer() {
 			val drawStringWithShadowFlagMethod =
 				mappings.method(fontRenderer, "drawString", "(Ljava/lang/String;FFIZ)I")
 			val shadowFlagDescriptor = mappings.descriptor("(Ljava/lang/String;FFIZ)I")
-			for (instruction in method.instructions.toArray()) {
+			method.instructions.forEach {
 				if (
-					instruction is IntInsnNode &&
-					instruction.opcode == BIPUSH &&
-					instruction.operand == 24 &&
+					it is IntInsnNode &&
+					it.opcode == BIPUSH &&
+					it.operand == 24 &&
 					!patchedBackground
 				) {
-					val backgroundMultiplier = InsnList()
-					backgroundMultiplier.add(
-						MethodInsnNode(
-							INVOKESTATIC,
-							ChatRendererTransformer::class.java.name.replace('.', '/'),
-							"getChatBackgroundScalar",
-							"()I",
-							false,
-						)
+					method.instructions.insert(
+						it,
+						InsnList().apply {
+							add(
+								MethodInsnNode(
+									INVOKESTATIC,
+									Type.getInternalName(ChatRendererTransformer::class.java),
+									"getChatBackgroundScalar",
+									"()I",
+									false,
+								)
+							)
+							add(InsnNode(IMUL))
+						}
 					)
-					backgroundMultiplier.add(InsnNode(IMUL))
-					method.instructions.insert(instruction, backgroundMultiplier)
 					patchedBackground = true
 				}
 				if (
-					instruction is MethodInsnNode &&
-					instruction.name == drawStringMethod &&
-					instruction.desc == "(Ljava/lang/String;FFI)I"
+					it is MethodInsnNode &&
+					it.name == drawStringMethod &&
+					it.desc == "(Ljava/lang/String;FFI)I"
 				) {
-					instruction.name = drawStringWithShadowFlagMethod
-					instruction.desc = shadowFlagDescriptor
+					it.name = drawStringWithShadowFlagMethod
+					it.desc = shadowFlagDescriptor
 					method.instructions.insertBefore(
-						instruction,
+						it,
 						MethodInsnNode(
 							INVOKESTATIC,
-							ChatRendererTransformer::class.java.name.replace('.', '/'),
+							Type.getInternalName(ChatRendererTransformer::class.java),
 							"shouldDrawTextShadow",
 							"()Z",
 							false,

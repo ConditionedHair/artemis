@@ -7,6 +7,7 @@ import com.github.conditioner.artemis.instrumentation.Patch
 import com.github.conditioner.artemis.mapping.RuntimeMappings
 import com.github.conditioner.artemis.reflection.ClassAccess
 import org.objectweb.asm.Opcodes
+import org.objectweb.asm.Type
 import org.objectweb.asm.tree.MethodInsnNode
 import org.objectweb.asm.tree.MethodNode
 
@@ -19,20 +20,21 @@ open class ScreenInputTransformer : ClassTransformer() {
 			KeystrokesInputHooks.patch(method)
 			val mappings = RuntimeMappings.configured(ArtemisClient.mappings)
 			val mouseInput = mappings.method("net/minecraft/client/gui/GuiScreen", "handleMouseInput", "()V")
-			for (instruction in method.instructions.toArray()) {
-				if (instruction is MethodInsnNode && instruction.name == mouseInput && instruction.desc == "()V") {
+			method.instructions
+				.filterIsInstance<MethodInsnNode>()
+				.filter { it.name == mouseInput && it.desc == "()V" }
+				.forEach {
 					method.instructions.insertBefore(
-						instruction,
+						it,
 						MethodInsnNode(
 							Opcodes.INVOKESTATIC,
-							ScreenInputTransformer::class.java.name.replace('.', '/'),
+							Type.getInternalName(ScreenInputTransformer::class.java),
 							"onClick",
 							"()V",
 							false,
 						),
 					)
 				}
-			}
 		}
 
 		@JvmStatic

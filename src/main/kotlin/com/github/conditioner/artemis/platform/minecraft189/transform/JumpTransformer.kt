@@ -5,6 +5,7 @@ import com.github.conditioner.artemis.instrumentation.Hook
 import com.github.conditioner.artemis.instrumentation.Patch
 import com.github.conditioner.artemis.mod.impl.keystrokes.KeystrokesInput
 import org.objectweb.asm.Opcodes
+import org.objectweb.asm.Type
 import org.objectweb.asm.tree.InsnList
 import org.objectweb.asm.tree.MethodInsnNode
 import org.objectweb.asm.tree.MethodNode
@@ -17,20 +18,22 @@ class JumpTransformer : ClassTransformer() {
 		@JvmStatic
 		@Patch(name = "jump", desc = "()V")
 		fun patchJump(method: MethodNode) {
-			for (instruction in method.instructions.toArray()) {
-				if (instruction.opcode != Opcodes.RETURN) continue
-				val hook = InsnList()
-				hook.add(VarInsnNode(Opcodes.ALOAD, 0))
-				hook.add(
-					MethodInsnNode(
-						Opcodes.INVOKESTATIC,
-						JumpTransformer::class.java.name.replace('.', '/'),
-						"onJump",
-						"(Ljava/lang/Object;)V",
-						false,
-					)
+			method.instructions.filter { it.opcode == Opcodes.RETURN }.forEach {
+				method.instructions.insertBefore(
+					it,
+					InsnList().apply {
+						add(VarInsnNode(Opcodes.ALOAD, 0))
+						add(
+							MethodInsnNode(
+								Opcodes.INVOKESTATIC,
+								Type.getInternalName(JumpTransformer::class.java),
+								"onJump",
+								"(Ljava/lang/Object;)V",
+								false,
+							)
+						)
+					}
 				)
-				method.instructions.insertBefore(instruction, hook)
 			}
 		}
 

@@ -5,6 +5,7 @@ import com.github.conditioner.artemis.instrumentation.Hook
 import com.github.conditioner.artemis.instrumentation.Patch
 import com.github.conditioner.artemis.platform.minecraft189.Minecraft189EnderChestTracker
 import org.objectweb.asm.Opcodes
+import org.objectweb.asm.Type
 import org.objectweb.asm.tree.InsnList
 import org.objectweb.asm.tree.MethodInsnNode
 import org.objectweb.asm.tree.MethodNode
@@ -22,7 +23,7 @@ class ContainerScreenTransformer : ClassTransformer() {
 					add(
 						MethodInsnNode(
 							Opcodes.INVOKESTATIC,
-							ContainerScreenTransformer::class.java.name.replace('.', '/'),
+							Type.getInternalName(ContainerScreenTransformer::class.java),
 							"onClose",
 							"(Ljava/lang/Object;)V",
 							false,

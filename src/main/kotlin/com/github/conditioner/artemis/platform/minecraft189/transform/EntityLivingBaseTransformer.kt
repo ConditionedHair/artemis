@@ -22,19 +22,19 @@ open class EntityLivingBaseTransformer : ClassTransformer() {
 			val mappings = RuntimeMappings.configured(ArtemisClient.mappings)
 			val clientPlayerClass = mappings["net/minecraft/client/entity/EntityPlayerSP"]
 			val entityClass = mappings["net/minecraft/entity/Entity"]
-			val immediatePlayerLook = InsnList()
-			immediatePlayerLook.add(VarInsnNode(ALOAD, 0))
-			immediatePlayerLook.add(TypeInsnNode(INSTANCEOF, clientPlayerClass))
-			val vanillaLook = LabelNode()
-			immediatePlayerLook.add(JumpInsnNode(IFEQ, vanillaLook))
-			immediatePlayerLook.add(VarInsnNode(ALOAD, 0))
-			immediatePlayerLook.add(VarInsnNode(FLOAD, 1))
-			immediatePlayerLook.add(
-				MethodInsnNode(INVOKESPECIAL, entityClass, method.name, method.desc, false)
+			method.instructions.insert(
+				InsnList().apply {
+					val vanillaLook = LabelNode()
+					add(VarInsnNode(ALOAD, 0))
+					add(TypeInsnNode(INSTANCEOF, clientPlayerClass))
+					add(JumpInsnNode(IFEQ, vanillaLook))
+					add(VarInsnNode(ALOAD, 0))
+					add(VarInsnNode(FLOAD, 1))
+					add(MethodInsnNode(INVOKESPECIAL, entityClass, method.name, method.desc, false))
+					add(InsnNode(ARETURN))
+					add(vanillaLook)
+				}
 			)
-			immediatePlayerLook.add(InsnNode(ARETURN))
-			immediatePlayerLook.add(vanillaLook)
-			method.instructions.insert(immediatePlayerLook)
 		}
 	}
 }

@@ -5,6 +5,7 @@ import com.github.conditioner.artemis.instrumentation.Hook
 import com.github.conditioner.artemis.instrumentation.Patch
 import com.github.conditioner.artemis.mod.impl.legacyanimations.LegacyAnimationsMod
 import org.objectweb.asm.Opcodes.*
+import org.objectweb.asm.Type
 import org.objectweb.asm.tree.*
 
 /** Controls whether armour shares the entity's red damage-tint pass. */
@@ -14,18 +15,20 @@ open class ArmorAnimationTransformer : ClassTransformer() {
 		@JvmStatic
 		@Patch(name = "shouldCombineTextures", desc = "()Z")
 		fun patchTextureCombining(method: MethodNode) {
-			val replacement = InsnList()
-			replacement.add(
-				MethodInsnNode(
-					INVOKESTATIC,
-					ArmorAnimationTransformer::class.java.name.replace('.', '/'),
-					"shouldCombineTextures",
-					"()Z",
-					false,
-				)
+			method.instructions.insert(
+				InsnList().apply {
+					add(
+						MethodInsnNode(
+							INVOKESTATIC,
+							Type.getInternalName(ArmorAnimationTransformer::class.java),
+							"shouldCombineTextures",
+							"()Z",
+							false,
+						)
+					)
+					add(InsnNode(IRETURN))
+				}
 			)
-			replacement.add(InsnNode(IRETURN))
-			method.instructions.insert(replacement)
 		}
 
 		/** True only while the mod and its red-armour option are both enabled. */

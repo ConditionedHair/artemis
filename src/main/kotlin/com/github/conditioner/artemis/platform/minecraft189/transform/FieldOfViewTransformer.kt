@@ -9,6 +9,7 @@ import com.github.conditioner.artemis.mod.impl.fieldofview.FieldOfViewMod
 import com.github.conditioner.artemis.platform.GameVersion
 import net.minecraft.client.Minecraft
 import org.objectweb.asm.Opcodes.*
+import org.objectweb.asm.Type
 import org.objectweb.asm.tree.*
 
 /** Replaces only the vanilla sprint-FOV calculation in the 1.8.9 renderer. */
@@ -21,70 +22,57 @@ open class FieldOfViewTransformer : ClassTransformer() {
 		@JvmStatic
 		@Patch(name = "getFOVModifier", desc = "(FZ)F")
 		fun patchFovCalculation(method: MethodNode) {
-			var foundFovLoad = false
-			var removingVanillaCalculation = false
-			var replacementComplete = false
-			var insertionPoint: AbstractInsnNode? = null
-			for (instruction in method.instructions.toArray()) {
-				if (replacementComplete) continue
-				if (!foundFovLoad) {
-					if (
-						instruction is VarInsnNode &&
-						instruction.opcode == FLOAD &&
-						instruction.`var` == 4
-					) {
-						foundFovLoad = true
-						insertionPoint = instruction.previous
-					}
-				} else {
-					if (
-						!removingVanillaCalculation &&
-						instruction is VarInsnNode &&
-						instruction.opcode == ALOAD &&
-						instruction.`var` == 0
-					) {
-						removingVanillaCalculation = true
-						method.instructions.remove(instruction.previous)
-					}
-					if (removingVanillaCalculation) {
-						if (
-							instruction is VarInsnNode &&
-							instruction.opcode == FSTORE &&
-							instruction.`var` == 4
-						)
-							replacementComplete = true
-						method.instructions.remove(instruction)
-					}
-				}
+			val instructions = method.instructions.toArray()
+			val fovLoad = instructions.indexOfFirst {
+				it is VarInsnNode && it.opcode == FLOAD && it.`var` == 4
 			}
-			if (insertionPoint == null || !replacementComplete) {
+			val insertionPoint = instructions.getOrNull(fovLoad)?.previous
+			val vanillaStart = instructions.indices
+				.drop(fovLoad + 1)
+				.firstOrNull {
+					val node = instructions[it]
+					node is VarInsnNode && node.opcode == ALOAD && node.`var` == 0
+				}
+			val vanillaEnd = vanillaStart?.let { start ->
+				instructions.indices
+					.drop(start)
+					.firstOrNull {
+						val node = instructions[it]
+						node is VarInsnNode && node.opcode == FSTORE && node.`var` == 4
+					}
+			}
+			if (insertionPoint == null || vanillaStart == null || vanillaEnd == null) {
 				throw IllegalStateException(
-					"Cannot locate the 1.8.9 FOV computation in " + method.name + method.desc
+					"Cannot locate the 1.8.9 FOV computation in ${method.name}${method.desc}"
 				)
 			}
+			(vanillaStart - 1..vanillaEnd).forEach { method.instructions.remove(instructions[it]) }
 			val mappings = RuntimeMappings.configured(ArtemisClient.mappings)
 			val renderer = "net/minecraft/client/renderer/EntityRenderer"
 			val rendererClass = mappings[renderer]
 			val previousMultiplierField = mappings.field(renderer, "fovModifierHandPrev")
 			val currentMultiplierField = mappings.field(renderer, "fovModifierHand")
-			val replacement = InsnList()
-			replacement.add(VarInsnNode(FLOAD, 4))
-			replacement.add(VarInsnNode(ALOAD, 0))
-			replacement.add(FieldInsnNode(GETFIELD, rendererClass, previousMultiplierField, "F"))
-			replacement.add(VarInsnNode(ALOAD, 0))
-			replacement.add(FieldInsnNode(GETFIELD, rendererClass, currentMultiplierField, "F"))
-			replacement.add(VarInsnNode(FLOAD, 1))
-			replacement.add(
-				MethodInsnNode(
-					INVOKESTATIC,
-					FieldOfViewTransformer::class.java.name.replace('.', '/'),
-					"calculateFov",
-					"(FFFF)F",
-					false,
-				)
+			method.instructions.insert(
+				insertionPoint,
+				InsnList().apply {
+					add(VarInsnNode(FLOAD, 4))
+					add(VarInsnNode(ALOAD, 0))
+					add(FieldInsnNode(GETFIELD, rendererClass, previousMultiplierField, "F"))
+					add(VarInsnNode(ALOAD, 0))
+					add(FieldInsnNode(GETFIELD, rendererClass, currentMultiplierField, "F"))
+					add(VarInsnNode(FLOAD, 1))
+					add(
+						MethodInsnNode(
+							INVOKESTATIC,
+							Type.getInternalName(FieldOfViewTransformer::class.java),
+							"calculateFov",
+							"(FFFF)F",
+							false,
+						)
+					)
+					add(VarInsnNode(FSTORE, 4))
+				}
 			)
-			replacement.add(VarInsnNode(FSTORE, 4))
-			method.instructions.insert(insertionPoint, replacement)
 		}
 
 		/**

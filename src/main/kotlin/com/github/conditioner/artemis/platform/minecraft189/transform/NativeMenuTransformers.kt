@@ -6,6 +6,7 @@ import com.github.conditioner.artemis.instrumentation.Patch
 import com.github.conditioner.artemis.mapping.RuntimeMappings
 import com.github.conditioner.artemis.platform.minecraft189.ui.NativeMenuHooks
 import org.objectweb.asm.Opcodes
+import org.objectweb.asm.Type
 import org.objectweb.asm.tree.FieldInsnNode
 import org.objectweb.asm.tree.FrameNode
 import org.objectweb.asm.tree.InsnList
@@ -16,10 +17,10 @@ import org.objectweb.asm.tree.MethodInsnNode
 import org.objectweb.asm.tree.MethodNode
 import org.objectweb.asm.tree.VarInsnNode
 
-private val nativeMenuHooks = NativeMenuHooks::class.java.name.replace('.', '/')
+private val nativeMenuHooks = Type.getInternalName(NativeMenuHooks::class.java)
 
 private fun MethodNode.field(owner: String, name: String): FieldInsnNode =
-	instructions.toArray().filterIsInstance<FieldInsnNode>().first {
+	instructions.filterIsInstance<FieldInsnNode>().first {
 		RuntimeMappings.matchesField(owner, name, it.name)
 	}
 
@@ -38,7 +39,7 @@ class MainMenuTransformer : ClassTransformer() {
 			val width = method.field("net/minecraft/client/gui/GuiScreen", "width")
 			val height = method.field("net/minecraft/client/gui/GuiScreen", "height")
 			// Run after native/demo button creation, but before native warning bounds are measured.
-			val lock = method.instructions.toArray().filterIsInstance<FieldInsnNode>().first { it.desc == "Ljava/lang/Object;" }
+			val lock = method.instructions.filterIsInstance<FieldInsnNode>().first { it.desc == "Ljava/lang/Object;" }
 			require(lock.previous is VarInsnNode && lock.previous.opcode == Opcodes.ALOAD)
 			method.instructions.insertBefore(lock.previous, InsnList().apply {
 				load(buttons)
@@ -61,10 +62,10 @@ class MainMenuTransformer : ClassTransformer() {
 			val start = warning.previous
 			require(start is VarInsnNode && start.opcode == Opcodes.ALOAD)
 			require(method.tryCatchBlocks.isEmpty())
-			while (method.instructions.first !== start) method.instructions.remove(method.instructions.first)
+			method.instructions.takeWhile { it !== start }.forEach(method.instructions::remove)
 			// The removed art used temporary locals 4..11. The retained tail uses only arguments.
-			for (instruction in method.instructions.toArray()) {
-				if (instruction is FrameNode) method.instructions.set(instruction, FrameNode(Opcodes.F_SAME, 0, null, 0, null))
+			method.instructions.filterIsInstance<FrameNode>().forEach {
+				method.instructions.set(it, FrameNode(Opcodes.F_SAME, 0, null, 0, null))
 			}
 			method.localVariables?.clear()
 			method.instructions.insert(InsnList().apply {
@@ -85,9 +86,8 @@ class VanillaButtonTransformer : ClassTransformer() {
 		fun setWidth(method: MethodNode) {
 			val width = method.field("net/minecraft/client/gui/GuiButton", "width")
 			val height = RuntimeMappings.forField("net/minecraft/client/gui/GuiButton", "width", width.name).field("net/minecraft/client/gui/GuiButton", "height")
-			for (instruction in method.instructions.toArray()) {
-				if (instruction.opcode != Opcodes.RETURN) continue
-				method.instructions.insertBefore(instruction, InsnList().apply {
+			method.instructions.filter { it.opcode == Opcodes.RETURN }.forEach {
+				method.instructions.insertBefore(it, InsnList().apply {
 					add(VarInsnNode(Opcodes.ALOAD, 0))
 					add(VarInsnNode(Opcodes.ALOAD, 0))
 					add(FieldInsnNode(Opcodes.GETFIELD, width.owner, height, "I"))
@@ -102,11 +102,11 @@ class VanillaButtonTransformer : ClassTransformer() {
 		fun drawButton(method: MethodNode) {
 			val width = method.field("net/minecraft/client/gui/GuiButton", "width")
 			val height = method.field("net/minecraft/client/gui/GuiButton", "height")
-			val hover = method.instructions.toArray().filterIsInstance<FieldInsnNode>().first {
+			val hover = method.instructions.filterIsInstance<FieldInsnNode>().first {
 				it.opcode == Opcodes.PUTFIELD && RuntimeMappings.matchesField("net/minecraft/client/gui/GuiButton", "hovered", it.name)
 			}
 			val controlHooks = "com/github/conditioner/artemis/platform/minecraft189/ui/NativeControlHooks"
-			val drag = method.instructions.toArray().filterIsInstance<MethodInsnNode>().single {
+			val drag = method.instructions.filterIsInstance<MethodInsnNode>().single {
 				RuntimeMappings.matchesMethod("net/minecraft/client/gui/GuiButton", "mouseDragged", "(Lnet/minecraft/client/Minecraft;II)V", it.name) && it.desc == method.desc
 			}
 			val native = LabelNode()

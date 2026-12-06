@@ -14,6 +14,7 @@ import com.github.conditioner.artemis.platform.minecraft189.Minecraft189EnderChe
 import com.github.conditioner.artemis.platform.minecraft189.input.MouseEventDispatcher
 import com.github.conditioner.artemis.reflection.ClassAccess
 import org.objectweb.asm.Opcodes
+import org.objectweb.asm.Type
 import org.objectweb.asm.tree.MethodInsnNode
 import org.objectweb.asm.tree.MethodNode
 
@@ -27,10 +28,8 @@ open class ClientLifecycleTransformer : ClassTransformer() {
 		@Patch(name = "startGame")
 		@JvmStatic
 		fun transformStartGame(method: MethodNode) {
-			for (instruction in method.instructions.toArray()) {
-				if (instruction.opcode == Opcodes.RETURN) {
-					method.instructions.insertBefore(instruction, hookCall("callStartGameEvent"))
-				}
+			method.instructions.filter { it.opcode == Opcodes.RETURN }.forEach {
+				method.instructions.insertBefore(it, hookCall("callStartGameEvent"))
 			}
 		}
 
@@ -43,16 +42,16 @@ open class ClientLifecycleTransformer : ClassTransformer() {
 		@JvmStatic
 		fun transformRunTick(method: MethodNode) {
 			KeystrokesInputHooks.patch(method)
-			for (instruction in method.instructions.toArray()) {
-				if (instruction.opcode == Opcodes.RETURN) {
-					method.instructions.insertBefore(instruction, hookCall("callTickEvent"))
+			method.instructions
+				.filter { it.opcode == Opcodes.RETURN }
+				.forEach {
+					method.instructions.insertBefore(it, hookCall("callTickEvent"))
 				}
-			}
-			for (instruction in method.instructions.toArray()) {
-				if (instruction is MethodInsnNode && instruction.name == "getEventButton") {
-					method.instructions.insertBefore(instruction, hookCall("onClick"))
+			method.instructions
+				.filter { it is MethodInsnNode && it.name == "getEventButton" }
+				.forEach {
+					method.instructions.insertBefore(it, hookCall("onClick"))
 				}
-			}
 		}
 
 		@Patch(name = "rightClickMouse")
@@ -70,14 +69,14 @@ open class ClientLifecycleTransformer : ClassTransformer() {
 		fun callTickEvent() {
 			TickEvent().call()
 			val mouse = ClassAccess.getAccess("org.lwjgl.input.Mouse")!!
-			for (button in previousButtonStates.indices) {
+			previousButtonStates.indices.forEach {
 				val pressed =
 					mouse
 						.getMethod("isButtonDown", Int::class.javaPrimitiveType!!)!!
-						.invoke(null, button) as Boolean
-				if (pressed != previousButtonStates[button]) {
-					MouseEventDispatcher.handleMouse(button, pressed)
-					previousButtonStates[button] = pressed
+						.invoke(null, it) as Boolean
+				if (pressed != previousButtonStates[it]) {
+					MouseEventDispatcher.handleMouse(it, pressed)
+					previousButtonStates[it] = pressed
 				}
 			}
 			val mouseX = mouse.getMethod("getX")!!.invoke(null) as Int
@@ -129,7 +128,7 @@ open class ClientLifecycleTransformer : ClassTransformer() {
 		private fun hookCall(name: String): MethodInsnNode =
 			MethodInsnNode(
 				Opcodes.INVOKESTATIC,
-				ClientLifecycleTransformer::class.java.name.replace('.', '/'),
+				Type.getInternalName(ClientLifecycleTransformer::class.java),
 				name,
 				"()V",
 				false,

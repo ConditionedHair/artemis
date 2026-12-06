@@ -21,14 +21,14 @@ open class NativeSliderPaintingTransformer : ClassTransformer() {
 	@Patch(owner = "net/minecraft/client/gui/GuiButton", name = "mouseDragged", desc = "(Lnet/minecraft/client/Minecraft;II)V")
 	fun mouseDragged(method: MethodNode) {
 		// Both named and inherited-obfuscated registrations can resolve to this method.
-		if (method.instructions.toArray().filterIsInstance<MethodInsnNode>().any {
+		if (method.instructions.filterIsInstance<MethodInsnNode>().any {
 				it.owner == "com/github/conditioner/artemis/platform/minecraft189/ui/NativeControlHooks" && it.name == "isSupported"
 			}) return
 		val mappings = RuntimeMappings.forClass(Type.getArgumentTypes(method.desc).first().internalName)
-		val caption = method.instructions.toArray().filterIsInstance<FieldInsnNode>().last {
+		val caption = method.instructions.filterIsInstance<FieldInsnNode>().last {
 			it.opcode == Opcodes.PUTFIELD && RuntimeMappings.matchesField("net/minecraft/client/gui/GuiButton", "displayString", it.name) && it.desc == "Ljava/lang/String;"
 		}
-		val calls = method.instructions.toArray().filterIsInstance<MethodInsnNode>()
+		val calls = method.instructions.filterIsInstance<MethodInsnNode>()
 		val texture = calls.firstOrNull {
 			it.owner == mappings["net/minecraft/client/Minecraft"] && it.desc == mappings.descriptor("()Lnet/minecraft/client/renderer/texture/TextureManager;")
 		}

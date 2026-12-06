@@ -10,6 +10,7 @@ import net.minecraft.client.renderer.GlStateManager
 import net.minecraft.entity.Entity
 import net.minecraft.entity.item.EntityItem
 import org.objectweb.asm.Opcodes.*
+import org.objectweb.asm.Type
 import org.objectweb.asm.tree.*
 
 /** Replaces the dropped-item translation and rotation, leaving model rendering intact. */
@@ -17,53 +18,51 @@ import org.objectweb.asm.tree.*
 open class DroppedItemTransformer : ClassTransformer() {
 	companion object {
 		@JvmStatic
-		@Patch(name = "func_177077_a", desc = "(Lnet/minecraft/entity/item/EntityItem;DDDFLnet/minecraft/client/resources/model/IBakedModel;)I")
+		@Patch(
+			name = "func_177077_a",
+			desc = "(Lnet/minecraft/entity/item/EntityItem;DDDFLnet/minecraft/client/resources/model/IBakedModel;)I",
+		)
 		fun patchItemTransform(method: MethodNode) {
-			var foundTranslation = false
-			var foundRotation = false
-			var insertionPoint: AbstractInsnNode? = null
 			val mappings = RuntimeMappings.configured(ArtemisClient.mappings)
-			val rotateMethod =
-				mappings.method("net/minecraft/client/renderer/GlStateManager", "rotate", "(FFFF)V")
-			for (instruction in method.instructions.toArray()) {
-				if (foundRotation) continue
-				if (!foundTranslation) {
-					if (
-						instruction is VarInsnNode &&
-						instruction.opcode == DLOAD &&
-						instruction.`var` == 2
-					) {
-						foundTranslation = true
-						insertionPoint = instruction.previous
-					}
-				} else {
-					if (
-						instruction is MethodInsnNode &&
-						instruction.name == rotateMethod &&
-						instruction.desc == "(FFFF)V"
-					)
-						foundRotation = true
-					method.instructions.remove(instruction)
-				}
-			}
-			val replacement = InsnList()
-			replacement.add(VarInsnNode(ALOAD, 1))
-			replacement.add(VarInsnNode(DLOAD, 2))
-			replacement.add(VarInsnNode(DLOAD, 4))
-			replacement.add(VarInsnNode(FLOAD, 16))
-			replacement.add(VarInsnNode(DLOAD, 6))
-			replacement.add(VarInsnNode(FLOAD, 15))
-			replacement.add(VarInsnNode(FLOAD, 8))
-			replacement.add(
-				MethodInsnNode(
-					INVOKESTATIC,
-					DroppedItemTransformer::class.java.name.replace('.', '/'),
-					"applyItemTransform",
-					"(Ljava/lang/Object;DDFDFF)V",
-					false,
-				)
+			val rotateMethod = mappings.method(
+				"net/minecraft/client/renderer/GlStateManager", "rotate", "(FFFF)V"
 			)
-			method.instructions.insertBefore(insertionPoint, replacement)
+
+			val instructions = method.instructions
+			val translation = instructions.dropWhile {
+				it !is VarInsnNode || it.opcode != DLOAD || it.`var` != 2
+			}
+
+			val insertionPoint = translation.firstOrNull()?.previous ?: return
+			val rotationIndex = translation.indexOfFirst {
+				it is MethodInsnNode &&
+					it.name == rotateMethod &&
+					it.desc == "(FFFF)V"
+			}
+
+			if (rotationIndex == -1) return
+
+			translation.subList(1, rotationIndex + 1)
+				.forEach(instructions::remove)
+
+			instructions.insertBefore(insertionPoint, InsnList().apply {
+				add(VarInsnNode(ALOAD, 1))
+				add(VarInsnNode(DLOAD, 2))
+				add(VarInsnNode(DLOAD, 4))
+				add(VarInsnNode(FLOAD, 16))
+				add(VarInsnNode(DLOAD, 6))
+				add(VarInsnNode(FLOAD, 15))
+				add(VarInsnNode(FLOAD, 8))
+				add(
+					MethodInsnNode(
+						INVOKESTATIC,
+						Type.getInternalName(DroppedItemTransformer::class.java),
+						"applyItemTransform",
+						"(Ljava/lang/Object;DDFDFF)V",
+						false,
+					)
+				)
+			})
 		}
 
 		/**

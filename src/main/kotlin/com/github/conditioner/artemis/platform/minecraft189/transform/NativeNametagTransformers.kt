@@ -10,7 +10,7 @@ import org.objectweb.asm.tree.*
 
 private const val nametagHooks = "com/github/conditioner/artemis/platform/minecraft189/nametag/NativeNametagHooks"
 
-private fun MethodNode.hasNametagHook(name: String) = instructions.toArray().filterIsInstance<MethodInsnNode>().any { it.owner == nametagHooks && it.name == name }
+private fun MethodNode.hasNametagHook(name: String) = instructions.filterIsInstance<MethodInsnNode>().any { it.owner == nametagHooks && it.name == name }
 
 @Hook("net/minecraft/client/renderer/entity/Render")
 class NametagRenderTransformer : ClassTransformer() {
@@ -18,7 +18,7 @@ class NametagRenderTransformer : ClassTransformer() {
 	fun renderLivingLabel(method: MethodNode) {
 		if (method.hasNametagHook("renderLabel")) return
 		val mappings = RuntimeMappings.forClass(Type.getArgumentTypes(method.desc)[0].internalName)
-		val range = method.instructions.toArray().filterIsInstance<JumpInsnNode>().first()
+		val range = method.instructions.filterIsInstance<JumpInsnNode>().first()
 		require(range.opcode == IFGT || range.opcode == IFLE)
 		// Retain the exact vanilla range comparison, including OptiFine's spelling.
 		val paint = InsnList().apply {
@@ -39,8 +39,7 @@ class NametagRenderTransformer : ClassTransformer() {
 			paint.add(InsnNode(RETURN))
 			paint.add(vanilla)
 			paint.add(FrameNode(F_SAME, 0, null, 0, null))
-			var start: AbstractInsnNode = range.label.next
-			while (start.opcode < 0) start = start.next
+			val start = generateSequence(range.label.next) { it.next }.first { it.opcode >= 0 }
 			method.instructions.insertBefore(start, paint)
 		}
 	}
@@ -52,10 +51,10 @@ class NametagLivingTransformer : ClassTransformer() {
 	fun canRenderName(method: MethodNode) {
 		if (method.hasNametagHook("guiEnabled")) return
 		val mappings = RuntimeMappings.forClass(Type.getArgumentTypes(method.desc)[0].internalName)
-		val gui = method.instructions.toArray().filterIsInstance<MethodInsnNode>().single {
+		val gui = method.instructions.filterIsInstance<MethodInsnNode>().single {
 			it.owner == mappings["net/minecraft/client/Minecraft"] && RuntimeMappings.matchesMethod("net/minecraft/client/Minecraft", "isGuiEnabled", "()Z", it.name)
 		}
-		val camera = method.instructions.toArray().filterIsInstance<FieldInsnNode>().single {
+		val camera = method.instructions.filterIsInstance<FieldInsnNode>().single {
 			it.owner == mappings["net/minecraft/client/renderer/entity/RenderManager"] && RuntimeMappings.matchesField("net/minecraft/client/renderer/entity/RenderManager", "livingPlayer", it.name)
 		}
 		val comparison = camera.next as JumpInsnNode
@@ -72,7 +71,7 @@ class NametagLivingTransformer : ClassTransformer() {
 	fun renderName(method: MethodNode) {
 		if (method.hasNametagHook("renderSneaking")) return
 		val mappings = RuntimeMappings.forClass(Type.getArgumentTypes(method.desc)[0].internalName)
-		val sneak = method.instructions.toArray().filterIsInstance<MethodInsnNode>().last {
+		val sneak = method.instructions.filterIsInstance<MethodInsnNode>().last {
 			RuntimeMappings.matchesMethod("net/minecraft/entity/Entity", "isSneaking", "()Z", it.name) && it.desc == "()Z"
 		}
 		val branch = sneak.next as JumpInsnNode
@@ -98,7 +97,7 @@ class NametagInventoryTransformer : ClassTransformer() {
 	fun drawEntityOnScreen(method: MethodNode) {
 		if (method.hasNametagHook("renderInventoryEntity")) return
 		val mappings = RuntimeMappings.forClass(Type.getArgumentTypes(method.desc).last().internalName)
-		val call = method.instructions.toArray().filterIsInstance<MethodInsnNode>().single {
+		val call = method.instructions.filterIsInstance<MethodInsnNode>().single {
 			it.owner == mappings["net/minecraft/client/renderer/entity/RenderManager"] && it.desc == mappings.descriptor("(Lnet/minecraft/entity/Entity;DDDFF)Z") && RuntimeMappings.matchesMethod("net/minecraft/client/renderer/entity/RenderManager", "renderEntityWithPosYaw", "(Lnet/minecraft/entity/Entity;DDDFF)Z", it.name)
 		}
 		method.instructions.set(call, MethodInsnNode(INVOKESTATIC, nametagHooks, "renderInventoryEntity", mappings.descriptor("(Lnet/minecraft/client/renderer/entity/RenderManager;Lnet/minecraft/entity/Entity;DDDFF)Z"), false))

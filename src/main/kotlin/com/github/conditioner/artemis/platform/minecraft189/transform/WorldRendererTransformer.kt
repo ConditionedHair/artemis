@@ -6,6 +6,7 @@ import com.github.conditioner.artemis.instrumentation.ClassTransformer
 import com.github.conditioner.artemis.instrumentation.Hook
 import com.github.conditioner.artemis.instrumentation.Patch
 import org.objectweb.asm.Opcodes
+import org.objectweb.asm.Type
 import org.objectweb.asm.tree.MethodInsnNode
 import org.objectweb.asm.tree.MethodNode
 
@@ -15,19 +16,17 @@ open class WorldRendererTransformer : ClassTransformer() {
 		@Patch(name = "updateCameraAndRender", desc = "(FJ)V")
 		@JvmStatic
 		fun transformUpdateCameraAndRender(method: MethodNode) {
-			for (instruction in method.instructions.toArray()) {
-				if (instruction.opcode == Opcodes.RETURN) {
-					method.instructions.insertBefore(
-						instruction,
-						MethodInsnNode(
-							Opcodes.INVOKESTATIC,
-							WorldRendererTransformer::class.java.name.replace('.', '/'),
-							"callRenderGuiEvent",
-							"()V",
-							false,
-						),
-					)
-				}
+			method.instructions.filter { it.opcode == Opcodes.RETURN }.forEach {
+				method.instructions.insertBefore(
+					it,
+					MethodInsnNode(
+						Opcodes.INVOKESTATIC,
+						Type.getInternalName(WorldRendererTransformer::class.java),
+						"callRenderGuiEvent",
+						"()V",
+						false,
+					),
+				)
 			}
 		}
 

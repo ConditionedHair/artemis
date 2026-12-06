@@ -8,6 +8,7 @@ import com.github.conditioner.artemis.mapping.RuntimeMappings
 import com.github.conditioner.artemis.mod.impl.legacyanimations.LegacyAnimationsMod
 import com.github.conditioner.artemis.reflection.ClassAccess
 import org.objectweb.asm.Opcodes.*
+import org.objectweb.asm.Type
 import org.objectweb.asm.tree.*
 
 /** Redirects the first four first-person item transforms to the legacy swing policy. */
@@ -17,39 +18,41 @@ open class HandAnimationTransformer : ClassTransformer() {
 		@JvmStatic
 		@Patch(name = "renderItemInFirstPerson", desc = "(F)V")
 		fun patchFirstPersonItem(method: MethodNode) {
-			var replacedCalls = 0
 			val mappings = RuntimeMappings.configured(ArtemisClient.mappings)
-			val transformMethod =
-				mappings.method("net/minecraft/client/renderer/ItemRenderer", "transformFirstPersonItem", "(FF)V")
-			for (instruction in method.instructions.toArray()) {
-				if (
-					replacedCalls < 4 &&
-					instruction is MethodInsnNode &&
-					instruction.name == transformMethod &&
-					instruction.desc == "(FF)V"
-				) {
+			val transformMethod = mappings.method(
+				"net/minecraft/client/renderer/ItemRenderer",
+				"transformFirstPersonItem",
+				"(FF)V",
+			)
+			val instructions = method.instructions
+			instructions
+				.filterIsInstance<MethodInsnNode>()
+				.filter { it.name == transformMethod && it.desc == "(FF)V" }
+				.take(4)
+				.forEach { instruction ->
 					val insertionPoint = instruction.previous.previous.previous.previous
-					method.instructions.remove(instruction.previous.previous.previous)
-					method.instructions.remove(instruction.previous.previous)
-					method.instructions.remove(instruction.previous)
-					method.instructions.remove(instruction)
-					val replacement = InsnList()
-					replacement.add(VarInsnNode(ALOAD, 0))
-					replacement.add(VarInsnNode(FLOAD, 2))
-					replacement.add(VarInsnNode(FLOAD, 4))
-					replacement.add(
-						MethodInsnNode(
-							INVOKESTATIC,
-							HandAnimationTransformer::class.java.name.replace('.', '/'),
-							"applyFirstPersonTransform",
-							"(Ljava/lang/Object;FF)V",
-							false,
-						)
+					repeat(3) {
+						instructions.remove(instruction.previous)
+					}
+					instructions.remove(instruction)
+					instructions.insert(
+						insertionPoint,
+						InsnList().apply {
+							add(VarInsnNode(ALOAD, 0))
+							add(VarInsnNode(FLOAD, 2))
+							add(VarInsnNode(FLOAD, 4))
+							add(
+								MethodInsnNode(
+									INVOKESTATIC,
+									Type.getInternalName(HandAnimationTransformer::class.java),
+									"applyFirstPersonTransform",
+									"(Ljava/lang/Object;FF)V",
+									false,
+								)
+							)
+						}
 					)
-					method.instructions.insert(insertionPoint, replacement)
-					replacedCalls++
 				}
-			}
 		}
 
 		/**
