@@ -82,8 +82,14 @@ class MouseStrokesHud : HudMod(defaults(), sections()), ModDescriptor {
 	}
 
 	private fun paint(prefix: String): Color =
-		if (settings.getBoolean(prefix + "Chroma")) HudElements.chroma(0.0, 0.0, settings.getInt(prefix + "Alpha"), 4000)
-		else HudElements.withAlpha(settings.get(prefix + "Color", Color::class.java), settings.getInt(prefix + "Alpha"))
+		if (settings.getBoolean("${prefix}Chroma")) {
+			HudElements.chroma(0.0, 0.0, settings.getInt("${prefix}Alpha"), 4000)
+		} else {
+			HudElements.withAlpha(
+				settings.get("${prefix}Color", Color::class.java),
+				settings.getInt("${prefix}Alpha"),
+			)
+		}
 
 	override val width get() = settings.getDouble("size").coerceIn(16.0, 128.0)
 	override val height get() = width

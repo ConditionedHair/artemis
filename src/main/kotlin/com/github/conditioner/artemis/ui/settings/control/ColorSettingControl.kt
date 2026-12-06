@@ -59,14 +59,8 @@ open class ColorSettingControl(
 		fun syncColor() {
 			val color = mod.settings.get(colorKey, Color::class.java)
 			val alpha = mod.settings.getInt(opacityKey)
-			if (
-				picker.value.red != color.red ||
-				picker.value.green != color.green ||
-				picker.value.blue != color.blue ||
-				picker.value.alpha != alpha
-			) {
-				picker.value = Color(color.red, color.green, color.blue, alpha)
-			}
+			val setted = Color(color.red, color.green, color.blue, alpha)
+			if (picker.value != setted) picker.value = setted
 		}
 		syncColor()
 		picker.fillWidth = true

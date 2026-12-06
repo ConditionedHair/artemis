@@ -71,9 +71,9 @@ internal object ArmorLayout {
 			if (stacked && it > 0) 18 + textHeight else maxOf(16.0, if (it > 0) textHeight else 0.0)
 		}
 		val width =
-			if (horizontal) widths.sum() + padding * (labels.size - 1) else widths.maxOrNull()!!
+			if (horizontal) widths.sum() + padding * (labels.size - 1) else widths.max()
 		val height =
-			if (horizontal) heights.maxOrNull()!! else heights.sum() + padding * (labels.size - 1)
+			if (horizontal) heights.max() else heights.sum() + padding * (labels.size - 1)
 		var cursor = 0.0
 		val slots =
 			labels.indices.map { i ->

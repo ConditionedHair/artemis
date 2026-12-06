@@ -88,38 +88,37 @@ open class CoordinatesHud : HudMod(defaultSettings, defaultSettingsSections), Mo
 		private val defaultSettings = createDefaultSettings()
 		private val defaultSettingsSections = createSettingsSections()
 
-		private fun createDefaultSettings(): HashMap<String, Any> = hashMapOf<String, Any>(
-			"displayMode" to 0,
-			"dimensionMode" to 2,
-			"showAxis" to true,
-			"showDirection" to false,
-			"alignDirection" to true,
-			"showX" to true,
-			"showY" to true,
-			"showZ" to true,
-			"showYaw" to false,
-			"showPitch" to false,
-			"decimalPlaces" to 0,
-			"perAxisColors" to false,
-			"backgroundColor" to Color.BLACK,
-			"backgroundChroma" to false,
-			"backgroundAlpha" to 128,
-			"tagColor" to Color.WHITE,
-			"tagChroma" to false,
-			"tagAlpha" to 255,
-			"gpsColor" to Color.WHITE,
-			"gpsChroma" to false,
-			"gpsAlpha" to 255,
-		).apply {
+		private fun createDefaultSettings(): Map<String, Any> = buildMap {
+			put("displayMode", 0)
+			put("dimensionMode", 2)
+			put("showAxis", true)
+			put("showDirection", false)
+			put("alignDirection", true)
+			put("showX", true)
+			put("showY", true)
+			put("showZ", true)
+			put("showYaw", false)
+			put("showPitch", false)
+			put("decimalPlaces", 0)
+			put("perAxisColors", false)
+			put("backgroundColor", Color.BLACK)
+			put("backgroundChroma", false)
+			put("backgroundAlpha", 128)
+			put("tagColor", Color.WHITE)
+			put("tagChroma", false)
+			put("tagAlpha", 255)
+			put("gpsColor", Color.WHITE)
+			put("gpsChroma", false)
+			put("gpsAlpha", 255)
 			for ((axis, color) in axisColors) {
 				val key = axis.lowercase(Locale.ROOT)
-				put(key + "Color", color)
-				put(key + "Alpha", 255)
-				put(key + "Chroma", false)
+				put("${key}Color", color)
+				put("${key}Alpha", 255)
+				put("${key}Chroma", false)
 			}
 		}
 
-		private fun createSettingsSections(): ArrayList<SettingsSection> = arrayListOf(
+		private fun createSettingsSections(): List<SettingsSection> = listOf(
 			SettingsGroup(
 				8.0,
 				ChoiceSettingControl("Layout", 20.0, "displayMode", "Vertical", "Horizontal"),

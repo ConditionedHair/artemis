@@ -94,16 +94,12 @@ object ModSettingsStore {
 		mod: LoadedMod<out Mod>,
 		defaults: Map<String, Any?>,
 	): ModSettings {
-		var settings = HashMap<String, Any?>()
-		try {
-			val file = settingsFile(directory, mod.id)
-			Files.createDirectories(directory)
-			if (Files.exists(file)) settings = readSettings(file)
-		} catch (failure: IOException) {
-			reportFailure("load", failure)
-		} catch (failure: RuntimeException) {
-			reportFailure("load", failure)
-		}
+		val settings =
+			guarded("load") {
+				val file = settingsFile(directory, mod.id)
+				Files.createDirectories(directory)
+				if (Files.exists(file)) readSettings(file) else HashMap()
+			} ?: HashMap()
 		// Defaults define the spelling. Never guess word boundaries or rename unknown extension keys.
 		for ((lowercase, names) in defaults.keys.groupBy { it.lowercase(Locale.ROOT) }) {
 			val key = names.singleOrNull() ?: continue
@@ -134,39 +130,31 @@ object ModSettingsStore {
 	fun saveSettings(directory: Path, mod: LoadedMod<out Mod>) {
 		var temporary: Path? = null
 		try {
-			val file = settingsFile(directory, mod.id)
-			Files.createDirectories(directory)
-			val instance = mod.mod
-			if (instance !is ConfigurableMod) return
-			val snapshot = HashMap(instance.settings.asMap())
-			val json = JsonIo.toJson(snapshot, WRITE_OPTIONS)
-			val pending = Files.createTempFile(directory, ".artemis-settings-", ".tmp")
-			temporary = pending
-			// Preserve the platform encoding of the original Scanner/FileWriter pair.
-			Files.newBufferedWriter(pending, Charset.defaultCharset()).use { it.write(json) }
-			try {
-				Files.move(
-					pending,
-					file,
-					StandardCopyOption.ATOMIC_MOVE,
-					StandardCopyOption.REPLACE_EXISTING,
-				)
-			} catch (_: AtomicMoveNotSupportedException) {
-				Files.move(pending, file, StandardCopyOption.REPLACE_EXISTING)
-			}
-		} catch (failure: IOException) {
-			reportFailure("save", failure)
-		} catch (failure: RuntimeException) {
-			reportFailure("save", failure)
-		} finally {
-			if (temporary != null) {
+			guarded("save") {
+				val file = settingsFile(directory, mod.id)
+				Files.createDirectories(directory)
+				val instance = mod.mod
+				if (instance !is ConfigurableMod) return
+				val snapshot = HashMap(instance.settings.asMap())
+				val json = JsonIo.toJson(snapshot, WRITE_OPTIONS)
+				val pending = Files.createTempFile(directory, ".artemis-settings-", ".tmp")
+				temporary = pending
+				// Preserve the platform encoding of the original Scanner/FileWriter pair.
+				Files.newBufferedWriter(pending, Charset.defaultCharset()).use { it.write(json) }
 				try {
-					Files.deleteIfExists(temporary)
-				} catch (failure: IOException) {
-					reportFailure("remove temporary settings file", failure)
-				} catch (failure: RuntimeException) {
-					reportFailure("remove temporary settings file", failure)
+					Files.move(
+						pending,
+						file,
+						StandardCopyOption.ATOMIC_MOVE,
+						StandardCopyOption.REPLACE_EXISTING,
+					)
+				} catch (_: AtomicMoveNotSupportedException) {
+					Files.move(pending, file, StandardCopyOption.REPLACE_EXISTING)
 				}
+			}
+		} finally {
+			temporary?.let { pending ->
+				guarded("remove temporary settings file") { Files.deleteIfExists(pending) }
 			}
 		}
 	}
@@ -184,23 +172,15 @@ object ModSettingsStore {
 	}
 
 	private fun readSettings(file: Path): HashMap<String, Any?> {
-		val json = StringBuilder()
-		Files.newBufferedReader(file, Charset.defaultCharset()).use { reader ->
-			val buffer = CharArray(4096)
-			while (true) {
-				val count = reader.read(buffer)
-				if (count == -1) break
-				json.appendRange(buffer, 0, count)
+		val json = Files.newBufferedReader(file, Charset.defaultCharset()).use { it.readText() }
+		val decoded = JsonIo.toJava(json, READ_OPTIONS).asClass(Any::class.java)
+		require(decoded is Map<*, *>) { "Settings must contain a map" }
+		return HashMap<String, Any?>().apply {
+			decoded.forEach { (key, value) ->
+				require(key is String) { "Settings keys must be strings" }
+				put(key, value)
 			}
 		}
-		val decoded = JsonIo.toJava(json.toString(), READ_OPTIONS).asClass(Any::class.java)
-		require(decoded is Map<*, *>) { "Settings must contain a map" }
-		val settings = HashMap<String, Any?>()
-		for ((key, value) in decoded) {
-			require(key is String) { "Settings keys must be strings" }
-			settings[key] = value
-		}
-		return settings
 	}
 
 	private fun isValid(saved: Any?, fallback: Any?): Boolean {
@@ -217,4 +197,16 @@ object ModSettingsStore {
 	private fun reportFailure(operation: String, failure: Exception) {
 		System.err.println("[Artemis] Cannot $operation: $failure")
 	}
+
+	/** Settings I/O failures are logged and reported as absence. */
+	private inline fun <T> guarded(operation: String, block: () -> T): T? =
+		try {
+			block()
+		} catch (failure: IOException) {
+			reportFailure(operation, failure)
+			null
+		} catch (failure: RuntimeException) {
+			reportFailure(operation, failure)
+			null
+		}
 }

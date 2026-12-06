@@ -10,6 +10,25 @@ import com.github.conditioner.artemis.ui.settings.retainedView
 import com.github.conditioner.artemis.ui.settings.section.SettingsGroup
 import com.github.conditioner.artemis.ui.settings.section.SettingsSection
 
+/**
+ * Pushes declared settings into a legacy control's ordered values on first load, then writes the
+ * control's values back. Only external declarations using the compatibility bridge need this.
+ */
+internal fun applySettingValues(
+	mod: ConfigurableMod,
+	controls: Iterable<SettingControl>,
+	firstLoad: Boolean,
+) {
+	for (control in controls) {
+		if (firstLoad) {
+			control.values = control.settingKeys.map { mod.settings[it] }.toTypedArray()
+		} else {
+			val values = control.values
+			control.settingKeys.forEachIndexed { index, key -> mod.settings[key] = values[index] }
+		}
+	}
+}
+
 /** Settings views are created once; built-in controls write settings directly on change. */
 open class ModSettingsScreen(
 	private val mod: ConfigurableMod,
@@ -65,16 +84,7 @@ open class ModSettingsScreen(
 	/** The old ordered-value contract is isolated to external declarations using the bridge. */
 	private fun synchroniseControls(section: SettingsSection) {
 		if (section !is SettingsGroup) return
-		for (row in section.controls) {
-			if (row !is SettingControl) continue
-			val keys = row.settingKeys
-			if (firstLoad) {
-				row.values = keys.map { mod.settings[it] }.toTypedArray()
-			} else {
-				val values = row.values
-				keys.forEachIndexed { index, key -> mod.settings[key] = values[index] }
-			}
-		}
+		applySettingValues(mod, section.controls.filterIsInstance<SettingControl>(), firstLoad)
 	}
 
 	override fun exit() {

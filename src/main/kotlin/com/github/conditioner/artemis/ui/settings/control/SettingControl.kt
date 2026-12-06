@@ -5,7 +5,7 @@ import com.github.conditioner.artemis.ui.element.ElementGroup
 
 /** Values correspond, in order, to named settings keys. */
 abstract class SettingControl : SettingsContent {
-	private val settings: Array<out String>
+	private val settings: Array<String>
 	private val versions: Array<GameVersion>
 	protected var elementGroup: ElementGroup? = null
 
@@ -16,7 +16,7 @@ abstract class SettingControl : SettingsContent {
 		vararg settings: String,
 	) : super(text, height) {
 		this.versions = versions.clone()
-		this.settings = settings.clone()
+		this.settings = arrayOf(*settings)
 	}
 
 	constructor(
@@ -26,7 +26,7 @@ abstract class SettingControl : SettingsContent {
 	) : this(text, height, arrayOf(GameVersion.ONE_EIGHT_NINE), *settings)
 
 	open val settingKeys: Array<String>
-		get() = settings.map { it }.toTypedArray()
+		get() = settings.copyOf()
 
 	open fun buildContent(group: ElementGroup) {
 		elementGroup = group

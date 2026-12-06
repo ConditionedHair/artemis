@@ -19,8 +19,8 @@ open class ConditionalSettingControl(
 		Box().apply {
 			this.width = width
 			add(control.retainedView(mod, width))
-			visible = mod.settings[requiredSetting] == requiredValue
-			onUpdate = { visible = mod.settings[requiredSetting] == requiredValue }
+			visible = isShown(mod)
+			onUpdate = { visible = isShown(mod) }
 		}
 
 	override val supportedVersions
@@ -33,7 +33,7 @@ open class ConditionalSettingControl(
 		firstLoad: Boolean,
 	) {
 		this.mod = mod
-		shown = mod.settings[requiredSetting]!! == requiredValue
+		shown = isShown(mod)
 		if (shown) {
 			control.buildContent(group, width, mod, firstLoad)
 			height = control.height
@@ -57,4 +57,7 @@ open class ConditionalSettingControl(
 		set(value) {
 			control.y = value
 		}
+
+	private fun isShown(mod: ConfigurableMod): Boolean =
+		mod.settings[requiredSetting] == requiredValue
 }

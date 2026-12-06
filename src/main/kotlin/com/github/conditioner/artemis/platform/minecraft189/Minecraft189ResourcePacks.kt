@@ -43,7 +43,7 @@ internal object Minecraft189ResourcePacks {
 	private var entries = emptyList<ResourcePackRepository.Entry>()
 	private var server: IResourcePack? = null
 	private var candidates = emptyList<Candidate>()
-	private val inspections = HashMap<Stamp, Boolean>()
+	private val inspections = mutableMapOf<Stamp, Boolean>()
 	private var nextPoll = 0L
 	private var selected: Candidate? = null
 	private var snapshot: ResourcePackInfo = ResourcePackInfo.DEFAULT.copy(icon = unknownIcon)

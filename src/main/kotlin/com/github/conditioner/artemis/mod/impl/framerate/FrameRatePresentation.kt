@@ -75,7 +75,7 @@ internal object FrameRatePresentation {
 	): String {
 		val digits = accuracy.coerceIn(0, 8)
 		val pattern =
-			"0" + if (digits > 0) "." + (if (trailingZeros) "0" else "#").repeat(digits) else ""
+			"0${if (digits > 0) "." + (if (trailingZeros) "0" else "#").repeat(digits) else ""}"
 		val formatter = DecimalFormat(pattern, DecimalFormatSymbols(Locale.ROOT))
 		return tokens.replace(template) { match ->
 			val value =

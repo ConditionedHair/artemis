@@ -67,14 +67,13 @@ object ImageResources {
 	@JvmStatic
 	fun uploadPending(upload: BiFunction<String, BufferedImage, Any?>) {
 		synchronized(PENDING_UPLOADS) {
-			val iterator = PENDING_UPLOADS.entries.iterator()
-			while (iterator.hasNext()) {
-				val entry = iterator.next()
+			// Snapshot first: failed uploads stay pending for the next attempt.
+			PENDING_UPLOADS.entries.toList().forEach { (name, image) ->
 				try {
-					TEXTURES[entry.key] = upload.apply(entry.key, entry.value)!!
-					iterator.remove()
+					TEXTURES[name] = requireNotNull(upload.apply(name, image)) { name }
+					PENDING_UPLOADS.remove(name)
 				} catch (failure: RuntimeException) {
-					System.err.println("[Artemis] Cannot upload resource ${entry.key}: $failure")
+					System.err.println("[Artemis] Cannot upload resource $name: $failure")
 				}
 			}
 		}

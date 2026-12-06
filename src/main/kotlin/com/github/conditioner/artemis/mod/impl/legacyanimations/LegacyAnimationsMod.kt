@@ -31,7 +31,7 @@ open class LegacyAnimationsMod :
 		var instance: LegacyAnimationsMod? = null
 			private set
 
-		private fun createDefaultSettings(): HashMap<String, Any> =
+		private fun createDefaultSettings(): Map<String, Any> =
 			hashMapOf("oldBlockHit" to 0, "redArmor" to 0, "test" to 1.0)
 
 		private fun createSettingsSections(): List<SettingsSection> =

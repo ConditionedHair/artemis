@@ -8,19 +8,9 @@ open class FieldAccess(private val field: Field) {
 		field.isAccessible = true
 	}
 
-	open fun get(owner: Any?): Any? =
-		try {
-			field.get(owner)
-		} catch (failure: IllegalAccessException) {
-			failure.printStackTrace()
-			null
-		}
+	open fun get(owner: Any?): Any? = loggedOrNull { field.get(owner) }
 
 	open fun set(owner: Any?, value: Any?) {
-		try {
-			field.set(owner, value)
-		} catch (failure: IllegalAccessException) {
-			failure.printStackTrace()
-		}
+		loggedOrNull { field.set(owner, value) }
 	}
 }

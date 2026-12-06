@@ -8,7 +8,6 @@ import java.io.File
 import java.lang.instrument.ClassFileTransformer
 import java.lang.instrument.Instrumentation
 import java.lang.instrument.UnmodifiableClassException
-import java.lang.reflect.InvocationTargetException
 import java.lang.reflect.Method
 import java.lang.reflect.Modifier
 import java.net.MalformedURLException
@@ -18,6 +17,7 @@ import java.util.jar.JarFile
 import org.objectweb.asm.ClassReader
 import org.objectweb.asm.ClassWriter
 import org.objectweb.asm.Opcodes
+import org.objectweb.asm.Type
 import org.objectweb.asm.commons.ClassRemapper
 import org.objectweb.asm.commons.Remapper
 import org.objectweb.asm.tree.ClassNode
@@ -29,30 +29,19 @@ open class Transformer(private val mappings: Mappings?) : ClassFileTransformer {
 	constructor() : this(ArtemisClient.mappings)
 
 	private class Registration(val transformer: ClassTransformer) {
-		val target: String
-		val obfuscatedTarget: String
-		val patches = mutableListOf<Method>()
-
-		init {
-			val hook =
-				transformer.javaClass.getDeclaredAnnotation(Hook::class.java)
-					?: throw IllegalArgumentException(
-						"Missing @Hook: ${transformer.javaClass.name}"
-					)
-			target = hook.value.replace('.', '/')
-			obfuscatedTarget = RuntimeMappings.obfuscated[target]
-			for (method in transformer.javaClass.methods) {
-				if (!method.isAnnotationPresent(Patch::class.java)) continue
-				require(
-					method.parameterTypes.size == 1 &&
-						method.parameterTypes[0] == MethodNode::class.java
-				) {
-					"Invalid patch: $method"
+		val target: String =
+			transformer.javaClass.getDeclaredAnnotation(Hook::class.java)?.value?.replace('.', '/')
+				?: throw IllegalArgumentException("Missing @Hook: ${transformer.javaClass.name}")
+		val obfuscatedTarget: String = RuntimeMappings.obfuscated[target]
+		val patches: List<Method> =
+			transformer.javaClass.methods
+				.filter { it.isAnnotationPresent(Patch::class.java) }
+				.onEach { method ->
+					require(method.parameterTypes.singleOrNull() == MethodNode::class.java) {
+						"Invalid patch: $method"
+					}
+					method.isAccessible = true
 				}
-				method.isAccessible = true
-				patches.add(method)
-			}
-		}
 	}
 
 	override fun transform(
@@ -64,30 +53,23 @@ open class Transformer(private val mappings: Mappings?) : ClassFileTransformer {
 	): ByteArray {
 		val matches = registrations().filter { targetName(it, mappings) == className }
 		if (matches.isEmpty()) return bytes
-		val node = ClassNode()
-		ClassReader(bytes).accept(node, 0)
+		val node = ClassNode().also { ClassReader(bytes).accept(it, 0) }
 		var changed = false
 		for (registration in matches) {
 			for (patchMethod in registration.patches) {
-				val patch = patchMethod.getAnnotation(Patch::class.java)
+				val patch = requireNotNull(patchMethod.getAnnotation(Patch::class.java))
 				val (name, descriptor) = patchTarget(registration, patch, mappings)
-				for (method in node.methods) {
-					if (method.name != name || method.desc != descriptor) continue
+				val receiver =
+					if (Modifier.isStatic(patchMethod.modifiers)) null else registration.transformer
+				for (method in node.methods.filter { it.name == name && it.desc == descriptor }) {
 					try {
-						patchMethod.invoke(
-							if (Modifier.isStatic(patchMethod.modifiers)) null
-							else registration.transformer,
-							method,
-						)
-						changed = true
-					} catch (failure: InvocationTargetException) {
+						patchMethod.invoke(receiver, method)
+					} catch (failure: ReflectiveOperationException) {
 						// Never return a partially applied patch to the VM.
 						failure.printStackTrace()
 						return bytes
-					} catch (failure: IllegalAccessException) {
-						failure.printStackTrace()
-						return bytes
 					}
+					changed = true
 				}
 			}
 		}
@@ -184,18 +166,14 @@ open class Transformer(private val mappings: Mappings?) : ClassFileTransformer {
 		@JvmStatic
 		fun applyTransformers(instrumentation: Instrumentation) {
 			instrumentation.addTransformer(Transformer(), true)
+			val active = registrations()
 			for (type in instrumentation.allLoadedClasses) {
-				for (registration in registrations()) {
-					if (
-						targetName(registration, ArtemisClient.mappings) ==
-						type.name.replace('.', '/')
-					) {
-						try {
-							instrumentation.retransformClasses(type)
-						} catch (failure: UnmodifiableClassException) {
-							failure.printStackTrace()
-						}
-						break
+				val internalName = Type.getInternalName(type)
+				if (active.any { targetName(it, ArtemisClient.mappings) == internalName }) {
+					try {
+						instrumentation.retransformClasses(type)
+					} catch (failure: UnmodifiableClassException) {
+						failure.printStackTrace()
 					}
 				}
 			}

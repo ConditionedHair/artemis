@@ -27,7 +27,7 @@ open class ChatOptimizationsMod :
 		var instance: ChatOptimizationsMod? = null
 			private set
 
-		private fun createDefaultSettings(): HashMap<String, Any> =
+		private fun createDefaultSettings(): Map<String, Any> =
 			hashMapOf("chatBackground" to 1, "textShadow" to 1)
 
 		private fun createSettingsSections(): List<SettingsSection> =

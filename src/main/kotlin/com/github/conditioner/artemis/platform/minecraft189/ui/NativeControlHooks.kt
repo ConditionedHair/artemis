@@ -26,13 +26,15 @@ object NativeControlHooks {
 				"net.optifine.shaders.gui.GuiButtonShaderOption", "net.optifine.shaders.gui.GuiButtonEnumShaderOption" -> return Skin()
 				else -> return null
 			}
-			var owner: Class<*>? = type
-			while (owner != null) {
-				val field = owner.declaredFields.firstOrNull { it.name in positionNames && it.type == Float::class.javaPrimitiveType }
-				if (field != null) return Skin(field.apply { isAccessible = true })
-				owner = owner.superclass
-			}
-			return null
+			return generateSequence(type) { it.superclass }
+				.firstNotNullOfOrNull { owner ->
+					owner.declaredFields
+						.firstOrNull {
+							it.name in positionNames && it.type == Float::class.javaPrimitiveType
+						}
+						?.apply { isAccessible = true }
+				}
+				?.let(::Skin)
 		}
 	}
 

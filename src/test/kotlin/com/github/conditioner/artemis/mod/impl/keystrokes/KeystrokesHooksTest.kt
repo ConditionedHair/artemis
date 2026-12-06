@@ -11,6 +11,7 @@ import org.objectweb.asm.ClassReader
 import org.objectweb.asm.tree.ClassNode
 import org.objectweb.asm.tree.MethodInsnNode
 import org.objectweb.asm.tree.MethodNode
+import org.objectweb.asm.Type
 
 class KeystrokesHooksTest {
 	@Test
@@ -25,7 +26,7 @@ class KeystrokesHooksTest {
 		for (target in listOf(gameplay, screen)) {
 			assertTrue(calls(target, "org/lwjgl/input/Mouse", "next").isEmpty())
 			val hook =
-				calls(target, KeystrokesInput::class.java.name.replace('.', '/'), "nextMouseEvent")
+				calls(target, Type.getInternalName(KeystrokesInput::class.java), "nextMouseEvent")
 					.single()
 			assertEquals("()Z", hook.desc)
 			KeystrokesInputHooks.patch(target)
@@ -47,7 +48,7 @@ class KeystrokesHooksTest {
 			val hook =
 				calls(
 					target,
-					KeystrokesInput::class.java.name.replace('.', '/'),
+					Type.getInternalName(KeystrokesInput::class.java),
 					"nextKeyboardEvent",
 				)
 					.single()
@@ -56,7 +57,7 @@ class KeystrokesHooksTest {
 		val dispatch = method("ave", "Z")
 		ClientLifecycleTransformer.dispatchKeypressesHook(dispatch)
 		assertTrue(
-			calls(dispatch, KeystrokesInput::class.java.name.replace('.', '/'), "nextKeyboardEvent")
+			calls(dispatch, Type.getInternalName(KeystrokesInput::class.java), "nextKeyboardEvent")
 				.isEmpty()
 		)
 	}
@@ -66,7 +67,7 @@ class KeystrokesHooksTest {
 		val jump = method("pr", "bF")
 		JumpTransformer.patchJump(jump)
 		assertTrue(
-			calls(jump, JumpTransformer::class.java.name.replace('.', '/'), "onJump").isNotEmpty()
+			calls(jump, Type.getInternalName(JumpTransformer::class.java), "onJump").isNotEmpty()
 		)
 	}
 

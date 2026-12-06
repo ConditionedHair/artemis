@@ -141,6 +141,8 @@ open class ModCatalogScreen(
 	}
 
 	override fun exit() {
-		for (loaded in loadedMods) ModRegistry.findRegistration(loaded.mod)?.let(ModSettingsStore::saveSettings)
+		loadedMods.forEach { loaded ->
+			ModRegistry.findRegistration(loaded.mod)?.let(ModSettingsStore::saveSettings)
+		}
 	}
 }

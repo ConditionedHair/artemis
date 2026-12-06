@@ -42,7 +42,7 @@ internal class MouseMotionSession {
 			this.raw = raw
 			token = Any()
 		}
-		return token!!
+		return checkNotNull(token)
 	}
 
 	fun reset() {

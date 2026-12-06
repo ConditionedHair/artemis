@@ -11,11 +11,9 @@ open class HollowArcElement(
 	private val radius: Double,
 	private val startAngle: Int,
 	private val endAngle: Int,
-	thickness: Double,
+	private val thickness: Double,
 	color: Color,
 ) : DrawableElement(name, x, y, 1.0, 1.0, color) {
-	private val arcSize: Double = thickness
-
 	override fun render(left: Double, top: Double, xScale: Double, yScale: Double, color: Color) {
 		val scaledRadius = radius * xScale
 		ScreenController.renderer.drawHollowArc(
@@ -24,7 +22,7 @@ open class HollowArcElement(
 			scaledRadius,
 			startAngle,
 			endAngle,
-			arcSize * xScale,
+			thickness * xScale,
 			color,
 		)
 	}

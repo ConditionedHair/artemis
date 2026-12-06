@@ -125,7 +125,7 @@ open class FrameRateHud : HudMod(defaultSettings, defaultSettingsSections), ModD
 			}
 
 		private val defaultSettings =
-			hashMapOf<String, Any>(
+			mapOf<String, Any>(
 				"smoothFps" to 0,
 				"mode" to 0,
 				"format" to "#fps",
@@ -146,8 +146,8 @@ open class FrameRateHud : HudMod(defaultSettings, defaultSettingsSections), ModD
 				"fpsChroma" to false,
 				"fpsAlpha" to 255,
 			)
-		private val defaultSettingsSections: ArrayList<SettingsSection> =
-			arrayListOf(
+		private val defaultSettingsSections: List<SettingsSection> =
+			listOf(
 				SettingsGroup(
 					8.0,
 					ChoiceSettingControl("Mode", 20.0, "mode", "FPS: 60", "60 FPS", "Value only"),

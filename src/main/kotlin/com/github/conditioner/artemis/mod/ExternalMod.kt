@@ -11,11 +11,15 @@ open class ExternalMod<T : Mod>(
 	private val modInfo: ExternalModMetadata,
 ) : LoadedMod<T> {
 	override val displayName: String
-		get() = modInfo["Name"]!!
+		get() = requireNotNull(modInfo["Name"]) { "Missing Name" }
 
 	override val id: String
 		get() = File(jar.name).name.replace(".jar", "")
 
 	override val supportedVersions: Array<String>
-		get() = modInfo["Versions"]!!.split('/').dropLastWhile { it.isEmpty() }.toTypedArray()
+		get() =
+			requireNotNull(modInfo["Versions"]) { "Missing Versions" }
+				.split('/')
+				.filter(String::isNotEmpty)
+				.toTypedArray()
 }

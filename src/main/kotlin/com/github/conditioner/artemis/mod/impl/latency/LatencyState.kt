@@ -46,7 +46,7 @@ internal class LatencyState(private val request: (String) -> PingRequest) {
 				nextRequest = now + interval.coerceIn(1_000, 5_000)
 			}
 		}
-		if (pending == null && (nextRequest == null || now >= nextRequest!!)) {
+		if (pending == null && now >= (nextRequest ?: now)) {
 			started = now
 			pending = request(address)
 		}

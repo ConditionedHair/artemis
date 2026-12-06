@@ -19,6 +19,7 @@ import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
+import org.objectweb.asm.Type
 
 /** Exercises the public registry interface in a fresh game loader per test. */
 class ModRegistryTest {
@@ -235,7 +236,7 @@ class ModRegistryTest {
 			jar.write(metadata.toByteArray(StandardCharsets.UTF_8))
 			jar.closeEntry()
 			if (includeFixture) {
-				val path = Fixture::class.java.name.replace('.', '/') + ".class"
+				val path = Type.getInternalName(Fixture::class.java) + ".class"
 				jar.putNextEntry(JarEntry(path))
 				javaClass.getResourceAsStream("/$path").use { input ->
 					assertNotNull(input)

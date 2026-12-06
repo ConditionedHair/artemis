@@ -16,7 +16,7 @@ class RuntimeMappings private constructor(
 	private val configured: Mappings? = null,
 ) {
 	operator fun get(readableClass: String): String {
-		val owner = readableClass.replace('.', '/')
+		val owner = readableClass.asInternalName()
 		val mapped = symbols.classes[owner]
 		if (mapped != null) {
 			return configured?.getClassMappingFromObf(mapped)?.classNameDeobf
@@ -31,7 +31,7 @@ class RuntimeMappings private constructor(
 		referenceType.replace(readableDescriptor) { match -> "L${get(match.groupValues[1])};" }
 
 	fun method(owner: String, name: String, descriptor: String): String {
-		val readableOwner = owner.replace('.', '/')
+		val readableOwner = owner.asInternalName()
 		get(readableOwner)
 		// Validate descriptor classes in either namespace, not just when emitting obfuscated names.
 		this.descriptor(descriptor)
@@ -48,7 +48,7 @@ class RuntimeMappings private constructor(
 	}
 
 	fun field(owner: String, name: String): String {
-		val readableOwner = owner.replace('.', '/')
+		val readableOwner = owner.asInternalName()
 		get(readableOwner)
 		if (readableOwner !in symbols.classes) return name
 		val mapped = symbols.fields[Field(readableOwner, name)]
@@ -89,7 +89,7 @@ class RuntimeMappings private constructor(
 
 		/** Unknown external owners (notably OptiFine's named classes) use readable symbols. */
 		fun forClass(internalName: String): RuntimeMappings {
-			val owner = internalName.replace('.', '/')
+			val owner = internalName.asInternalName()
 			if (owner in bundled.obfuscatedOwners) return obfuscated
 			// Also rejects misspelled/unsupported vanilla owners instead of silently assuming MCP.
 			named[owner]
@@ -156,3 +156,6 @@ class RuntimeMappings private constructor(
 		}
 	}
 }
+
+/** Callers may pass readable dotted names or internal names; SRG keys are internal. */
+private fun String.asInternalName(): String = replace('.', '/')

@@ -32,7 +32,7 @@ open class LegacySettingsView
 			{ group, first -> content.buildContent(group, width, mod, first) },
 			listOfNotNull(content as? SettingControl),
 			{ button, x, y, offset ->
-				content.let { if (it is SettingControl) it.mouseClicked(button, x, y, offset) }
+				(content as? SettingControl)?.mouseClicked(button, x, y, offset)
 			},
 		)
 
@@ -71,19 +71,7 @@ open class LegacySettingsView
 					group = ElementGroup("compatibility", 0.0, 0.0, 1.0, 1.0, Color.WHITE)
 					build(group, firstLoad)
 					legacy.addChild(group)
-					val synchronise = synchronise
-					if (synchronise != null) synchronise()
-					else
-						for (control in controls) {
-							if (firstLoad) {
-								control.values = control.settingKeys.map { mod.settings[it] }.toTypedArray()
-							} else {
-								val values = control.values
-								control.settingKeys.forEachIndexed { index, key ->
-									mod.settings[key] = values[index]
-								}
-							}
-						}
+					synchronise?.invoke() ?: applySettingValues(mod, controls, firstLoad)
 					firstLoad = false
 				}
 			}

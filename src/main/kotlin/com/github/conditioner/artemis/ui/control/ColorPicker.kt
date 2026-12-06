@@ -55,6 +55,12 @@ open class ColorPicker(
 	private var mouseY: Double = 0.0
 	private var firstRun: Boolean = true
 
+	private val palette by lazy {
+		requireNotNull(ImageResources.getBufferedImage("colorPicker.png")) {
+			"Missing colorPicker.png"
+		}
+	}
+
 	override fun mouseClicked(button: Int, mouseX: Double, mouseY: Double) {
 		isSelected = isHovered(mouseX, mouseY)
 		updateColorFromPointer()
@@ -71,7 +77,7 @@ open class ColorPicker(
 			val sampleY = Maths.clamp(InputState.mouseY, top, top + 49.0) - top
 			value =
 				Color(
-					ImageResources.getBufferedImage("colorPicker.png")!!.getRGB(
+					palette.getRGB(
 						sampleX.toInt() * 12,
 						(sampleY * 7.76).toInt(),
 					)
@@ -83,21 +89,17 @@ open class ColorPicker(
 	}
 
 	override fun render(left: Double, top: Double, xScale: Double, yScale: Double, color: Color) {
-		val palette = ImageResources.getBufferedImage("colorPicker.png")!!
 		if (firstRun) {
-			var matched = false
 			val targetColor = Color(value.red, value.green, value.blue).rgb
-			var pixelX = 0
-			while (pixelX < palette.width && !matched) {
-				for (pixelY in 0 until palette.height) {
-					if (palette.getRGB(pixelX, pixelY) == targetColor) {
-						mouseX = pixelX / 12.0
-						mouseY = pixelY / 8.76 + 3.0
-						matched = true
-						break
-					}
+			val hit =
+				(0 until palette.width).firstNotNullOfOrNull { pixelX ->
+					(0 until palette.height)
+						.firstOrNull { pixelY -> palette.getRGB(pixelX, pixelY) == targetColor }
+						?.let { pixelY -> pixelX to pixelY }
 				}
-				pixelX++
+			hit?.let { (pixelX, pixelY) ->
+				mouseX = pixelX / 12.0
+				mouseY = pixelY / 8.76 + 3.0
 			}
 		}
 		addChild(

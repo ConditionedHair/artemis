@@ -4,6 +4,7 @@ import com.github.conditioner.artemis.input.InputCodes
 import com.github.conditioner.artemis.input.InputCodes.KeyMapping
 import com.github.conditioner.artemis.ui.render.GuiRenderer
 import java.awt.Color
+import java.util.Locale
 
 private fun GuiRenderer.fitText(text: String, width: Double): String {
 	if (getStringWidth(text) <= width) return text
@@ -174,7 +175,7 @@ class Slider(
 		roundedRectangle(renderer, 6.0, trackY, trackWidth, 2.0, 1.0, Theme.disabled)
 		roundedRectangle(renderer, 6.0, trackY, trackWidth * ratio, 2.0, 1.0, Theme.accent)
 		roundedRectangle(renderer, 3.0 + trackWidth * ratio, trackY - 2.0, 6.0, 6.0, 3.0, if (focused || hovered) Theme.text else Theme.accent)
-		label(renderer, String.format(java.util.Locale.ROOT, "%.2f", value), 6.0, 0.0, if (effectiveEnabled) Theme.text else Theme.muted)
+		label(renderer, "%.2f".format(Locale.ROOT, value), 6.0, 0.0, if (effectiveEnabled) Theme.text else Theme.muted)
 	}
 
 	private fun change(next: Double) {

@@ -9,6 +9,7 @@ import org.objectweb.asm.tree.InsnNode
 import org.objectweb.asm.tree.MethodInsnNode
 import org.objectweb.asm.tree.MethodNode
 import org.objectweb.asm.tree.VarInsnNode
+import org.objectweb.asm.Type
 
 class KeystrokesInputTest {
 	private var now = 0L
@@ -107,7 +108,7 @@ class KeystrokesInputTest {
 		assertEquals(0, (instructions[1] as VarInsnNode).`var`)
 		val call = instructions[2] as MethodInsnNode
 		assertEquals(Opcodes.INVOKESTATIC, call.opcode)
-		assertEquals(JumpTransformer::class.java.name.replace('.', '/'), call.owner)
+		assertEquals(Type.getInternalName(JumpTransformer::class.java), call.owner)
 		assertEquals("onJump", call.name)
 		assertEquals("(Ljava/lang/Object;)V", call.desc)
 		assertEquals(Opcodes.RETURN, instructions[3].opcode)

@@ -80,7 +80,7 @@ internal object PotionLayout {
 			if (!options.amplifier || cased.isEmpty()) ""
 			else {
 				val level = effect.amplifier.coerceIn(0, 255) + 1
-				" " + if (options.arabic) level.toString() else roman(level)
+				" ${if (options.arabic) level.toString() else roman(level)}"
 			}
 		return if (cased.isEmpty()) "" else options.nameFormatting + cased + suffix
 	}

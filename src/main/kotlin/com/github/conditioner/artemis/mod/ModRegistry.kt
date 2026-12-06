@@ -36,7 +36,7 @@ object ModRegistry {
 	@JvmStatic
 	fun loadExternalMods(instrumentation: Instrumentation?, files: List<File>?) {
 		if (files == null) return
-		for (file in files) loadExternalMod(instrumentation, file)
+		files.forEach { loadExternalMod(instrumentation, it) }
 	}
 
 	private fun loadExternalMod(instrumentation: Instrumentation?, file: File) {
@@ -45,12 +45,9 @@ object ModRegistry {
 		try {
 			val base = file.toURI().toURL()
 			val info = ExternalModMetadata(URL("jar:$base!/mod.info"))
-			if (
-				!isCompatible(
-					info["Versions"]!!.split('/').dropLastWhile { it.isEmpty() }.toTypedArray()
-				)
-			)
-				return
+			val versions =
+				requireNotNull(info["Versions"]).split('/').filter(String::isNotEmpty)
+			if (!isCompatible(versions.toTypedArray())) return
 			val opened = JarFile(file)
 			jar = opened
 			Transformer.appendJar(instrumentation, opened)
@@ -85,16 +82,12 @@ object ModRegistry {
 	}
 
 	private fun registerExternalResources(base: URL, jar: JarFile) {
-		val entries = jar.entries()
-		while (entries.hasMoreElements()) {
-			val entry = entries.nextElement()
-			if (entry.name.endsWith(".png")) {
-				// ImageResources owns and closes every supplied stream.
-				ImageResources.addResourceToLoad(
-					URL("jar:$base!/${entry.name}"),
-					jar.getInputStream(entry),
-				)
-			}
+		jar.entries().asSequence().filter { it.name.endsWith(".png") }.forEach { entry ->
+			// ImageResources owns and closes every supplied stream.
+			ImageResources.addResourceToLoad(
+				URL("jar:$base!/${entry.name}"),
+				jar.getInputStream(entry),
+			)
 		}
 	}
 
@@ -126,32 +119,18 @@ object ModRegistry {
 
 	@JvmStatic
 	@Suppress("UNCHECKED_CAST")
-	fun <T : Mod> findLoadedMods(type: Class<T>): ArrayList<LoadedMod<T>> {
-		val matches = arrayListOf<LoadedMod<T>>()
-		for (loaded in mods) {
-			if (type.isInstance(loaded.mod)) matches.add(loaded as LoadedMod<T>)
-		}
-		return matches
-	}
+	fun <T : Mod> findLoadedMods(type: Class<T>): List<LoadedMod<T>> =
+		mods.filter { type.isInstance(it.mod) }.map { it as LoadedMod<T> }
 
 	/** First wrapper with the same concrete mod class, or null if not loaded. */
 	@JvmStatic
 	@Suppress("UNCHECKED_CAST")
-	fun <T : Mod> findRegistration(mod: T): LoadedMod<T>? {
-		for (loaded in mods) {
-			if (loaded.mod.javaClass == mod.javaClass) return loaded as LoadedMod<T>
-		}
-		return null
-	}
+	fun <T : Mod> findRegistration(mod: T): LoadedMod<T>? =
+		mods.firstOrNull { it.mod.javaClass == mod.javaClass } as LoadedMod<T>?
 
 	@JvmStatic
-	fun <T : Mod> findMods(type: Class<T>): ArrayList<T> {
-		val matches = arrayListOf<T>()
-		for (loaded in mods) {
-			if (type.isInstance(loaded.mod)) matches.add(type.cast(loaded.mod))
-		}
-		return matches
-	}
+	fun <T : Mod> findMods(type: Class<T>): List<T> =
+		mods.filter { type.isInstance(it.mod) }.map { type.cast(it.mod) }
 
 	/** Registers compatible wrappers without deduplication. Select the runtime version first. */
 	@JvmStatic
@@ -164,10 +143,8 @@ object ModRegistry {
 	@JvmStatic
 	fun restoreSettings() {
 		for (loaded in mods) {
-			val mod = loaded.mod
-			if (mod is ConfigurableMod) {
-				mod.settings = ModSettingsStore.loadSettings(loaded, mod.settings.asMap())
-			}
+			val mod = loaded.mod as? ConfigurableMod ?: continue
+			mod.settings = ModSettingsStore.loadSettings(loaded, mod.settings.asMap())
 		}
 	}
 }

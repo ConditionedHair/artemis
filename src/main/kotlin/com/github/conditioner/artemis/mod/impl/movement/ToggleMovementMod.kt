@@ -82,7 +82,7 @@ open class ToggleMovementMod :
 		var instance: ToggleMovementMod? = null
 			private set
 
-		private fun createDefaultSettings(): HashMap<String, Any> =
+		private fun createDefaultSettings(): Map<String, Any> =
 			hashMapOf("toggleSprint" to 0, "toggleSneak" to 0)
 
 		private fun createSettingsSections(): List<SettingsSection> =

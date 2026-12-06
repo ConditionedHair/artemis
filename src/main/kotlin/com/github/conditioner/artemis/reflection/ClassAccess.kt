@@ -8,11 +8,8 @@ open class ClassAccess private constructor(val type: Class<*>) {
 		methodName: String,
 		parameterTypes: Array<out Class<*>>? = null,
 	): MethodAccess? =
-		try {
+		loggedOrNull {
 			MethodAccess(type.getDeclaredMethod(methodName, *(parameterTypes ?: emptyArray())))
-		} catch (failure: NoSuchMethodException) {
-			failure.printStackTrace()
-			null
 		}
 
 	open fun getMethod(
@@ -22,20 +19,12 @@ open class ClassAccess private constructor(val type: Class<*>) {
 	): MethodAccess? = getMethod(methodName, arrayOf(firstType, *remaining))
 
 	open fun getField(fieldName: String): FieldAccess? =
-		try {
-			FieldAccess(type.getDeclaredField(fieldName))
-		} catch (failure: NoSuchFieldException) {
-			failure.printStackTrace()
-			null
-		}
+		loggedOrNull { FieldAccess(type.getDeclaredField(fieldName)) }
 
 	@JvmOverloads
 	open fun getConstructor(parameterTypes: Array<out Class<*>>? = null): ConstructorAccess? =
-		try {
+		loggedOrNull {
 			ConstructorAccess(type.getConstructor(*(parameterTypes ?: emptyArray())))
-		} catch (failure: NoSuchMethodException) {
-			failure.printStackTrace()
-			null
 		}
 
 	open fun getConstructor(firstType: Class<*>, vararg remaining: Class<*>): ConstructorAccess? =

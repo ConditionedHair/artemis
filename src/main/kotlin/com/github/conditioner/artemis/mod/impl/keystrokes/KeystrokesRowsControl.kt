@@ -19,7 +19,7 @@ internal class KeystrokesRowsControl :
 				gap = 4.0
 			}
 		fun order() = KeystrokesLayout.order(mod.settings["rowOrder"] as String)
-		for (index in KeystrokesLayout.Row.entries.toTypedArray().indices) {
+		for (index in KeystrokesLayout.Row.entries.indices) {
 			val row =
 				Row().apply {
 					fillWidth = true
@@ -44,21 +44,15 @@ internal class KeystrokesRowsControl :
 				items[other] = item
 				mod.settings["rowOrder"] = items.joinToString(",") { it.name }
 			}
-			row.add(toggle)
-			row.add(
-				Button("Up") { move(-1) }
-					.apply {
-						this.width = 40.0
-						enabled = index > 0
-					}
-			)
-			row.add(
-				Button("Down") { move(1) }
-					.apply {
-						this.width = 40.0
-						enabled = index < 4
-					}
-			)
+			val up = Button("Up") { move(-1) }.apply {
+				this.width = 40.0
+				enabled = index > 0
+			}
+			val down = Button("Down") { move(1) }.apply {
+				this.width = 40.0
+				enabled = index < 4
+			}
+			listOf(toggle, up, down).forEach(row::add)
 			column.add(row)
 		}
 		return column

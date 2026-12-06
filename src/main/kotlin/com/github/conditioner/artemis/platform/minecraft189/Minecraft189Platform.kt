@@ -57,7 +57,7 @@ class Minecraft189Platform : GamePlatform() {
 		get() = enderChestTracker.contents()
 
 	// Texture allocation and replacement are game-thread-owned.
-	private val textureLocations = HashMap<String, ResourceLocation>()
+	private val textureLocations = mutableMapOf<String, ResourceLocation>()
 
 	override val renderer: GuiRenderer by lazy(LazyThreadSafetyMode.NONE) { Minecraft189Renderer() }
 

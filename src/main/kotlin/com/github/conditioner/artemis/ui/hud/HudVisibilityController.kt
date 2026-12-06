@@ -31,8 +31,8 @@ object HudVisibilityController {
 		nativeScreen == null || nativeScreen is ClientScreenBridge
 
 	private fun hideHud() {
-		for (screen in ScreenController.activeScreens) {
-			if (screen is HudOverlayScreen) ScreenController.close(screen)
-		}
+		ScreenController.activeScreens
+			.filterIsInstance<HudOverlayScreen>()
+			.forEach(ScreenController::close)
 	}
 }

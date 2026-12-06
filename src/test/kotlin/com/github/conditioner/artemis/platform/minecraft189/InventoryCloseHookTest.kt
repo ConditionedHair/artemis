@@ -13,9 +13,10 @@ import org.objectweb.asm.tree.MethodInsnNode
 import org.objectweb.asm.tree.VarInsnNode
 import org.objectweb.asm.tree.analysis.Analyzer
 import org.objectweb.asm.tree.analysis.BasicVerifier
+import org.objectweb.asm.Type
 
 class InventoryCloseHookTest {
-	private val hookOwner = ContainerScreenTransformer::class.java.name.replace('.', '/')
+	private val hookOwner = Type.getInternalName(ContainerScreenTransformer::class.java)
 
 	@Test
 	fun registeredTransformerHooksTheRealContainerScreenCloseAtHeadWithTheScreenInstance() {
@@ -124,7 +125,7 @@ class InventoryCloseHookTest {
 					it.name == "onClose" && it.desc == "(Ljava/lang/Object;)V"
 				}
 			assertTrue(bridge.access and Opcodes.ACC_STATIC != 0)
-			val tracker = type(Minecraft189EnderChestTracker::class.java.name.replace('.', '/'))
+			val tracker = type(Type.getInternalName(Minecraft189EnderChestTracker::class.java))
 			val close =
 				tracker.methods.single {
 					it.name == "onClose" && it.desc == "(Ljava/lang/Object;)V"

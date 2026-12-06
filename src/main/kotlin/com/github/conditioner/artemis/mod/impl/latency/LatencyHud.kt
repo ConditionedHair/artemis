@@ -69,7 +69,7 @@ open class LatencyHud : HudMod(defaultSettings, defaultSettingsSections), ModDes
 		private val defaultSettings = createDefaultSettings()
 		private val defaultSettingsSections = createSettingsSections()
 
-		private fun createDefaultSettings(): HashMap<String, Any> =
+		private fun createDefaultSettings(): Map<String, Any> =
 			hashMapOf(
 				"format" to "#pingms",
 				"updateRate" to 1000.0,
@@ -83,7 +83,7 @@ open class LatencyHud : HudMod(defaultSettings, defaultSettingsSections), ModDes
 				"pingAlpha" to 255,
 			)
 
-		private fun createSettingsSections(): ArrayList<SettingsSection> =
+		private fun createSettingsSections(): List<SettingsSection> =
 			arrayListOf(
 				SettingsGroup(
 					8.0,

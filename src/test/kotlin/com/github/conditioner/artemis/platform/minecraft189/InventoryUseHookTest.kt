@@ -9,6 +9,7 @@ import org.junit.Test
 import org.objectweb.asm.ClassReader
 import org.objectweb.asm.tree.ClassNode
 import org.objectweb.asm.tree.MethodInsnNode
+import org.objectweb.asm.Type
 
 class InventoryUseHookTest {
 	@Test
@@ -26,7 +27,7 @@ class InventoryUseHookTest {
 		assertEquals("onUse", hook.name)
 		assertEquals("()V", hook.desc)
 		assertEquals(
-			ClientLifecycleTransformer::class.java.name.replace('.', '/'),
+			Type.getInternalName(ClientLifecycleTransformer::class.java),
 			hook.owner,
 		)
 		assertSame(originalFirst, hook.next)

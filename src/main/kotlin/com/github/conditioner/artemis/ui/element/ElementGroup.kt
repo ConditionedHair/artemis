@@ -22,7 +22,7 @@ open class ElementGroup(
 	}
 
 	open fun addChildren(vararg children: DrawableElement) {
-		for (child in children) addChild(child)
+		children.forEach(::addChild)
 	}
 
 	/** Adds a child, preserving an existing binding, then refreshes the descendant cache. */
@@ -30,8 +30,11 @@ open class ElementGroup(
 		if (child == null) throw NullPointerException("child")
 		directChildren.add(child)
 		if (isUpdated && !child.isUpdated) child.update(screen, this, name)
-		val addedElements = arrayListOf(child)
-		if (child is ElementGroup) addedElements.addAll(child.updateAllChildren())
+		val addedElements =
+			buildList {
+				add(child)
+				if (child is ElementGroup) addAll(child.updateAllChildren())
+			}.toMutableList()
 		updateAllChildren()
 		return addedElements
 	}
@@ -78,8 +81,9 @@ open class ElementGroup(
 	) {
 		for (adjustment in adjustments) adjustment.apply()
 		try {
+			// Per-frame render path: keep the allocation-free loop.
 			for (child in directChildren) {
-				if (child.name!!.contains(nameFragment) == includeMatches) child.render()
+				if (child.name.orEmpty().contains(nameFragment) == includeMatches) child.render()
 			}
 		} finally {
 			for (adjustment in adjustments) adjustment.restore()
@@ -87,12 +91,11 @@ open class ElementGroup(
 	}
 
 	/** Searches the current cache by relative qualified name. */
-	open fun getElement(relativeName: String): DrawableElement? {
-		for (child in allChildren) {
-			if (child.name!!.replace(Regex("$name\\."), "") == relativeName) return child
+	open fun getElement(relativeName: String): DrawableElement? =
+		allChildren.firstOrNull { element ->
+			val qualified = element.name ?: return@firstOrNull false
+			qualified == relativeName || qualified.removePrefix("$name.") == relativeName
 		}
-		return null
-	}
 
 	/** Returns the live cache in descendant-before-group order without refreshing ancestors. */
 	open fun updateAllChildren(): MutableList<DrawableElement> {

@@ -10,7 +10,6 @@ import com.github.conditioner.artemis.event.impl.input.mouse.MouseReleaseEvent
 import com.github.conditioner.artemis.game.GameAccess
 import com.github.conditioner.artemis.input.InputState
 import com.github.conditioner.artemis.ui.render.GuiRenderer
-import java.util.Collections
 
 /**
  * Game-thread-owned screen lifecycle, input routing and renderer access. Use show/close rather than
@@ -18,7 +17,7 @@ import java.util.Collections
  * platform; HUD overlays do not.
  */
 object ScreenController {
-	private val screens = ArrayList<Screen>()
+	private val screens = mutableListOf<Screen>()
 	private var inputScreenOpen = false
 	private var inputScreenNeedsUpdate = false
 	private var installedRenderer: GuiRenderer? = null
@@ -57,7 +56,7 @@ object ScreenController {
 	/** Returns an immutable snapshot in rendering order. */
 	@get:JvmStatic
 	val activeScreens: List<Screen>
-		get() = Collections.unmodifiableList(ArrayList(screens))
+		get() = screens.toList()
 
 	/** Only the frontmost input-capturing screen receives game input. */
 	@get:JvmStatic
@@ -86,10 +85,7 @@ object ScreenController {
 	@JvmStatic fun isScreenOpen(type: Class<out Screen>): Boolean = screens.any(type::isInstance)
 
 	private fun synchronizeInputScreen() {
-		var inputRequired = false
-		for (screen in screens) {
-			inputRequired = inputRequired or screen.capturesGameInput
-		}
+		val inputRequired = screens.any { it.capturesGameInput }
 		if (inputRequired && !inputScreenOpen) {
 			ArtemisClient.platform.openClientScreen()
 			inputScreenOpen = true

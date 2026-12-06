@@ -13,7 +13,7 @@ import java.awt.Color
 open class HudOverlayScreen : Screen(false) {
 	override fun renderScreen() {
 		val editingLayout = ScreenController.isScreenOpen(HudEditorScreen::class.java)
-		for (mod in ModRegistry.findMods(HudMod::class.java)) {
+		ModRegistry.findMods(HudMod::class.java).forEach { mod ->
 			if (firstRender) mod.beginRender()
 			// Preview must be selected before dimensions are queried, including empty HUDs.
 			mod.showPreview = editingLayout

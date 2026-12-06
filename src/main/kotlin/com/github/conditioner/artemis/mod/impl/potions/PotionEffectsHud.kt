@@ -85,14 +85,11 @@ open class PotionEffectsHud
 						now,
 						showPreview,
 					)
-				if (row.icon != null && !(hidden && checked("blinkIcon"))) {
-					PotionEffectAccess.drawStatusIcon(
-						group,
-						row.icon.icon!!,
-						row.icon.x,
-						row.icon.y,
-						"icon$index",
-					)
+				row.icon?.let { icon ->
+					val texture = icon.icon
+					if (texture != null && !(hidden && checked("blinkIcon"))) {
+						PotionEffectAccess.drawStatusIcon(group, texture, icon.x, icon.y, "icon$index")
+					}
 				}
 				fun text(part: PotionLayout.Part?, style: String) {
 					if (part != null && !(hidden && checked("blink${style.replaceFirstChar { it.uppercaseChar() }}"))) {

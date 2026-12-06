@@ -16,6 +16,7 @@ import org.junit.Assert.*
 import org.junit.Test
 import org.objectweb.asm.Opcodes.*
 import org.objectweb.asm.tree.*
+import org.objectweb.asm.Type
 
 class BehaviourPatchContractsTest {
 	@Test
@@ -45,7 +46,7 @@ class BehaviourPatchContractsTest {
 		val call = findCall(first, "calculateFov")
 		assertEquals("(FFFF)F", call.desc)
 		assertEquals(INVOKESTATIC, call.opcode)
-		assertEquals(FieldOfViewTransformer::class.java.name.replace('.', '/'), call.owner)
+		assertEquals(Type.getInternalName(FieldOfViewTransformer::class.java), call.owner)
 		assertEquals(FSTORE, call.next.opcode)
 		assertEquals(4, (call.next as VarInsnNode).`var`)
 	}

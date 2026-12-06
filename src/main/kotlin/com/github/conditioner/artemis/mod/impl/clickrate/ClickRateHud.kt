@@ -85,7 +85,7 @@ open class ClickRateHud : HudMod(defaultSettings, defaultSettingsSections), ModD
 		private val defaultSettings = createDefaultSettings()
 		private val defaultSettingsSections = createSettingsSections()
 
-		private fun createDefaultSettings(): HashMap<String, Any> =
+		private fun createDefaultSettings(): Map<String, Any> =
 			hashMapOf(
 				"mode" to 2,
 				"button" to 2,
@@ -102,7 +102,7 @@ open class ClickRateHud : HudMod(defaultSettings, defaultSettingsSections), ModD
 				"cpsAlpha" to 255,
 			)
 
-		private fun createSettingsSections(): ArrayList<SettingsSection> =
+		private fun createSettingsSections(): List<SettingsSection> =
 			arrayListOf(
 				SettingsGroup(
 					8.0,

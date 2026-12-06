@@ -29,7 +29,7 @@ open class FieldOfViewMod :
 		var instance: FieldOfViewMod? = null
 			private set
 
-		private fun createDefaultSettings(): HashMap<String, Any> =
+		private fun createDefaultSettings(): Map<String, Any> =
 			hashMapOf("customizableFov" to 0, "sprintFov" to 1.1)
 
 		private fun createSettingsSections(): List<SettingsSection> =

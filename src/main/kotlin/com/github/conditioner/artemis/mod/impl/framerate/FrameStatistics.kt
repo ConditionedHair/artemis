@@ -48,13 +48,12 @@ internal class FrameStatistics {
 		lastSample = now
 		val sorted = recent.sorted()
 		if (sorted.size < 2) return
-		if (needLows && lastLows?.let { now - it < 1_000_000_000L } != true) {
+		val sinceLows = lastLows?.let { now - it }
+		if (needLows && (sinceLows == null || sinceLows >= 1_000_000_000L)) {
 			val lows = history.sorted()
 			fun low(fraction: Double): Double {
 				val count = ceil(lows.size * fraction).toInt().coerceAtLeast(1)
-				var total = 0.0
-				for (i in lows.size - count until lows.size) total += lows[i]
-				return total / count
+				return lows.copyOfRange(lows.size - count, lows.size).average()
 			}
 			low1 = low(0.01)
 			low01 = low(0.001)

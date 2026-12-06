@@ -8,25 +8,20 @@ import net.minecraft.util.MovingObjectPosition
 import net.minecraft.util.Vec3
 
 object TargetDistanceAccess {
-	val clientPlayer: Any?
-		get() =
-			if (ArtemisClient.version == GameVersion.ONE_EIGHT_NINE)
-				Minecraft.getMinecraft().thePlayer
-			else 0
+	private inline fun <T> on189(fallback: T, block: () -> T): T =
+		if (ArtemisClient.version == GameVersion.ONE_EIGHT_NINE) block() else fallback
 
-	fun getEntityPositionEyes(entity: Any?): Any? =
-		if (ArtemisClient.version == GameVersion.ONE_EIGHT_NINE)
-			(entity as Entity).getPositionEyes(1.0F)
-		else 0
+	val clientPlayer: Any?
+		get() = on189(0) { Minecraft.getMinecraft().thePlayer }
+
+	fun getEntityPositionEyes(entity: Any?): Any? = on189(0) {
+		(entity as Entity).getPositionEyes(1.0F)
+	}
 
 	val lookAt: Any?
-		get() =
-			if (ArtemisClient.version == GameVersion.ONE_EIGHT_NINE)
-				Minecraft.getMinecraft().objectMouseOver
-			else null
+		get() = on189(null) { Minecraft.getMinecraft().objectMouseOver }
 
-	fun getDistance(hit: Any?, eyes: Any?): Double =
-		if (ArtemisClient.version == GameVersion.ONE_EIGHT_NINE)
-			(hit as MovingObjectPosition).hitVec.distanceTo(eyes as Vec3)
-		else -1.0
+	fun getDistance(hit: Any?, eyes: Any?): Double = on189(-1.0) {
+		(hit as MovingObjectPosition).hitVec.distanceTo(eyes as Vec3)
+	}
 }

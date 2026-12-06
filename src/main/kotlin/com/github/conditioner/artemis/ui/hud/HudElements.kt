@@ -20,20 +20,22 @@ object HudElements {
 	@JvmStatic
 	fun addBackground(hud: HudMod, group: ElementGroup) {
 		val settings = hud.settings
-		var background: Color? = settings.get("backgroundColor", Color::class.java)
 		val alpha = settings.getInt("backgroundAlpha")
-		if (settings.getBoolean("backgroundChroma")) {
-			val position = settings.get("position", ScreenPosition::class.java)
-			background =
+		val background =
+			if (settings.getBoolean("backgroundChroma")) {
+				val position = settings.get("position", ScreenPosition::class.java)
 				chroma(
 					position.getAbsoluteX(hud),
 					position.getAbsoluteY(hud),
 					alpha,
 					CHROMA_CYCLE_MILLIS,
 				)
-		} else {
-			background = withAlpha(background!!, alpha)
-		}
+			} else {
+				val colour = requireNotNull(settings.get("backgroundColor", Color::class.java)) {
+					"backgroundColor"
+				}
+				withAlpha(colour, alpha)
+			}
 		val radius = settings.getDouble("backgroundRadius").coerceIn(0.0, minOf(hud.width, hud.height) / 2)
 		group.addChild(
 			if (radius == 0.0) RectangleElement("bg", 0.0, 0.0, hud.width, hud.height, background)
@@ -51,8 +53,8 @@ object HudElements {
 		y: Double,
 		style: String,
 	): TextContent {
-		val alpha = settings.getInt(style + "Alpha")
-		if (settings.getBoolean(style + "Chroma")) {
+		val alpha = settings.getInt("${style}Alpha")
+		if (settings.getBoolean("${style}Chroma")) {
 			return ChromaTextElement(id, text, x, y, 1.0, 1.0, alpha, CHROMA_CYCLE_MILLIS)
 		}
 		return TextElement(
@@ -62,7 +64,7 @@ object HudElements {
 			y,
 			1.0,
 			1.0,
-			withAlpha(settings.get(style + "Color", Color::class.java), alpha),
+			withAlpha(settings.get("${style}Color", Color::class.java), alpha),
 		)
 	}
 
@@ -76,7 +78,7 @@ object HudElements {
 		ArtemisClient.platform.font.fontHeight * lines + (lines - 1) * 2.0 + TEXT_PADDING * 2
 
 	fun valueText(settings: ModSettings, value: String, prefix: String, suffix: String): String =
-		if (settings.getInt("mode") == 0) prefix + value else value + suffix
+		if (settings.getInt("mode") == 0) "$prefix$value" else "$value$suffix"
 
 	/** Renders either "Tag: value" or "value unit", with independently styled segments. */
 	@JvmStatic
@@ -91,7 +93,7 @@ object HudElements {
 		val settings = hud.settings
 		val tagFirst = settings.getInt("mode") == 0
 		val tag = if (tagFirst) prefix else suffix
-		val fullText = if (tagFirst) tag + value else value + tag
+		val fullText = if (tagFirst) "$tag$value" else "$value$tag"
 		val x = hud.width / 2.0 - ArtemisClient.platform.font.getStringWidth(fullText) / 2.0
 		val y = hud.height / 2.0 - ArtemisClient.platform.font.fontHeight / 2.0
 		val tagElement = text(settings, "tag", tag, x, y, "tag")

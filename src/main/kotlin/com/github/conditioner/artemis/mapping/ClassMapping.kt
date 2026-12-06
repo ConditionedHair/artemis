@@ -16,33 +16,19 @@ open class ClassMapping(
 		visited: MutableSet<ClassMapping>,
 	): MethodMapping? {
 		if (!visited.add(this)) return null
-		for (mapping in methodMappings) {
-			if (mapping.methodNameObf == name && mapping.methodDesc == descriptor) return mapping
-		}
-		for (parent in superClasses) {
-			parent.findMethod(name, descriptor, visited)?.let {
-				return it
-			}
-		}
-		return null
+		return methodMappings.firstOrNull { it.methodNameObf == name && it.methodDesc == descriptor }
+			?: superClasses.firstNotNullOfOrNull { it.findMethod(name, descriptor, visited) }
 	}
 
 	open fun getFieldMappingFromObf(name: String): FieldMapping? = findField(name, mutableSetOf())
 
 	private fun findField(name: String, visited: MutableSet<ClassMapping>): FieldMapping? {
 		if (!visited.add(this)) return null
-		for (mapping in fieldMappings) {
-			if (mapping.fieldNameObf == name) return mapping
-		}
-		for (parent in superClasses) {
-			parent.findField(name, visited)?.let {
-				return it
-			}
-		}
-		return null
+		return fieldMappings.firstOrNull { it.fieldNameObf == name }
+			?: superClasses.firstNotNullOfOrNull { it.findField(name, visited) }
 	}
 
 	open fun addSuperClass(parent: ClassMapping?) {
-		if (parent != null && !superClasses.contains(parent)) superClasses.add(parent)
+		if (parent != null && parent !in superClasses) superClasses.add(parent)
 	}
 }

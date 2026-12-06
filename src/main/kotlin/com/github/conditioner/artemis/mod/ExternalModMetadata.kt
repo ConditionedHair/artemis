@@ -5,25 +5,22 @@ import java.io.IOException
 import java.io.InputStreamReader
 import java.net.URL
 import java.nio.charset.StandardCharsets
-import java.util.HashMap
 
 /** UTF-8 colon-separated metadata, validated before running external mod code. */
 class ExternalModMetadata(source: URL) {
-	private val infos = HashMap<String, String>()
+	private val infos = linkedMapOf<String, String>()
 
 	init {
 		try {
 			openReader(source).use { reader ->
-				var number = 0
-				while (true) {
-					val line = reader.readLine() ?: break
-					number++
-					val trimmed = line.trim { it <= ' ' }
-					if (trimmed.isEmpty() || trimmed.startsWith("#")) continue
+				reader.lineSequence().forEachIndexed { index, line ->
+					val number = index + 1
+					val trimmed = line.trim()
+					if (trimmed.isEmpty() || trimmed.startsWith('#')) return@forEachIndexed
 					val separator = line.indexOf(':')
 					require(separator > 0) { "Invalid mod metadata at $source:$number" }
-					infos[line.substring(0, separator).trim { it <= ' ' }] =
-						line.substring(separator + 1).trim { it <= ' ' }
+					infos[line.substring(0, separator).trim()] =
+						line.substring(separator + 1).trim()
 				}
 			}
 		} catch (failure: IOException) {

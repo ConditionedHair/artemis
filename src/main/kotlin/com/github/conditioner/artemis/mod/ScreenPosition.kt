@@ -11,13 +11,16 @@ class ScreenPosition(
 	var anchor: Anchor? = anchor
 		private set
 
+	private val requiredAnchor: Anchor
+		get() = requireNotNull(anchor) { "Hud position has no anchor" }
+
 	fun getAbsoluteX(mod: HudMod): Double =
 		x * DisplayAccess.scaledWidth -
-			anchor!!.xOffset * mod.realWidth * mod.settings.getDouble("scale")
+			requiredAnchor.xOffset * mod.realWidth * mod.settings.getDouble("scale")
 
 	fun getAbsoluteY(mod: HudMod): Double =
 		y * DisplayAccess.scaledHeight -
-			anchor!!.yOffset * mod.realHeight * mod.settings.getDouble("scale")
+			requiredAnchor.yOffset * mod.realHeight * mod.settings.getDouble("scale")
 
 	/** Moves by scaled-screen deltas; screen dimensions must be nonzero. */
 	fun adjust(deltaX: Double, deltaY: Double): ScreenPosition {
@@ -30,10 +33,10 @@ class ScreenPosition(
 	fun updateAnchor(anchor: Anchor, mod: HudMod): ScreenPosition {
 		val scale = mod.settings.getDouble("scale")
 		x +=
-			(anchor.xOffset - this.anchor!!.xOffset) * mod.realWidth * scale /
+			(anchor.xOffset - requiredAnchor.xOffset) * mod.realWidth * scale /
 			DisplayAccess.scaledWidth
 		y +=
-			(anchor.yOffset - this.anchor!!.yOffset) * mod.realHeight * scale /
+			(anchor.yOffset - requiredAnchor.yOffset) * mod.realHeight * scale /
 			DisplayAccess.scaledHeight
 		this.anchor = anchor
 		return this

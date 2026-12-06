@@ -64,7 +64,8 @@ internal class MouseStrokesState {
 		lastTime = now
 		val lifetime = (lifetimeMs.coerceIn(100.0, 3000.0) * 1_000_000).toLong()
 		while (history.isNotEmpty() && now - history.first.time >= lifetime) history.removeFirst()
-		if (sampleTime == null || now - sampleTime!! >= 16_666_667L) {
+		val elapsed = sampleTime?.let { now - it } ?: Long.MAX_VALUE
+		if (elapsed >= SAMPLE_INTERVAL) {
 			val tail = history.peekLast()
 			if (x != 0.0 || y != 0.0 || (tail != null && (tail.x != 0.0 || tail.y != 0.0))) {
 				history.addLast(Point(x, y, now))
@@ -77,6 +78,8 @@ internal class MouseStrokesState {
 	private fun settle(value: Double) = if (abs(value) < 0.001) 0.0 else value
 
 	companion object {
+		private const val SAMPLE_INTERVAL = 16_666_667L
+
 		internal fun wrapYaw(delta: Double): Double = ((delta + 180.0) % 360.0 + 360.0) % 360.0 - 180.0
 	}
 }

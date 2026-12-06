@@ -1,11 +1,10 @@
 package com.github.conditioner.artemis.mod
 
 import java.util.Collections
-import java.util.HashMap
 
 /** Named, runtime-typed settings. Only keys declared in the defaults can be updated. */
 open class ModSettings(defaults: Map<String, Any?>) {
-	private val settings = HashMap(defaults)
+	private val settings = defaults.toMutableMap()
 
 	/** Unknown keys are ignored rather than added. */
 	open operator fun set(key: String, value: Any?) {

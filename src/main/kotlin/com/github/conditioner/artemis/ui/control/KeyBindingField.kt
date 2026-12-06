@@ -26,14 +26,16 @@ open class KeyBindingField(
 	private var overrideSet: Boolean = false
 
 	override fun render(left: Double, top: Double, xScale: Double, yScale: Double, color: Color) {
-		for (child in directChildren) {
-			val currentKey = key
-			if (child.name!!.contains("keyinput") && currentKey != null) {
-				val label = currentKey.displayName.split("_")[1]
-				(child as TextElement).text = label
-				// Integer font-width division is intentional.
-				child.localX = width / 2.0 - ScreenController.renderer.getStringWidth(label) / 2
-			}
+		key?.let { currentKey ->
+			directChildren
+				.filterIsInstance<TextElement>()
+				.firstOrNull { it.name?.contains("keyinput") == true }
+				?.let { child ->
+					val label = currentKey.displayName.substringAfter('_')
+					child.text = label
+					// Integer font-width division is intentional.
+					child.localX = width / 2.0 - ScreenController.renderer.getStringWidth(label) / 2
+				}
 		}
 		super.render(left, top, xScale, yScale, color)
 	}

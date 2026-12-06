@@ -23,9 +23,9 @@ open class ToggleSwitch(
 	private val slideElements = mutableListOf<DrawableElement>()
 
 	init {
-		for (child in children) {
-			if (child.localName.contains("slide")) slideElements.add(child) else addChild(child)
-		}
+		val (slides, others) = children.partition { it.localName.contains("slide") }
+		slideElements.addAll(slides)
+		others.forEach(::addChild)
 	}
 
 	override fun render(left: Double, top: Double, xScale: Double, yScale: Double, color: Color) {

@@ -21,10 +21,10 @@ open class KeyBindingSettingControl(text: String, height: Double, setting: Strin
 	override fun createView(mod: ConfigurableMod, width: Double): Element {
 		val setting = settingKeys[0]
 		val field =
-			KeyField(mod.settings[setting] as InputCodes.InputMapping?) {
+			KeyField(mod.settings[setting] as? InputCodes.InputMapping) {
 				mod.settings[setting] = it
 			}
-		field.onUpdate = { field.value = mod.settings[setting] as InputCodes.InputMapping? }
+		field.onUpdate = { field.value = mod.settings[setting] as? InputCodes.InputMapping }
 		return settingRow(text, width, field)
 	}
 
@@ -62,7 +62,7 @@ open class KeyBindingSettingControl(text: String, height: Double, setting: Strin
 			return arrayOf(key)
 		}
 		set(value) {
-			key = value[0] as InputCodes.InputMapping?
+			key = value[0] as? InputCodes.InputMapping
 			restoreKey = true
 		}
 }

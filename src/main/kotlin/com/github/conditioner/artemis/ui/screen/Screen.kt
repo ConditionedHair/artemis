@@ -19,15 +19,14 @@ abstract class Screen protected constructor(open val capturesGameInput: Boolean)
 		open fun exit() {}
 
 		override fun addChild(child: DrawableElement?): MutableList<DrawableElement> {
-			if (child == null) throw NullPointerException("child")
-			child.update(this, null, localName)
-			val addedElements = super.addChild(child)
-			for (added in addedElements) {
-				if (added is StatefulElement) {
-					for (cached in childrenCache) {
-						if (added.name!! == cached.name) {
-							added.restoreState((cached as StatefulElement).captureState())
-						}
+			val added = requireNotNull(child) { "child" }
+			added.update(this, null, localName)
+			val addedElements = super.addChild(added)
+			addedElements.forEach { element ->
+				if (element !is StatefulElement) return@forEach
+				childrenCache.forEach { cached ->
+					if (cached is StatefulElement && cached.name == element.name) {
+						element.restoreState(cached.captureState())
 					}
 				}
 			}
@@ -41,27 +40,23 @@ abstract class Screen protected constructor(open val capturesGameInput: Boolean)
 		}
 
 		open fun mouseClicked(button: Int, mouseX: Double, mouseY: Double) {
-			for (child in allChildren) {
-				if (child is InteractiveElement) child.mouseClicked(button, mouseX, mouseY)
-			}
+			forEachInteractive { it.mouseClicked(button, mouseX, mouseY) }
 		}
 
 		open fun mouseDragged(button: Int, mouseX: Double, mouseY: Double) {
-			for (child in allChildren) {
-				if (child is InteractiveElement) child.mouseDragged(button, mouseX, mouseY)
-			}
+			forEachInteractive { it.mouseDragged(button, mouseX, mouseY) }
 		}
 
 		open fun mouseReleased(button: Int, mouseX: Double, mouseY: Double) {
-			for (child in allChildren) {
-				if (child is InteractiveElement) child.mouseReleased(button, mouseX, mouseY)
-			}
+			forEachInteractive { it.mouseReleased(button, mouseX, mouseY) }
 		}
 
 		open fun keyTyped(key: InputCodes.KeyMapping?, character: Char, repeatEvent: Boolean) {
-			for (child in allChildren) {
-				if (child is InteractiveElement) child.keyTyped(key, character, repeatEvent)
-			}
+			forEachInteractive { it.keyTyped(key, character, repeatEvent) }
+		}
+
+		private inline fun forEachInteractive(action: (InteractiveElement) -> Unit) {
+			allChildren.forEach { if (it is InteractiveElement) action(it) }
 		}
 
 		open fun buttonPressed(name: String) {}

@@ -34,7 +34,8 @@ open class ReachDistanceHud : HudMod(defaultSettings, defaultSettingsSections), 
 		get() = HudElements.textHeight()
 
 	open fun onPlayerAttack(event: PlayerAttackEvent) {
-		if (event.attacker!! == TargetDistanceAccess.clientPlayer) {
+		val attacker = event.attacker ?: return
+		if (attacker == TargetDistanceAccess.clientPlayer) {
 			val playerEyes =
 				TargetDistanceAccess.getEntityPositionEyes(TargetDistanceAccess.clientPlayer)
 			reach =
@@ -56,7 +57,7 @@ open class ReachDistanceHud : HudMod(defaultSettings, defaultSettingsSections), 
 		private val defaultSettings = createDefaultSettings()
 		private val defaultSettingsSections = createSettingsSections()
 
-		private fun createDefaultSettings(): HashMap<String, Any> =
+		private fun createDefaultSettings(): Map<String, Any> =
 			hashMapOf(
 				"mode" to 0,
 				"backgroundColor" to Color(0, 0, 0),
@@ -70,7 +71,7 @@ open class ReachDistanceHud : HudMod(defaultSettings, defaultSettingsSections), 
 				"reachAlpha" to 255,
 			)
 
-		private fun createSettingsSections(): ArrayList<SettingsSection> =
+		private fun createSettingsSections(): List<SettingsSection> =
 			arrayListOf(
 				SettingsGroup(8.0, ChoiceSettingControl("Mode", 20.0, "mode", "FPS: 60", "60 FPS")),
 				SettingsGroup(

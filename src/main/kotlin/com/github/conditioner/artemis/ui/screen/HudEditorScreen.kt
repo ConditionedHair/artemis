@@ -58,11 +58,11 @@ open class HudEditorScreen(draggableMods: List<HudMod>) : Screen(true) {
 			hoverY = InputState.mouseY
 		}
 		val enabled = mods.filter { it.settings.getBoolean("enabled") }
-		for (mod in enabled) addModuleOverlay(mod)
+		enabled.forEach(::addModuleOverlay)
 		if (mouseDown && draggedMod != null) updateDraggedModule()
 		val chrome = chromeLayout(DisplayAccess.scaledWidth, DisplayAccess.scaledHeight)
 		// Controls sit above all module bodies and do not scale with HUD content.
-		for ((index, mod) in enabled.withIndex()) addModuleActions(mod, index)
+		enabled.forEachIndexed { index, mod -> addModuleActions(mod, index) }
 		addDock(chrome)
 		render()
 	}
@@ -186,8 +186,19 @@ open class HudEditorScreen(draggableMods: List<HudMod>) : Screen(true) {
 			val height = bounds.height / chrome.dockScale
 			group.addChild(RoundedRectangleElement("control", 0.0, 0.0, width, height, Theme.CONTROL_RADIUS, if (hovered) Theme.hover else Theme.control))
 			if (action == DockAction.MODULES) {
-				for (row in 0..1) for (column in 0..1) {
-					group.addChild(RectangleElement("grid-$row-$column", 10.0 + column * 4.0, 7.0 + row * 4.0, 3.0, 3.0, Theme.muted))
+				repeat(2) { row ->
+					repeat(2) { column ->
+						group.addChild(
+							RectangleElement(
+								"grid-$row-$column",
+								10.0 + column * 4.0,
+								7.0 + row * 4.0,
+								3.0,
+								3.0,
+								Theme.muted,
+							)
+						)
+					}
 				}
 			}
 			val label = if (action == DockAction.MODULES) "Modules" else "Done"
@@ -338,23 +349,20 @@ open class HudEditorScreen(draggableMods: List<HudMod>) : Screen(true) {
 		return snapped
 	}
 
-	private fun collectSnapEdges(horizontal: Boolean): List<Double> {
-		val edges = ArrayList<Double>()
-		for (mod in mods) {
-			if (mod != draggedMod && mod.settings.getBoolean("enabled") && hasContent(mod)) {
+	private fun collectSnapEdges(horizontal: Boolean): List<Double> =
+		mods.filter { it != draggedMod && it.settings.getBoolean("enabled") && hasContent(it) }
+			.flatMap { mod ->
 				val position = mod.settings.get("position", ScreenPosition::class.java)
 				val start =
 					if (horizontal) position.getAbsoluteX(mod) else position.getAbsoluteY(mod)
 				val size = if (horizontal) mod.realWidth else mod.realHeight
-				edges.add(start)
-				edges.add(start + size * mod.settings.getDouble("scale"))
+				listOf(start, start + size * mod.settings.getDouble("scale"))
 			}
-		}
-		return edges
-	}
 
 	override fun exit() {
-		for (mod in mods) ModRegistry.findRegistration(mod)?.let(ModSettingsStore::saveSettings)
+		mods.forEach { mod ->
+			ModRegistry.findRegistration(mod)?.let(ModSettingsStore::saveSettings)
+		}
 	}
 
 	override fun keyTyped(key: InputCodes.KeyMapping?, character: Char, repeatEvent: Boolean) {
