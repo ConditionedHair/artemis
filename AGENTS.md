@@ -20,6 +20,7 @@ Use the appropriate tool for each type of code discovery:
 - **Serena:** Semantic symbol lookup, references, type resolution and targeted retrieval.
 - **ast-grep:** Structural source-code searches, AST patterns and repeated implementation patterns.
 - **ripgrep:** Literal text, strings, constants and error messages.
+- **Context-mode:** Context-efficient execution, output filtering, indexing and retrieval.
 
 Choose the tool that answers the question directly. Start with Graphify for architectural
 or cross-component questions, Serena for known symbols and their references, ast-grep
@@ -28,6 +29,28 @@ use the narrowest suitable fallback and state any material retrieval limitations
 Avoid redundant searches across Graphify, Serena and ast-grep when sufficient
 information has already been retrieved. Read only the source needed to verify the
 result or make the change.
+
+### Context Management with Context-mode
+
+Use context-mode (`ctx_*` tools) when available and follow its
+injected routing instructions.
+
+- Route large or unpredictable outputs through context-mode,
+  including Gradle builds, test reports, ASM traces, javap output,
+  bytecode dumps and dependency trees.
+- Filter verbose output before returning it to the context window.
+- Prefer indexed retrieval over repeated execution or retrieval
+  of previously processed output.
+- Preserve relevant errors, stack traces, instruction offsets,
+  method descriptors, opcodes and verification failures.
+- Continue using Graphify, Serena, ast-grep and ripgrep for their
+  respective discovery and retrieval responsibilities.
+- Prefer targeted native reads and edits where permitted by
+  context-mode's routing instructions.
+- Never sacrifice bytecode correctness or verification accuracy
+  for context reduction.
+- If context-mode is unavailable, fall back to scoped native
+  tool calls with bounded output.
 
 ### Architectural discovery with Graphify
 
