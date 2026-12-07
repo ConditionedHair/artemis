@@ -3,6 +3,7 @@
 /analysis/
 /graphify-out/
 /.fallow/
+/.serena/
 
 # Build and IDE state (keep shared .run configurations)
 /.gradle/

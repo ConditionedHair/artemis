@@ -3,21 +3,39 @@
 Artemis is a Kotlin JVM `-javaagent` client mod for Minecraft 1.8.9: ASM transformers,
 a typed event bus, a retained-mode UI, and platform adapters that keep native game
 types inside `platform.minecraft189`. Start with the knowledge graph in section 1 to
-see how those pieces connect, read `docs/ARCHITECTURE.md` before touching the renderer,
-screen, or platform seams, and only then read source.
+see how those pieces connect when architectural context is needed. Read
+`docs/ARCHITECTURE.md` before touching the renderer, screen, or platform seams,
+and use the retrieval tools in section 1 for targeted source discovery.
 
 This file is the entry point for automated agents. It states **when** to consult the
-graph and **when** to load each installed skill, so that both are engaged deliberately
-rather than by vibes.
+graph, **which** code retrieval tool to use, and **when** to load each installed skill.
 
 ---
 
-## 1. Start with the graph
+## 1. Code Search and Retrieval
+
+Use the appropriate tool for each type of code discovery:
+
+- **Graphify:** Architectural discovery, dependencies and cross-component relationships.
+- **Serena:** Semantic symbol lookup, references, type resolution and targeted retrieval.
+- **ast-grep:** Structural source-code searches, AST patterns and repeated implementation patterns.
+- **ripgrep:** Literal text, strings, constants and error messages.
+
+Choose the tool that answers the question directly. Start with Graphify for architectural
+or cross-component questions, Serena for known symbols and their references, ast-grep
+for syntax-dependent patterns, and ripgrep for literal text. If a tool is unavailable,
+use the narrowest suitable fallback and state any material retrieval limitations.
+Avoid redundant searches across Graphify, Serena and ast-grep when sufficient
+information has already been retrieved. Read only the source needed to verify the
+result or make the change.
+
+### Architectural discovery with Graphify
 
 `graphify-out/` is this repository's persistent structural map: every type, function,
 transformer, setting and doc, with the edges between them. It survives across sessions
-and is the cheapest way to answer "what touches this?", so consult it **before** any
-source search, grep or broad file walk.
+and is the preferred way to answer "what touches this?". Consult it before broad
+source exploration for architectural or cross-component questions, not as a mandatory
+prelude to every targeted symbol, structural, or literal search.
 
 1. Read `graphify-out/GRAPH_REPORT.md` first: corpus summary, god nodes, community
    hubs and the `Built from commit` stamp.
@@ -40,6 +58,17 @@ private, durable, cross-session state, not disposable cache: never commit, delet
 "clean" it. When the graph cannot answer a structural question, record what you
 learned where the next session will find it (the matching `docs/<MODULE>.md`,
 `docs/ARCHITECTURE.md`, or the graph itself) instead of leaving it in chat only.
+
+### Structural Search
+
+- Prefer ast-grep over regex for syntax-dependent searches.
+- Load the ast-grep skill when constructing complex structural queries.
+- Use `ast-grep run --lang kotlin -p '<pattern>'` for Kotlin source searches.
+- Scope searches to relevant modules whenever possible.
+- Prefer concise matching results over full-file retrieval.
+- Use `--debug-query=ast` when a pattern unexpectedly returns no matches.
+- Do not interpret zero matches as proof that a construct does not exist without validating the pattern.
+- Never perform automatic structural rewrites of bytecode transformers without reviewing the affected code and running verification tests.
 
 ## 2. Commands
 
@@ -215,6 +244,18 @@ Cite `graphify-out/wiki/index.md` only if that file exists; this repository curr
 ships the report plus `graph.json`. Tell the user when `graphify-out/needs_update` exists
 or the graph lags `HEAD`.
 
+### `ast-grep` — structural source search
+
+Use when:
+
+- Constructing complex AST patterns, rules, or syntax-dependent queries.
+- Locating repeated Kotlin implementation patterns, including ASM instruction construction.
+- Diagnosing unexpected structural search results.
+
+Rules: follow section 1. Simple structural searches do not require loading the skill.
+Review affected transformer code before structural rewrites and run verification tests
+before considering them complete.
+
 ### `chrome-dev-tools` and `playwright-browser` — browser verification
 
 Use `chrome-dev-tools` when:
@@ -244,8 +285,9 @@ client runtime and temp attach probes, not by a browser.
 6. `graphify update .` once the code settles.
 
 **Bug report or failing behaviour**
-1. Graph: trace the failing symbol's callers and callees, plus the transformer that
-   patches it, before forming a hypothesis.
+1. Locate the failure using the appropriate retrieval tool: ripgrep for error strings,
+   Serena for symbols and references, ast-grep for repeated structural patterns, and
+   Graphify for cross-component paths and transformer relationships.
 2. `diagnosing-bugs` to isolate the cause and write down the mechanism.
 3. Add the failing regression test before the fix.
 4. Verify with the narrowest sufficient command, then the full build.
@@ -271,7 +313,8 @@ client runtime and temp attach probes, not by a browser.
 **Architecture question**
 1. `graphify-out/GRAPH_REPORT.md`.
 2. `graphify query/path/explain` for the relationships.
-3. One targeted raw file only after the graph names the exact path.
+3. Use Serena for targeted symbol retrieval or references when needed; read the relevant
+   source after locating its exact path.
 4. If the graph lags `HEAD`, run `graphify update .` first, then re-read the report.
 
 ---
