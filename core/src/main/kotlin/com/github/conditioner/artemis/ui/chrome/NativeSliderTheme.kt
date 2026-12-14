@@ -1,28 +1,27 @@
-package com.github.conditioner.artemis.platform.minecraft189.ui
+package com.github.conditioner.artemis.ui.chrome
 
 import com.github.conditioner.artemis.ui.render.GuiRenderer
 import com.github.conditioner.artemis.ui.retained.Theme
 
 /** Painting only. Native sliders retain their ranges, snapping and mouse-coordinate mapping. */
-internal object NativeControlTheme {
-	data class SliderGeometry(val start: Double, val end: Double, val thumb: Double, val trackY: Double)
+object NativeSliderTheme {
+	private data class SliderGeometry(val start: Double, val end: Double, val thumb: Double, val trackY: Double)
 
-	fun geometry(x: Int, y: Int, width: Int, height: Int, position: Double): SliderGeometry {
-		// Minecraft's native mouse mapping is (mouseX - x - 4) / (width - 8).
-		val inset = minOf(4.0, width.coerceAtLeast(0) / 2.0)
+	private fun geometry(x: Int, y: Int, width: Int, height: Int, position: Double, trackInset: Double): SliderGeometry {
+		val inset = trackInset.coerceIn(0.0, width / 2.0)
 		val start = x + inset
 		val end = x + width - inset
 		val fraction = if (position.isFinite()) position.coerceIn(0.0, 1.0) else 0.0
 		return SliderGeometry(start, end, start + (end - start) * fraction, y + height - 3.5)
 	}
 
-	fun drawSlider(renderer: GuiRenderer, text: String, x: Int, y: Int, width: Int, height: Int, enabled: Boolean, hovered: Boolean, position: Double) {
+	fun drawSlider(renderer: GuiRenderer, text: String, x: Int, y: Int, width: Int, height: Int, enabled: Boolean, hovered: Boolean, position: Double, trackInset: Double) {
 		if (width <= 0 || height <= 0) return
 		val colors = NativeButtonTheme.colors(enabled, hovered)
 		val radius = minOf(Theme.CONTROL_RADIUS, height / 2.0, width / 2.0)
 		renderer.drawRoundedRectangle(x.toDouble(), y.toDouble(), width.toDouble(), height.toDouble(), radius, colors.border)
 		renderer.drawRoundedRectangle(x + 0.75, y + 0.75, (width - 1.5).coerceAtLeast(0.0), (height - 1.5).coerceAtLeast(0.0), (radius - 0.75).coerceAtLeast(0.0), colors.surface)
-		val geometry = geometry(x, y, width, height, position)
+		val geometry = geometry(x, y, width, height, position, trackInset)
 		val trackHeight = minOf(2.0, height / 4.0)
 		val thumbWidth = minOf(4.0, width.toDouble())
 		val thumbHeight = minOf(5.0, height.toDouble())

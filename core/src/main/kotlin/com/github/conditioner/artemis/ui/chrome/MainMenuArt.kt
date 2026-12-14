@@ -1,4 +1,4 @@
-package com.github.conditioner.artemis.platform.minecraft189.ui
+package com.github.conditioner.artemis.ui.chrome
 
 import com.github.conditioner.artemis.ui.render.GuiRenderer
 import com.github.conditioner.artemis.ui.retained.Theme
@@ -7,8 +7,8 @@ import kotlin.math.ceil
 import kotlin.math.hypot
 
 /** Bow/trajectory composition, rather than a reskin of Minecraft's centred button stack. */
-internal object NativeMainMenuArt {
-	fun draw(renderer: GuiRenderer, layout: NativeMenuLayout.Layout, width: Int, height: Int, drawMark: (Double, Double, Double) -> Unit) {
+object MainMenuArt {
+	fun draw(renderer: GuiRenderer, layout: NativeMenuLayout.Layout, width: Int, height: Int, versionLabel: String, drawMark: (Double, Double, Double) -> Unit) {
 		val scale = layout.scale
 		val left = layout.center - 300 * scale
 		val top = layout.top
@@ -38,14 +38,14 @@ internal object NativeMainMenuArt {
 		}
 		// Header rail and a long, broken arrow spine tie the illustration to the play panel.
 		text("ARTEMIS / CLIENT", 32.0, 10.0, 0.72, Theme.text)
-		text("MINECRAFT 1.8.9", 438.0, 10.0, 0.66, Theme.muted)
+		text(versionLabel, 438.0, 10.0, 0.66, Theme.muted)
 		rect(32.0, 30.0, 536.0, 0.8, Theme.border)
 		rect(32.0, 30.0, 38.0, 1.2, Theme.accent)
 		for (x in 14..300 step 14) rect(x.toDouble(), 152.0, 7.0, 0.7, Color(175, 169, 236, 80))
 		drawMark(left + 76 * scale, top + 83 * scale, 138 * scale)
 		text("ARTEMIS", 44.0, 224.0, 2.55, Theme.text)
 		val panelX = left + 320 * scale
-		val panelY = top + 78 * scale + 32
+		val panelY = top + 78 * scale + layout.warningHeight
 		val extraRows = (layout.primaryCount - 3).coerceAtLeast(0) * 44.0
 		renderer.drawRoundedRectangle(panelX, panelY, 260 * scale, (148 + extraRows) * scale, 8 * scale, Theme.border)
 		renderer.drawRoundedRectangle(panelX + 0.7 * scale, panelY + 0.7 * scale, 258.6 * scale, (146.6 + extraRows) * scale, 7.3 * scale, Color(25, 26, 29))

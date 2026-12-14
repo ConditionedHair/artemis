@@ -1,5 +1,6 @@
 package com.github.conditioner.artemis.platform.minecraft189.nametag
 
+import com.github.conditioner.artemis.mod.impl.nametag.NametagVisibility
 import com.github.conditioner.artemis.mod.impl.nametag.NametagsMod
 import net.minecraft.client.Minecraft
 import net.minecraft.client.renderer.entity.Render
@@ -14,12 +15,12 @@ object NativeNametagHooks {
 	private var inventoryDepth = 0
 
 	private fun category(entity: Entity) = when (entity) {
-		is EntityPlayer -> NativeNametagPolicy.Category.PLAYER
-		is EntityArmorStand -> NativeNametagPolicy.Category.ARMOR_STAND
-		else -> NativeNametagPolicy.Category.OTHER
+		is EntityPlayer -> NametagVisibility.Category.PLAYER
+		is EntityArmorStand -> NametagVisibility.Category.ARMOR_STAND
+		else -> NametagVisibility.Category.OTHER
 	}
 
-	private fun visible(entity: Entity) = NativeNametagPolicy.visible(
+	private fun visible(entity: Entity) = NametagVisibility.visible(
 		NametagsMod.currentStyle(), category(entity), Minecraft.getMinecraft().gameSettings.hideGUI,
 	)
 
@@ -33,7 +34,7 @@ object NativeNametagHooks {
 	fun isCameraEntity(entity: Entity, camera: Entity?): Boolean {
 		if (entity !== camera) return false
 		val client = Minecraft.getMinecraft()
-		return entity !== client.thePlayer || !NativeNametagPolicy.selfVisible(
+		return entity !== client.thePlayer || !NametagVisibility.selfVisible(
 			NametagsMod.currentStyle(), client.gameSettings.thirdPersonView != 0, inventoryDepth > 0,
 		)
 	}

@@ -1,7 +1,9 @@
 package com.github.conditioner.artemis.platform.minecraft189.ui
 
-import com.github.conditioner.artemis.platform.minecraft189.MenuFontMetrics
 import com.github.conditioner.artemis.platform.minecraft189.Minecraft189Renderer
+import com.github.conditioner.artemis.ui.chrome.MenuFontMetrics
+import com.github.conditioner.artemis.ui.chrome.NativeButtonTheme
+import com.github.conditioner.artemis.ui.chrome.NativeSliderTheme
 import java.lang.reflect.Field
 import net.minecraft.client.gui.GuiButton
 
@@ -50,7 +52,8 @@ object NativeControlHooks {
 			NativeButtonTheme.draw(font, button.displayString, button.xPosition, button.yPosition, width, height, button.enabled, hovered)
 		} else {
 			// Read the final native normalised position, including option/shader snapping.
-			NativeControlTheme.drawSlider(font, button.displayString, button.xPosition, button.yPosition, width, height, button.enabled, hovered, position.getFloat(button).toDouble())
+			// Vanilla maps mouse travel between x + 4 and x + width - 4.
+			NativeSliderTheme.drawSlider(font, button.displayString, button.xPosition, button.yPosition, width, height, button.enabled, hovered, position.getFloat(button).toDouble(), trackInset = 4.0)
 		}
 		return true
 	}

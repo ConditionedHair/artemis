@@ -11,7 +11,7 @@ import com.github.conditioner.artemis.instrumentation.ClassTransformer
 import com.github.conditioner.artemis.instrumentation.Hook
 import com.github.conditioner.artemis.instrumentation.Patch
 import com.github.conditioner.artemis.platform.minecraft189.Minecraft189EnderChestTracker
-import com.github.conditioner.artemis.platform.minecraft189.input.MouseEventDispatcher
+import com.github.conditioner.artemis.input.MouseEventDispatcher
 import com.github.conditioner.artemis.reflection.ClassAccess
 import org.objectweb.asm.Opcodes
 import org.objectweb.asm.Type
@@ -75,7 +75,7 @@ open class MinecraftTransformer : ClassTransformer() {
 						.getMethod("isButtonDown", Int::class.javaPrimitiveType!!)!!
 						.invoke(null, it) as Boolean
 				if (pressed != previousButtonStates[it]) {
-					MouseEventDispatcher.handleMouse(it, pressed)
+					MouseEventDispatcher.buttonChanged(it, pressed)
 					previousButtonStates[it] = pressed
 				}
 			}
@@ -84,7 +84,7 @@ open class MinecraftTransformer : ClassTransformer() {
 			if (mouseX != prevX || mouseY != prevY) {
 				prevX = mouseX
 				prevY = mouseY
-				MouseEventDispatcher.handleMouse(-1, false)
+				MouseEventDispatcher.moved()
 			}
 		}
 

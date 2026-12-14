@@ -1,7 +1,8 @@
 package com.github.conditioner.artemis.platform.minecraft189.ui
 
-import com.github.conditioner.artemis.platform.minecraft189.MenuFontMetrics
 import com.github.conditioner.artemis.platform.minecraft189.Minecraft189Renderer
+import com.github.conditioner.artemis.ui.chrome.MenuFontMetrics
+import com.github.conditioner.artemis.ui.chrome.NativeButtonTheme
 import com.github.conditioner.artemis.ui.render.GuiRenderer
 import net.minecraft.client.Minecraft
 import net.minecraft.client.gui.GuiButton

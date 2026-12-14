@@ -46,6 +46,12 @@ at the end-of-tick event. This preserves same-tick key release and settings beha
 
 - All 18 built-in mod definitions, metadata, settings and shared behaviour belong in core.
 - Shared HUD layout, history/statistics, input timing and presentation also belong in core.
+  This includes mouse click/drag event dispatch, nametag visibility, and Ender Chest snapshot
+  correlation. Native input polling, entity classification and inventory reads supply observations.
+- `core.ui.chrome` owns menu layout, button/slider painting, background art and menu font metrics.
+  The version adapter supplies native button order, slider travel, warning space and version text,
+  and still owns navigation, hit tests and texture drawing. `core.loading.StartupProgress`
+  owns milestone presentation and easing; the native splash hook and renderer feed and display it.
 - Position/FPS, potion metadata/icons, latency transport, target measurement and input polling
   belong to the version implementation, not a version conditional inside the shared HUD.
 - FOV calculation/smoothing belongs to the shared mod; the native hook supplies primitive sprint

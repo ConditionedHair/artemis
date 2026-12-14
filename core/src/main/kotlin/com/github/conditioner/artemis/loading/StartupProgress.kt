@@ -1,7 +1,7 @@
 package com.github.conditioner.artemis.loading
 
 /** Milestone progress, not a prediction of remaining loading time. */
-internal class StartupProgress(private val startedAt: Long) {
+class StartupProgress(private val startedAt: Long) {
 	private var transitionAt = startedAt
 	private var transitionFrom = .06
 

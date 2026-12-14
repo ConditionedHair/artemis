@@ -4,6 +4,7 @@ import com.github.conditioner.artemis.mod.impl.nametag.NametagStyle
 import com.github.conditioner.artemis.platform.minecraft189.Minecraft189RenderState
 import kotlin.math.cos
 import kotlin.math.min
+import kotlin.math.roundToInt
 import kotlin.math.sin
 import net.minecraft.client.renderer.GlStateManager
 import net.minecraft.client.renderer.entity.Render
@@ -12,10 +13,12 @@ import org.lwjgl.opengl.GL11
 
 /** Independent fixed-function label painter. Retains vanilla depth behaviour and billboard axes. */
 internal object NativeNametagRenderer {
+	// Keep bold/italic/reset codes, but discard embedded RGB codes for an explicit override.
+	private val colorCodes = Regex("(?i)§[0-9a-f]")
 	fun draw(renderer: Render<*>, entity: Entity, label: String, x: Double, y: Double, z: Double, style: NametagStyle, sneaking: Boolean) {
 		val manager = renderer.renderManager
 		val font = renderer.fontRendererFromRenderManager
-		val text = NativeNametagPolicy.text(label, style.customTextColor)
+		val text = if (style.customTextColor) label.replace(colorCodes, "§r") else label
 		val halfWidth = font.getStringWidth(text) / 2
 		val baseline = if (label == "deadmau5") -10.0 else 0.0
 		val state = Minecraft189RenderState()
@@ -44,7 +47,11 @@ internal object NativeNametagRenderer {
 			GlStateManager.enableTexture2D()
 			val rgb = if (style.customTextColor) style.textColor.rgb else 0xffffff
 			fun textPass(opacity: Double) {
-				if (opacity > 0.0) font.drawString(text, -halfWidth.toFloat(), baseline.toFloat(), NativeNametagPolicy.textColor(rgb, opacity), style.textShadow)
+				if (opacity <= 0.0) return
+				// The 1.8.9 FontRenderer promotes alpha 0..3 to opaque.
+				val alpha = (opacity.coerceIn(0.0, 1.0) * 255.0).roundToInt().coerceIn(4, 255)
+				val argb = (rgb and 0xffffff) or (alpha shl 24)
+				font.drawString(text, -halfWidth.toFloat(), baseline.toFloat(), argb, style.textShadow)
 			}
 			if (sneaking) {
 				GlStateManager.depthMask(true)
