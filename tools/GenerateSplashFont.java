@@ -11,7 +11,7 @@ import javax.imageio.ImageIO;
 /** Optional design-time generator. The game loads the checked-in atlas, not desktop fonts. */
 public final class GenerateSplashFont {
     public static void main(String[] args) throws Exception {
-        Path destination = Paths.get(args.length == 0 ? "src/main/resources" : args[0]);
+        Path destination = Paths.get(args.length == 0 ? "core/src/main/resources" : args[0]);
         Files.createDirectories(destination);
         BufferedImage image = new BufferedImage(1024, 512, BufferedImage.TYPE_INT_ARGB);
         java.awt.Graphics2D graphics = image.createGraphics();

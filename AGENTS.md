@@ -1,8 +1,12 @@
 # Artemis — Agent Guide
 
-Artemis is a Kotlin JVM `-javaagent` client mod for Minecraft 1.8.9: ASM transformers,
-a typed event bus, a retained-mode UI, and platform adapters that keep native game
-types inside `platform.minecraft189`. Start with the knowledge graph in section 1 to
+Artemis is a Kotlin JVM `-javaagent` client mod with a shared `core` Gradle module and
+native integration under `versions/<version>`. Only Minecraft 1.8.9 is implemented.
+ASM transformers, native rendering adapters, startup and native optimizations live in
+`versions/1.8.9`. All mod definitions, settings, metadata and shared behaviour live in
+`core`, alongside reusable UI and events. Core must compile and test without Minecraft,
+LWJGL or a dependency on the client JAR. `supportedVersions` belongs to each mod's shared
+descriptor, not a version-owned catalogue. See `docs/MULTIVERSION.md`. Start with the knowledge graph in section 1 to
 see how those pieces connect when architectural context is needed. Read
 `docs/ARCHITECTURE.md` before touching the renderer, screen, or platform seams,
 and use the retrieval tools in section 1 for targeted source discovery.
@@ -100,7 +104,8 @@ learned where the next session will find it (the matching `docs/<MODULE>.md`,
 | Full build, tests, smoke, formatting | `./gradlew clean build` |
 | Java 8 test/smoke pass (Gradle still on JDK 17+) | `./gradlew build -Pjava8Home=.cache/jdk8/Contents/Home` |
 | Format only | `./gradlew formatKotlin` |
-| Targeted tests | `./gradlew test --tests 'com.github.conditioner.artemis.<Class>'` |
+| Targeted shared tests | `./gradlew :core:test --tests 'com.github.conditioner.artemis.<Class>'` |
+| Targeted native/packaged tests | `./gradlew :versions:1.8.9:test --tests 'com.github.conditioner.artemis.<Class>'` |
 | Standalone runtime prep | `./gradlew prepareClientRuntime` |
 | OptiFine import | `./gradlew importOptiFine -PoptifineJar=/absolute/path/OptiFine_1.8.9_HD_U_M5.jar` |
 | Packaging tool tests | `python3 -m unittest discover -s tools -p 'test_prepare_client.py'` |
@@ -120,7 +125,7 @@ learned where the next session will find it (the matching `docs/<MODULE>.md`,
 - Never revert, stash, or `git checkout --` user changes. If the tree is dirty with work
   you did not create, ask before touching those paths.
 - Put new build/log/screenshot evidence under `.cache/<task>/`, which is ignored. Keep
-  `src/`, `docs/`, `design/`, `gradle/`, `tools/`, `.run/`, `.github/` and the root build
+  `core/`, `versions/`, `docs/`, `design/`, `gradle/`, `tools/`, `.run/`, `.github/` and the root build
   files as the tracked surface.
 - `.cache/`, `graphify-out/`, game JARs, worlds, logs, and IDE state are not committed.
   `graphify-out/` is still durable local state: never delete it to "clean up".

@@ -1,1 +1,3 @@
 rootProject.name = "artemis"
+
+include(":core", ":versions:1.8.9")

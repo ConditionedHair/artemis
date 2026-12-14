@@ -1,5 +1,51 @@
 # Verification and limitations
 
+## Shared mod portability
+
+All **18 built-in mod definitions** now live in core. The independent core build passes
+**18 tests** without a Minecraft client JAR, LWJGL or a version project. Tests construct every
+mod, verify the shared catalogue and descriptor-based compatibility, inspect compiled core
+bytecode for native references, and exercise FOV/item/legacy/chat policy with recording render
+adapters. `verifyCoreDependencies` also rejects game libraries on core's compile classpath.
+
+The full build passes **481 tests** (18 core, 463 native/packaged) on both the default JVM
+and Java 8, plus agent smoke and formatting. The core ownership test first failed because FOV was not available without the
+version module. Core definitions no longer install native transformers; the client installs
+platform rendering hooks after compatible registration and settings restoration. Existing
+bytecode, settings, ID/order and packaged linkage regressions pass.
+
+A Spec review caught the Reach hook remaining in the unconditional transformer set. Reach
+and optional Nametag hooks now dispatch only for selected registered mods. Two packaged
+eligibility regressions failed before that correction and passed afterwards. The Standards
+review found no issues; native rendering correctness still requires an explicit in-game run.
+
+Evidence: `.cache/mod-portability/{ownership-red,core-build,build-final,build-java8-final,eligibility-red,eligibility-green}.log` and worker-scoped
+FOV/item/legacy/chat red/green and packaged-adapter logs in the same directory. No native
+Minecraft/OpenGL session was run for this correction; actual support remains 1.8.9 only.
+
+## Core / versions extraction
+
+The multi-version extraction passes **459 JUnit tests**, with zero failures, errors or skips,
+on Java 8, plus packaged `-javaagent` smoke startup and Kotlin formatting.
+`./gradlew :core:build` also succeeds independently without game compilation tasks.
+The 22 Python runtime-preparation tests pass. Evidence:
+`.cache/multiversion/{core-build,build-final,build-java8-final,python-tests}.log`.
+
+New contracts cover lazy version metadata, filtering factories before construction, selected
+position/FPS/potion/latency/reach observations, portable input/movement policy and core's lack
+of native imports. Existing official-bytecode, repeated transformation, packaged linkage,
+settings and external Java mod regressions remain in the version integration suite.
+The lazy metadata test failed against eager adapter construction before the fix.
+A two-axis static review found no Standards issues and one Spec regression: copying movement
+booleans at the end of each tick delayed toggle application. The new ordering test failed,
+then passed after native movement was changed to consume a live shared `MovementPolicy`.
+Evidence: `.cache/multiversion/movement-order-{red,green}.log`. Native input installation
+and 1.8.9 potion atlas regions also have explicit packaged/adapter contracts.
+
+No native Minecraft/OpenGL or multiplayer session was run for this restructure. Passing JVM
+contracts does not establish visual parity, native input ordering or support for any second
+Minecraft version. Only 1.8.9 is implemented. See [MULTIVERSION.md](MULTIVERSION.md).
+
 ## Automated verification
 
 ```sh

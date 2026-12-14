@@ -13,9 +13,24 @@ Python, or Java 8 installation is needed to build and test the agent. Gradle
 itself is installed by the checked-in wrapper. The output to install is
 `build/libs/Artemis.jar`. Development/named JARs are not installation artifacts.
 
+## Modules
+
+`core` is a Java-8-compatible shared library with no Minecraft or LWJGL dependency.
+`./gradlew :core:build` compiles and tests all mod definitions independently without downloading
+game inputs. `verifyCoreDependencies` rejects game/client JARs and version projects on its
+compile classpath; bytecode tests reject native type references. Core's HTML test report is
+`core/build/reports/tests/test/index.html`.
+`versions:1.8.9` depends on core and owns native rendering adapters, hooks, remapping,
+agent startup, runtime preparation and the integration/smoke suites. Root `build`
+aggregates both modules and retains `build/libs/Artemis.jar` as the installation artifact.
+The native/packaged tests' HTML report is `versions/1.8.9/build/reports/tests/test/index.html`.
+For filtered tests, qualify the task with `:core:test` or `:versions:1.8.9:test` so the filter
+does not also run against the other module's separate test suite.
+See [MULTIVERSION.md](MULTIVERSION.md).
+
 ## Minecraft 1.8.9 inputs
 
-These tasks are checked into the repository in `build.gradle.kts`:
+These tasks are owned by `versions/1.8.9/build.gradle.kts` (unqualified commands still resolve from the root):
 
 | Task | Generated local input |
 | --- | --- |
@@ -36,7 +51,7 @@ SpecialSource creates the named compile input, then reverse-remaps the shaded
 agent for production. Game classes/libraries are never bundled. The build does
 not depend on historical binaries, decompiled Artemis references or agent caches.
 
-`gradle/client.gradle.kts` and `tools/prepare_client.py` supply the optional
+`versions/1.8.9/gradle/client.gradle.kts` and `tools/prepare_client.py` supply the optional
 standalone runtime. `./gradlew prepareClientRuntime` downloads verified game
 libraries, assets, logging configuration and natives. It needs Python 3.10+,
 but does not require Java 8 or OptiFine. See the README for launching.
@@ -59,7 +74,7 @@ pages, bypasses ads, or redistributes OptiFine.
 
 ## What belongs on GitHub
 
-Commit `src/`, `gradle/` (including the wrapper JAR), `tools/`, `.run/`,
+Commit `core/`, `versions/`, `gradle/` (including the wrapper JAR), `tools/`, `.run/`,
 `.github/`, `docs/`, `design/`, the Gradle build/settings/properties files,
 `gradlew`, `gradlew.bat`, `.editorconfig`, `.gitignore` and `README.md`.
 

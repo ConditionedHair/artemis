@@ -4,7 +4,9 @@ A source-built **Kotlin/JVM startup agent for OptiFine Minecraft 1.8.9**, target
 
 ## Start here
 
-**Client registration:** [`client/ArtemisClient.kt`](src/main/kotlin/com/github/conditioner/artemis/client/ArtemisClient.kt), method **`registerClientFeatures`**.
+**Modules:** `core` contains all mod definitions, shared behaviour and UI, without Minecraft dependencies. `versions/1.8.9` supplies native rendering adapters, patches and optimizations. Only 1.8.9 is implemented. See [multi-version architecture](docs/MULTIVERSION.md).
+
+**Client registration:** [`client/ArtemisClient.kt`](core/src/main/kotlin/com/github/conditioner/artemis/client/ArtemisClient.kt), method **`registerClientFeatures`**.
 
 ```text
 ArtemisAgent.premain

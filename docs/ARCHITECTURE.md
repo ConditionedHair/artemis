@@ -4,7 +4,7 @@
 
 `agent.ArtemisAgent.premain` is the JVM entry point. Its static bridge discovers Minecraft's loader, sets the bootstrap thread's context loader and invokes `client.ArtemisClient.initialize` reflectively in that loader. The watcher is removed on success or failure. Bootstrap has no game dependencies, but does use the agent's bundled, relocated Kotlin runtime.
 
-**`ArtemisClient.registerClientFeatures` is the client registration location.** It installs the renderer before constructing features, registers built-ins/trusted external mods, restores settings, loads images and registers listeners. `ModRegistry.registerBuiltIns` is the declarative list of built-in mod instances. Transformer installation happens after feature construction because constructors can register hooks.
+**`ArtemisClient.registerClientFeatures` is the client registration location.** It installs the renderer before constructing features, registers built-ins/trusted external mods, restores settings, loads images and registers listeners. `core.mod.BuiltInMods` is the shared declarative catalogue. Each mod's companion owns its `ModDescriptor`, including `supportedVersions`, and the mod delegates its metadata to that descriptor. `ModRegistry.registerBuiltIns` filters factories before construction. After settings restoration, bootstrap installs the platform's `modTransformers` only for registered mods, before applying transformers. Built-in constructors do not install native hooks.
 
 `ArtemisClient` is a Kotlin object. Consumers read its `version`, `platform` and `mappings` properties, with runtime configuration setters restricted to the client. `event.EventManager` owns typed event registrations independently of client initialisation.
 
@@ -12,7 +12,7 @@ The permanent 1.8.9 mouse-delay correction is registered in `Minecraft189Platfor
 
 ## Modules and seams
 
-All active source is under `src/main/kotlin/com/github/conditioner/artemis`. Packages follow the directory structure, types and files use PascalCase and member names use lowerCamelCase.
+Shared production source is under `core/src/main/kotlin/com/github/conditioner/artemis`; native source is under `versions/1.8.9/src/main/kotlin/com/github/conditioner/artemis`. The version project depends on core, never the reverse. Core compiles without Minecraft or LWJGL. Packages follow the directory structure, types and files use PascalCase and member names use lowerCamelCase. See [MULTIVERSION.md](MULTIVERSION.md) for assembly and adding versions.
 
 | Module | Interface and ownership |
 | --- | --- |
@@ -41,7 +41,7 @@ All active source is under `src/main/kotlin/com/github/conditioner/artemis`. Pac
 | `reflection` | Reflected constructors, fields and methods |
 | `resource.ImageResources` | Stream ownership, image decoding and queued GPU uploads |
 
-The rendering seam has a production `Minecraft189Renderer` adapter and a recording adapter in tests. Elements do not dispatch magic class-name strings or cast drawing `Any` varargs. The player/inventory/item and window adapters keep native game types in `platform.minecraft189`. Other feature implementations still contain legacy native access pending migration. Opaque game items/textures cross the shared drawing seam as objects.
+The rendering seam has a production `Minecraft189Renderer` adapter and a recording adapter in tests. Elements do not dispatch magic class-name strings or cast drawing `Any` varargs. The player/inventory/item and window adapters keep native game types in `platform.minecraft189`. Game observations and input polling now cross shared `GameObservations` and `GameInput` interfaces. Native transports, hooks and rendering remain version-local. Opaque game items/textures cross the shared drawing seam as objects.
 
 `perf.FramePhases` records how a frame splits between world render, the vanilla overlay and this client's GUI. Three marks feed it: `GuiIngameTransformer` at the head and every return of `GuiIngame.renderGameOverlay`, and `WorldRendererTransformer.callRenderGuiEvent` after `RenderGuiEvent` listeners. The marks are observational, unconditional and cost three `System.nanoTime` calls per frame. They are measurement only, so no mod setting can alter what is sampled.
 
@@ -64,7 +64,7 @@ Read these live views on the game thread. Re-read `platform.player` after player
 
 `GameWindow.isFullscreen` means Minecraft's requested fullscreen state, not the native window state. The window adapter owns LWJGL operations; Borderless Window owns transition tracking and the saved windowed bounds. Armour preview selection, ordering, count identity and colours remain in `ArmorHud`; pure geometry lives in `ArmorLayout`. The renderer owns vanilla item decorations and resource-pack hotbar strips. See [ARMOR_HUD.md](ARMOR_HUD.md) for controls and the one-time settings reset. The old `ArmorInventoryAccess` object has been removed; external source callers must migrate to the typed adapters.
 
-This migration covers Armour HUD and Borderless Window. Existing coordinate, potion, latency, keybinding, reach and frame-rate access objects have not yet been migrated.
+Coordinates, potions, latency, keybindings, reach, frame-rate and mouse-motion access objects delegate to selected observations/input adapters. Native status ping and attack hooks live in the version project. Potion icon atlas regions are supplied by the version rather than hard-coded by shared HUD code.
 
 ## Add a screen
 
@@ -113,7 +113,7 @@ val sections = listOf(
 
 Defaults must include keys and types expected by controls. Built-in setting keys use lower camelCase, including acronym words (`smoothFps`, `cpsMode`, `sprintFov`) and style suffixes (`backgroundColor`, `backgroundAlpha`, `backgroundChroma`). Computed keys must use the same spelling, such as `style + "Color"`. Built-in declarations implement `createView(mod, width)` and bind typed callbacks directly to settings, including multi-key colour/alpha/chroma controls. Conditional views retain their child and update visibility. The old `settingKeys`/`values` array interface is isolated to external compatibility adapters. Legacy overrides of built-in declarations are detected when opening settings, rather than silently bypassed.
 
-Register with `ModRegistry.register(InternalMod(ExampleMod()))`. Add built-in declarations in `registerBuiltIns`. Use `registerClientFeatures` for other client-owned listeners/resources. `ModSettings.asMap` is read-only, while typed accessors and `set` operate on declared keys. Layout collections are structurally read-only, while controls retain their own UI state.
+Register with `ModRegistry.register(InternalMod(ExampleMod()))`. Add factories to shared `BuiltInMods`, using the mod's companion descriptor rather than duplicating version metadata. Implement any required native rendering hook in each supported platform's `modTransformers` adapter. Use `registerClientFeatures` for other client-owned listeners/resources. `ModSettings.asMap` is read-only, while typed accessors and `set` operate on declared keys. Layout collections are structurally read-only, while controls retain their own UI state.
 
 ## Events
 
@@ -159,7 +159,7 @@ class ClientHooks : ClassTransformer() {
 
 For external overrides, `@Patch(owner = "net/minecraft/client/gui/GuiButton", name = "mouseDragged", desc = "(Lnet/minecraft/client/Minecraft;II)V")` resolves the vanilla member independently of the external hook target. Mapping matchers accept both member spellings for partially remapped input without scattering aliases through transformer code. This is symbolic name resolution only, not a new injection framework or class-literal compiler rewrite.
 
-Minecraft 1.8.9 core game transformers and their shared bytecode helpers live in `platform.minecraft189.transform`, not in feature packages. A mod that owns the behaviour of a transformer keeps it beside the mod in `mod.impl.<mod>`, registered at construction with `Mod.addTransformer`; this keeps the patch, its settings keys and its gating policy in one package. Both locations remain ASM-only, and features retain their own settings and gameplay policies. The early OptiFine window agent remains in `agent` because it is installed before normal client bootstrap.
+Minecraft 1.8.9 core game transformers and bytecode helpers live in `platform.minecraft189.transform` in the version project. All mod definitions and settings are in core, including FOV, item physics, legacy animations and Optimizations. Their native patch/helper implementations remain in the version project. FOV math consumes primitive observations; Item Physics uses `ModelTransform` and legacy first-person animation uses `FirstPersonItemRenderer`. Recording adapters exercise these policies without a game or OpenGL. Native helpers keep game-object access and actual GL/reflection operations behind those interfaces. The shared Reach HUD no longer constructs a transformer; its attack hook belongs to version assembly. Early OptiFine/window/splash startup remains in the version project's `agent` and `loading` packages because it runs before normal client bootstrap. Shared transformation infrastructure and mapping resolution stay in core; generated mapping data is packaged by the selected version.
 
 `Transformer` validates hooks once, parses only registered targets and returns original bytes if patch invocation fails. Mapping selection is an explicit constructor dependency in tests. ASM and the Kotlin runtime are relocated to avoid loader conflicts. `COMPUTE_MAXS` does not repair arbitrary control-flow frames.
 

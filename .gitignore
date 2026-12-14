@@ -9,6 +9,8 @@
 /.gradle/
 /.kotlin/
 /build/
+/core/build/
+/versions/*/build/
 /.idea/
 *.iml
 
