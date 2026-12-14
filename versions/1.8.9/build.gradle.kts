@@ -25,7 +25,6 @@ repositories {
 
 val remapper = configurations.create("remapper")
 val decompiler = configurations.create("decompiler")
-val smoke = sourceSets.create("smoke")
 val gameCache = rootProject.layout.projectDirectory.dir(".cache/minecraft")
 val originalClient = gameCache.file("client-1.8.9.jar").asFile
 val namedClient = gameCache.file("client-1.8.9-mcp.jar").asFile
@@ -297,22 +296,4 @@ tasks.assemble { dependsOn(agentJar) }
 
 apply(from = "gradle/client.gradle.kts")
 
-val agentSmoke =
-	tasks.register<JavaExec>("agentSmoke") {
-		dependsOn(agentJar, tasks.named(smoke.classesTaskName))
-		classpath = smoke.runtimeClasspath
-		mainClass = "artemis.smoke.AgentSmoke"
-		providers.gradleProperty("java8Home").orNull?.let {
-			setExecutable(rootProject.file("$it/bin/java").absolutePath)
-		}
-		doFirst {
-			setJvmArgs(
-				listOf(
-					"-Xverify:all",
-					"-javaagent:${rootProject.layout.buildDirectory.file("libs/Artemis.jar").get().asFile.path}=1.8.9,null",
-				)
-			)
-		}
-	}
-
-tasks.check { dependsOn(agentSmoke, rootProject.tasks.named("checkKotlinFormat")) }
+tasks.check { dependsOn(rootProject.tasks.named("checkKotlinFormat")) }

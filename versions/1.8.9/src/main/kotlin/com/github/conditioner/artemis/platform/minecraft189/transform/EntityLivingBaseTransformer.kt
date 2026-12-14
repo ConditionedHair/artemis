@@ -5,7 +5,10 @@ import com.github.conditioner.artemis.instrumentation.ClassTransformer
 import com.github.conditioner.artemis.instrumentation.Hook
 import com.github.conditioner.artemis.instrumentation.Patch
 import com.github.conditioner.artemis.mapping.RuntimeMappings
+import com.github.conditioner.artemis.mod.impl.keystrokes.KeystrokesInput
+import org.objectweb.asm.Opcodes
 import org.objectweb.asm.Opcodes.*
+import org.objectweb.asm.Type
 import org.objectweb.asm.tree.*
 
 /**
@@ -35,6 +38,33 @@ open class EntityLivingBaseTransformer : ClassTransformer() {
 					add(vanillaLook)
 				}
 			)
+		}
+
+		@JvmStatic
+		@Patch(name = "jump", desc = "()V")
+		fun patchJump(method: MethodNode) {
+			method.instructions.filter { it.opcode == Opcodes.RETURN }.forEach {
+				method.instructions.insertBefore(
+					it,
+					InsnList().apply {
+						add(VarInsnNode(Opcodes.ALOAD, 0))
+						add(
+							MethodInsnNode(
+								Opcodes.INVOKESTATIC,
+								Type.getInternalName(EntityLivingBaseTransformer::class.java),
+								"onJump",
+								"(Ljava/lang/Object;)V",
+								false,
+							)
+						)
+					}
+				)
+			}
+		}
+
+		@JvmStatic
+		fun onJump(entity: Any?) {
+			KeystrokesInput.onJump(entity)
 		}
 	}
 }

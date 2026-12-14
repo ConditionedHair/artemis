@@ -9,23 +9,19 @@ Install JDK 17+ (JDK 21 is used in CI), then run:
 ```
 
 On Windows use `gradlew.bat`. No Minecraft launcher, local game JAR, OptiFine,
-Python, or Java 8 installation is needed to build and test the agent. Gradle
+Python, or Java 8 installation is needed to build the agent. Gradle
 itself is installed by the checked-in wrapper. The output to install is
 `build/libs/Artemis.jar`. Development/named JARs are not installation artifacts.
 
 ## Modules
 
 `core` is a Java-8-compatible shared library with no Minecraft or LWJGL dependency.
-`./gradlew :core:build` compiles and tests all mod definitions independently without downloading
+`./gradlew :core:build` compiles all mod definitions independently without downloading
 game inputs. `verifyCoreDependencies` rejects game/client JARs and version projects on its
-compile classpath; bytecode tests reject native type references. Core's HTML test report is
-`core/build/reports/tests/test/index.html`.
+compile classpath.
 `versions:1.8.9` depends on core and owns native rendering adapters, hooks, remapping,
-agent startup, runtime preparation and the integration/smoke suites. Root `build`
-aggregates both modules and retains `build/libs/Artemis.jar` as the installation artifact.
-The native/packaged tests' HTML report is `versions/1.8.9/build/reports/tests/test/index.html`.
-For filtered tests, qualify the task with `:core:test` or `:versions:1.8.9:test` so the filter
-does not also run against the other module's separate test suite.
+agent startup and runtime preparation. Root `build` aggregates both modules and retains
+`build/libs/Artemis.jar` as the installation artifact.
 See [MULTIVERSION.md](MULTIVERSION.md).
 
 ## Minecraft 1.8.9 inputs

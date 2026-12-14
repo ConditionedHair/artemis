@@ -21,4 +21,4 @@ The adaptation covers the position-specific controls plus decimal precision. Eve
 
 ## Verification
 
-Ten new tests cover manually renamed profile loading, styles, dimension conversion, exact facing signs, yaw wrapping, independent fields, empty content, locale-independent precision, large values, preview/live separation, unavailable-player reset, horizontal bounds, aligned columns and per-axis colours. The full Java 8 build passes 391 JUnit tests, agent smoke startup and Kotlin formatting. Evidence: `.cache/gps-hud/build-final.log`. No native Minecraft/UI or OpenGL session was run for this change.
+Check the coordinate display on both sides of zero, then cross between the Overworld and Nether to check dimension conversion. Rotate through the facing boundaries, change decimal precision and layout, and confirm the editor preview remains separate from live coordinates.

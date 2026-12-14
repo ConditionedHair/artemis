@@ -17,7 +17,7 @@ import org.objectweb.asm.tree.MethodNode
 import org.objectweb.asm.tree.VarInsnNode
 
 /** Only omit the vanilla thumb, after the complete native value/callback/caption update. */
-open class NativeSliderPaintingTransformer : ClassTransformer() {
+open class SliderPaintingTransformer : ClassTransformer() {
 	@Patch(owner = "net/minecraft/client/gui/GuiButton", name = "mouseDragged", desc = "(Lnet/minecraft/client/Minecraft;II)V")
 	fun mouseDragged(method: MethodNode) {
 		// Both named and inherited-obfuscated registrations can resolve to this method.
@@ -60,17 +60,17 @@ open class NativeSliderPaintingTransformer : ClassTransformer() {
 }
 
 @Hook("net/minecraft/client/gui/GuiOptionSlider")
-class NativeOptionSliderTransformer : NativeSliderPaintingTransformer()
+class GuiOptionSliderTransformer : SliderPaintingTransformer()
 
 @Hook("net/minecraft/client/gui/GuiSlider")
-class NativePageSliderTransformer : NativeSliderPaintingTransformer()
+class GuiSliderTransformer : SliderPaintingTransformer()
 
 @Hook("net/minecraft/client/gui/GuiScreenOptionsSounds\$Button")
-class NativeVolumeSliderTransformer : NativeSliderPaintingTransformer()
+class GuiScreenOptionsSoundsButtonTransformer : SliderPaintingTransformer()
 
 // GuiOptionSliderOF inherits awj.mouseDragged unchanged. The shader slider has its own body.
 @Hook("net.optifine.shaders.gui.GuiSliderShaderOption")
-class OptiFineShaderSliderTransformer : NativeSliderPaintingTransformer() {
+class GuiSliderShaderOptionTransformer : SliderPaintingTransformer() {
 	// External OptiFine owners need not have entries in vanilla MCP mappings.
 	@Patch(name = "mouseDragged", desc = "(Lnet/minecraft/client/Minecraft;II)V")
 	fun namedMouseDragged(method: MethodNode) = mouseDragged(method)

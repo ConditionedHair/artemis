@@ -1,17 +1,19 @@
-package com.github.conditioner.artemis.mod.impl.legacyanimations
+package com.github.conditioner.artemis.platform.minecraft189.transform
 
 import com.github.conditioner.artemis.client.ArtemisClient
 import com.github.conditioner.artemis.instrumentation.ClassTransformer
 import com.github.conditioner.artemis.instrumentation.Hook
 import com.github.conditioner.artemis.instrumentation.Patch
 import com.github.conditioner.artemis.mapping.RuntimeMappings
+import com.github.conditioner.artemis.mod.impl.legacyanimations.LegacyAnimationsMod
+import com.github.conditioner.artemis.platform.minecraft189.render.Minecraft189FirstPersonItemRenderer
 import org.objectweb.asm.Opcodes.*
 import org.objectweb.asm.Type
 import org.objectweb.asm.tree.*
 
 /** Redirects the first four first-person item transforms to the legacy swing policy. */
 @Hook("net/minecraft/client/renderer/ItemRenderer")
-open class HandAnimationTransformer : ClassTransformer() {
+open class ItemRendererTransformer : ClassTransformer() {
 	companion object {
 		@JvmStatic
 		@Patch(name = "renderItemInFirstPerson", desc = "(F)V")
@@ -42,7 +44,7 @@ open class HandAnimationTransformer : ClassTransformer() {
 							add(
 								MethodInsnNode(
 									INVOKESTATIC,
-									Type.getInternalName(HandAnimationTransformer::class.java),
+									Type.getInternalName(ItemRendererTransformer::class.java),
 									"applyFirstPersonTransform",
 									"(Ljava/lang/Object;FF)V",
 									false,

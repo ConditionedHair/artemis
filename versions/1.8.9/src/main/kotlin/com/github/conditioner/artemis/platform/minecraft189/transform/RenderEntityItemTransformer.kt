@@ -1,10 +1,12 @@
-package com.github.conditioner.artemis.mod.impl.itemphysics
+package com.github.conditioner.artemis.platform.minecraft189.transform
 
 import com.github.conditioner.artemis.client.ArtemisClient
 import com.github.conditioner.artemis.instrumentation.ClassTransformer
 import com.github.conditioner.artemis.instrumentation.Hook
 import com.github.conditioner.artemis.instrumentation.Patch
 import com.github.conditioner.artemis.mapping.RuntimeMappings
+import com.github.conditioner.artemis.mod.impl.itemphysics.ItemPhysicsInput
+import com.github.conditioner.artemis.mod.impl.itemphysics.ItemPhysicsMod
 import com.github.conditioner.artemis.ui.render.ModelTransform
 import net.minecraft.client.renderer.GlStateManager
 import net.minecraft.entity.Entity
@@ -15,7 +17,7 @@ import org.objectweb.asm.tree.*
 
 /** Replaces the dropped-item translation and rotation, leaving model rendering intact. */
 @Hook("net/minecraft/client/renderer/entity/RenderEntityItem")
-open class DroppedItemTransformer : ClassTransformer() {
+open class RenderEntityItemTransformer : ClassTransformer() {
 	companion object {
 		private val transform = object : ModelTransform {
 			override fun translate(x: Double, y: Double, z: Double) = GlStateManager.translate(x, y, z)
@@ -62,7 +64,7 @@ open class DroppedItemTransformer : ClassTransformer() {
 				add(
 					MethodInsnNode(
 						INVOKESTATIC,
-						Type.getInternalName(DroppedItemTransformer::class.java),
+						Type.getInternalName(RenderEntityItemTransformer::class.java),
 						"applyItemTransform",
 						"(Ljava/lang/Object;DDFDFF)V",
 						false,

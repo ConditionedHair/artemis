@@ -23,4 +23,4 @@ New layout and fade options use new defaults when loading old configurations. Ol
 
 ## Validation
 
-Automated tests cover layout geometry, row controls, bounds, independent fades, colour interpolation, relocated-agent construction, input rebinding, CPS timing and jump detection hooks. A native Minecraft session is still needed to verify the final visual appearance and physical input end to end.
+In game, rebind movement and jump, then press and release the keys independently. Check that the correct tiles light up and fade, that attack and use update the expected CPS labels, and that row visibility controls keep the HUD within its editor bounds.

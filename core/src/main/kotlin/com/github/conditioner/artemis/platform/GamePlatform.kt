@@ -2,15 +2,12 @@ package com.github.conditioner.artemis.platform
 
 import com.github.conditioner.artemis.instrumentation.ClassTransformer
 import com.github.conditioner.artemis.mod.impl.resourcepack.ResourcePackInfo
-import com.github.conditioner.artemis.mod.Mod
 import com.github.conditioner.artemis.ui.render.FontRenderer
 import com.github.conditioner.artemis.ui.render.GuiRenderer
 import java.awt.image.BufferedImage
 
 /** All game-version-specific access used by the shared runtime. */
 abstract class GamePlatform {
-	/** Native rendering hooks for an already registered, version-compatible mod. */
-	open fun modTransformers(mod: Mod): List<ClassTransformer> = emptyList()
 	open val observations: GameObservations = object : GameObservations {}
 	abstract val window: GameWindow
 	/** Current local player, or null outside a world. Never cached across world changes. */

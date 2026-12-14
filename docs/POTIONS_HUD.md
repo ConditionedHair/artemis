@@ -25,4 +25,4 @@ Outside the editor an empty list has zero bounds and draws nothing. Preview sele
 
 `PotionEffectAccess` snapshots the Minecraft data and draws vanilla icon regions. `PotionLayout` owns game-independent selection, filters, sorting, formatting, blinking and geometry. `PotionEffectsHud` binds those values to Artemis's controls and drawables. Measurement includes both text lines and does not depend on blinking visibility.
 
-JUnit tests cover empty/editor transitions, real-effect precedence, filtering, amplifier formatting, sorting, all layout/direction/alignment combinations, component hiding, bounds, durations, blinking, retained custom-name edits and isolated packaged construction. Native Minecraft/OpenGL visual validation has not been performed for this change.
+For a manual check, compare the editor preview with multiple active effects in-game. Switch layouts and filters, check icon and text alignment, and confirm the HUD updates as effects blink and expire.

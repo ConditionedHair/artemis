@@ -17,4 +17,4 @@ Metadata for local packs comes from Minecraft's repository, so refresh resources
 
 ## Validation
 
-Automated tests cover wrapping, layout dimensions, preview isolation and fallback. Native in-game rendering and changing resource packs still require manual validation unless recorded separately in `VALIDATION.md`.
+Change resource packs in-game and check the live name, description and icon after the reload. Include a long description and a pack without its own icon, then confirm the HUD editor preview stays separate from the live display.

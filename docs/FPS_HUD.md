@@ -38,7 +38,7 @@ Text and integer settings use retained `TextField` controls and commit valid inp
 
 ## Frame phases
 
-`perf.FramePhases` splits a frame into three buckets from marks inside the vanilla loop. `GuiIngameTransformer` marks the head and every return of `GuiIngame.renderGameOverlay`, and `WorldRendererTransformer` marks the return of `EntityRenderer.updateCameraAndRender` after `RenderGuiEvent` listeners. Buckets are `overlayStart - previousFrameEnd`, `overlayEnd - overlayStart` and `frameEnd - overlayEnd`, so they sum to the frame with nothing unaccounted. The buffer swap and vsync wait sit inside the first bucket, which is why it is named for everything before the overlay rather than for world render alone.
+`perf.FramePhases` splits a frame into three buckets from marks inside the vanilla loop. `GuiIngameTransformer` marks the head and every return of `GuiIngame.renderGameOverlay`, and `EntityRendererTransformer` marks the return of `EntityRenderer.updateCameraAndRender` after `RenderGuiEvent` listeners. Buckets are `overlayStart - previousFrameEnd`, `overlayEnd - overlayStart` and `frameEnd - overlayEnd`, so they sum to the frame with nothing unaccounted. The buffer swap and vsync wait sit inside the first bucket, which is why it is named for everything before the overlay rather than for world render alone.
 
 Marks are unconditional and cost three `System.nanoTime` calls per frame. A frame that skips a mark is dropped and counted in `FramePhases.discarded`, so a wrong injection point shows up as a climbing discard count and zero samples rather than as plausible-looking numbers. The displayed values describe the last completed frame, so they lag the FPS counter by one frame.
 
@@ -48,6 +48,4 @@ Marks are unconditional and cost three `System.nanoTime` calls per frame. A fram
 
 ## Validation
 
-- 20 new tests cover all tokens and aliases, decimal formatting, cold sampling, stable/uneven sampling, interpolated percentiles, low-percentile averages/history expiry and hitch retention, display cadence, live settings changes, thresholds, gradient/opacity, retained text/integer settings, existing-config preservation, save/reload and isolated construction from the shaded/remapped JAR. Phase tokens, draw-call counting, the discard paths, the ring window and CSV rows are covered separately.
-- The complete suite passes **444 JUnit tests**, agent smoke and Kotlin formatting on the default JDK and with Java 8 test/smoke runtimes.
-- Native in-game interaction and visual validation of this FPS change have not been performed. The phase split is asserted against synthetic method bodies only, so the first in-world run must confirm that `FramePhases.latest.samples` climbs while `FramePhases.discarded` stays flat. Existing offline latency and intermittent bootstrap issues are outside this change.
+In a stable in-world scene, confirm that `FramePhases.latest.samples` increases until the window fills and `FramePhases.discarded` stays flat. Change the displayed tokens and capture option in-game, and check that CSV rows appear only while recording is enabled.

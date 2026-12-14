@@ -13,4 +13,4 @@ Text refreshes every 100 ms and option changes apply on the next rendered frame.
 
 The existing `CPSDisplay` config identity, tag-layout `mode`, colours, position, scale, and rounded background settings are preserved. Added keys are `button`, `divider`, and `hideAfter`. Existing profiles retain their tag layout and gain Both as the default button selection. Select Value only for the Evergreen-style appearance. No OneConfig dependency is introduced.
 
-Regression tests cover action bindings and repeat filtering, rolling-window expiry, last-press lifetime, formatting, refresh timing, selected-action inactivity, timeout changes, editor padding, saved-config adoption/round-trip, and construction from the relocated shipped JAR. Native in-game validation has not been performed for this change.
+For a manual check, rebind attack and use, then press and hold each action. Confirm that only the selected actions count, holding does not simulate repeated presses, and the display hides after the configured inactivity period.

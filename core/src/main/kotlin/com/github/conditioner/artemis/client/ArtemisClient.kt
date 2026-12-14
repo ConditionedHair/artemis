@@ -7,7 +7,6 @@ import com.github.conditioner.artemis.input.InputCodes
 import com.github.conditioner.artemis.instrumentation.Transformer
 import com.github.conditioner.artemis.mapping.Mappings
 import com.github.conditioner.artemis.mod.HudMod
-import com.github.conditioner.artemis.mod.Mod
 import com.github.conditioner.artemis.mod.ModRegistry
 import com.github.conditioner.artemis.platform.GamePlatform
 import com.github.conditioner.artemis.platform.GameVersion
@@ -62,9 +61,6 @@ object ArtemisClient {
 		ModRegistry.registerBuiltIns()
 		ModRegistry.loadExternalMods(instrumentation, externalMods)
 		ModRegistry.restoreSettings()
-		ModRegistry.findMods(Mod::class.java)
-			.flatMap(platform::modTransformers)
-			.forEach(Transformer::addTransformer)
 		registerImage("asciiFont.png")
 		registerImage("startup-font.png")
 		registerImage("colorPicker.png")

@@ -51,15 +51,4 @@ java -Djava.awt.headless=true -cp .cache/startup-font GenerateSplashFont
 
 ## Validation
 
-Automated coverage includes real named/obfuscated client transformations,
-operand-stack verification, hook ordering and scope, repeat transformations,
-packaged hooks and assets, milestone progression, interrupted transitions,
-reduced motion and immediate completion.
-
-Historical validation of the former crescent/ring design: local Java 8/x64 LWJGL 2 probes rendered both themes, checked pixels and unusual
-GL-state restoration, and completed without errors after switching to the
-bundled atlas. A pixel assertion reproduced the original free-running dot's
-misalignment, then passed with the dot fixed to the ring endpoint. Two native
-OptiFine client launches exercised the initial implementation, including a
-captured loading screen and rendered main menu. The subsequent dot correction
-was validated by native pixel probes, not a further full-client launch.
+On a fresh OptiFine launch, observe the splash through to the main menu. Check legibility, progress transitions and the reduced-motion mode, then confirm the menu renders normally after the splash releases its resources.

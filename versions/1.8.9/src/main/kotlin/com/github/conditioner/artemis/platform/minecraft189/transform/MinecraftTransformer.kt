@@ -19,7 +19,7 @@ import org.objectweb.asm.tree.MethodInsnNode
 import org.objectweb.asm.tree.MethodNode
 
 @Hook("net/minecraft/client/Minecraft")
-open class ClientLifecycleTransformer : ClassTransformer() {
+open class MinecraftTransformer : ClassTransformer() {
 	companion object {
 		private val previousButtonStates = BooleanArray(15)
 		private var prevX = 0
@@ -128,7 +128,7 @@ open class ClientLifecycleTransformer : ClassTransformer() {
 		private fun hookCall(name: String): MethodInsnNode =
 			MethodInsnNode(
 				Opcodes.INVOKESTATIC,
-				Type.getInternalName(ClientLifecycleTransformer::class.java),
+				Type.getInternalName(MinecraftTransformer::class.java),
 				name,
 				"()V",
 				false,

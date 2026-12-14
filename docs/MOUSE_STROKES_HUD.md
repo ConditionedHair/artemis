@@ -23,7 +23,7 @@ The editor displays representative dot/trail content without reading game input.
 - `mod/impl/mousestrokes/MouseStrokesState.kt`: game-free motion/decay/history.
 - `mod/impl/mousestrokes/MouseMotionAccess.kt`: guarded live input sampling and continuity identity.
 - `mod/impl/mousestrokes/MouseMotionInput.kt`: non-consuming cumulative physical deltas.
-- `platform/minecraft189/transform/MouseMotionTransformer.kt`: readable `MouseHelper.mouseXYChange` return hook.
+- `platform/minecraft189/transform/MouseHelperTransformer.kt`: readable `MouseHelper.mouseXYChange` return hook.
 - `design/icons/mouse-strokes.svg`: editable catalogue icon source.
 
-Unit coverage includes wraparound, decay, clamping, history expiry/cap, reset conditions, preview rendering/bounds, independent toggles, icon mapping, raw input accounting and named/obfuscated game hook bytecode. Native Minecraft/OpenGL interaction still needs in-game validation.
+In-game, compare small and fast mouse movements, then stop and check the trail fades. Toggle the HUD controls, open and close the HUD editor, and switch worlds to check that the live trail resets.

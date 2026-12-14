@@ -14,6 +14,4 @@ The existing `PingDisplay` ID, position, scale, background and Ping colour setti
 
 ## Verification
 
-JUnit tests cover cadence, exactly-once successful sampling, formatting, session resets, timeout/late results, disabling, disconnect, single-player suppression, interval bounds, colour endpoints and text padding. Java 8 local-server probes also exercise the real Minecraft/Netty transport in both named development classes and the remapped shipped JAR, checking protocol 47 status handshake, timed pong, cancellation and disconnect cleanup. Evidence is in `.cache/latency-hud/`.
-
-No full Minecraft UI or remote-server session was run for this change. Status-ping RTT measures the separate status connection and need not equal gameplay latency.
+Check single-player, then connect to a server you control. Disable and re-enable the HUD, switch worlds or servers, and disconnect while a ping is pending. Confirm the display does not reuse a previous session's result. Status-ping RTT measures the separate status connection and need not equal gameplay latency.

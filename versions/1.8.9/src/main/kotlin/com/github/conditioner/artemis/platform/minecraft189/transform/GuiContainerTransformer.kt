@@ -12,7 +12,7 @@ import org.objectweb.asm.tree.MethodNode
 import org.objectweb.asm.tree.VarInsnNode
 
 @Hook("net/minecraft/client/gui/inventory/GuiContainer")
-class ContainerScreenTransformer : ClassTransformer() {
+class GuiContainerTransformer : ClassTransformer() {
 	companion object {
 		@Patch(name = "onGuiClosed")
 		@JvmStatic
@@ -23,7 +23,7 @@ class ContainerScreenTransformer : ClassTransformer() {
 					add(
 						MethodInsnNode(
 							Opcodes.INVOKESTATIC,
-							Type.getInternalName(ContainerScreenTransformer::class.java),
+							Type.getInternalName(GuiContainerTransformer::class.java),
 							"onClose",
 							"(Ljava/lang/Object;)V",
 							false,

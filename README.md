@@ -16,7 +16,7 @@ ArtemisAgent.premain
   → Transformer.applyTransformers
 ```
 
-`registerClientFeatures` installs the renderer, built-in/trusted external mods, persisted settings, image resources and event listeners. There is no `ArtemisStartRunnable`, second bootstrap wrapper or dummy GUI package.
+`registerClientFeatures` installs the renderer, built-in/trusted external mods, persisted settings, image resources and event listeners. The selected version supplies native hooks grouped by target class through `GamePlatform.transformers`. Callbacks consult the live mod registry rather than capturing mod instances at registration. See [multi-version architecture](docs/MULTIVERSION.md) for fallback rules.
 
 | Responsibility | Production package |
 | --- | --- |
@@ -43,15 +43,9 @@ Run Gradle **9.9.0** with **JDK 17+**. Kotlin **2.4.21** compiles to Java 8 byte
 
 Windows: `gradlew.bat clean build`. Install **`build/libs/Artemis.jar`**, not the development/named artifacts.
 
-To run tests and the native-agent smoke check on the locally cached Java 8 installation:
+The build does not launch Minecraft or verify native OpenGL interaction. See [`docs/VALIDATION.md`](docs/VALIDATION.md) for manual verification and known limitations.
 
-```sh
-./gradlew clean build -Pjava8Home="$PWD/.cache/jdk8/Contents/Home"
-```
-
-The build runs JUnit tests, a real `-javaagent` smoke JVM and formatting checks. Validation covers behaviour, packaged serialization, game linkage, hooks and compiled Java-extension interoperability. No JVM module-opening flags are needed. These checks do **not** launch Minecraft or validate native OpenGL interaction. See [`docs/VALIDATION.md`](docs/VALIDATION.md) for limitations.
-
-All active sources and tests use `src/*/kotlin`. Kotlin interfaces use native `val`/`var` properties, including abstract declarations, and singleton helpers use `object` rather than Java-style static wrappers. To format or check Kotlin and Gradle Kotlin DSL whitespace:
+Kotlin production sources use `src/main/kotlin`. Kotlin interfaces use native `val`/`var` properties, including abstract declarations, and singleton helpers use `object` rather than Java-style static wrappers. To format or check Kotlin and Gradle Kotlin DSL whitespace:
 
 ```sh
 ./gradlew formatKotlin
@@ -126,7 +120,7 @@ The development identity defaults to `ArtemisDev`, with an offline UUID and plac
 
 For the last command, click Debug on **Attach Minecraft 1.8.9** after the console prints `Listening for transport dt_socket at address: 5005`. Java 8's debug socket must not be exposed to untrusted networks. The attach configuration remains an optional fallback, not the primary launch workflow.
 
-`-PvanillaClient=true` skips OptiFine for diagnostics only. It still loads Artemis, but does not establish OptiFine compatibility. `-PpythonExecutable=/path/to/python3` overrides the preparation interpreter. Runtime preparation tests can be run with `python3 -m unittest discover -s tools -p 'test_prepare_client.py'`.
+`-PvanillaClient=true` skips OptiFine for diagnostics only. It still loads Artemis, but does not establish OptiFine compatibility. `-PpythonExecutable=/path/to/python3` overrides the preparation interpreter.
 
 Restart after agent changes so the built JAR and loaded classes stay in sync. Do not add `-XstartOnFirstThread`, which is an LWJGL 3 convention, to this LWJGL 2 launch.
 
@@ -149,6 +143,6 @@ Friends/database/backend integrations and other game-version implementations are
 - [`docs/CPS_HUD.md`](docs/CPS_HUD.md): attack/use CPS, custom divider, and inactivity hiding.
 - [`docs/LATENCY_HUD.md`](docs/LATENCY_HUD.md): measured status ping, refresh rate, format tokens and session statistics.
 - [`docs/KEYSTROKES_HUD.md`](docs/KEYSTROKES_HUD.md): keystrokes layout, input and animation options.
-- [`docs/VALIDATION.md`](docs/VALIDATION.md): verification commands and known limitations.
+- [`docs/VALIDATION.md`](docs/VALIDATION.md): manual verification and known limitations.
 
 No redistribution licence for the supplied original client was identified. Attribution does not imply permission to redistribute original code or Minecraft binaries.

@@ -32,4 +32,4 @@ To adopt the new appearance in an existing profile, adjust the relevant controls
 
 ## Verification
 
-Regression tests cover square dimensions at 16:9, 16:10, 4:3, ultrawide and fractional GUI sizes, scaled bottom-right anchoring, actual number-HUD measurements/content placement in both label modes, rounded/square backgrounds, keystroke geometry/defaults, potion bounds and settings preservation. Automated verification does not establish native visual parity or editor drag/resize behaviour in Minecraft.
+Check square elements at different aspect ratios and GUI scales. Drag and resize a bottom-right-anchored module in the HUD editor, then confirm its anchor and content placement in-game.

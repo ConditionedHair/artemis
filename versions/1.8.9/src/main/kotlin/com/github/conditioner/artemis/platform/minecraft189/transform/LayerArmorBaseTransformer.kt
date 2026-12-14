@@ -1,15 +1,16 @@
-package com.github.conditioner.artemis.mod.impl.legacyanimations
+package com.github.conditioner.artemis.platform.minecraft189.transform
 
 import com.github.conditioner.artemis.instrumentation.ClassTransformer
 import com.github.conditioner.artemis.instrumentation.Hook
 import com.github.conditioner.artemis.instrumentation.Patch
+import com.github.conditioner.artemis.mod.impl.legacyanimations.LegacyAnimationsMod
 import org.objectweb.asm.Opcodes.*
 import org.objectweb.asm.Type
 import org.objectweb.asm.tree.*
 
 /** Controls whether armour shares the entity's red damage-tint pass. */
 @Hook("net/minecraft/client/renderer/entity/layers/LayerArmorBase")
-open class ArmorAnimationTransformer : ClassTransformer() {
+open class LayerArmorBaseTransformer : ClassTransformer() {
 	companion object {
 		@JvmStatic
 		@Patch(name = "shouldCombineTextures", desc = "()Z")
@@ -19,7 +20,7 @@ open class ArmorAnimationTransformer : ClassTransformer() {
 					add(
 						MethodInsnNode(
 							INVOKESTATIC,
-							Type.getInternalName(ArmorAnimationTransformer::class.java),
+							Type.getInternalName(LayerArmorBaseTransformer::class.java),
 							"shouldCombineTextures",
 							"()Z",
 							false,

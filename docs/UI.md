@@ -50,7 +50,7 @@ The catalogue uses bordered three-column cards with live enabled/disabled labels
 
 The shared 480 × 340 logical frame scales down with the viewport and keeps an outer margin. Settings use padded, aligned rows with compact right-aligned controls, and colour rows expand through Edit/Done. Overflowing content has a scroll-position indicator and supports wheel scrolling and keyboard focus reveal. Changes apply immediately, while persistence remains tied to screen exit.
 
-`MenuLayoutTest` exercises card containment, search/empty states, return navigation, settings alignment/colour expansion, graphical switch input and scaled hit targets without a native game window.
+In-game, check search and its empty state, back navigation, colour-row expansion and switch hit targets at different GUI scales.
 
 ## HUD editor
 

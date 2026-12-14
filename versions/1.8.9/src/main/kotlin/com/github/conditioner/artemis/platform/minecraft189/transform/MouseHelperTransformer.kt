@@ -10,7 +10,7 @@ import org.objectweb.asm.tree.*
 
 /** Capture exactly the physical deltas Minecraft read, before sensitivity or pitch clamping. */
 @Hook("net/minecraft/util/MouseHelper")
-class MouseMotionTransformer : ClassTransformer() {
+class MouseHelperTransformer : ClassTransformer() {
 	companion object {
 		@JvmStatic
 		@Patch(name = "mouseXYChange", desc = "()V")

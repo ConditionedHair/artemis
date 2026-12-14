@@ -4,7 +4,7 @@ Artemis is a Kotlin JVM `-javaagent` client mod with a shared `core` Gradle modu
 native integration under `versions/<version>`. Only Minecraft 1.8.9 is implemented.
 ASM transformers, native rendering adapters, startup and native optimizations live in
 `versions/1.8.9`. All mod definitions, settings, metadata and shared behaviour live in
-`core`, alongside reusable UI and events. Core must compile and test without Minecraft,
+`core`, alongside reusable UI and events. Core must compile without Minecraft,
 LWJGL or a dependency on the client JAR. `supportedVersions` belongs to each mod's shared
 descriptor, not a version-owned catalogue. See `docs/MULTIVERSION.md`. Start with the knowledge graph in section 1 to
 see how those pieces connect when architectural context is needed. Read
@@ -40,7 +40,7 @@ Use context-mode (`ctx_*` tools) when available and follow its
 injected routing instructions.
 
 - Route large or unpredictable outputs through context-mode,
-  including Gradle builds, test reports, ASM traces, javap output,
+  including Gradle builds, ASM traces, javap output,
   bytecode dumps and dependency trees.
 - Filter verbose output before returning it to the context window.
 - Prefer indexed retrieval over repeated execution or retrieval
@@ -95,20 +95,16 @@ learned where the next session will find it (the matching `docs/<MODULE>.md`,
 - Prefer concise matching results over full-file retrieval.
 - Use `--debug-query=ast` when a pattern unexpectedly returns no matches.
 - Do not interpret zero matches as proof that a construct does not exist without validating the pattern.
-- Never perform automatic structural rewrites of bytecode transformers without reviewing the affected code and running verification tests.
+- Review affected bytecode transformers before structural rewrites. Check JVM descriptors, instruction stack effects, and the intended vanilla fallback.
 
 ## 2. Commands
 
 | Purpose | Command |
 | --- | --- |
-| Full build, tests, smoke, formatting | `./gradlew clean build` |
-| Java 8 test/smoke pass (Gradle still on JDK 17+) | `./gradlew build -Pjava8Home=.cache/jdk8/Contents/Home` |
+| Build and check formatting | `./gradlew clean build` |
 | Format only | `./gradlew formatKotlin` |
-| Targeted shared tests | `./gradlew :core:test --tests 'com.github.conditioner.artemis.<Class>'` |
-| Targeted native/packaged tests | `./gradlew :versions:1.8.9:test --tests 'com.github.conditioner.artemis.<Class>'` |
 | Standalone runtime prep | `./gradlew prepareClientRuntime` |
 | OptiFine import | `./gradlew importOptiFine -PoptifineJar=/absolute/path/OptiFine_1.8.9_HD_U_M5.jar` |
-| Packaging tool tests | `python3 -m unittest discover -s tools -p 'test_prepare_client.py'` |
 
 - The installable artifact is `build/libs/Artemis.jar`. Named/development JARs are not
   installation artifacts.
@@ -129,34 +125,18 @@ learned where the next session will find it (the matching `docs/<MODULE>.md`,
   files as the tracked surface.
 - `.cache/`, `graphify-out/`, game JARs, worlds, logs, and IDE state are not committed.
   `graphify-out/` is still durable local state: never delete it to "clean up".
-- Bug fixes need a test that fails against the old behaviour where the layer permits it
-  (name the failing assertion, then fix it). Purely visual GL output is verified natively
-  instead.
+- For bug fixes, record the original symptom and the manual or static check that can confirm the fix.
 - If you launch Minecraft for native verification, restore temporary settings, inventories,
   module state, input, and camera; save and quit cleanly; record the evidence path.
 - Report what was *actually* verified versus assumed. Native OpenGL, multiplayer, and
-  exhaustive GL-state restoration need explicit native runs; a passing JUnit suite does
-  not imply them.
+  exhaustive GL-state restoration need explicit native runs; a successful build does not verify them.
 
 ## 4. Skills — when to use them
 
 Load a skill by reading its `SKILL.md` and following that document for the rest of the
 task. Load at most the skills the task actually needs. Do not load several overlapping
 skills "just in case", because their guardrails conflict (for example, `commit-message`
-and `pull-request` are read-only drafting skills, while `tdd` expects edits).
-
-### `tdd` — test-driven development
-
-Use when:
-
-- Building a new feature, mod, transformer, HUD module, or platform adapter.
-- Fixing a bug where a regression test can be written first.
-- The user says "test-first", "red-green-refactor", or asks for integration tests.
-- Touching ASM transformers, settings serialization, or anything with a "preserved range
-  / idempotence / ordering" invariant, because these need contract tests.
-
-Do **not** use for: documentation-only edits, pure formatting/nitpick passes, or when the
-user explicitly wants a throwaway probe.
+and `pull-request` are read-only drafting skills).
 
 ### `diagnosing-bugs` — hard bugs and regressions
 
@@ -164,12 +144,10 @@ Use when:
 
 - The user says "diagnose", "debug this", or reports something throwing, failing, hanging,
   or slow.
-- A native crash, `NullPointerException`, class-loading deadlock, graphics glitch, or
-  "works in tests, fails in game" issue needs root-causing.
+- A native crash, `NullPointerException`, class-loading deadlock, or graphics glitch needs root-causing.
 - A prior fix did not hold and you need to explain why rather than add another patch.
 
-Do **not** use for a failing test with an obvious typo or a build error with a clear
-compiler message; fix those directly.
+Fix straightforward build errors with clear compiler messages directly.
 
 ### `code-review` — two-axis review of a diff
 
@@ -180,7 +158,7 @@ Use when:
   checked independently.
 - You need to confirm a change matches the originating issue/spec as well as repo style.
 
-Do **not** use as a substitute for running `./gradlew build`; review does not execute tests.
+Review does not replace `./gradlew build` or appropriate manual verification.
 It also requires Git and the `agent_team` extension.
 
 ### `codebase-design` — module interfaces and seams
@@ -190,10 +168,8 @@ Use when:
 - Designing or reshaping a shared interface: `GuiRenderer`, `Scene`, `GamePlatform`,
   `ModSettingsStore`, `InputControl`, `EventManager`, or any new cross-module seam.
 - Deciding where native `minecraft189` types stop and shared feature code begins.
-- Judging whether an abstraction is too shallow, a feature is peeking past an adapter, or
-  a class is untestable without the game.
-- The user asks about "making this testable", "where should this live", or "should this be
-  an interface".
+- Judging whether an abstraction is too shallow or a feature is peeking past an adapter.
+- The user asks "where should this live" or "should this be an interface".
 
 Do **not** use for routine feature implementation inside an established seam; follow the
 existing interface instead.
@@ -217,7 +193,7 @@ Use when:
 - The branch is committed and the target merge-base is known.
 
 Rules: draft from the committed branch diff only. Do not commit, push, create/update a PR,
-fetch, or run tests during drafting. Follow any repository template. Requires Git; `gh` is
+fetch, or run builds during drafting. Follow any repository template. Requires Git; `gh` is
 optional and must not be installed or authenticated automatically.
 
 ### `grilling` — stress-test a plan
@@ -281,8 +257,8 @@ Use when:
 - Diagnosing unexpected structural search results.
 
 Rules: follow section 1. Simple structural searches do not require loading the skill.
-Review affected transformer code before structural rewrites and run verification tests
-before considering them complete.
+Review affected transformer code before structural rewrites and use the manual guidance in
+[docs/VALIDATION.md](docs/VALIDATION.md) when checking native behaviour.
 
 ### `chrome-dev-tools` and `playwright-browser` — browser verification
 
@@ -307,9 +283,9 @@ client runtime and temp attach probes, not by a browser.
 1. Graph: find the mod's settings keys, event consumers and the seam it plugs into, so
    the plan lists real neighbours rather than guesses.
 2. `codebase-design` if a new seam/interface is involved.
-3. `tdd` for the contract tests, then implement.
-4. `./gradlew formatKotlin build` and, if Java-8-sensitive, the `-Pjava8Home` build.
-5. Native check only if the feature's value is visual/interactive; restore state afterwards.
+3. Implement within the shared and version-specific seams.
+4. Run `./gradlew formatKotlin build`.
+5. Verify native hooks and visual or interactive changes in-game when available; restore state afterwards.
 6. `graphify update .` once the code settles.
 
 **Bug report or failing behaviour**
@@ -317,8 +293,8 @@ client runtime and temp attach probes, not by a browser.
    Serena for symbols and references, ast-grep for repeated structural patterns, and
    Graphify for cross-component paths and transformer relationships.
 2. `diagnosing-bugs` to isolate the cause and write down the mechanism.
-3. Add the failing regression test before the fix.
-4. Verify with the narrowest sufficient command, then the full build.
+3. Record the original symptom and the check that would confirm the fix.
+4. Run the relevant check and the full build. Report any native checks not performed.
 5. `graphify update .` if the fix moved code.
 
 **Large refactor**

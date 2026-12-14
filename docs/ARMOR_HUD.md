@@ -16,6 +16,4 @@ Inventory totals visit main inventory and armour once, including the selected st
 
 ## Validation
 
-144 JUnit tests, agent smoke and formatting pass on the default JDK, with tests and smoke rerun on Java 8. Tests cover all layout/style/text-position combinations, long-label bounds, slot filtering, order reversal, inventory/arrow totals, rounding, colours, lazy counting, preview lifecycle, adapter defaults and a real load/save/reload reset pipeline. Native game-member linkage and packaged-renderer fixtures pass. ItemElement retains its original explicit JVM constructor to avoid shaded-Kotlin default-constructor linkage problems.
-
-A fresh regular OptiFine + Artemis launch rendered the armour settings and equipped armour in Custom and Vanilla horizontal styles. Native vertical layout, replacement resource packs, every count/text mode and every conditional control have not been interactively verified. The existing offline latency-HUD NPE recurred in `NetworkLatencyAccess.getClientPing`; this work does not fix it or the separately recorded intermittent startup deadlock.
+In game, check both Custom and Vanilla styles in horizontal and vertical layouts. Equip and remove armour, change item and arrow counts, and check long durability labels and replacement resource-pack textures. In the HUD editor, confirm that the preview does not overwrite the live display.

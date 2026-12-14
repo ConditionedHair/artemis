@@ -1,17 +1,18 @@
-package com.github.conditioner.artemis.mod.impl.chat
+package com.github.conditioner.artemis.platform.minecraft189.transform
 
 import com.github.conditioner.artemis.client.ArtemisClient
 import com.github.conditioner.artemis.instrumentation.ClassTransformer
 import com.github.conditioner.artemis.instrumentation.Hook
 import com.github.conditioner.artemis.instrumentation.Patch
 import com.github.conditioner.artemis.mapping.RuntimeMappings
+import com.github.conditioner.artemis.mod.impl.chat.ChatOptimizationsMod
 import org.objectweb.asm.Opcodes.*
 import org.objectweb.asm.Type
 import org.objectweb.asm.tree.*
 
 /** Injects the chat background and text-shadow switches without changing chat layout. */
 @Hook("net/minecraft/client/gui/GuiNewChat")
-open class ChatRendererTransformer : ClassTransformer() {
+open class GuiNewChatTransformer : ClassTransformer() {
 	companion object {
 		@JvmStatic
 		@Patch(name = "drawChat", desc = "(I)V")
@@ -37,7 +38,7 @@ open class ChatRendererTransformer : ClassTransformer() {
 							add(
 								MethodInsnNode(
 									INVOKESTATIC,
-									Type.getInternalName(ChatRendererTransformer::class.java),
+									Type.getInternalName(GuiNewChatTransformer::class.java),
 									"getChatBackgroundScalar",
 									"()I",
 									false,
@@ -59,7 +60,7 @@ open class ChatRendererTransformer : ClassTransformer() {
 						it,
 						MethodInsnNode(
 							INVOKESTATIC,
-							Type.getInternalName(ChatRendererTransformer::class.java),
+							Type.getInternalName(GuiNewChatTransformer::class.java),
 							"shouldDrawTextShadow",
 							"()Z",
 							false,

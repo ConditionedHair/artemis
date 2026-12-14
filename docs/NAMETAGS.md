@@ -32,4 +32,4 @@ Shared settings and immutable style snapshots live in `mod/impl/nametag/`.
 Minecraft-specific rendering and bytecode hooks live under `platform/minecraft189/`.
 The renderer uses Minecraft's own font rather than the client menu font.
 
-See [VALIDATION.md](VALIDATION.md) for the tests performed and native validation limits.
+See [VALIDATION.md](VALIDATION.md) for manual checks of the vanilla path and deliberate visibility overrides.
