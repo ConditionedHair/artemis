@@ -56,7 +56,7 @@ object ArtemisClient {
 
 	private fun registerClientFeatures() {
 		ScreenController.renderer = platform.renderer
-		ModRegistry.registerBuiltIns()
+		ModRegistry.registerMods(version.versionString)
 		ModRegistry.restoreSettings()
 		registerImage("asciiFont.png")
 		registerImage("startup-font.png")

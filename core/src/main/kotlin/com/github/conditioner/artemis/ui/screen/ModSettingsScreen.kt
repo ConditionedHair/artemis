@@ -2,7 +2,6 @@ package com.github.conditioner.artemis.ui.screen
 
 import com.github.conditioner.artemis.input.InputCodes.KeyMapping
 import com.github.conditioner.artemis.mod.ConfigurableMod
-import com.github.conditioner.artemis.mod.ModRegistry
 import com.github.conditioner.artemis.mod.settings.ModSettingsStore
 import com.github.conditioner.artemis.ui.retained.Column
 import com.github.conditioner.artemis.ui.settings.control.SettingControl
@@ -58,7 +57,7 @@ open class ModSettingsScreen(
 	private var firstLoad = true
 
 	override val title: String
-		get() = ModRegistry.findRegistration(mod)?.displayName ?: mod.javaClass.simpleName
+		get() = mod.displayName
 
 	override fun buildMenu() {
 		val column =
@@ -88,7 +87,7 @@ open class ModSettingsScreen(
 	}
 
 	override fun exit() {
-		ModRegistry.findRegistration(mod)?.let(ModSettingsStore::saveSettings)
+		ModSettingsStore.saveSettings(mod)
 	}
 
 	companion object {

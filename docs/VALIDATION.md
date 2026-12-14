@@ -8,7 +8,7 @@ Follow the [standalone runtime instructions](../README.md): run `./gradlew prepa
 
 ## Check built-in-only startup
 
-Use `1.8.9,null` as the agent arguments. The mod catalog should contain only packaged mods, and enabled mods should retain their saved settings after restarting. Adding a third comma-separated argument must fail at startup with an argument error.
+Use `1.8.9,null` as the agent arguments. The mod catalogue should show the packaged configurable mods in their existing display order. Toggle a mod in the catalogue, change a value in its settings screen, and move a HUD element in the editor. Restart and confirm all three changes are restored from the existing settings files. Adding a third comma-separated argument must fail at startup with an argument error.
 
 ## Check native hooks and shared settings
 

@@ -18,10 +18,10 @@ Only **Minecraft 1.8.9** is implemented. This extraction is not a claim that ano
 metadata does not load or construct native classes. Only selecting `platform` constructs and
 caches that version's adapter in the runtime's classloader. Unknown versions fail explicitly.
 
-`core.mod.BuiltInMods` owns the one shared catalogue in historical display order. Every mod
-has a companion `ModDescriptor`, and its instance delegates metadata to that same descriptor.
-`ModFactory` reads the descriptor's `supportedVersions` before construction. There is no separate
-version-owned eligibility list to keep in sync. Unsupported mods are not constructed or registered.
+`ModRegistry.registerMods` lists mods in historical display order. Every mod has a companion
+`ModDescriptor`, and its instance delegates metadata to that same descriptor. The registry checks
+`supportedVersions` before construction and stores the resulting `Mod` instances directly. There is no
+separate version-owned eligibility list to keep in sync. Unsupported mods are not constructed or registered.
 
 Client bootstrap registers the selected version's `GamePlatform.transformers` before applying
 the transformer set. The version groups native patches by target game class, not by mod.

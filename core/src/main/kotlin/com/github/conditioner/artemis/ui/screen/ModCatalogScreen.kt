@@ -1,8 +1,6 @@
 package com.github.conditioner.artemis.ui.screen
 
 import com.github.conditioner.artemis.mod.ConfigurableMod
-import com.github.conditioner.artemis.mod.LoadedMod
-import com.github.conditioner.artemis.mod.ModRegistry
 import com.github.conditioner.artemis.mod.settings.ModSettingsStore
 import com.github.conditioner.artemis.ui.render.UiIcon
 import com.github.conditioner.artemis.ui.retained.Box
@@ -16,7 +14,7 @@ import com.github.conditioner.artemis.ui.retained.Toggle
 
 /** Searchable lunar cards. Filtering retains each card, control and search state. */
 open class ModCatalogScreen(
-	private val loadedMods: List<LoadedMod<ConfigurableMod>>,
+	private val mods: List<ConfigurableMod>,
 	skipAnimation: Boolean,
 ) : MenuScreen(skipAnimation) {
 	override val title = "Modules"
@@ -32,8 +30,7 @@ open class ModCatalogScreen(
 					gap = Theme.GAP
 				}
 			)
-		val cards = loadedMods.map { loaded ->
-			val mod = loaded.mod
+		val cards = mods.map { mod ->
 			val cardWidth = (content.width - Theme.GAP * 2) / 3.0
 			val card =
 				grid.add(
@@ -48,7 +45,7 @@ open class ModCatalogScreen(
 							borderColor = if (hovered) Theme.accent else Theme.border
 						}
 						add(
-							Icon(UiIcon.forModule(loaded.id)).apply {
+							Icon(UiIcon.forModule(mod.id)).apply {
 								x = 10.0
 								y = 10.0
 								width = 16.0
@@ -56,7 +53,7 @@ open class ModCatalogScreen(
 							}
 						)
 						add(
-							Text(loaded.displayName).apply {
+							Text(mod.displayName).apply {
 								x = 34.0
 								y = 13.0
 								width = (cardWidth - 42.0) / .9
@@ -103,7 +100,7 @@ open class ModCatalogScreen(
 						)
 					}
 				)
-			loaded.displayName to card
+			mod.displayName to card
 		}
 		val empty =
 			content.add(
@@ -141,8 +138,6 @@ open class ModCatalogScreen(
 	}
 
 	override fun exit() {
-		loadedMods.forEach { loaded ->
-			ModRegistry.findRegistration(loaded.mod)?.let(ModSettingsStore::saveSettings)
-		}
+		mods.forEach(ModSettingsStore::saveSettings)
 	}
 }

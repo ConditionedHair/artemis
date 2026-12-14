@@ -4,7 +4,7 @@
 
 `agent.ArtemisAgent.premain` is the JVM entry point. Its static bridge discovers Minecraft's loader, sets the bootstrap thread's context loader and invokes `client.ArtemisClient.initialize` reflectively in that loader. The watcher is removed on success or failure. Bootstrap has no game dependencies, but does use the agent's bundled, relocated Kotlin runtime.
 
-**`ArtemisClient.registerClientFeatures` is the client registration location.** It installs the renderer before constructing features, registers built-in mods, restores settings, loads images and registers listeners. `core.mod.BuiltInMods` is the shared declarative catalogue. Each mod's companion owns its `ModDescriptor`, including `supportedVersions`, and the mod delegates its metadata to that descriptor. `ModRegistry.registerBuiltIns` filters factories before construction. Bootstrap registers `GamePlatform.transformers` independently of mod registration and enablement. Built-in constructors do not install native hooks.
+**`ArtemisClient.registerClientFeatures` is the client registration location.** It installs the renderer before constructing features, registers mods, restores settings, loads images and registers listeners. `ModRegistry.registerMods` checks each mod companion's `ModDescriptor` before construction and stores the `Mod` instances directly in display order. Bootstrap registers `GamePlatform.transformers` independently of mod registration and enablement. Mod constructors do not install native hooks.
 
 `ArtemisClient` is a Kotlin object. Consumers read its `version`, `platform` and `mappings` properties, with runtime configuration setters restricted to the client. `event.EventManager` owns typed event registrations independently of client initialisation.
 
@@ -19,7 +19,7 @@ Shared production source is under `core/src/main/kotlin/com/github/conditioner/a
 | `agent` | JVM startup, loader discovery and launcher argument validation |
 | `client.ArtemisClient` | Initialisation and client registration |
 | `event.EventManager` | Typed registration, subscription lifetime and synchronous exact-type dispatch |
-| `mod.ModRegistry` | Ordered registry of built-in mods |
+| `mod.ModRegistry` | Ordered registry of mod instances |
 | `mod.ConfigurableMod` | Settings plus a read-only sequence of settings sections |
 | `mod.HudMod` | Draggable/scalable HUD layout and independent default positions |
 | `mod.settings.ModSettingsStore` | Settings validation, legacy serialization and safe replacement |
@@ -98,7 +98,7 @@ Legacy `Screen`, `DrawableElement`, `InputControl<T>` and `StatefulElement` rema
 
 ## Add a configurable mod
 
-Extend `ConfigurableMod` or `HudMod` and implement `ModDescriptor`. Supply a stable `id` for persisted settings, a `displayName` and `supportedVersions`. Keep built-in IDs stable when changing display text or source names.
+Extend `ConfigurableMod` or `HudMod` and delegate `ModDescriptor` to the companion (`ModDescriptor by Companion`). Supply a stable `id` for persisted settings, a `displayName` and `supportedVersions`. Keep IDs stable when changing display text or source names.
 
 Settings layout is composed from `SettingsSection` implementations:
 
@@ -115,7 +115,7 @@ val sections = listOf(
 
 Defaults must include keys and types expected by controls. Built-in setting keys use lower camelCase, including acronym words (`smoothFps`, `cpsMode`, `sprintFov`) and style suffixes (`backgroundColor`, `backgroundAlpha`, `backgroundChroma`). Computed keys must use the same spelling, such as `style + "Color"`. Built-in declarations implement `createView(mod, width)` and bind typed callbacks directly to settings, including multi-key colour/alpha/chroma controls. Conditional views retain their child and update visibility. The old `settingKeys`/`values` array interface is isolated to legacy compatibility adapters. Legacy overrides of built-in declarations are detected when opening settings, rather than silently bypassed.
 
-To register a mod, add its factory to shared `BuiltInMods`, using the mod's companion descriptor rather than duplicating version metadata. Add native hooks to the appropriate target-class transformer in each supported version and read the live registry and mod settings in callbacks. Use `registerClientFeatures` for other client-owned listeners/resources. `ModSettings.asMap` is read-only, while typed accessors and `set` operate on declared keys. Layout collections are structurally read-only, while controls retain their own UI state.
+To register a mod, add `register(ExampleMod, ::ExampleMod)` to `ModRegistry.registerMods` in display order. Add native hooks to the appropriate target-class transformer in each supported version and read the live registry and mod settings in callbacks. Use `registerClientFeatures` for other client-owned listeners/resources. `ModSettings.asMap` is read-only, while typed accessors and `set` operate on declared keys. Layout collections are structurally read-only, while controls retain their own UI state.
 
 ## Events
 

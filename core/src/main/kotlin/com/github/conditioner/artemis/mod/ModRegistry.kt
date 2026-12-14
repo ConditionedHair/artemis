@@ -1,42 +1,62 @@
 package com.github.conditioner.artemis.mod
 
-import com.github.conditioner.artemis.client.ArtemisClient
+import com.github.conditioner.artemis.mod.impl.armor.ArmorHud
+import com.github.conditioner.artemis.mod.impl.borderless.BorderlessWindowMod
+import com.github.conditioner.artemis.mod.impl.chat.ChatOptimizationsMod
+import com.github.conditioner.artemis.mod.impl.clickrate.ClickRateHud
+import com.github.conditioner.artemis.mod.impl.coordinates.CoordinatesHud
+import com.github.conditioner.artemis.mod.impl.fieldofview.FieldOfViewMod
+import com.github.conditioner.artemis.mod.impl.framerate.FrameRateHud
+import com.github.conditioner.artemis.mod.impl.inventory.InventoryHud
+import com.github.conditioner.artemis.mod.impl.itemphysics.ItemPhysicsMod
+import com.github.conditioner.artemis.mod.impl.keystrokes.KeystrokesHud
+import com.github.conditioner.artemis.mod.impl.latency.LatencyHud
+import com.github.conditioner.artemis.mod.impl.legacyanimations.LegacyAnimationsMod
+import com.github.conditioner.artemis.mod.impl.mousestrokes.MouseStrokesHud
+import com.github.conditioner.artemis.mod.impl.movement.ToggleMovementMod
+import com.github.conditioner.artemis.mod.impl.nametag.NametagsMod
+import com.github.conditioner.artemis.mod.impl.potions.PotionEffectsHud
+import com.github.conditioner.artemis.mod.impl.reach.ReachDistanceHud
+import com.github.conditioner.artemis.mod.impl.resourcepack.ResourcePackHud
 import com.github.conditioner.artemis.mod.settings.ModSettingsStore
 
-/** Startup-thread registry for built-in mods. Queries return snapshots in registration order. */
+/** Startup-thread registry. Queries return snapshots in registration order. */
 object ModRegistry {
-	private val mods = mutableListOf<LoadedMod<out Mod>>()
+	private val mods = mutableListOf<Mod>()
 
-	/** Historical built-in display order. */
-	@JvmStatic
-	fun registerBuiltIns() {
-		for (factory in BuiltInMods.factories) {
-			val mod = factory.createFor(ArtemisClient.version.versionString) ?: continue
-			require(mod is ModDescriptor) { "Built-in mods must declare metadata" }
-			mods.add(InternalMod(mod))
+	/** Registers supported mods in display order without constructing unsupported ones. */
+	fun registerMods(version: String) {
+		fun register(descriptor: ModDescriptor, create: () -> Mod) {
+			if (version in descriptor.supportedVersions) mods.add(create())
 		}
+
+		register(ArmorHud, ::ArmorHud)
+		register(ClickRateHud, ::ClickRateHud)
+		register(FieldOfViewMod, ::FieldOfViewMod)
+		register(FrameRateHud, ::FrameRateHud)
+		register(CoordinatesHud, ::CoordinatesHud)
+		register(ItemPhysicsMod, ::ItemPhysicsMod)
+		register(InventoryHud, ::InventoryHud)
+		register(KeystrokesHud, ::KeystrokesHud)
+		register(MouseStrokesHud, ::MouseStrokesHud)
+		register(LegacyAnimationsMod, ::LegacyAnimationsMod)
+		register(ChatOptimizationsMod, ::ChatOptimizationsMod)
+		register(LatencyHud, ::LatencyHud)
+		register(PotionEffectsHud, ::PotionEffectsHud)
+		register(ReachDistanceHud, ::ReachDistanceHud)
+		register(ResourcePackHud, ::ResourcePackHud)
+		register(NametagsMod, ::NametagsMod)
+		register(ToggleMovementMod, ::ToggleMovementMod)
+		register(BorderlessWindowMod, ::BorderlessWindowMod)
 	}
 
 	@JvmStatic
-	@Suppress("UNCHECKED_CAST")
-	fun <T : Mod> findLoadedMods(type: Class<T>): List<LoadedMod<T>> =
-		mods.filter { type.isInstance(it.mod) }.map { it as LoadedMod<T> }
-
-	/** First wrapper with the same concrete mod class, or null if not loaded. */
-	@JvmStatic
-	@Suppress("UNCHECKED_CAST")
-	fun <T : Mod> findRegistration(mod: T): LoadedMod<T>? =
-		mods.firstOrNull { it.mod.javaClass == mod.javaClass } as LoadedMod<T>?
-
-	@JvmStatic
 	fun <T : Mod> findMods(type: Class<T>): List<T> =
-		mods.filter { type.isInstance(it.mod) }.map { type.cast(it.mod) }
+		mods.filter { type.isInstance(it) }.map { type.cast(it) }
 
-	@JvmStatic
 	fun restoreSettings() {
-		for (loaded in mods) {
-			val mod = loaded.mod as? ConfigurableMod ?: continue
-			mod.settings = ModSettingsStore.loadSettings(loaded, mod.settings.asMap())
+		for (mod in mods) {
+			if (mod is ConfigurableMod) mod.settings = ModSettingsStore.loadSettings(mod)
 		}
 	}
 }

@@ -10,8 +10,6 @@ import com.cedarsoftware.io.Resolver
 import com.cedarsoftware.io.WriteOptionsBuilder
 import com.cedarsoftware.io.WriterContext
 import com.github.conditioner.artemis.mod.ConfigurableMod
-import com.github.conditioner.artemis.mod.LoadedMod
-import com.github.conditioner.artemis.mod.Mod
 import com.github.conditioner.artemis.mod.ModSettings
 import com.github.conditioner.artemis.mod.ScreenPosition
 import java.awt.Color
@@ -84,16 +82,12 @@ object ModSettingsStore {
 	 * use trusted json-io type metadata and must not come from untrusted sources.
 	 */
 	@JvmStatic
-	fun loadSettings(mod: LoadedMod<out Mod>, defaults: Map<String, Any?>): ModSettings =
-		loadSettings(Paths.get("Artemis", "settings"), mod, defaults)
+	fun loadSettings(mod: ConfigurableMod): ModSettings =
+		loadSettings(Paths.get("Artemis", "settings"), mod)
 
-	/** Directory seam for persistence tests independent of the game and working directory. */
 	@JvmStatic
-	fun loadSettings(
-		directory: Path,
-		mod: LoadedMod<out Mod>,
-		defaults: Map<String, Any?>,
-	): ModSettings {
+	fun loadSettings(directory: Path, mod: ConfigurableMod): ModSettings {
+		val defaults = mod.settings.asMap()
 		val settings =
 			guarded("load") {
 				val file = settingsFile(directory, mod.id)
@@ -122,20 +116,18 @@ object ModSettingsStore {
 	 * where supported. Failures are logged. Call on the game thread without concurrent mutation.
 	 */
 	@JvmStatic
-	fun saveSettings(mod: LoadedMod<out Mod>) {
+	fun saveSettings(mod: ConfigurableMod) {
 		saveSettings(Paths.get("Artemis", "settings"), mod)
 	}
 
 	@JvmStatic
-	fun saveSettings(directory: Path, mod: LoadedMod<out Mod>) {
+	fun saveSettings(directory: Path, mod: ConfigurableMod) {
 		var temporary: Path? = null
 		try {
 			guarded("save") {
 				val file = settingsFile(directory, mod.id)
 				Files.createDirectories(directory)
-				val instance = mod.mod
-				if (instance !is ConfigurableMod) return
-				val snapshot = HashMap(instance.settings.asMap())
+				val snapshot = HashMap(mod.settings.asMap())
 				val json = JsonIo.toJson(snapshot, WRITE_OPTIONS)
 				val pending = Files.createTempFile(directory, ".artemis-settings-", ".tmp")
 				temporary = pending

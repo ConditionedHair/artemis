@@ -361,7 +361,7 @@ open class HudEditorScreen(draggableMods: List<HudMod>) : Screen(true) {
 
 	override fun exit() {
 		mods.forEach { mod ->
-			ModRegistry.findRegistration(mod)?.let(ModSettingsStore::saveSettings)
+			ModSettingsStore.saveSettings(mod)
 		}
 	}
 
@@ -388,7 +388,7 @@ open class HudEditorScreen(draggableMods: List<HudMod>) : Screen(true) {
 			when (bar.hit(mouseX, mouseY)) {
 				ModuleAction.REMOVE -> {
 					mod.settings["enabled"] = false
-					ModRegistry.findRegistration(mod)?.let(ModSettingsStore::saveSettings)
+					ModSettingsStore.saveSettings(mod)
 					return
 				}
 				ModuleAction.SETTINGS -> {
@@ -448,7 +448,7 @@ open class HudEditorScreen(draggableMods: List<HudMod>) : Screen(true) {
 		if (name == "settings") {
 			ScreenController.close(this)
 			ScreenController.show(
-				ModCatalogScreen(ModRegistry.findLoadedMods(ConfigurableMod::class.java), false)
+				ModCatalogScreen(ModRegistry.findMods(ConfigurableMod::class.java), false)
 			)
 		}
 	}
