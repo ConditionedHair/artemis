@@ -1,6 +1,6 @@
 package com.github.conditioner.artemis.mod
 
-import com.github.conditioner.artemis.game.DisplayAccess
+import com.github.conditioner.artemis.client.ArtemisClient
 import com.github.conditioner.artemis.ui.element.ElementGroup
 import com.github.conditioner.artemis.ui.settings.section.SettingsSection
 
@@ -26,10 +26,10 @@ abstract class HudMod(defaults: Map<String, Any?>, settingsSections: List<Settin
 	abstract val height: Double
 
 	open val realWidth: Double
-		get() = width * DisplayAccess.scaledWidth / 450.0
+		get() = width * ArtemisClient.platform.scaledWidth / 450.0
 
 	open val realHeight: Double
 		// Use the same factor as width: independent screen-height scaling stretches every
 		// item, glyph and gap whenever the viewport is not exactly 16:9.
-		get() = height * DisplayAccess.scaledWidth / 450.0
+		get() = height * ArtemisClient.platform.scaledWidth / 450.0
 }

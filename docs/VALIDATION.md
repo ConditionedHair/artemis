@@ -20,7 +20,7 @@ Use `1.8.9,null` as the agent arguments. The mod catalog should contain only pac
 
 ## Known limitations
 
-- Earlier offline sessions hit a null-pointer exception in `NetworkLatencyAccess.getClientPing` when player or network data was unavailable. The Ping HUD uses null-safe connection context and explicit single-player values instead. Include offline play when verifying latency behaviour.
+- Earlier offline sessions hit a null-pointer exception in `NetworkLatencyAccess.getClientPing` when player or network data was unavailable. The Ping HUD now reads null-safe connection context and explicit single-player values directly from `GameObservations`. Include offline play when verifying latency behaviour.
 - An intermittent cold-start ASM class-loading/retransformation deadlock has occurred before the game window opens. A successful launch does not establish that it is fixed.
 - macOS uses an OptiFine window compatibility patch, with OptiFine-specific fullscreen resolution overrides disabled. Apple Silicon requires Rosetta and x64 Java 8 for the bundled legacy Intel natives.
 - Runtime preparation uses Mojang's legacy libraries rather than a modern launcher's patched replacements. The launch task applies Mojang's Log4j configuration and mitigation property. The offline development identity does not establish authenticated multiplayer compatibility.

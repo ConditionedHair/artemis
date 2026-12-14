@@ -2,6 +2,7 @@ package com.github.conditioner.artemis.mod.impl.mousestrokes
 
 import com.github.conditioner.artemis.mod.HudMod
 import com.github.conditioner.artemis.mod.ModDescriptor
+import com.github.conditioner.artemis.platform.PlatformInput
 import com.github.conditioner.artemis.ui.element.DrawableElement
 import com.github.conditioner.artemis.ui.element.ElementGroup
 import com.github.conditioner.artemis.ui.hud.HudElements
@@ -28,7 +29,7 @@ class MouseStrokesHud : HudMod(defaults(), sections()), ModDescriptor by Compani
 			return
 		}
 		val raw = settings.getInt("rawInput") == 1
-		val sample = MouseMotionAccess.sample(raw)
+		val sample = PlatformInput.current.sampleMouseMotion(raw)
 		if (sample == null) motion.reset()
 		else motion.update(now, sample.source, sample.yaw, sample.pitch, raw,
 			settings.getDouble("sensitivity"), settings.getDouble("range"), settings.getDouble("snakeMs"))

@@ -64,7 +64,9 @@ Read these live views on the game thread. Re-read `platform.player` after player
 
 `GameWindow.isFullscreen` means Minecraft's requested fullscreen state, not the native window state. The window adapter owns LWJGL operations; Borderless Window owns transition tracking and the saved windowed bounds. Armour preview selection, ordering, count identity and colours remain in `ArmorHud`; pure geometry lives in `ArmorLayout`. The renderer owns vanilla item decorations and resource-pack hotbar strips. See [ARMOR_HUD.md](ARMOR_HUD.md) for controls and the one-time settings reset. The typed adapters replace the old `ArmorInventoryAccess` object.
 
-Coordinates, potions, latency, keybindings, reach, frame-rate and mouse-motion access objects delegate to selected observations/input adapters. Native status ping and attack hooks live in the version project. Potion icon atlas regions are supplied by the version rather than hard-coded by shared HUD code.
+Read viewport dimensions and native screen state directly from `ArtemisClient.platform`. Coordinates, potions, latency, reach and frame rate use `platform.observations`; mouse motion uses `PlatformInput.current`. `KeyBindingAccess` still owns binding labels and per-tick snapshots. Native status ping and attack hooks live in the version project, which also supplies potion icon atlas regions.
+
+`platform.displayWidth` and `platform.displayHeight` are `Int` pixel counts, while scaled dimensions remain `Double`.
 
 ## Add a screen
 

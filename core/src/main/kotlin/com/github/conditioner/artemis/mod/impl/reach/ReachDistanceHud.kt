@@ -1,5 +1,6 @@
 package com.github.conditioner.artemis.mod.impl.reach
 
+import com.github.conditioner.artemis.client.ArtemisClient
 import com.github.conditioner.artemis.event.EventManager
 import com.github.conditioner.artemis.mod.HudMod
 import com.github.conditioner.artemis.mod.ModDescriptor
@@ -33,14 +34,11 @@ open class ReachDistanceHud : HudMod(defaultSettings, defaultSettingsSections), 
 
 	open fun onPlayerAttack(event: PlayerAttackEvent) {
 		val attacker = event.attacker ?: return
-		if (attacker == TargetDistanceAccess.clientPlayer) {
-			val playerEyes =
-				TargetDistanceAccess.getEntityPositionEyes(TargetDistanceAccess.clientPlayer)
-			reach =
-				Maths.round(
-					TargetDistanceAccess.getDistance(TargetDistanceAccess.lookAt, playerEyes) *
-						100.0
-				) / 100.0
+		val observations = ArtemisClient.platform.observations
+		val player = observations.clientPlayer
+		if (attacker == player) {
+			val playerEyes = observations.getEntityPositionEyes(player)
+			reach = Maths.round(observations.getDistance(observations.lookAt, playerEyes) * 100.0) / 100.0
 		}
 	}
 

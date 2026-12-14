@@ -2,7 +2,6 @@ package com.github.conditioner.artemis.client
 
 import com.github.conditioner.artemis.event.EventManager
 import com.github.conditioner.artemis.event.impl.input.keyboard.KeyPressEvent
-import com.github.conditioner.artemis.game.GameAccess
 import com.github.conditioner.artemis.input.InputCodes
 import com.github.conditioner.artemis.instrumentation.Transformer
 import com.github.conditioner.artemis.mapping.Mappings
@@ -97,7 +96,7 @@ object ArtemisClient {
 		if (
 			event.key == InputCodes.KeyMapping.KEY_RSHIFT &&
 			!event.isRepeatEvent &&
-			GameAccess.currentScreen == null &&
+			platform.currentScreen == null &&
 			!ScreenController.isScreenOpen(HudEditorScreen::class.java) &&
 			!ScreenController.isScreenOpen(ModCatalogScreen::class.java) &&
 			!ScreenController.isScreenOpen(ModSettingsScreen::class.java)

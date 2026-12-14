@@ -1,6 +1,6 @@
 package com.github.conditioner.artemis.mod
 
-import com.github.conditioner.artemis.game.DisplayAccess
+import com.github.conditioner.artemis.client.ArtemisClient
 
 /** Mutable screen fractions and an attachment anchor; positions are not clamped. */
 class ScreenPosition(
@@ -15,17 +15,18 @@ class ScreenPosition(
 		get() = requireNotNull(anchor) { "Hud position has no anchor" }
 
 	fun getAbsoluteX(mod: HudMod): Double =
-		x * DisplayAccess.scaledWidth -
+		x * ArtemisClient.platform.scaledWidth -
 			requiredAnchor.xOffset * mod.realWidth * mod.settings.getDouble("scale")
 
 	fun getAbsoluteY(mod: HudMod): Double =
-		y * DisplayAccess.scaledHeight -
+		y * ArtemisClient.platform.scaledHeight -
 			requiredAnchor.yOffset * mod.realHeight * mod.settings.getDouble("scale")
 
 	/** Moves by scaled-screen deltas; screen dimensions must be nonzero. */
 	fun adjust(deltaX: Double, deltaY: Double): ScreenPosition {
-		x += deltaX / DisplayAccess.scaledWidth
-		y += deltaY / DisplayAccess.scaledHeight
+		val platform = ArtemisClient.platform
+		x += deltaX / platform.scaledWidth
+		y += deltaY / platform.scaledHeight
 		return this
 	}
 
@@ -34,10 +35,10 @@ class ScreenPosition(
 		val scale = mod.settings.getDouble("scale")
 		x +=
 			(anchor.xOffset - requiredAnchor.xOffset) * mod.realWidth * scale /
-			DisplayAccess.scaledWidth
+			ArtemisClient.platform.scaledWidth
 		y +=
 			(anchor.yOffset - requiredAnchor.yOffset) * mod.realHeight * scale /
-			DisplayAccess.scaledHeight
+			ArtemisClient.platform.scaledHeight
 		this.anchor = anchor
 		return this
 	}

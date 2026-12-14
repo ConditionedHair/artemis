@@ -7,7 +7,6 @@ import com.github.conditioner.artemis.event.impl.input.keyboard.KeyPressEvent
 import com.github.conditioner.artemis.event.impl.input.mouse.MouseClickEvent
 import com.github.conditioner.artemis.event.impl.input.mouse.MouseDragEvent
 import com.github.conditioner.artemis.event.impl.input.mouse.MouseReleaseEvent
-import com.github.conditioner.artemis.game.GameAccess
 import com.github.conditioner.artemis.input.InputState
 import com.github.conditioner.artemis.ui.render.GuiRenderer
 
@@ -90,7 +89,7 @@ object ScreenController {
 			ArtemisClient.platform.openClientScreen()
 			inputScreenOpen = true
 		} else if (!inputRequired && inputScreenOpen) {
-			GameAccess.displayScreen(null)
+			ArtemisClient.platform.displayScreen(null)
 			inputScreenOpen = false
 		}
 		inputScreenNeedsUpdate = false

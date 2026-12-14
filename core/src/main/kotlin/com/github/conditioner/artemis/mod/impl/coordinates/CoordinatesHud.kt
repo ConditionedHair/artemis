@@ -76,7 +76,7 @@ open class CoordinatesHud : HudMod(defaultSettings, defaultSettingsSections), Mo
 		get() = entries.size.let { if (it == 0) 0.0 else HudElements.textHeight(if (horizontal) 1 else it) }
 
 	open fun updateCoords(event: TickEvent) {
-		sample = PlayerPositionAccess.sample() ?: PositionSample()
+		sample = ArtemisClient.platform.observations.position ?: PositionSample()
 	}
 
 

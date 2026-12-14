@@ -1,13 +1,6 @@
 package com.github.conditioner.artemis.mod.impl.mousestrokes
 
-import com.github.conditioner.artemis.platform.PlatformInput
-
 data class MouseMotionSample(val source: Any, val yaw: Double, val pitch: Double)
-
-/** Sampling delegates game access without resolving native types in shared HUD code. */
-object MouseMotionAccess {
-	fun sample(raw: Boolean): MouseMotionSample? = PlatformInput.current.sampleMouseMotion(raw)
-}
 
 /** Identity, not equality, defines a continuous stream of motion. */
 class MouseMotionSession {

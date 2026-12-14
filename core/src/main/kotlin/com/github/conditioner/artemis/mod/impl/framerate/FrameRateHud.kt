@@ -107,7 +107,7 @@ open class FrameRateHud : HudMod(defaultSettings, defaultSettingsSections), ModD
 		get() = HudElements.textHeight()
 
 	open fun updateFPS(event: TickEvent) {
-		val currentFps = FrameRateAccess.fps
+		val currentFps = ArtemisClient.platform.observations.fps
 		if (settings.getInt("smoothFps") == 1) fps += currentFps.compareTo(fps)
 		else fps = currentFps
 	}
@@ -117,7 +117,7 @@ open class FrameRateHud : HudMod(defaultSettings, defaultSettingsSections), ModD
 		val now = System.nanoTime()
 		val options = options()
 		statistics.record(now, "#low" in options.template && settings.getBoolean("enabled"))
-		val currentFps = if (settings.getInt("smoothFps") == 1) fps else FrameRateAccess.fps
+		val currentFps = if (settings.getInt("smoothFps") == 1) fps else ArtemisClient.platform.observations.fps
 		cache.update(
 			now,
 			currentFps,

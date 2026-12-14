@@ -1,6 +1,6 @@
 package com.github.conditioner.artemis.ui.screen
 
-import com.github.conditioner.artemis.game.DisplayAccess
+import com.github.conditioner.artemis.client.ArtemisClient.platform
 import com.github.conditioner.artemis.input.InputCodes
 import com.github.conditioner.artemis.input.InputState
 import com.github.conditioner.artemis.mod.ConfigurableMod
@@ -60,7 +60,7 @@ open class HudEditorScreen(draggableMods: List<HudMod>) : Screen(true) {
 		val enabled = mods.filter { it.settings.getBoolean("enabled") }
 		enabled.forEach(::addModuleOverlay)
 		if (mouseDown && draggedMod != null) updateDraggedModule()
-		val chrome = chromeLayout(DisplayAccess.scaledWidth, DisplayAccess.scaledHeight)
+		val chrome = chromeLayout(platform.scaledWidth, platform.scaledHeight)
 		// Controls sit above all module bodies and do not scale with HUD content.
 		enabled.forEachIndexed { index, mod -> addModuleActions(mod, index) }
 		addDock(chrome)
@@ -104,7 +104,7 @@ open class HudEditorScreen(draggableMods: List<HudMod>) : Screen(true) {
 			position.getAbsoluteX(mod), position.getAbsoluteY(mod),
 			if (hasContent) mod.realWidth * scale else 0.0,
 			if (hasContent) mod.realHeight * scale else 0.0,
-			DisplayAccess.scaledWidth, DisplayAccess.scaledHeight,
+			platform.scaledWidth, platform.scaledHeight,
 		)
 	}
 
@@ -222,8 +222,8 @@ open class HudEditorScreen(draggableMods: List<HudMod>) : Screen(true) {
 		val savedPosition = settings.get("position", ScreenPosition::class.java)
 		val position =
 			ScreenPosition(
-				savedPosition.getAbsoluteX(mod) / DisplayAccess.scaledWidth,
-				savedPosition.getAbsoluteY(mod) / DisplayAccess.scaledHeight,
+				savedPosition.getAbsoluteX(mod) / platform.scaledWidth,
+				savedPosition.getAbsoluteY(mod) / platform.scaledHeight,
 				ScreenPosition.Anchor.TOP_LEFT,
 			)
 		val xSnaps = collectSnapEdges(true)
@@ -254,21 +254,21 @@ open class HudEditorScreen(draggableMods: List<HudMod>) : Screen(true) {
 				InputState.mouseX - dragStartMouseX + dragStartModX,
 				width,
 				0.0,
-				DisplayAccess.scaledWidth,
+				platform.scaledWidth,
 			)
 		var y =
 			Maths.clampPosition(
 				InputState.mouseY - dragStartMouseY + dragStartModY,
 				height,
 				0.0,
-				DisplayAccess.scaledHeight,
+				platform.scaledHeight,
 			)
 		x = snapAndRecord(xSnaps, x, xGuides)
 		x = snapAndRecord(xSnaps, x + width, xGuides) - width
 		y = snapAndRecord(ySnaps, y, yGuides)
 		y = snapAndRecord(ySnaps, y + height, yGuides) - height
-		position.x = x / DisplayAccess.scaledWidth
-		position.y = y / DisplayAccess.scaledHeight
+		position.x = x / platform.scaledWidth
+		position.y = y / platform.scaledHeight
 	}
 
 	private fun resizeModule(
@@ -318,19 +318,19 @@ open class HudEditorScreen(draggableMods: List<HudMod>) : Screen(true) {
 
 	private fun addAlignmentGuides(xGuides: List<Double>, yGuides: List<Double>) {
 		for (x in xGuides) {
-			addChild(RectangleElement("xAlign", x, 0.0, 0.5, DisplayAccess.scaledHeight, alpha(Theme.accent, 160)))
+			addChild(RectangleElement("xAlign", x, 0.0, 0.5, platform.scaledHeight, alpha(Theme.accent, 160)))
 		}
 		for (y in yGuides) {
-			addChild(RectangleElement("yAlign", 0.0, y, DisplayAccess.scaledWidth, 0.5, alpha(Theme.accent, 160)))
+			addChild(RectangleElement("yAlign", 0.0, y, platform.scaledWidth, 0.5, alpha(Theme.accent, 160)))
 		}
 	}
 
 	private fun saveAnchoredPosition(settings: ModSettings, position: ScreenPosition) {
 		val mod = draggedMod!!
 		val relativeCenterX =
-			(position.getAbsoluteX(mod) + mod.realWidth / 2.0) / DisplayAccess.scaledWidth
+			(position.getAbsoluteX(mod) + mod.realWidth / 2.0) / platform.scaledWidth
 		val relativeCenterY =
-			(position.getAbsoluteY(mod) + mod.realHeight / 2.0) / DisplayAccess.scaledHeight
+			(position.getAbsoluteY(mod) + mod.realHeight / 2.0) / platform.scaledHeight
 		val anchor =
 			ScreenPosition.Anchor.getAnchor(
 				anchorCoordinate(relativeCenterX),
@@ -372,7 +372,7 @@ open class HudEditorScreen(draggableMods: List<HudMod>) : Screen(true) {
 	override fun mouseClicked(button: Int, mouseX: Double, mouseY: Double) {
 		if (button != 0) return
 		cancelDrag()
-		val chrome = chromeLayout(DisplayAccess.scaledWidth, DisplayAccess.scaledHeight)
+		val chrome = chromeLayout(platform.scaledWidth, platform.scaledHeight)
 		if (chrome.dock.contains(mouseX, mouseY)) {
 			when (chrome.hit(mouseX, mouseY)) {
 				DockAction.MODULES -> buttonPressed("settings")

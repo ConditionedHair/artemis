@@ -5,6 +5,7 @@ import com.github.conditioner.artemis.mod.HudMod
 import com.github.conditioner.artemis.mod.ModDescriptor
 import com.github.conditioner.artemis.ui.element.DrawableElement
 import com.github.conditioner.artemis.ui.element.ElementGroup
+import com.github.conditioner.artemis.ui.element.ImageElement
 import com.github.conditioner.artemis.ui.hud.HudElements
 import com.github.conditioner.artemis.ui.render.FontRenderer
 import com.github.conditioner.artemis.ui.settings.control.BooleanSettingControl
@@ -25,8 +26,8 @@ open class PotionEffectsHud
 	) : HudMod(createDefaultSettings(), createSettingsSections()), ModDescriptor by Companion {
 		constructor() :
 			this(
-				PotionEffectAccess::activeEffects,
-				PotionEffectAccess::dummyEffects,
+				{ ArtemisClient.platform.observations.activeEffects },
+				{ ArtemisClient.platform.observations.previewEffects },
 				{ ArtemisClient.platform.font },
 			)
 
@@ -88,7 +89,7 @@ open class PotionEffectsHud
 				row.icon?.let { icon ->
 					val texture = icon.icon
 					if (texture != null && !(hidden && checked("blinkIcon"))) {
-						PotionEffectAccess.drawStatusIcon(group, texture, icon.x, icon.y, "icon$index")
+						drawStatusIcon(group, texture, icon.x, icon.y, "icon$index")
 					}
 				}
 				fun text(part: PotionLayout.Part?, style: String) {
@@ -102,6 +103,27 @@ open class PotionEffectsHud
 				text(row.name, "name")
 				text(row.duration, "duration")
 			}
+		}
+
+		private fun drawStatusIcon(group: ElementGroup, icon: Int, x: Double, y: Double, id: String) {
+			val region = ArtemisClient.platform.observations.effectIcon(icon) ?: return
+			group.addChild(
+				ImageElement(
+					id,
+					region.texture,
+					x,
+					y,
+					18.0,
+					18.0,
+					region.x,
+					region.y,
+					region.width,
+					region.height,
+					region.textureWidth,
+					region.textureHeight,
+					Color.WHITE,
+				)
+			)
 		}
 
 		override val width: Double

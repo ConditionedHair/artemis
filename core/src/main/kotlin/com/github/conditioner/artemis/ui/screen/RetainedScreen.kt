@@ -1,6 +1,6 @@
 package com.github.conditioner.artemis.ui.screen
 
-import com.github.conditioner.artemis.game.DisplayAccess
+import com.github.conditioner.artemis.client.ArtemisClient
 import com.github.conditioner.artemis.input.InputCodes
 import com.github.conditioner.artemis.input.InputState
 import com.github.conditioner.artemis.ui.retained.Box
@@ -25,8 +25,9 @@ abstract class RetainedScreen(capturesGameInput: Boolean = true) : Screen(captur
 			buildContent()
 			built = true
 		}
-		root.width = DisplayAccess.scaledWidth
-		root.height = DisplayAccess.scaledHeight
+		val platform = ArtemisClient.platform
+		root.width = platform.scaledWidth
+		root.height = platform.scaledHeight
 		updateContent(root.width, root.height)
 		scene.render(ScreenController.renderer)
 		afterRender()
