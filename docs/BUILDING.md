@@ -9,9 +9,9 @@ Install JDK 17+ (JDK 21 is used in CI), then run:
 ```
 
 On Windows use `gradlew.bat`. No Minecraft launcher, local game JAR, OptiFine,
-Python, or Java 8 installation is needed to build the agent. Gradle
-itself is installed by the checked-in wrapper. The output to install is
-`build/libs/Artemis.jar`. Development/named JARs are not installation artifacts.
+Python, or Java 8 installation is needed to build Artemis. Gradle
+itself is installed by the checked-in wrapper. `:versions:1.8.9:clientJar`
+produces `build/libs/Artemis.jar`. Development/named JARs are not installation artifacts.
 
 ## Modules
 
@@ -20,7 +20,7 @@ itself is installed by the checked-in wrapper. The output to install is
 game inputs. `verifyCoreDependencies` rejects game/client JARs and version projects on its
 compile classpath.
 `versions:1.8.9` depends on core and owns native rendering adapters, hooks, remapping,
-agent startup and runtime preparation. Root `build` aggregates both modules and retains
+LaunchWrapper startup and runtime preparation. Root `build` aggregates both modules and retains
 `build/libs/Artemis.jar` as the installation artifact.
 See [MULTIVERSION.md](MULTIVERSION.md).
 
@@ -44,17 +44,19 @@ in your IDE if desired.
 The official client URL and SHA-1 are pinned in the build. MCP SRG and stable 22
 archives come from Forge Maven, with SHA-256 values in `gradle.properties`.
 SpecialSource creates the named compile input, then reverse-remaps the shaded
-agent for production. Game classes/libraries are never bundled. The build does
+client JAR for production. Game classes/libraries are never bundled. The build does
 not depend on historical binaries, decompiled Artemis references or agent caches.
 
 `versions/1.8.9/gradle/client.gradle.kts` and `tools/prepare_client.py` supply the optional
 standalone runtime. `./gradlew prepareClientRuntime` downloads verified game
 libraries, assets, logging configuration and natives. It needs Python 3.10+,
-but does not require Java 8 or OptiFine. See the README for launching.
+but does not require Java 8 or OptiFine. `runClient` uses LaunchWrapper 1.12 with
+OptiFine first and Artemis second, or Artemis alone with `-PvanillaClient=true`.
+See the [README](../README.md#intellij-standalone-rundebug) for launching.
 
 ## OptiFine
 
-OptiFine is needed to run the supported client, not to compile the agent.
+OptiFine is needed for the default launch, not for compilation or standalone diagnostics.
 Download **OptiFine 1.8.9** yourself from <https://optifine.net/downloads>
 (select older versions), then either:
 

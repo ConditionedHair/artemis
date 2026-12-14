@@ -2,13 +2,13 @@
 
 ## Entry points
 
-`agent.ArtemisAgent.premain` is the JVM entry point. Its static bridge discovers Minecraft's loader, sets the bootstrap thread's context loader and invokes `client.ArtemisClient.initialize` reflectively in that loader. The watcher is removed on success or failure. Bootstrap has no game dependencies, but does use the agent's bundled, relocated Kotlin runtime.
+Minecraft 1.8.9 starts through `net.minecraft.launchwrapper.Launch`. `launch.ArtemisTweaker` runs after `optifine.OptiFineTweaker` when present, or alone in vanilla diagnostics. It registers `ArtemisClassTransformer` in the game loader to apply the shared `InjectionEngine` before class definition. There is no Java agent or retransformation path.
 
-**`ArtemisClient.registerClientFeatures` is the client registration location.** It installs the renderer before constructing features, registers mods, restores settings, loads images and registers listeners. `ModRegistry.registerMods` checks each mod companion's `ModDescriptor` before construction and stores the `Mod` instances directly in display order. Bootstrap registers `GamePlatform.transformers` independently of mod registration and enablement. Mod constructors do not install native hooks.
+**`ArtemisClient.registerClientFeatures` is the client registration location.** `ClientStartupInjector` calls `ArtemisClient.initialize` at `Minecraft.run` HEAD on the game thread. Registration installs the renderer before constructing features, registers mods, restores settings, loads images and registers listeners. `ModRegistry.registerMods` checks each mod companion's `ModDescriptor` before construction and stores instances in display order. Injector registration is independent of `GamePlatform` and mod enablement. Mod constructors do not install native hooks.
 
 `ArtemisClient` is a Kotlin object. Consumers read its `version`, `platform` and `mappings` properties, with runtime configuration setters restricted to the client. `event.EventManager` owns typed event registrations independently of client initialisation.
 
-The permanent 1.8.9 mouse-delay correction is registered in `Minecraft189Platform.transformers` as `EntityLivingBaseTransformer`, independent of mod construction/settings. Its local-player-only `getLook` branch delegates to `Entity.getLook`, which uses camera yaw rather than tick-updated head yaw. Partial-tick interpolation and non-local entities remain vanilla. There is no MouseDelayFix mod entry.
+The permanent 1.8.9 mouse-delay correction is registered as `EntityLivingBaseInjector` in `minecraft189Injectors()`, independent of mod construction/settings. Its local-player-only `getLook` branch delegates to `Entity.getLook`, which uses camera yaw rather than tick-updated head yaw. Partial-tick interpolation and non-local entities remain vanilla. There is no MouseDelayFix mod entry.
 
 ## Modules and seams
 
@@ -16,7 +16,7 @@ Shared production source is under `core/src/main/kotlin/com/github/conditioner/a
 
 | Module | Interface and ownership |
 | --- | --- |
-| `agent` | JVM startup, loader discovery and launcher argument validation |
+| `launch` (1.8.9) | LaunchWrapper entry point |
 | `client.ArtemisClient` | Initialisation and client registration |
 | `event.EventManager` | Typed registration, subscription lifetime and synchronous exact-type dispatch |
 | `mod.ModRegistry` | Ordered registry of mod instances |
@@ -32,18 +32,19 @@ Shared production source is under `core/src/main/kotlin/com/github/conditioner/a
 | `ui.element.ElementGroup` | Drawable hierarchy, inherited geometry/colour and named descendants |
 | `ui.control.InputControl<T>` | Typed widget values and input handling |
 | `ui.render.GuiRenderer` | Typed shape, text, image, item and scissor operations |
-| `platform.GamePlatform` | Version-selected game adapters, native screens and target-class transformers |
+| `platform.GamePlatform` | Version-selected game adapters and native screens |
 | `platform.GameWindow` | Requested fullscreen state and native borderless/window restoration |
 | `platform.GamePlayer` / `PlayerInventory` | Current-player access and equipped non-empty armour stacks |
 | `platform.GameItems` / `GameItemStack` | Named item creation, durability and opaque rendering handles |
-| `instrumentation` | Hook registration, validation and ASM transformation |
+| `injection` | Shared injector API and class-byte transformation |
+| `platform.minecraft189.injector` (1.8.9) | LaunchWrapper adapter, target-class injectors and injector list |
 | `mapping` | Explicit runtime namespace mapping |
 | `reflection` | Reflected constructors, fields and methods |
 | `resource.ImageResources` | Stream ownership, image decoding and queued GPU uploads |
 
 `Minecraft189Renderer` implements the rendering seam for 1.8.9. Elements do not dispatch magic class-name strings or cast drawing `Any` varargs. The player/inventory/item and window adapters keep native game types in `platform.minecraft189`. Game observations and input polling now cross shared `GameObservations` and `GameInput` interfaces. Native transports, hooks and rendering remain version-local. Opaque game items/textures cross the shared drawing seam as objects.
 
-`perf.FramePhases` records how a frame splits between world render, the vanilla overlay and this client's GUI. Three marks feed it: `GuiIngameTransformer` at the head and every return of `GuiIngame.renderGameOverlay`, and `EntityRendererTransformer.callRenderGuiEvent` after `RenderGuiEvent` listeners. The marks are observational, unconditional and cost three `System.nanoTime` calls per frame. They are measurement only, so no mod setting can alter what is sampled.
+`perf.FramePhases` records how a frame splits between world render, the vanilla overlay and this client's GUI. Three marks feed it: `GuiIngameInjector` at the head and every return of `GuiIngame.renderGameOverlay`, and `EntityRendererInjector.callRenderGuiEvent` after `RenderGuiEvent` listeners. The marks are observational, unconditional and cost three `System.nanoTime` calls per frame. They are measurement only, so no mod setting can alter what is sampled.
 
 `platform.minecraft189.ui.ClientGuiScreen` is the native screen that captures input for client screens. `ClientScreenBridge` identifies client-owned native screens without class-name substring checks. Opening that native screen belongs to `GamePlatform`, not shared UI code.
 
@@ -115,7 +116,7 @@ val sections = listOf(
 
 Defaults must include keys and types expected by controls. Built-in setting keys use lower camelCase, including acronym words (`smoothFps`, `cpsMode`, `sprintFov`) and style suffixes (`backgroundColor`, `backgroundAlpha`, `backgroundChroma`). Computed keys must use the same spelling, such as `style + "Color"`. Built-in declarations implement `createView(mod, width)` and bind typed callbacks directly to settings, including multi-key colour/alpha/chroma controls. Conditional views retain their child and update visibility. The old `settingKeys`/`values` array interface is isolated to legacy compatibility adapters. Legacy overrides of built-in declarations are detected when opening settings, rather than silently bypassed.
 
-To register a mod, add `register(ExampleMod, ::ExampleMod)` to `ModRegistry.registerMods` in display order. Add native hooks to the appropriate target-class transformer in each supported version and read the live registry and mod settings in callbacks. Use `registerClientFeatures` for other client-owned listeners/resources. `ModSettings.asMap` is read-only, while typed accessors and `set` operate on declared keys. Layout collections are structurally read-only, while controls retain their own UI state.
+To register a mod, add `register(ExampleMod, ::ExampleMod)` to `ModRegistry.registerMods` in display order. Add native hooks to the appropriate target-class injector in each supported version and read the live registry and mod settings in callbacks. Use `registerClientFeatures` for other client-owned listeners/resources. `ModSettings.asMap` is read-only, while typed accessors and `set` operate on declared keys. Layout collections are structurally read-only, while controls retain their own UI state.
 
 ## Events
 
@@ -131,7 +132,7 @@ TickEvent().call()
 subscription.close()
 ```
 
-`register(this, this::onTick)` groups registrations by owner identity. `EventManager.unregister(this)` removes all of that owner's registrations across event types. Transformer removal unregisters its owned callbacks, but adding a transformer no longer discovers listeners: transformers register callbacks explicitly with themselves as owner. Each registration is independent, including repeated registrations of the same callback. Close the returned subscription to remove just that registration, or use an owner for grouped removal. Client-owned singleton listeners register once through `registerClientFeatures`.
+`register(this, this::onTick)` groups registrations by owner identity. `EventManager.unregister(this)` removes all of that owner's registrations across event types. Each registration is independent, including repeated registrations of the same callback. Close the returned subscription to remove just that registration, or use an owner for grouped removal. Client-owned singleton listeners register once through `registerClientFeatures`.
 
 Dispatch is synchronous on the calling thread, in registration order, and matches only the exact runtime event class. It does not propagate to superclass listeners or interpret cancellation fields. Immutable snapshots make registration/removal safe during dispatch, without holding the mutation lock while invoking callbacks. Changes affect the next call, including nested dispatch, not the current snapshot. Registry mutation is thread-safe, but callbacks are not serialised: callers remain responsible for game-thread access. Ordinary listener failures are printed and delivery continues, while `VirtualMachineError` and `ThreadDeath` escape.
 
@@ -147,25 +148,15 @@ json-io uses explicit read/write options and streaming custom writers. An AWT co
 
 ## Transformation and namespaces
 
-Production uses readable MCP stable 22 names. The build reverse-remaps typed references into Minecraft 1.8.9 runtime names after shading. Minecraft is compile-only and never packaged.
+Source uses readable MCP stable 22 names. `clientJar` reverse-remaps typed references after shading and packages the generated mapping data in `build/libs/Artemis.jar`. Minecraft is compile-only and never packaged.
 
-Game hook annotations use readable MCP owners, member names and descriptors. `mapping.RuntimeMappings` resolves readable symbols against the build-generated obfuscated-to-MCP SRG, which is packaged into the agent rather than read from the development cache at runtime. For example, `RuntimeMappings.obfuscated["net/minecraft/client/Minecraft"]` resolves the production owner, while `RuntimeMappings.named` preserves readable names. Normal client hooks use `RuntimeMappings.configured(ArtemisClient.mappings)` to bridge through any explicitly configured class/member mappings, retaining obfuscated spellings for unmapped symbols in partial mappings. Use `descriptor`, `method` and `field` for symbolic references inside injected instructions, supplying the member's declaring readable owner because SRG does not contain inheritance information. `forClass` selects the namespace from a known runtime class name, but external OptiFine owners alone do not establish the namespace of their Minecraft references. Do not resolve actual game class literals inside transformation callbacks. Legacy obfuscated annotations and explicit custom `Mappings` remain supported. Reflection strings outside this migration may still use obfuscated names. Injected calls must match actual JVM descriptors, including static versus instance methods and exposed JVM fields.
+The shared `injection.InjectionEngine` implements the Sorus-style API: `@Hook` declares the target class, `@Inject` with `@At` calls a no-argument `Unit` callback at a selected site, and `@Modify` edits a `MethodNode` directly. `ClientStartupInjector` is a concrete example of `@Inject(name = "run", at = At("HEAD"))`. `@Modify(owner = …)` can resolve a member against its vanilla declaring class when the hook targets an external override.
 
-```kotlin
-@Hook("net/minecraft/client/Minecraft")
-class ClientHooks : ClassTransformer() {
-    @Patch(name = "displayGuiScreen", desc = "(Lnet/minecraft/client/gui/GuiScreen;)V")
-    fun patch(method: MethodNode) { /* existing ASM injection */ }
-}
-```
+Use readable owners, member names and JVM descriptors in game hook annotations. `RuntimeMappings` resolves them to obfuscated production names by default. The optional JVM property `-Dartemis.mappings=name` loads `Artemis/mappings/name.txt` relative to the working directory, using readable names for omitted classes and obfuscated member names when an explicitly mapped class omits a member. Use `descriptor`, `method` and `field` for symbolic references inside injected instructions and supply the member's declaring owner. Do not load game classes during transformation.
 
-For external overrides, `@Patch(owner = "net/minecraft/client/gui/GuiButton", name = "mouseDragged", desc = "(Lnet/minecraft/client/Minecraft;II)V")` resolves the vanilla member independently of the external hook target. Mapping matchers accept both member spellings for partially remapped input without scattering aliases through transformer code. This is symbolic name resolution only, not a new injection framework or class-literal compiler rewrite.
+`ArtemisClassTransformer` combines startup and splash injectors, the macOS OptiFine window injector, and `minecraft189Injectors()` in `platform.minecraft189.injector`. Add new target-class injectors to that version list, not `GamePlatform`. Callbacks consult the live registry and preserve vanilla behaviour for missing or disabled mods. Unconditional version fixes do not consult mod state.
 
-Minecraft 1.8.9 groups bytecode patches by target game class under `platform.minecraft189.transform`. `MinecraftTransformer` owns the client lifecycle hooks, `GuiScreenTransformer` groups screen input and background patches, and `GuiIngameTransformer` groups the overlay timing marks and legacy HUD patches. Native helpers stay in the version project rather than a version-local `mod.impl` package. Callbacks resolve mods from the live registry and use current enablement and settings. Missing or disabled mods leave vanilla behaviour intact, and enabled mods override it only where their options call for it. The permanent mouse-delay fix is unconditional.
-
-Shared mod definitions and settings are unchanged. FOV math consumes primitive observations, Item Physics uses `ModelTransform`, and legacy first-person animation uses `FirstPersonItemRenderer`. Native helpers keep game-object access and GL/reflection operations behind those interfaces. The Reach HUD's attack hook also belongs to the version. Early OptiFine/window/splash startup remains in the version project's `agent` and `loading` packages because it runs before normal client bootstrap. Shared transformation infrastructure and mapping resolution stay in core, and the selected version packages its generated mapping data.
-
-`Transformer` validates hooks once, parses only registered targets and returns original bytes if patch invocation fails. ASM and the Kotlin runtime are relocated to avoid loader conflicts. `COMPUTE_MAXS` does not repair arbitrary control-flow frames.
+`InjectionEngine` parses only registered targets and reports injector failures with target context. Check JVM descriptors, stack effects and frame validity when editing ASM. `COMPUTE_MAXS` does not repair arbitrary control-flow frames.
 
 ## Conventions and verification
 

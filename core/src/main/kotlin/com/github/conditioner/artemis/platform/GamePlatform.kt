@@ -1,6 +1,5 @@
 package com.github.conditioner.artemis.platform
 
-import com.github.conditioner.artemis.instrumentation.ClassTransformer
 import com.github.conditioner.artemis.mod.impl.resourcepack.ResourcePackInfo
 import com.github.conditioner.artemis.ui.render.FontRenderer
 import com.github.conditioner.artemis.ui.render.GuiRenderer
@@ -22,7 +21,6 @@ abstract class GamePlatform {
 	abstract val items: GameItems
 	abstract val renderer: GuiRenderer
 	abstract val font: FontRenderer
-	abstract val transformers: List<ClassTransformer>
 	abstract val currentScreen: Any?
 	abstract val scaledWidth: Double
 	abstract val scaledHeight: Double

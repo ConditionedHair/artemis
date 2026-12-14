@@ -23,11 +23,11 @@ caches that version's adapter in the runtime's classloader. Unknown versions fai
 `supportedVersions` before construction and stores the resulting `Mod` instances directly. There is no
 separate version-owned eligibility list to keep in sync. Unsupported mods are not constructed or registered.
 
-Client bootstrap registers the selected version's `GamePlatform.transformers` before applying
-the transformer set. The version groups native patches by target game class, not by mod.
-Registration does not depend on which mods are present or enabled: the per-mod
-`modTransformers` API and the version-local `mod.impl` package are removed. Shared mod definitions, mod IDs,
-settings filenames and the javaagent entry point are unchanged.
+The 1.8.9 `ArtemisTweaker` registers a LaunchWrapper adapter that feeds class bytes to the
+shared `InjectionEngine`. The 1.8.9 injector list lives in `platform.minecraft189.injector`
+and groups native patches by target class, independently of `GamePlatform` and mod enablement.
+`Minecraft.run` HEAD initializes the client on the game thread. There is no Java agent or shared
+class loader. Shared mod definitions, mod IDs and settings filenames are unchanged.
 
 Native callbacks look up the relevant mod in the live registry and use its current enabled
 state and settings when the game invokes the hook. If the mod is missing or disabled, preserve
@@ -60,7 +60,7 @@ at the end-of-tick event. This preserves same-tick key release and settings beha
 - Only the native rendering implementations and bytecode patches for these mods are version-local.
 - The Optimizations mod definition and its settings/policy are shared. Its actual chat patches and
   native performance enhancements stay version-local.
-- The permanent mouse-delay correction stays an unconditional 1.8.9 transformer.
+- The permanent mouse-delay correction stays an unconditional 1.8.9 injector.
 - Shared frame/draw-call measurement is instrumentation, not a version-specific optimisation.
 
 Some version-local classes retain their historical package names for JVM linkage. Their Gradle source module, not their package spelling, establishes
@@ -77,9 +77,9 @@ ownership. Built-in compatibility declarations still advertise only the implemen
    mod catalogue.
 4. Keep native optimisations, bytecode patterns, protocol constants and startup hooks in that
    version. Do not reuse 1.8.9 bytecode patches merely because a feature name matches.
-5. Provide a version-specific remap/package/runtime preparation pipeline. The existing pipeline
-   intentionally still produces the supported 1.8.9 `build/libs/Artemis.jar`.
-6. Review the mappings and injected calls, then verify the packaged agent and native behaviour
+5. Provide a version-specific loader integration and remap/package/runtime preparation pipeline.
+   LaunchWrapper is specific to 1.8.9, whose `clientJar` task produces `build/libs/Artemis.jar`.
+6. Review the mappings and injected calls, then verify the packaged client and native behaviour
    in that version before claiming support. Use [VALIDATION.md](VALIDATION.md) as a checklist.
 
 This design follows Sorus's shared-interface/version-implementation pattern, inspected at
@@ -89,6 +89,6 @@ No Sorus source or Kiln launcher/build implementation is copied.
 
 ## Verification
 
-`./gradlew clean build` builds both modules and packages the 1.8.9 agent. Use
+`./gradlew clean build` builds both modules and packages the 1.8.9 client JAR. Use
 `./gradlew :core:build` to build core independently without game downloads. Neither command
 launches Minecraft. See [VALIDATION.md](VALIDATION.md) for manual verification and limitations.

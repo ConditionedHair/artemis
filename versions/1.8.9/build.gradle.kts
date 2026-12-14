@@ -40,7 +40,8 @@ dependencies {
 	compileOnly(files(namedClient))
 	compileOnly("com.google.code.gson:gson:2.15.0")
 	compileOnly("com.google.guava:guava:33.8.0-jre")
-	// These versions are the game's native/authentication ABI, not bundled agent libraries.
+	compileOnly("net.minecraft:launchwrapper:1.12") { isTransitive = false }
+	// These versions are the game's native/authentication ABI, not bundled client libraries.
 	compileOnly("com.mojang:authlib:1.5.21")
 	compileOnly("io.netty:netty-all:4.0.23.Final")
 	compileOnly("org.lwjgl.lwjgl:lwjgl:2.9.3")
@@ -211,7 +212,7 @@ val shadowJar =
 		}
 		relocate("org.objectweb.asm", "com.github.conditioner.artemis.internal.asm")
 		relocate("com.cedarsoftware", "com.github.conditioner.artemis.internal.jsonio")
-		// Isolate the agent's Kotlin runtime from any Kotlin bundled by a game/mod loader.
+		// Isolate the client's Kotlin runtime from any Kotlin bundled by a game/mod loader.
 		relocate("kotlin", "com.github.conditioner.artemis.internal.kotlin")
 		exclude(
 			"META-INF/*.SF",
@@ -221,12 +222,7 @@ val shadowJar =
 			"META-INF/versions/**",
 		)
 		manifest {
-			attributes(
-				"Premain-Class" to "com.github.conditioner.artemis.agent.ArtemisAgent",
-				"Can-Retransform-Classes" to "true",
-				"Can-Redefine-Classes" to "true",
-				"Implementation-Version" to project.version,
-			)
+			attributes("Implementation-Version" to project.version)
 		}
 		// json-io resolves factories/writers from text registries as well as bytecode.
 		doLast {
@@ -265,8 +261,8 @@ val shadowJar =
 		}
 	}
 
-val agentJar =
-	tasks.register<JavaExec>("agentJar") {
+val clientJar =
+	tasks.register<JavaExec>("clientJar") {
 		dependsOn(shadowJar, prepareMinecraft)
 		val namedJar = shadowJar.flatMap { it.archiveFile }
 		val outputJar = rootProject.layout.buildDirectory.file("libs/Artemis.jar")
@@ -292,7 +288,7 @@ val agentJar =
 		}
 	}
 
-tasks.assemble { dependsOn(agentJar) }
+tasks.assemble { dependsOn(clientJar) }
 
 apply(from = "gradle/client.gradle.kts")
 

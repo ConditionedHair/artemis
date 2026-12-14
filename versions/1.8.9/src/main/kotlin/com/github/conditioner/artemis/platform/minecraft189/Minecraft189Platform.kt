@@ -3,7 +3,6 @@ package com.github.conditioner.artemis.platform.minecraft189
 import com.github.conditioner.artemis.event.EventManager
 import com.github.conditioner.artemis.event.impl.game.CloseGameEvent
 import com.github.conditioner.artemis.event.impl.game.TickEvent
-import com.github.conditioner.artemis.instrumentation.ClassTransformer
 import com.github.conditioner.artemis.mod.impl.resourcepack.ResourcePackInfo
 import com.github.conditioner.artemis.platform.GameItemStack
 import com.github.conditioner.artemis.platform.GameItems
@@ -12,7 +11,6 @@ import com.github.conditioner.artemis.platform.GamePlayer
 import com.github.conditioner.artemis.platform.GameWindow
 import com.github.conditioner.artemis.platform.PlatformInput
 import com.github.conditioner.artemis.platform.minecraft189.input.Minecraft189Input
-import com.github.conditioner.artemis.platform.minecraft189.transform.*
 import com.github.conditioner.artemis.platform.minecraft189.ui.ClientGuiScreen
 import com.github.conditioner.artemis.ui.render.FontRenderer
 import com.github.conditioner.artemis.ui.render.GuiRenderer
@@ -52,31 +50,6 @@ class Minecraft189Platform : GamePlatform() {
 	override val font: FontRenderer by
 		lazy(LazyThreadSafetyMode.NONE) { Minecraft189FontRenderer() }
 
-	override val transformers: List<ClassTransformer>
-		get() =
-			listOf(
-				MinecraftTransformer(),
-				GuiContainerTransformer(),
-				EntityRendererTransformer(),
-				GuiIngameTransformer(),
-				GuiScreenTransformer(),
-				MouseHelperTransformer(),
-				EntityLivingBaseTransformer(),
-				GuiMainMenuTransformer(),
-				GuiOptionSliderTransformer(),
-				GuiSliderTransformer(),
-				GuiScreenOptionsSoundsButtonTransformer(),
-				GuiSliderShaderOptionTransformer(),
-				GuiButtonTransformer(),
-				EntityTransformer(),
-				RenderTransformer(),
-				RendererLivingEntityTransformer(),
-				GuiInventoryTransformer(),
-				RenderEntityItemTransformer(),
-				ItemRendererTransformer(),
-				LayerArmorBaseTransformer(),
-				GuiNewChatTransformer(),
-			)
 
 	override val currentScreen: Any?
 		get() = Minecraft.getMinecraft().currentScreen

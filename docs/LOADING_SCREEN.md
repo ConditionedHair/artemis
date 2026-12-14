@@ -6,9 +6,9 @@ lavender progress line, Artemis wordmark and current loading stage.
 The warm-white bow and lavender arrow replace the former crescent and ring.
 Editable artwork and texture generation live in `design/branding/`.
 
-`StartupSplashTransformer` is installed synchronously in `premain`, before
-Minecraft starts. It supports MCP-named and production-obfuscated classes,
-independently of asynchronous module registration. The native renderer uses
+The 1.8.9 LaunchWrapper adapter registers the startup splash injectors before
+Minecraft loads. `ClientStartupInjector` initializes Artemis on the game thread
+at `Minecraft.run` HEAD, before the splash draws. The native renderer uses
 LWJGL 2 and a private bundled font atlas, not Minecraft fonts, resource packs,
 retained UI or runtime desktop-font initialisation.
 

@@ -3,7 +3,6 @@ package com.github.conditioner.artemis.client
 import com.github.conditioner.artemis.event.EventManager
 import com.github.conditioner.artemis.event.impl.input.keyboard.KeyPressEvent
 import com.github.conditioner.artemis.input.InputCodes
-import com.github.conditioner.artemis.instrumentation.Transformer
 import com.github.conditioner.artemis.mapping.Mappings
 import com.github.conditioner.artemis.mod.HudMod
 import com.github.conditioner.artemis.mod.ModRegistry
@@ -15,10 +14,7 @@ import com.github.conditioner.artemis.ui.screen.HudEditorScreen
 import com.github.conditioner.artemis.ui.screen.ModCatalogScreen
 import com.github.conditioner.artemis.ui.screen.ModSettingsScreen
 import com.github.conditioner.artemis.ui.screen.ScreenController
-import java.io.File
-import java.io.FileNotFoundException
 import java.io.IOException
-import java.lang.instrument.Instrumentation
 import java.util.concurrent.atomic.AtomicBoolean
 
 /** Client lifecycle, defined in Minecraft's loader, with one feature registration location. */
@@ -35,23 +31,16 @@ object ArtemisClient {
 	val platform: GamePlatform
 		get() = version.platform
 
-	/** Static JVM entry called reflectively by the agent before game event dispatch begins. */
-	@JvmStatic
-	fun initialize(
-		instrumentation: Instrumentation,
-		versionName: String,
-		mappingName: String?,
-	) {
+	/** Called on the game thread before native startup callbacks run. */
+	fun initialize(versionName: String, mappings: Mappings? = null) {
 		val selectedVersion = GameVersion.parse(versionName)
 		require(selectedVersion != GameVersion.UNKNOWN) {
 			"Unsupported Minecraft version: $versionName"
 		}
 		if (!started.compareAndSet(false, true)) return
 		version = selectedVersion
-		mappings = loadMappings(mappingName)
-		platform.transformers.forEach(Transformer::addTransformer)
+		this.mappings = mappings
 		registerClientFeatures()
-		Transformer.applyTransformers(instrumentation)
 	}
 
 	private fun registerClientFeatures() {
@@ -69,16 +58,6 @@ object ArtemisClient {
 		ImageResources.registerEvents()
 		ScreenController.registerEvents()
 		HudVisibilityController.registerEvents()
-	}
-
-	private fun loadMappings(mappingName: String?): Mappings? {
-		if (mappingName == null || mappingName == "null") return null
-		val file = File(File("Artemis", "mappings"), "$mappingName.txt")
-		return try {
-			Mappings(file)
-		} catch (failure: FileNotFoundException) {
-			throw IllegalArgumentException("Cannot read mappings $mappingName", failure)
-		}
 	}
 
 	private fun registerImage(name: String) {

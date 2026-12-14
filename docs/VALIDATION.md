@@ -1,14 +1,19 @@
 # Manual verification and limitations
 
-A build packages the agent but does not launch Minecraft. The target-class transformer migration has not been verified in a native Minecraft session. Only Minecraft 1.8.9 is implemented.
+A build packages the client JAR but does not launch Minecraft. The LaunchWrapper and injector cutover has not been verified in a native Minecraft session. Only Minecraft 1.8.9 is implemented.
 
-## Launch the packaged agent
+## Launch the packaged client
 
-Follow the [standalone runtime instructions](../README.md): run `./gradlew prepareClientRuntime`, supply trusted OptiFine and x64 Java 8, then run `./gradlew runClient`. A launch with `-PvanillaClient=true` can help isolate failures, but does not establish OptiFine compatibility.
+Follow the [standalone runtime instructions](../README.md). Supply x64 Java 8 and run:
+
+- `./gradlew runClient` with a trusted OptiFine JAR. LaunchWrapper runs `OptiFineTweaker` before `ArtemisTweaker`.
+- `./gradlew runClient -PvanillaClient=true` with `ArtemisTweaker` alone. This diagnostic mode does not establish OptiFine compatibility.
+
+Use neither a Java agent nor legacy agent arguments. Check that the splash appears and startup reaches the main menu in both modes.
 
 ## Check built-in-only startup
 
-Use `1.8.9,null` as the agent arguments. The mod catalogue should show the packaged configurable mods in their existing display order. Toggle a mod in the catalogue, change a value in its settings screen, and move a HUD element in the editor. Restart and confirm all three changes are restored from the existing settings files. Adding a third comma-separated argument must fail at startup with an argument error.
+The mod catalogue should show the packaged configurable mods in their existing display order. Toggle a mod in the catalogue, change a value in its settings screen, and move a HUD element in the editor. Restart and confirm all three changes are restored from the existing settings files.
 
 ## Check native hooks and shared settings
 
@@ -21,6 +26,6 @@ Use `1.8.9,null` as the agent arguments. The mod catalogue should show the packa
 ## Known limitations
 
 - Earlier offline sessions hit a null-pointer exception in `NetworkLatencyAccess.getClientPing` when player or network data was unavailable. The Ping HUD now reads null-safe connection context and explicit single-player values directly from `GameObservations`. Include offline play when verifying latency behaviour.
-- An intermittent cold-start ASM class-loading/retransformation deadlock has occurred before the game window opens. A successful launch does not establish that it is fixed.
+- The former agent path had an intermittent cold-start ASM class-loading/retransformation deadlock. The new path does not retransform loaded classes, but native cold-start behaviour still needs verification.
 - macOS uses an OptiFine window compatibility patch, with OptiFine-specific fullscreen resolution overrides disabled. Apple Silicon requires Rosetta and x64 Java 8 for the bundled legacy Intel natives.
 - Runtime preparation uses Mojang's legacy libraries rather than a modern launcher's patched replacements. The launch task applies Mojang's Log4j configuration and mitigation property. The offline development identity does not establish authenticated multiplayer compatibility.

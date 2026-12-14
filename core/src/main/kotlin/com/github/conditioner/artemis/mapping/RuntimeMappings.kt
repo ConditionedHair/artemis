@@ -14,13 +14,14 @@ class RuntimeMappings private constructor(
 	private val symbols: Symbols,
 	private val obfuscate: Boolean,
 	private val configured: Mappings? = null,
+	private val readableFallback: Boolean = false,
 ) {
 	operator fun get(readableClass: String): String {
 		val owner = readableClass.asInternalName()
 		val mapped = symbols.classes[owner]
 		if (mapped != null) {
 			return configured?.getClassMappingFromObf(mapped)?.classNameDeobf
-				?: if (obfuscate) mapped else owner
+				?: if (obfuscate && !readableFallback) mapped else owner
 		}
 		require(!owner.startsWith("net/minecraft/")) { "Unknown vanilla class: $owner" }
 		return owner
@@ -44,7 +45,7 @@ class RuntimeMappings private constructor(
 			}
 			ownerMapping.getMethodMappingFromObf(mapped, obfuscatedDescriptor)?.let { return it.methodNameDeobf }
 		}
-		return if (obfuscate) mapped else name
+		return if (obfuscate && (!readableFallback || configured?.getClassMappingFromObf(symbols.classes.getValue(readableOwner)) != null)) mapped else name
 	}
 
 	fun field(owner: String, name: String): String {
@@ -55,7 +56,7 @@ class RuntimeMappings private constructor(
 		requireNotNull(mapped) { "Unknown vanilla field: $readableOwner/$name" }
 		return configured?.getClassMappingFromObf(symbols.classes.getValue(readableOwner))
 			?.getFieldMappingFromObf(mapped)?.fieldNameDeobf
-			?: if (obfuscate) mapped else name
+			?: if (obfuscate && (!readableFallback || configured?.getClassMappingFromObf(symbols.classes.getValue(readableOwner)) != null)) mapped else name
 	}
 
 	private data class Method(val owner: String, val name: String, val descriptor: String)
@@ -109,6 +110,17 @@ class RuntimeMappings private constructor(
 			obfuscated.field(owner, name) -> obfuscated
 			named.field(owner, name) -> named
 			else -> throw IllegalArgumentException("Unknown field spelling: $owner/$actualName (expected $name)")
+		}
+
+		/** The version adapter supplies its own SRG and optional runtime namespace. */
+		fun forHooks(resource: String?, mappings: Mappings? = null): RuntimeMappings {
+			val symbols = if (resource == null) bundled else {
+				val stream = checkNotNull(RuntimeMappings::class.java.getResourceAsStream(resource)) {
+					"Missing bundled runtime mappings: $resource"
+				}
+				stream.bufferedReader(Charsets.UTF_8).use { parse(it.readText()) }
+			}
+			return RuntimeMappings(symbols, true, mappings, readableFallback = mappings != null)
 		}
 
 		internal fun fromSrg(text: String, obfuscated: Boolean): RuntimeMappings =

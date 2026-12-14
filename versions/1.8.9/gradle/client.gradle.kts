@@ -2,7 +2,7 @@ import groovy.json.JsonSlurper
 import java.util.UUID
 import java.util.zip.ZipFile
 
-// Development only: nothing in this script is packaged in the Artemis agent.
+// Development only: these bootstrap dependencies are not packaged in Artemis.jar.
 val clientBootstrap = configurations.create("clientBootstrap")
 
 dependencies {
@@ -118,13 +118,13 @@ val prepareClientRuntime =
 val prepareClientLaunch =
 	tasks.register("prepareClientLaunch") {
 		group = "development"
-		description = "Build Artemis and prepare the standalone OptiFine development client."
-		dependsOn(validateClientRuntime, prepareClientRuntime, "agentJar")
+		description = "Build Artemis and prepare the standalone development client."
+		dependsOn(validateClientRuntime, prepareClientRuntime, "clientJar")
 	}
 
-prepareClientRuntime { mustRunAfter(validateClientRuntime, "agentJar") }
+prepareClientRuntime { mustRunAfter(validateClientRuntime, "clientJar") }
 
-tasks.named("agentJar") { mustRunAfter(validateClientRuntime) }
+tasks.named("clientJar") { mustRunAfter(validateClientRuntime) }
 
 val runClient =
 	tasks.register<JavaExec>("runClient") {
@@ -145,12 +145,15 @@ val runClient =
 			val runtime =
 				JsonSlurper().parse(clientCache.file("runtime.json").asFile) as Map<String, Any>
 			val jars = (runtime.getValue("classpath") as List<*>).map { file(it as String) }
-			classpath = files(jars) + clientBootstrap
-			if (vanillaClient.get()) {
-				mainClass = "net.minecraft.client.main.Main"
-			} else {
+			val artemisJar = rootProject.layout.buildDirectory.file("libs/Artemis.jar")
+			classpath = files(jars, artemisJar) + clientBootstrap
+			// The first tweaker supplies the main class. Injection runs in the same order.
+			val tweakers = mutableListOf<String>()
+			if (!vanillaClient.get()) {
 				classpath += files(rootProject.file(optifineJar.get()))
+				tweakers += "optifine.OptiFineTweaker"
 			}
+			tweakers += "com.github.conditioner.artemis.launch.ArtemisTweaker"
 			clientGameDir.asFile.mkdirs()
 			val username = providers.gradleProperty("clientUsername").orElse("ArtemisDev").get()
 			require(Regex("[A-Za-z0-9_]{1,16}").matches(username)) {
@@ -177,12 +180,9 @@ val runClient =
 					"{}",
 					"--userType",
 					"legacy",
-				) +
-					if (vanillaClient.get()) emptyList()
-					else listOf("--tweakClass", "optifine.OptiFineTweaker")
+				) + tweakers.flatMap { listOf("--tweakClass", it) }
 			)
 			jvmArgs(
-				"-javaagent:${rootProject.layout.buildDirectory.file("libs/Artemis.jar").get().asFile.absolutePath}=1.8.9,null",
 				"-Djava.library.path=${runtime.getValue("natives")}",
 				"-Dorg.lwjgl.librarypath=${runtime.getValue("natives")}",
 				"-Dlog4j.configurationFile=${runtime.getValue("loggingConfig")}",

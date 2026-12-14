@@ -1,6 +1,6 @@
 # Artemis
 
-A source-built **Kotlin/JVM startup agent for OptiFine Minecraft 1.8.9**, targeting Java 8. Original client credit: **Danterus** ([upstream publisher](https://github.com/LynithDev)). Install the source-built `build/libs/Artemis.jar`.
+A source-built **Kotlin/JVM LaunchWrapper client mod for Minecraft 1.8.9 with OptiFine**, targeting Java 8. Original client credit: **Danterus** ([upstream publisher](https://github.com/LynithDev)). Install the source-built `build/libs/Artemis.jar`.
 
 ## Start here
 
@@ -9,14 +9,12 @@ A source-built **Kotlin/JVM startup agent for OptiFine Minecraft 1.8.9**, target
 **Client registration:** [`client/ArtemisClient.kt`](core/src/main/kotlin/com/github/conditioner/artemis/client/ArtemisClient.kt), method **`registerClientFeatures`**.
 
 ```text
-ArtemisAgent.premain
-  → Minecraft class-loader discovery
-  → ArtemisClient.initialize
-  → registerClientFeatures
-  → Transformer.applyTransformers
+LaunchWrapper → OptiFineTweaker (if present) → ArtemisTweaker
+  → ArtemisClassTransformer uses InjectionEngine at class load
+  → Minecraft.run HEAD → ArtemisClient.initialize → registerClientFeatures
 ```
 
-`registerClientFeatures` installs the renderer, built-in mods, persisted settings, image resources and event listeners. The selected version supplies native hooks grouped by target class through `GamePlatform.transformers`. Callbacks consult the live mod registry rather than capturing mod instances at registration. See [multi-version architecture](docs/MULTIVERSION.md) for fallback rules.
+`registerClientFeatures` installs the renderer, built-in mods, persisted settings, image resources and event listeners on the game thread. The shared `InjectionEngine` handles Sorus-style `@Hook`, `@Inject`/`@At` and `@Modify`. The 1.8.9 injector list lives in `platform.minecraft189.injector`, not `GamePlatform`. Callbacks consult the live mod registry. See [architecture](docs/ARCHITECTURE.md) for hook authoring.
 
 | Responsibility | Production package |
 | --- | --- |
@@ -41,7 +39,7 @@ Run Gradle **9.9.0** with **JDK 17+**. Kotlin **2.4.21** compiles to Java 8 byte
 ./gradlew clean build
 ```
 
-Windows: `gradlew.bat clean build`. Install **`build/libs/Artemis.jar`**, not the development/named artifacts.
+Windows: `gradlew.bat clean build`. The `:versions:1.8.9:clientJar` task produces **`build/libs/Artemis.jar`**. Install that JAR, not the development/named artifacts.
 
 The build does not launch Minecraft or verify native OpenGL interaction. See [`docs/VALIDATION.md`](docs/VALIDATION.md) for manual verification and known limitations.
 
@@ -54,21 +52,19 @@ Kotlin production sources use `src/main/kotlin`. Kotlin interfaces use native `v
 
 The formatting check is also part of `build`. ktlint enforces real tabs (displayed as four spaces), trailing-whitespace removal and a final newline in active Kotlin sources and Gradle Kotlin DSL scripts. `.editorconfig` configures matching editor indentation, with spaces retained for Python, YAML, JSON and Markdown. Naming and other style rules are intentionally disabled.
 
-The first build downloads checksum-verified official client/mapping inputs into `.cache/minecraft/`. Minecraft and its platform libraries are compile-only and never bundled into the agent. Python and OptiFine are not required to build. `./gradlew minecraftSources` optionally generates readable game sources for local browsing.
+The first build downloads checksum-verified official client/mapping inputs into `.cache/minecraft/`. Minecraft and its platform libraries are compile-only and never bundled into Artemis. Python and OptiFine are not required to build. `./gradlew minecraftSources` optionally generates readable game sources for local browsing.
 
 See [`docs/BUILDING.md`](docs/BUILDING.md) for every input/task, OptiFine import, repository contents and GitHub setup. The included GitHub Actions workflow builds from a fresh checkout.
 
 ## Install
 
-In an existing OptiFine 1.8.9 launcher installation, use Java 8 and add:
+Use Java 8 and a Minecraft 1.8.9 profile whose main class is `net.minecraft.launchwrapper.Launch`. Put `Artemis.jar` on the launch classpath and add the Artemis game arguments **after** OptiFine’s:
 
 ```text
--javaagent:/absolute/path/to/Artemis.jar=1.8.9,null
+--tweakClass optifine.OptiFineTweaker --tweakClass com.github.conditioner.artemis.launch.ArtemisTweaker
 ```
 
-The `null` argument selects the production obfuscated namespace. Other game versions, arbitrary runtime namespaces and dynamic attachment are not supported.
-
-Artemis only loads its built-in mods. If your launcher configuration includes mod JAR paths after `1.8.9,null`, remove those paths and the preceding comma.
+Keep the existing OptiFine tweaker entry rather than adding it twice. Remove any old `-javaagent` option. Artemis loads only built-in mods. Production uses obfuscated mappings by default. To select an optional mapping file at `Artemis/mappings/name.txt` relative to the game JVM’s working directory, add the JVM option `-Dartemis.mappings=name`.
 
 HUDs use aspect-preserving sizing and [Evergreen-inspired appearance defaults](docs/HUD_APPEARANCE.md), including rounded backgrounds, content-sized text boxes and tighter keystroke/potion spacing. Saved appearance settings are preserved. The [Coordinates HUD](docs/COORDINATES_HUD.md) supports vertical/horizontal layouts, dimension conversion, optional angles and direction indicators, and per-axis label colours.
 
@@ -78,11 +74,11 @@ The [Resource Pack HUD](docs/RESOURCE_PACK_HUD.md) shows the active texture pack
 
 Settings are stored under `Artemis/settings/`, with legacy typed settings loading. The former `GPSDisplay` ID is now `Coordinates`; rename `GPSDisplay.config` to `Coordinates.config` to retain an existing profile. Built-in keys use lower camelCase, such as `backgroundColor`, `updateRate` and `showInSinglePlayer`; the key-casing migration does not change mod IDs, filenames or format tokens. Right Shift opens the HUD editor. Built-in mods are disabled unless enabled in saved settings. The [Potions HUD](docs/POTIONS_HUD.md) supports configurable layouts, sorting, text, blinking and filters, with dummy effects in the editor when none are active. The [Inventory HUD](docs/INVENTORY_HUD.md) displays player storage or remembered Ender Chest contents, with custom and resource-pack backgrounds. [Mouse Strokes](docs/MOUSE_STROKES_HUD.md) visualises camera or raw mouse movement as a dot or fading trail, with its own catalogue icon.
 
-The Minecraft 1.8.9 mouse-delay correction is permanently installed by the platform, not listed as a mod. Local-player targeting uses camera yaw instead of tick-updated head yaw, while preserving partial-tick interpolation and other entities' behaviour. It does not remove attack/miss cooldowns or change raw mouse polling.
+The Minecraft 1.8.9 mouse-delay correction is an unconditional injector, not a mod. Local-player targeting uses camera yaw instead of tick-updated head yaw, while preserving partial-tick interpolation and other entities' behaviour. It does not remove attack/miss cooldowns or change raw mouse polling.
 
 ## IntelliJ: standalone Run/Debug
 
-**Minecraft Launcher is not required.** The shared **Run Minecraft with Artemis** configuration builds the agent, prepares official Minecraft 1.8.9 dependencies and launches the game directly. Gradle uses JDK 17+, while the game uses a separate **x64 Java 8** runtime. Python 3.10+ is required for runtime preparation.
+**Minecraft Launcher is not required.** The shared **Run Minecraft with Artemis** configuration builds the client JAR, prepares official Minecraft 1.8.9 dependencies and launches through LaunchWrapper. Gradle uses JDK 17+, while the game uses a separate **x64 Java 8** runtime. Python 3.10+ is required for runtime preparation.
 
 ### One-time setup
 
@@ -97,9 +93,9 @@ The Minecraft 1.8.9 mouse-delay correction is permanently installed by the platf
    On macOS, the default Java home is `.cache/jdk8-x64/Contents/Home`. On Linux/Windows it is `.cache/jdk8`. **Apple Silicon requires Rosetta and x64 Java 8**, because Mojang's LWJGL 2 natives are Intel binaries. ARM Java 8 is rejected before launch. Java is not automatically installed by the tasks.
 3. Reload the Gradle project in IntelliJ, select **Run Minecraft with Artemis**, then click **Run** or **Debug**. The configuration enables debugging forked Gradle JVM tasks, so Debug targets the game `JavaExec`, not the Gradle daemon. Set breakpoints in Artemis source before launch. Do not add JDWP arguments manually to this configuration.
 
-The first run downloads checksum-verified game files, libraries, assets, logging configuration and OS-specific natives into `.cache/minecraft/`. Subsequent runs verify and reuse them. The game runs in **`.cache/client/`**, isolated from normal Minecraft settings, worlds and Artemis settings. Only trusted local OptiFine code and the newly built `build/libs/Artemis.jar` are injected. Historical reference binaries are never used.
+The first run downloads checksum-verified game files, libraries, assets, logging configuration and OS-specific natives into `.cache/minecraft/`. Subsequent runs verify and reuse them. The game runs in **`.cache/client/`**, isolated from normal Minecraft settings, worlds and Artemis settings. The launch adds the newly built `build/libs/Artemis.jar` and, by default, your trusted local OptiFine JAR. Historical reference binaries are never used.
 
-On macOS, the agent installs an early OptiFine window compatibility patch. Minecraft handles display-mode transitions instead of OptiFine's extra mode/vsync/update routine, and post-creation resize toggles are skipped. OptiFine-specific fullscreen resolution overrides are unavailable on macOS. Do not add `-XstartOnFirstThread` or force high-DPI JVM flags to this LWJGL 2 launch.
+On macOS, Artemis registers an early OptiFine window compatibility injector. Minecraft handles display-mode transitions instead of OptiFine's extra mode/vsync/update routine, and post-creation resize toggles are skipped. OptiFine-specific fullscreen resolution overrides are unavailable on macOS. Do not add `-XstartOnFirstThread` or force high-DPI JVM flags to this LWJGL 2 launch.
 
 The development identity defaults to `ArtemisDev`, with an offline UUID and placeholder token. This is for local development, **not authenticated multiplayer**. Change the name with `-PclientUsername=YourName` or `clientUsername` in Gradle properties. No Microsoft credentials or tokens are stored.
 
@@ -114,9 +110,9 @@ The development identity defaults to `ArtemisDev`, with an offline UUID and plac
 
 For the last command, click Debug on **Attach Minecraft 1.8.9** after the console prints `Listening for transport dt_socket at address: 5005`. Java 8's debug socket must not be exposed to untrusted networks. The attach configuration remains an optional fallback, not the primary launch workflow.
 
-`-PvanillaClient=true` skips OptiFine for diagnostics only. It still loads Artemis, but does not establish OptiFine compatibility. `-PpythonExecutable=/path/to/python3` overrides the preparation interpreter.
+`./gradlew runClient -PvanillaClient=true` uses the same LaunchWrapper path with `ArtemisTweaker` alone. This mode is for diagnostics and does not establish OptiFine compatibility. `-PpythonExecutable=/path/to/python3` overrides the preparation interpreter.
 
-Restart after agent changes so the built JAR and loaded classes stay in sync. Do not add `-XstartOnFirstThread`, which is an LWJGL 3 convention, to this LWJGL 2 launch.
+Restart after injector changes so the built JAR and loaded classes stay in sync. Do not add `-XstartOnFirstThread`, which is an LWJGL 3 convention, to this LWJGL 2 launch.
 
 ## Scope
 

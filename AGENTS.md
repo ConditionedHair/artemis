@@ -1,9 +1,16 @@
 # Artemis — Agent Guide
 
-Artemis is a Kotlin JVM `-javaagent` client mod with a shared `core` Gradle module and
-native integration under `versions/<version>`. Only Minecraft 1.8.9 is implemented.
-ASM transformers, native rendering adapters, startup and native optimizations live in
-`versions/1.8.9`. All mod definitions, settings, metadata and shared behaviour live in
+Artemis is a Kotlin/JVM client mod with a shared `core` Gradle module and native integration
+under `versions/<version>`. Only Minecraft 1.8.9 is implemented. It uses LaunchWrapper,
+not a Java agent. `ArtemisTweaker` runs after `optifine.OptiFineTweaker` when present
+and is the sole tweaker for `-PvanillaClient=true` standalone diagnostics.
+
+Core owns `InjectionEngine` and the Sorus-style `@Hook`, `@Inject`/`@At` and `@Modify`
+API. The 1.8.9 injector list lives in `platform.minecraft189.injector`, independently
+of `GamePlatform`. `ClientStartupInjector` initializes Artemis on the game thread at
+`Minecraft.run` HEAD. Production mappings are the default; an optional game JVM property,
+`-Dartemis.mappings=name`, loads `Artemis/mappings/name.txt`. Native rendering adapters,
+startup and native optimizations stay in `versions/1.8.9`. All mod definitions, settings, metadata and shared behaviour live in
 `core`, alongside reusable UI and events. Core must compile without Minecraft,
 LWJGL or a dependency on the client JAR. `supportedVersions` belongs to each mod's shared
 descriptor, not a version-owned catalogue. See `docs/MULTIVERSION.md`. Start with the knowledge graph in section 1 to
@@ -106,8 +113,8 @@ learned where the next session will find it (the matching `docs/<MODULE>.md`,
 | Standalone runtime prep | `./gradlew prepareClientRuntime` |
 | OptiFine import | `./gradlew importOptiFine -PoptifineJar=/absolute/path/OptiFine_1.8.9_HD_U_M5.jar` |
 
-- The installable artifact is `build/libs/Artemis.jar`. Named/development JARs are not
-  installation artifacts.
+- `./gradlew :versions:1.8.9:clientJar` produces the installable `build/libs/Artemis.jar`.
+  Named/development JARs are not installation artifacts.
 - Do not run `./gradlew clean` casually when the user is mid-validation; it deletes
   cached runtime and log evidence.
 - Kotlin formatting is part of `build`. A change that only passes `compileKotlin` is not
