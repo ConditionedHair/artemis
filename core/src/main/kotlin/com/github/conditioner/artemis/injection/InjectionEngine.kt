@@ -1,7 +1,5 @@
 package com.github.conditioner.artemis.injection
 
-import com.github.conditioner.artemis.injection.inject.At
-import com.github.conditioner.artemis.injection.inject.Inject
 import com.github.conditioner.artemis.mapping.RuntimeMappings
 import java.lang.reflect.Modifier
 import org.objectweb.asm.ClassReader

@@ -2,8 +2,8 @@ package com.github.conditioner.artemis.platform.minecraft189.injector
 
 import com.github.conditioner.artemis.injection.Injector
 import com.github.conditioner.artemis.injection.Hook
-import com.github.conditioner.artemis.injection.inject.At
-import com.github.conditioner.artemis.injection.inject.Inject
+import com.github.conditioner.artemis.injection.At
+import com.github.conditioner.artemis.injection.Inject
 import com.github.conditioner.artemis.mod.impl.legacyanimations.LegacyAnimationsMod
 import com.github.conditioner.artemis.perf.FramePhaseHooks
 import net.minecraft.client.Minecraft

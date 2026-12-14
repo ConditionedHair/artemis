@@ -3,8 +3,8 @@ package com.github.conditioner.artemis.platform.minecraft189.injector
 import com.github.conditioner.artemis.injection.Injector
 import com.github.conditioner.artemis.injection.Hook
 import com.github.conditioner.artemis.injection.Modify
-import com.github.conditioner.artemis.injection.inject.At
-import com.github.conditioner.artemis.injection.inject.Inject
+import com.github.conditioner.artemis.injection.At
+import com.github.conditioner.artemis.injection.Inject
 import com.github.conditioner.artemis.mapping.RuntimeMappings
 import com.github.conditioner.artemis.platform.minecraft189.ui.NativeScreenBackground
 import com.github.conditioner.artemis.reflection.ClassAccess

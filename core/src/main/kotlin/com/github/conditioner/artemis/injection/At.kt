@@ -1,4 +1,4 @@
-package com.github.conditioner.artemis.injection.inject
+package com.github.conditioner.artemis.injection
 
 annotation class At(
 	val value: String,

@@ -10,8 +10,8 @@ import com.github.conditioner.artemis.input.InputCodes
 import com.github.conditioner.artemis.injection.Injector
 import com.github.conditioner.artemis.injection.Hook
 import com.github.conditioner.artemis.injection.Modify
-import com.github.conditioner.artemis.injection.inject.At
-import com.github.conditioner.artemis.injection.inject.Inject
+import com.github.conditioner.artemis.injection.At
+import com.github.conditioner.artemis.injection.Inject
 import com.github.conditioner.artemis.platform.minecraft189.Minecraft189EnderChestTracker
 import com.github.conditioner.artemis.input.MouseEventDispatcher
 import com.github.conditioner.artemis.reflection.ClassAccess

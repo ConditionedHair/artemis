@@ -4,8 +4,8 @@ import com.github.conditioner.artemis.client.ArtemisClient
 import com.github.conditioner.artemis.injection.Hook
 import com.github.conditioner.artemis.injection.InjectionEngine
 import com.github.conditioner.artemis.injection.Injector
-import com.github.conditioner.artemis.injection.inject.At
-import com.github.conditioner.artemis.injection.inject.Inject
+import com.github.conditioner.artemis.injection.At
+import com.github.conditioner.artemis.injection.Inject
 import com.github.conditioner.artemis.mapping.Mappings
 import com.github.conditioner.artemis.mapping.RuntimeMappings
 import java.io.File
@@ -21,7 +21,11 @@ class ArtemisClassTransformer : IClassTransformer {
 		val window = if (System.getProperty("os.name").startsWith("Mac", ignoreCase = true)) {
 			listOf(OptiFineWindowInjector())
 		} else emptyList()
-		InjectionEngine(startup + window + minecraft189Injectors(), symbols)
+		InjectionEngine(buildList {
+			addAll(startup)
+			addAll(window)
+			addAll(minecraft189Injectors())
+		}, symbols)
 	}
 
 	override fun transform(name: String?, transformedName: String?, basicClass: ByteArray?): ByteArray? =
