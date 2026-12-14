@@ -42,7 +42,6 @@ object ArtemisClient {
 		instrumentation: Instrumentation,
 		versionName: String,
 		mappingName: String?,
-		externalModFiles: Array<File>?,
 	) {
 		val selectedVersion = GameVersion.parse(versionName)
 		require(selectedVersion != GameVersion.UNKNOWN) {
@@ -52,14 +51,13 @@ object ArtemisClient {
 		version = selectedVersion
 		mappings = loadMappings(mappingName)
 		platform.transformers.forEach(Transformer::addTransformer)
-		registerClientFeatures(instrumentation, externalModFiles?.asList().orEmpty())
+		registerClientFeatures()
 		Transformer.applyTransformers(instrumentation)
 	}
 
-	private fun registerClientFeatures(instrumentation: Instrumentation, externalMods: List<File>) {
+	private fun registerClientFeatures() {
 		ScreenController.renderer = platform.renderer
 		ModRegistry.registerBuiltIns()
-		ModRegistry.loadExternalMods(instrumentation, externalMods)
 		ModRegistry.restoreSettings()
 		registerImage("asciiFont.png")
 		registerImage("startup-font.png")

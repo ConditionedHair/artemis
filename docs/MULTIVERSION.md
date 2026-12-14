@@ -63,8 +63,7 @@ at the end-of-tick event. This preserves same-tick key release and settings beha
 - The permanent mouse-delay correction stays an unconditional 1.8.9 transformer.
 - Shared frame/draw-call measurement is instrumentation, not a version-specific optimisation.
 
-Some version-local classes retain their historical package names for JVM linkage and external
-source compatibility. Their Gradle source module, not their package spelling, establishes
+Some version-local classes retain their historical package names for JVM linkage. Their Gradle source module, not their package spelling, establishes
 ownership. Built-in compatibility declarations still advertise only the implemented version.
 
 ## Adding another version

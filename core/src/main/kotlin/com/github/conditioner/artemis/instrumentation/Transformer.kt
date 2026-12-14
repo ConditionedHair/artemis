@@ -4,16 +4,12 @@ import com.github.conditioner.artemis.client.ArtemisClient
 import com.github.conditioner.artemis.event.EventManager
 import com.github.conditioner.artemis.mapping.Mappings
 import com.github.conditioner.artemis.mapping.RuntimeMappings
-import java.io.File
 import java.lang.instrument.ClassFileTransformer
 import java.lang.instrument.Instrumentation
 import java.lang.instrument.UnmodifiableClassException
 import java.lang.reflect.Method
 import java.lang.reflect.Modifier
-import java.net.MalformedURLException
-import java.net.URL
 import java.security.ProtectionDomain
-import java.util.jar.JarFile
 import org.objectweb.asm.ClassReader
 import org.objectweb.asm.ClassWriter
 import org.objectweb.asm.Opcodes
@@ -176,29 +172,6 @@ open class Transformer(private val mappings: Mappings?) : ClassFileTransformer {
 						failure.printStackTrace()
 					}
 				}
-			}
-		}
-
-		@JvmStatic
-		fun appendJar(instrumentation: Instrumentation?, jar: JarFile) {
-			val loader = Transformer::class.java.classLoader
-			try {
-				// LaunchWrapper loads mods and the runtime, rather than the system loader.
-				val addURL = loader.javaClass.getMethod("addURL", URL::class.java)
-				addURL.invoke(loader, File(jar.name).toURI().toURL())
-			} catch (missingPublicAddURL: NoSuchMethodException) {
-				if (loader != ClassLoader.getSystemClassLoader()) {
-					throw IllegalStateException(
-						"Cannot add external mod to game loader $loader",
-						missingPublicAddURL,
-					)
-				}
-				checkNotNull(instrumentation) { "System-loader append requires instrumentation" }
-					.appendToSystemClassLoaderSearch(jar)
-			} catch (failure: ReflectiveOperationException) {
-				throw IllegalStateException("Cannot load external mod ${jar.name}", failure)
-			} catch (failure: MalformedURLException) {
-				throw IllegalStateException("Cannot load external mod ${jar.name}", failure)
 			}
 		}
 

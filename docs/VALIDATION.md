@@ -6,6 +6,10 @@ A build packages the agent but does not launch Minecraft. The target-class trans
 
 Follow the [standalone runtime instructions](../README.md): run `./gradlew prepareClientRuntime`, supply trusted OptiFine and x64 Java 8, then run `./gradlew runClient`. A launch with `-PvanillaClient=true` can help isolate failures, but does not establish OptiFine compatibility.
 
+## Check built-in-only startup
+
+Use `1.8.9,null` as the agent arguments. The mod catalog should contain only packaged mods, and enabled mods should retain their saved settings after restarting. Adding a third comma-separated argument must fail at startup with an argument error.
+
 ## Check native hooks and shared settings
 
 - Open a local world and check the main menu, native controls (including slider drag and release), Right Shift catalogue, settings, and HUD editor. Verify HUD drag and resize at different GUI scales. Review the launch log for mapping, transformation and linkage errors.

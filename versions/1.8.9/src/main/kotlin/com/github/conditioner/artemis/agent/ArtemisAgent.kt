@@ -1,6 +1,5 @@
 package com.github.conditioner.artemis.agent
 
-import java.io.File
 import java.lang.instrument.ClassFileTransformer
 import java.lang.instrument.Instrumentation
 import java.lang.reflect.InvocationTargetException
@@ -80,15 +79,8 @@ object ArtemisAgent {
 							Instrumentation::class.java,
 							String::class.java,
 							String::class.java,
-							Array<File>::class.java,
 						)
-						.invoke(
-							null,
-							instrumentation,
-							options.version,
-							options.mapping,
-							options.externalMods,
-						)
+						.invoke(null, instrumentation, options.version, options.mapping)
 				} catch (_: InterruptedException) {
 					Thread.currentThread().interrupt()
 				} catch (failure: Throwable) {

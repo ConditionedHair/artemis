@@ -2,7 +2,7 @@
 
 New screens use `ui.retained` and `ui.screen.RetainedScreen`. Elements are ordinary Kotlin objects, created once and retained until removed. Values, focus, pointer capture and scroll offsets live on those objects, not in qualified-name snapshots.
 
-The existing `ui.element`, `ui.control` and frame-built `Screen` interface remain for HUD drawing and external declarations. They are a compatibility path, not the recommended interface for new menus. Built-in catalog and settings screens use the retained interface.
+The existing `ui.element`, `ui.control` and frame-built `Screen` interface remain for legacy HUD drawing and settings declarations. They are a compatibility path, not the recommended interface for new menus. Built-in catalog and settings screens use the retained interface.
 
 ## Artemis design system
 
@@ -15,7 +15,7 @@ saved HUD appearance, resource-pack fonts or module colours.
 
 The built-in menu renderer uses the splash's bundled sans-serif atlas. Renderer
 selection is scoped to each built-in menu/editor render and restored on failure.
-HUD overlays and external screens retain their original renderer. Embedded
+HUD overlays and legacy screens retain their original renderer. Embedded
 legacy settings also build and draw with the original renderer, preserving their
 font-dependent geometry. The private atlas uses smooth filtering and does not
 initialise desktop fonts. Unsupported glyphs become `?`, vanilla colour/reset
@@ -177,7 +177,7 @@ Existing declarations such as `BooleanSettingControl`, `SliderSettingControl` an
 
 Conditional controls keep their child object and update visibility without overwriting hidden values. Colour controls expand explicitly and bind colour, opacity and chroma independently. Editing a colour disables chroma.
 
-External `SettingsContent` and `SettingsSection` implementations can override `createView` to return any retained element. Default implementations use `LegacySettingsView`/`LegacySectionView`, which isolate old `buildContent` and ordered-array synchronisation. Existing legacy methods are retained for compatibility. The settings factory detects an external subclass that overrides only `buildContent` and routes it through the bridge instead of silently ignoring its custom UI. Override `createView` to opt into retained composition.
+`SettingsContent` and `SettingsSection` implementations can override `createView` to return any retained element. Default implementations use `LegacySettingsView`/`LegacySectionView`, which isolate old `buildContent` and ordered-array synchronisation. Existing legacy methods are retained for compatibility. The settings factory detects an external subclass that overrides only `buildContent` and routes it through the bridge instead of silently ignoring its custom UI. Override `createView` to opt into retained composition.
 
 ## Custom elements
 

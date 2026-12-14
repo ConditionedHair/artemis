@@ -16,7 +16,7 @@ ArtemisAgent.premain
   → Transformer.applyTransformers
 ```
 
-`registerClientFeatures` installs the renderer, built-in/trusted external mods, persisted settings, image resources and event listeners. The selected version supplies native hooks grouped by target class through `GamePlatform.transformers`. Callbacks consult the live mod registry rather than capturing mod instances at registration. See [multi-version architecture](docs/MULTIVERSION.md) for fallback rules.
+`registerClientFeatures` installs the renderer, built-in mods, persisted settings, image resources and event listeners. The selected version supplies native hooks grouped by target class through `GamePlatform.transformers`. Callbacks consult the live mod registry rather than capturing mod instances at registration. See [multi-version architecture](docs/MULTIVERSION.md) for fallback rules.
 
 | Responsibility | Production package |
 | --- | --- |
@@ -26,7 +26,7 @@ ArtemisAgent.premain
 | Screen lifecycle and input routing | `ui.screen` |
 | HUD composition and visibility | `ui.hud` |
 | Retained menu elements, controls and layout DSL | `ui.retained` |
-| Legacy HUD/external drawables and widgets | `ui.element`, `ui.element.text`, `ui.control` |
+| Legacy HUD drawables and widgets | `ui.element`, `ui.element.text`, `ui.control` |
 | Settings sections and controls | `ui.settings.section`, `ui.settings.control` |
 | Typed drawing and clipping | `ui.render` |
 | Version-specific game integration | `platform.minecraft189` |
@@ -68,13 +68,7 @@ In an existing OptiFine 1.8.9 launcher installation, use Java 8 and add:
 
 The `null` argument selects the production obfuscated namespace. Other game versions, arbitrary runtime namespaces and dynamic attachment are not supported.
 
-Optional trusted external JARs retain the launcher argument format:
-
-```text
--javaagent:/absolute/path/to/Artemis.jar=1.8.9,null,/path/to/mod.jar
-```
-
-External mods execute with game permissions. Their metadata retains `Name`, `Main-Class` and slash-separated `Versions`. Paths containing commas are unsupported. External mods using the previous package namespace **must be rebuilt against the `com.github.conditioner.artemis` interfaces**.
+Artemis only loads its built-in mods. If your launcher configuration includes mod JAR paths after `1.8.9,null`, remove those paths and the preceding comma.
 
 HUDs use aspect-preserving sizing and [Evergreen-inspired appearance defaults](docs/HUD_APPEARANCE.md), including rounded backgrounds, content-sized text boxes and tighter keystroke/potion spacing. Saved appearance settings are preserved. The [Coordinates HUD](docs/COORDINATES_HUD.md) supports vertical/horizontal layouts, dimension conversion, optional angles and direction indicators, and per-axis label colours.
 

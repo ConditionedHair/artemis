@@ -45,7 +45,7 @@ enum class UiIcon {
 		const val RESOURCE = "module-icons.png"
 		const val CELL_SIZE = 96.0
 
-		/** Stable registration IDs, not translated names. External modules get a generic glyph. */
+		/** Stable registration IDs, not translated names. Unmapped IDs get a generic glyph. */
 		fun forModule(id: String): UiIcon =
 			when (id) {
 				"ArmorDisplay" -> ARMOR

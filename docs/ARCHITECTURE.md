@@ -4,7 +4,7 @@
 
 `agent.ArtemisAgent.premain` is the JVM entry point. Its static bridge discovers Minecraft's loader, sets the bootstrap thread's context loader and invokes `client.ArtemisClient.initialize` reflectively in that loader. The watcher is removed on success or failure. Bootstrap has no game dependencies, but does use the agent's bundled, relocated Kotlin runtime.
 
-**`ArtemisClient.registerClientFeatures` is the client registration location.** It installs the renderer before constructing features, registers built-ins/trusted external mods, restores settings, loads images and registers listeners. `core.mod.BuiltInMods` is the shared declarative catalogue. Each mod's companion owns its `ModDescriptor`, including `supportedVersions`, and the mod delegates its metadata to that descriptor. `ModRegistry.registerBuiltIns` filters factories before construction. Bootstrap registers `GamePlatform.transformers` independently of mod registration and enablement. Built-in constructors do not install native hooks.
+**`ArtemisClient.registerClientFeatures` is the client registration location.** It installs the renderer before constructing features, registers built-in mods, restores settings, loads images and registers listeners. `core.mod.BuiltInMods` is the shared declarative catalogue. Each mod's companion owns its `ModDescriptor`, including `supportedVersions`, and the mod delegates its metadata to that descriptor. `ModRegistry.registerBuiltIns` filters factories before construction. Bootstrap registers `GamePlatform.transformers` independently of mod registration and enablement. Built-in constructors do not install native hooks.
 
 `ArtemisClient` is a Kotlin object. Consumers read its `version`, `platform` and `mappings` properties, with runtime configuration setters restricted to the client. `event.EventManager` owns typed event registrations independently of client initialisation.
 
@@ -19,7 +19,7 @@ Shared production source is under `core/src/main/kotlin/com/github/conditioner/a
 | `agent` | JVM startup, loader discovery and launcher argument validation |
 | `client.ArtemisClient` | Initialisation and client registration |
 | `event.EventManager` | Typed registration, subscription lifetime and synchronous exact-type dispatch |
-| `mod.ModRegistry` | Ordered registry and trusted external JAR loading |
+| `mod.ModRegistry` | Ordered registry of built-in mods |
 | `mod.ConfigurableMod` | Settings plus a read-only sequence of settings sections |
 | `mod.HudMod` | Draggable/scalable HUD layout and independent default positions |
 | `mod.settings.ModSettingsStore` | Settings validation, legacy serialization and safe replacement |
@@ -28,7 +28,7 @@ Shared production source is under `core/src/main/kotlin/com/github/conditioner/a
 | `ui.screen.RetainedScreen` | Build-once menu lifecycle and platform input bridge |
 | `ui.retained.Scene` | Layout, nested clips, hit-testing, focus and pointer capture |
 | `ui.retained` | Retained elements, typed controls and Kotlin layout builders |
-| `ui.screen.Screen` | Legacy per-frame HUD/external content and widget-state restoration |
+| `ui.screen.Screen` | Legacy per-frame HUD content and widget-state restoration |
 | `ui.element.ElementGroup` | Drawable hierarchy, inherited geometry/colour and named descendants |
 | `ui.control.InputControl<T>` | Typed widget values and input handling |
 | `ui.render.GuiRenderer` | Typed shape, text, image, item and scissor operations |
@@ -62,7 +62,7 @@ Adapters model reusable game concepts, not individual mods. `Minecraft189Platfor
 
 Read these live views on the game thread. Re-read `platform.player` after player/world changes; it is null outside a world. Inventory `armor` reads omit empty stacks and preserve boots-to-helmet order; `equippedArmor` retains four nullable slot identities. `mainHand` exposes the selected stack and `items` enumerates main plus armour inventory once, without duplicating the selected stack. `GameItemStack` exposes remaining/max durability and a finite, clamped fraction (1 for non-damageable items). Only pass `renderHandle` to the existing opaque rendering seam, never cast it in feature code. Item creation accepts registry names rather than version-specific numeric IDs and rejects unknown IDs, non-positive counts and negative damage.
 
-`GameWindow.isFullscreen` means Minecraft's requested fullscreen state, not the native window state. The window adapter owns LWJGL operations; Borderless Window owns transition tracking and the saved windowed bounds. Armour preview selection, ordering, count identity and colours remain in `ArmorHud`; pure geometry lives in `ArmorLayout`. The renderer owns vanilla item decorations and resource-pack hotbar strips. See [ARMOR_HUD.md](ARMOR_HUD.md) for controls and the one-time settings reset. The old `ArmorInventoryAccess` object has been removed; external source callers must migrate to the typed adapters.
+`GameWindow.isFullscreen` means Minecraft's requested fullscreen state, not the native window state. The window adapter owns LWJGL operations; Borderless Window owns transition tracking and the saved windowed bounds. Armour preview selection, ordering, count identity and colours remain in `ArmorHud`; pure geometry lives in `ArmorLayout`. The renderer owns vanilla item decorations and resource-pack hotbar strips. See [ARMOR_HUD.md](ARMOR_HUD.md) for controls and the one-time settings reset. The typed adapters replace the old `ArmorInventoryAccess` object.
 
 Coordinates, potions, latency, keybindings, reach, frame-rate and mouse-motion access objects delegate to selected observations/input adapters. Native status ping and attack hooks live in the version project. Potion icon atlas regions are supplied by the version rather than hard-coded by shared HUD code.
 
@@ -92,7 +92,7 @@ class ExampleScreen : RetainedScreen() {
 
 Build once and keep typed references to elements. Callbacks live beside controls, programmatic assignments do not fire user callbacks, and containers own parenting and layout. Coordinates are local, while world geometry composes ancestor transforms for drawing and hit-testing. Only the frontmost input-capturing screen receives input. See [UI.md](UI.md) for layout, composition, focus, clipping, typed settings and external migration examples.
 
-Legacy `Screen`, `DrawableElement`, `InputControl<T>` and `StatefulElement` remain available for existing HUD and external drawing code. Only that compatibility path rebuilds content and restores snapshots by name. New menu controls do not use magic child names, string action routing or per-frame state arrays.
+Legacy `Screen`, `DrawableElement`, `InputControl<T>` and `StatefulElement` remain available for existing HUD drawing code. Only that compatibility path rebuilds content and restores snapshots by name. New menu controls do not use magic child names, string action routing or per-frame state arrays.
 
 ## Add a configurable mod
 
@@ -111,9 +111,9 @@ val sections = listOf(
 )
 ```
 
-Defaults must include keys and types expected by controls. Built-in setting keys use lower camelCase, including acronym words (`smoothFps`, `cpsMode`, `sprintFov`) and style suffixes (`backgroundColor`, `backgroundAlpha`, `backgroundChroma`). Computed keys must use the same spelling, such as `style + "Color"`. Built-in declarations implement `createView(mod, width)` and bind typed callbacks directly to settings, including multi-key colour/alpha/chroma controls. Conditional views retain their child and update visibility. The old `settingKeys`/`values` array interface is isolated to external compatibility adapters. Legacy overrides of built-in declarations are detected when opening settings, rather than silently bypassed.
+Defaults must include keys and types expected by controls. Built-in setting keys use lower camelCase, including acronym words (`smoothFps`, `cpsMode`, `sprintFov`) and style suffixes (`backgroundColor`, `backgroundAlpha`, `backgroundChroma`). Computed keys must use the same spelling, such as `style + "Color"`. Built-in declarations implement `createView(mod, width)` and bind typed callbacks directly to settings, including multi-key colour/alpha/chroma controls. Conditional views retain their child and update visibility. The old `settingKeys`/`values` array interface is isolated to legacy compatibility adapters. Legacy overrides of built-in declarations are detected when opening settings, rather than silently bypassed.
 
-Register with `ModRegistry.register(InternalMod(ExampleMod()))`. Add factories to shared `BuiltInMods`, using the mod's companion descriptor rather than duplicating version metadata. Add native hooks to the appropriate target-class transformer in each supported version and read the live registry and mod settings in callbacks. Use `registerClientFeatures` for other client-owned listeners/resources. `ModSettings.asMap` is read-only, while typed accessors and `set` operate on declared keys. Layout collections are structurally read-only, while controls retain their own UI state.
+To register a mod, add its factory to shared `BuiltInMods`, using the mod's companion descriptor rather than duplicating version metadata. Add native hooks to the appropriate target-class transformer in each supported version and read the live registry and mod settings in callbacks. Use `registerClientFeatures` for other client-owned listeners/resources. `ModSettings.asMap` is read-only, while typed accessors and `set` operate on declared keys. Layout collections are structurally read-only, while controls retain their own UI state.
 
 ## Events
 
@@ -133,7 +133,7 @@ subscription.close()
 
 Dispatch is synchronous on the calling thread, in registration order, and matches only the exact runtime event class. It does not propagate to superclass listeners or interpret cancellation fields. Immutable snapshots make registration/removal safe during dispatch, without holding the mutation lock while invoking callbacks. Changes affect the next call, including nested dispatch, not the current snapshot. Registry mutation is thread-safe, but callbacks are not serialised: callers remain responsible for game-thread access. Ordinary listener failures are printed and delivery continues, while `VirtualMachineError` and `ThreadDeath` escape.
 
-This is a clean replacement, not an annotation compatibility adapter. External mods using `EventBus`, `@EventHook`, or `ArtemisClient.events` must migrate and rebuild. The explicit `register(Class<T>, owner, consumer)` overload is available when reified Kotlin registration is unsuitable.
+The explicit `register(Class<T>, owner, consumer)` overload is available when reified Kotlin registration is unsuitable.
 
 ## Settings and resources
 
