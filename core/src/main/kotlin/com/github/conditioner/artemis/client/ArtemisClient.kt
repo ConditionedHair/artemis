@@ -48,7 +48,7 @@ object ArtemisClient {
 		ModRegistry.registerMods(version.versionString)
 		ModRegistry.restoreSettings()
 		registerImage("asciiFont.png")
-		registerImage("startup-font.png")
+		registerImage("menu-font.png")
 		registerImage("colorPicker.png")
 		registerImage("module-icons.png")
 		registerImage("artemis-mark.png")

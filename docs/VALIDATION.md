@@ -9,7 +9,7 @@ Follow the [standalone runtime instructions](../README.md). Supply x64 Java 8 an
 - `./gradlew runClient` with a trusted OptiFine JAR. LaunchWrapper runs `OptiFineTweaker` before `ArtemisTweaker`.
 - `./gradlew runClient -PvanillaClient=true` with `ArtemisTweaker` alone. This diagnostic mode does not establish OptiFine compatibility.
 
-Use neither a Java agent nor legacy agent arguments. Check that the splash appears, shows `Minecraft 1.8.9`, and hands off to a normally rendered main menu in both modes. Repeat with the light theme and reduced motion described in [LOADING_SCREEN.md](LOADING_SCREEN.md). A later resource-pack reload should not reopen the splash.
+Use neither a Java agent nor legacy agent arguments. In both modes, check that the original startup screen leads to the original main menu without Artemis branding or progress UI. Open Options and verify that its background, buttons and sliders use native styling.
 
 ## Check built-in-only startup
 

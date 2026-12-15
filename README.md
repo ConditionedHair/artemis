@@ -29,7 +29,7 @@ LaunchWrapper → OptiFineTweaker (if present) → ArtemisTweaker
 | Typed drawing and clipping | `ui.render` |
 | Version-specific game integration | `platform.minecraft189` |
 
-The Minecraft main menu, standard native buttons, built-in menus and HUD editor chrome share the splash's drawn-bow branding, charcoal/lavender theme and bundled sans-serif typography, without changing actual HUD styling. Localised native button captions fall back to Minecraft's font when needed, and unknown custom controls retain their original rendering and behaviour. See [`docs/UI.md`](docs/UI.md) for the retained UI interface and [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) for module registration. New menus use build-once elements, local callbacks, typed values, layout containers and centralised focus/drag/clipping.
+Minecraft and OptiFine own the startup screen, main menu and native controls. Artemis's mod catalogue, settings and HUD editor use a charcoal/lavender theme and bundled sans-serif typography without changing actual HUD styling. See [`docs/UI.md`](docs/UI.md) for the retained UI interface and [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) for module registration. New menus use build-once elements, local callbacks, typed values, layout containers and centralised focus/drag/clipping.
 
 ## Build and validation
 
@@ -122,7 +122,6 @@ Friends/database/backend integrations and other game-version implementations are
 
 ## Documentation
 
-- [`docs/LOADING_SCREEN.md`](docs/LOADING_SCREEN.md): native drawn-bow startup splash, loading milestones and theme options.
 
 - [`docs/UI.md`](docs/UI.md): retained elements, Kotlin builders, layout, interaction and settings migration.
 - [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md): module responsibilities and developer examples.

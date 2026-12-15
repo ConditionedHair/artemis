@@ -31,7 +31,7 @@ internal class Minecraft189MenuFont : FontRenderer() {
 	) {
 		if (text.isEmpty() || scaleX == 0.0 || scaleY == 0.0) return
 		val minecraft = Minecraft.getMinecraft()
-		val location = ImageResources.getResource("startup-font.png") as ResourceLocation
+		val location = ImageResources.getResource("menu-font.png") as ResourceLocation
 		// getTexture does not load a missing resource. Do not bind the fallback resource-pack
 		// location before ImageResources has uploaded our private DynamicTexture.
 		val texture = minecraft.textureManager.getTexture(location) as? DynamicTexture

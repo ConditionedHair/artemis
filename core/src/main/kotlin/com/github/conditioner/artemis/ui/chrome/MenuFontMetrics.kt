@@ -7,7 +7,7 @@ import kotlin.math.ceil
 object MenuFontMetrics {
 	const val SCALE = 10.0 / 52.0
 	private val widths =
-		checkNotNull(javaClass.getResourceAsStream("/startup-font-widths.txt"))
+		checkNotNull(javaClass.getResourceAsStream("/menu-font-widths.txt"))
 			.bufferedReader(Charsets.US_ASCII)
 			.use { it.readText().trim().split(Regex("\\s+")).map(String::toInt).toIntArray() }
 			.also { check(it.size == 95 && it.all { width -> width in 0..60 }) }

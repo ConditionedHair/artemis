@@ -14,15 +14,11 @@ import net.minecraft.launchwrapper.IClassTransformer
 /** Game-loader adapter. It never loads a Minecraft class to inspect or patch it. */
 class ArtemisClassTransformer : IClassTransformer {
 	private val engine = minecraft189HookSymbols.let { symbols ->
-		val startup = listOf(
-			ClientStartupInjector(), MinecraftSplashInjector(symbols), TextureMapSplashInjector(),
-			ModelBakerySplashInjector(), ResourceManagerSplashInjector(),
-		)
 		val window = if (System.getProperty("os.name").startsWith("Mac", ignoreCase = true)) {
 			listOf(OptiFineWindowInjector())
 		} else emptyList()
 		InjectionEngine(buildList {
-			addAll(startup)
+			add(ClientStartupInjector())
 			addAll(window)
 			addAll(minecraft189Injectors())
 		}, symbols)

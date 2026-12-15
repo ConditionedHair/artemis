@@ -48,12 +48,8 @@ at the end-of-tick event. This preserves same-tick key release and settings beha
 - Shared HUD layout, history/statistics, input timing and presentation also belong in core.
   This includes mouse click/drag event dispatch, nametag visibility, and Ender Chest snapshot
   correlation. Native input polling, entity classification and inventory reads supply observations.
-- `core.ui.chrome` owns menu layout, button/slider painting, background art and menu font metrics.
-  The version adapter supplies native button order, slider travel, warning space and version text,
-  and still owns navigation, hit tests and texture drawing. `core.loading.StartupSplash` owns
-  the startup splash lifecycle, layout, progress and asset decoding without LWJGL or the regular
-  UI renderer. Version-local hooks supply milestones and version text, and the startup renderer
-  presents the shared frames on the native render thread.
+- `core.ui.chrome` owns the bundled font metrics for Artemis menus; the version adapter draws
+  the font atlas. Artemis does not replace Minecraft or OptiFine startup screens, menus or controls.
 - Position/FPS, potion metadata/icons, latency transport, target measurement and input polling
   belong to the version implementation, not a version conditional inside the shared HUD.
 - FOV calculation/smoothing belongs to the shared mod; the native hook supplies primitive sprint

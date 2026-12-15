@@ -32,7 +32,6 @@ Shared production source is under `core/src/main/kotlin/com/github/conditioner/a
 | `ui.element.ElementGroup` | Drawable hierarchy, inherited geometry/colour and named descendants |
 | `ui.control.InputControl<T>` | Typed widget values and input handling |
 | `ui.render.GuiRenderer` | Typed shape, text, image, item and scissor operations |
-| `loading.StartupSplash` | Shared milestone lifecycle, frame composition and bundled artwork; early native renderer owns presentation and GPU resources |
 | `platform.GamePlatform` | Version-selected game adapters and native screens |
 | `platform.GameWindow` | Requested fullscreen state and native borderless/window restoration |
 | `platform.GamePlayer` / `PlayerInventory` | Current-player access and equipped non-empty armour stacks |
@@ -155,7 +154,7 @@ The shared `injection.InjectionEngine` implements the Sorus-style API: `@Hook` d
 
 Use readable owners, member names and JVM descriptors in game hook annotations. `RuntimeMappings` resolves them to obfuscated production names by default. The optional JVM property `-Dartemis.mappings=name` loads `Artemis/mappings/name.txt` relative to the working directory, using readable names for omitted classes and obfuscated member names when an explicitly mapped class omits a member. Use `descriptor`, `method` and `field` for symbolic references inside injected instructions and supply the member's declaring owner. Do not load game classes during transformation.
 
-`ArtemisClassTransformer` combines startup and splash injectors, the macOS OptiFine window injector, and `minecraft189Injectors()` in `platform.minecraft189.injector`. Add new target-class injectors to that version list, not `GamePlatform`. Callbacks consult the live registry and preserve vanilla behaviour for missing or disabled mods. Unconditional version fixes do not consult mod state.
+`ArtemisClassTransformer` combines `ClientStartupInjector`, the macOS OptiFine window injector, and `minecraft189Injectors()` in `platform.minecraft189.injector`. Add new target-class injectors to that version list, not `GamePlatform`. Callbacks consult the live registry and preserve vanilla behaviour for missing or disabled mods. Unconditional version fixes do not consult mod state.
 
 `InjectionEngine` parses only registered targets and reports injector failures with target context. Check JVM descriptors, stack effects and frame validity when editing ASM. `COMPUTE_MAXS` does not repair arbitrary control-flow frames.
 

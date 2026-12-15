@@ -6,14 +6,14 @@ The existing `ui.element`, `ui.control` and frame-built `Screen` interface remai
 
 ## Artemis design system
 
-The catalogue, module settings and HUD editor chrome share the startup splash's
+The catalogue, module settings and HUD editor chrome use
 charcoal `#151617`, warm off-white `#edece8`, muted `#92938f` and lavender
 `#afa9ec`. `ui.retained.Theme` owns surface, border, interaction, spacing and
 radius tokens. Menus use fine borders, drawn-bow branding and a short eased
 entrance instead of a zoom from zero size. This theme affects UI chrome, not
 saved HUD appearance, resource-pack fonts or module colours.
 
-The built-in menu renderer uses the splash's bundled sans-serif atlas. Renderer
+The built-in menu renderer uses a bundled sans-serif atlas. Renderer
 selection is scoped to each built-in menu/editor render and restored on failure.
 HUD overlays and legacy screens retain their original renderer. Embedded
 legacy settings also build and draw with the original renderer, preserving their
@@ -21,28 +21,8 @@ font-dependent geometry. The private atlas uses smooth filtering and does not
 initialise desktop fonts. Unsupported glyphs become `?`, vanilla colour/reset
 codes remain supported, and decorative font styles have no atlas variants.
 
-## Minecraft main menu and native buttons
-
-The Minecraft main menu uses the same charcoal background, drawn-bow mark,
-warm-white title and lavender-accented controls as the splash and module menus.
-Its asymmetric composition pairs an oversized bow, angular trajectory marks
-and a faint survey grid with a separate native play panel and compact,
-right-aligned Options, Language and Quit icons. Utility captions appear only
-on hover, and the icon controls retain their native IDs and actions. Geometry scales with the viewport, including actual native hit boxes.
-Minecraft continues to own button actions and navigation, including demo-mode
-actions and graphics warnings.
-
-Standard Minecraft buttons use the shared surfaces, fine rounded borders,
-hover accent and disabled colours. ASCII captions use the bundled menu font,
-while localised captions with unsupported characters retain Minecraft's font.
-Native option, volume and page sliders, plus OptiFine option/shader sliders,
-use lavender tracks and moving thumbs. Native press/drag/release, value ranges,
-snapping and callbacks remain responsible for changes. Super Secret Settings
-and skin-option buttons share the standard skin without replacing their actions.
-
-The out-of-world settings background uses a matching charcoal gradient rather
-than dirt, while in-world dimming remains unchanged. Unknown third-party
-controls retain their own painting rather than losing custom behaviour.
+Minecraft and OptiFine retain their own startup screen, main menu, settings
+backgrounds and native controls.
 
 ## Built-in menus
 
