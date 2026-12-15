@@ -8,9 +8,11 @@ Editable artwork and texture generation live in `design/branding/`.
 
 The 1.8.9 LaunchWrapper adapter registers the startup splash injectors before
 Minecraft loads. `ClientStartupInjector` initializes Artemis on the game thread
-at `Minecraft.run` HEAD, before the splash draws. The native renderer uses
-LWJGL 2 and a private bundled font atlas, not Minecraft fonts, resource packs,
-retained UI or runtime desktop-font initialisation.
+at `Minecraft.run` HEAD, before the splash draws. Core composes frames and decodes
+bundled assets without Minecraft, LWJGL, resource packs or the retained UI. The
+1.8.9 hooks supply milestones and the version label. The LWJGL 2 renderer owns
+texture upload, OpenGL state and window presentation. The font atlas requires no
+runtime desktop-font initialisation.
 
 ## Progress and animation
 

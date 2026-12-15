@@ -4,7 +4,9 @@ import com.github.conditioner.artemis.injection.Hook
 import com.github.conditioner.artemis.injection.Injector
 import com.github.conditioner.artemis.injection.Modify
 import com.github.conditioner.artemis.mapping.RuntimeMappings
+import com.github.conditioner.artemis.platform.minecraft189.Minecraft189StartupSplash
 import org.objectweb.asm.Opcodes
+import org.objectweb.asm.Type
 import org.objectweb.asm.tree.FieldInsnNode
 import org.objectweb.asm.tree.InsnList
 import org.objectweb.asm.tree.InsnNode
@@ -13,7 +15,7 @@ import org.objectweb.asm.tree.MethodInsnNode
 import org.objectweb.asm.tree.MethodNode
 import org.objectweb.asm.tree.TypeInsnNode
 
-private const val SPLASH = "com/github/conditioner/artemis/loading/StartupSplash"
+private val SPLASH = Type.getInternalName(Minecraft189StartupSplash::class.java)
 private const val MINECRAFT = "net/minecraft/client/Minecraft"
 private const val TEXTURE_MAP = "net/minecraft/client/renderer/texture/TextureMap"
 

@@ -26,6 +26,7 @@ val kotlinSources =
 
 for ((name, format) in listOf("formatKotlin" to true, "checkKotlinFormat" to false)) {
 	tasks.register<JavaExec>(name) {
+		description = "Format Kotlin"
 		group = if (format) "formatting" else "verification"
 		classpath = kotlinFormatter
 		mainClass = "com.pinterest.ktlint.Main"

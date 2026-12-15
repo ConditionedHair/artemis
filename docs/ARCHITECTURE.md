@@ -32,6 +32,7 @@ Shared production source is under `core/src/main/kotlin/com/github/conditioner/a
 | `ui.element.ElementGroup` | Drawable hierarchy, inherited geometry/colour and named descendants |
 | `ui.control.InputControl<T>` | Typed widget values and input handling |
 | `ui.render.GuiRenderer` | Typed shape, text, image, item and scissor operations |
+| `loading.StartupSplash` | Shared milestone lifecycle, frame composition and bundled artwork; early native renderer owns presentation and GPU resources |
 | `platform.GamePlatform` | Version-selected game adapters and native screens |
 | `platform.GameWindow` | Requested fullscreen state and native borderless/window restoration |
 | `platform.GamePlayer` / `PlayerInventory` | Current-player access and equipped non-empty armour stacks |
