@@ -21,6 +21,8 @@ version = "1.0.0"
 repositories {
 	mavenCentral()
 	maven("https://libraries.minecraft.net")
+	// Pylon: LWJGL 3 + SDL 3 behind the LWJGL 2 API (LGPL-3.0, used unmodified as a separate jar).
+	maven("https://maven.cloverclient.com/releases") { content { includeGroup("pl.tomgirl") } }
 }
 
 val remapper = configurations.create("remapper")
@@ -44,8 +46,8 @@ dependencies {
 	// These versions are the game's native/authentication ABI, not bundled client libraries.
 	compileOnly("com.mojang:authlib:1.5.21")
 	compileOnly("io.netty:netty-all:4.0.23.Final")
-	compileOnly("org.lwjgl.lwjgl:lwjgl:2.9.3")
-	compileOnly("org.lwjgl.lwjgl:lwjgl_util:2.9.3")
+	// Pylon replaces the game's LWJGL 2.9.3 at runtime and keeps its org.lwjgl.* API.
+	compileOnly("pl.tomgirl:pylon:0.3.3") { isTransitive = false }
 	remapper("net.md-5:SpecialSource:1.11.6")
 	decompiler("org.vineflower:vineflower:1.11.2")
 }

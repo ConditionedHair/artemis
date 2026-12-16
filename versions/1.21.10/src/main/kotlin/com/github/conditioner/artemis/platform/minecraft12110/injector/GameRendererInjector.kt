@@ -2,7 +2,7 @@ package com.github.conditioner.artemis.platform.minecraft12110.injector
 
 import com.github.conditioner.artemis.client.ArtemisClient
 import com.github.conditioner.artemis.event.call
-import com.github.conditioner.artemis.event.impl.game.RenderGuiEvent
+import com.github.conditioner.artemis.event.impl.RenderGuiEvent
 import com.github.conditioner.artemis.injection.Hook
 import com.github.conditioner.artemis.injection.Injector
 import com.github.conditioner.artemis.injection.Modify

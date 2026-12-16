@@ -4,10 +4,13 @@ import java.util.zip.ZipFile
 
 // Development only: these bootstrap dependencies are not packaged in Artemis.jar.
 val clientBootstrap = configurations.create("clientBootstrap")
+// Pylon runs as a Java agent in place of the game's LWJGL 2 jars and natives.
+val clientPylon = configurations.create("clientPylon")
 
 dependencies {
 	add(clientBootstrap.name, "net.minecraft:launchwrapper:1.12") { isTransitive = false }
 	add(clientBootstrap.name, "org.ow2.asm:asm-debug-all:5.0.3")
+	add(clientPylon.name, "pl.tomgirl:pylon:0.3.3") { isTransitive = false }
 }
 
 val clientOs =
@@ -144,9 +147,14 @@ val runClient =
 			@Suppress("UNCHECKED_CAST")
 			val runtime =
 				JsonSlurper().parse(clientCache.file("runtime.json").asFile) as Map<String, Any>
-			val jars = (runtime.getValue("classpath") as List<*>).map { file(it as String) }
+			// Pylon supplies org.lwjgl.*; the vanilla LWJGL 2 jars would shadow it.
+			val jars =
+				(runtime.getValue("classpath") as List<*>)
+					.map { file(it as String) }
+					.filterNot { it.invariantSeparatorsPath.contains("/org/lwjgl/lwjgl/") }
+			val pylon = clientPylon.singleFile
 			val artemisJar = rootProject.layout.buildDirectory.file("libs/Artemis.jar")
-			classpath = files(jars, artemisJar) + clientBootstrap
+			classpath = files(jars, pylon, artemisJar) + clientBootstrap
 			// The first tweaker supplies the main class. Injection runs in the same order.
 			val tweakers = mutableListOf<String>()
 			if (!vanillaClient.get()) {
@@ -182,13 +190,15 @@ val runClient =
 					"legacy",
 				) + tweakers.flatMap { listOf("--tweakClass", it) }
 			)
+			// LWJGL 3 extracts Pylon's bundled natives itself. Pointing it at the LWJGL 2
+			// natives directory would load the wrong liblwjgl.
 			jvmArgs(
-				"-Djava.library.path=${runtime.getValue("natives")}",
-				"-Dorg.lwjgl.librarypath=${runtime.getValue("natives")}",
+				"-javaagent:${pylon.absolutePath}",
+				"-Dpylon.fullscreen=borderless",
 				"-Dlog4j.configurationFile=${runtime.getValue("loggingConfig")}",
 				"-Dlog4j2.formatMsgNoLookups=true",
 			)
-			// LWJGL 2 manages Cocoa itself. Do not add LWJGL 3's -XstartOnFirstThread flag.
+			// Pylon dispatches SDL calls to the macOS main queue itself: no -XstartOnFirstThread.
 			logger.lifecycle("Launching standalone client in ${clientGameDir.asFile}")
 		}
 	}

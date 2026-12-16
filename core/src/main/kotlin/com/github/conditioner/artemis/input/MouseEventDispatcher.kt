@@ -1,9 +1,9 @@
 package com.github.conditioner.artemis.input
 
 import com.github.conditioner.artemis.event.call
-import com.github.conditioner.artemis.event.impl.input.mouse.MouseClickEvent
-import com.github.conditioner.artemis.event.impl.input.mouse.MouseDragEvent
-import com.github.conditioner.artemis.event.impl.input.mouse.MouseReleaseEvent
+import com.github.conditioner.artemis.event.impl.MouseClickEvent
+import com.github.conditioner.artemis.event.impl.MouseDragEvent
+import com.github.conditioner.artemis.event.impl.MouseReleaseEvent
 
 /** Game-thread event dispatch with a single held button. Adapters supply button changes and movement. */
 object MouseEventDispatcher {

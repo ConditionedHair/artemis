@@ -2,8 +2,10 @@ package com.github.conditioner.artemis.ui.screen
 
 import com.github.conditioner.artemis.input.InputCodes.KeyMapping
 import com.github.conditioner.artemis.mod.ConfigurableMod
+import com.github.conditioner.artemis.mod.HudMod
 import com.github.conditioner.artemis.mod.settings.ModSettingsStore
 import com.github.conditioner.artemis.ui.retained.Column
+import com.github.conditioner.artemis.ui.settings.control.BooleanSettingControl
 import com.github.conditioner.artemis.ui.settings.control.SettingControl
 import com.github.conditioner.artemis.ui.settings.retainedView
 import com.github.conditioner.artemis.ui.settings.section.SettingsGroup
@@ -52,7 +54,12 @@ open class ModSettingsScreen(
 			closeMenu()
 	}
 
-	private val sections = mod.settingsSections.toList()
+	private val sections =
+		buildList {
+			// Every HUD shares the lock toggle, so it is added here rather than per mod.
+			if (mod is HudMod) add(SettingsGroup(8.0, BooleanSettingControl("Locked", mod.locked)))
+			addAll(mod.settingsSections)
+		}
 	// Only legacy external sections use first-load array synchronisation.
 	private var firstLoad = true
 

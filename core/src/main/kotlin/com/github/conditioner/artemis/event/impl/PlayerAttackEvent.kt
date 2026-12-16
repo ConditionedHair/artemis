@@ -1,4 +1,4 @@
-package com.github.conditioner.artemis.mod.impl.reach
+package com.github.conditioner.artemis.event.impl
 
 import com.github.conditioner.artemis.event.Event
 

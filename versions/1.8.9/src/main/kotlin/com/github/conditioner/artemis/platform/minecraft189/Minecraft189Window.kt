@@ -6,6 +6,10 @@ import net.minecraft.client.Minecraft
 import org.lwjgl.opengl.Display
 import org.lwjgl.opengl.DisplayMode
 
+/**
+ * Pylon runs Minecraft's fullscreen as a borderless desktop window (`-Dpylon.fullscreen=borderless`),
+ * so entering borderless needs no native work. Leaving it only restores the saved windowed bounds.
+ */
 class Minecraft189Window : GameWindow {
 	override val isFullscreen: Boolean
 		get() = Minecraft.getMinecraft().isFullScreen
@@ -14,18 +18,10 @@ class Minecraft189Window : GameWindow {
 		get() =
 			WindowBounds(Display.getX(), Display.getY(), Display.getWidth(), Display.getHeight())
 
-	override fun enterBorderless() {
-		System.setProperty("org.lwjgl.opengl.Window.undecorated", "true")
-		Display.setDisplayMode(Display.getDesktopDisplayMode())
-		Display.setLocation(0, 0)
-		Display.setFullscreen(false)
-		Display.setResizable(false)
-	}
+	override fun enterBorderless() = Unit
 
 	override fun restoreWindow(bounds: WindowBounds) {
-		System.clearProperty("org.lwjgl.opengl.Window.undecorated")
-		Display.setLocation(bounds.x, bounds.y)
 		Display.setDisplayMode(DisplayMode(bounds.width, bounds.height))
-		Display.setResizable(true)
+		Display.setLocation(bounds.x, bounds.y)
 	}
 }

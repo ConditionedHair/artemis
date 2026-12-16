@@ -17,6 +17,9 @@ abstract class HudMod(
 	val background: ColorStyle = settings.colorStyle("background", Color.BLACK, alpha = 128)
 	val backgroundRadius: Setting<Double> = settings.double("backgroundRadius", 4.0)
 
+	/** Pins position and scale in the HUD editor; screen-fit clamping still applies. */
+	val locked: Setting<Boolean> = settings.boolean("locked", false)
+
 	/** True while the position editor requests representative preview content. */
 	var showPreview = false
 

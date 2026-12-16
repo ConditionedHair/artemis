@@ -1,8 +1,8 @@
 package com.github.conditioner.artemis.platform.minecraft189
 
 import com.github.conditioner.artemis.event.EventManager
-import com.github.conditioner.artemis.event.impl.game.CloseGameEvent
-import com.github.conditioner.artemis.event.impl.game.TickEvent
+import com.github.conditioner.artemis.event.impl.CloseGameEvent
+import com.github.conditioner.artemis.event.impl.TickEvent
 import com.github.conditioner.artemis.mod.impl.resourcepack.ResourcePackInfo
 import com.github.conditioner.artemis.platform.GameItemStack
 import com.github.conditioner.artemis.platform.GameItems

@@ -1,8 +1,8 @@
 package com.github.conditioner.artemis.mod.impl.keystrokes
 
 import com.github.conditioner.artemis.event.EventManager
-import com.github.conditioner.artemis.event.impl.game.CloseGameEvent
-import com.github.conditioner.artemis.event.impl.game.TickEvent
+import com.github.conditioner.artemis.event.impl.CloseGameEvent
+import com.github.conditioner.artemis.event.impl.TickEvent
 import com.github.conditioner.artemis.mod.impl.keystrokes.KeyBindingAccess.Keybind
 import com.github.conditioner.artemis.platform.PlatformInput
 import java.util.ArrayDeque

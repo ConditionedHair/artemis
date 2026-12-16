@@ -2,11 +2,11 @@ package com.github.conditioner.artemis.platform.minecraft189.injector
 
 import com.github.conditioner.artemis.client.ArtemisClient
 import com.github.conditioner.artemis.event.call
-import com.github.conditioner.artemis.event.impl.game.CloseGameEvent
-import com.github.conditioner.artemis.event.impl.game.StartGameEvent
-import com.github.conditioner.artemis.event.impl.game.TickEvent
-import com.github.conditioner.artemis.event.impl.input.keyboard.KeyPressEvent
-import com.github.conditioner.artemis.event.impl.input.keyboard.KeyReleaseEvent
+import com.github.conditioner.artemis.event.impl.CloseGameEvent
+import com.github.conditioner.artemis.event.impl.StartGameEvent
+import com.github.conditioner.artemis.event.impl.TickEvent
+import com.github.conditioner.artemis.event.impl.KeyPressEvent
+import com.github.conditioner.artemis.event.impl.KeyReleaseEvent
 import com.github.conditioner.artemis.input.InputCodes
 import com.github.conditioner.artemis.injection.Injector
 import com.github.conditioner.artemis.injection.Hook
