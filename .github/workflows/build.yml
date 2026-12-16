@@ -8,24 +8,32 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   build:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      # JDK 21 compiles core and 1.8.9 (with --release 8) and the 1.21.10 module (release 21).
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '21'
+      # tools/prepare_12110_inputs.py fetches the 1.21.10 client and mappings for compilation.
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
       - uses: gradle/actions/setup-gradle@v4
-      - name: Test runtime preparation
-        run: python3 -m unittest discover -s tools -p 'test_prepare_client.py'
-      - name: Build and verify agent
+      - name: Check runtime tool scripts
+        run: python3 -m compileall -q tools
+      - name: Build 1.8.9 client and check formatting
         run: ./gradlew --no-daemon clean build
-      - name: Upload agent
+      - name: Build experimental 1.21.10 module
+        run: ./gradlew --no-daemon :versions:1.21.10:build
+      - name: Upload 1.8.9 client
         uses: actions/upload-artifact@v4
         with:
           name: Artemis

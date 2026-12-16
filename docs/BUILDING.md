@@ -82,8 +82,10 @@ settings, credentials, or logs. `.gitignore` excludes these, with an exception
 for `gradle/wrapper/gradle-wrapper.jar`. Keep personal Java/OptiFine paths in
 user-level Gradle properties, not repository files.
 
-The GitHub workflow builds from these checked-in sources and uploads only
-`Artemis.jar`. It does not launch Minecraft or establish native compatibility.
+The GitHub workflow builds from these checked-in sources, compiles the
+experimental 1.21.10 module, and uploads only the 1.8.9 `Artemis.jar`. It never
+builds or uploads the patched 1.21.10 client, does not launch Minecraft, and
+does not establish native compatibility.
 Review licensing before publishing publicly: no redistribution licence was
 identified for the original client-derived code. Do not add a permissive
 licence without establishing that you have the necessary rights.
