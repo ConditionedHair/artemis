@@ -15,7 +15,7 @@ import net.minecraft.util.ChatComponentText
 import net.minecraft.util.IChatComponent
 
 /** A single status exchange. The caller owns the deadline and calls [tick] on the client thread. */
-internal class ServerStatusPing(address: String) : PingRequest {
+internal class Minecraft189StatusPing(address: String) : PingRequest {
 	private val stateLock = Any()
 
 	@Volatile private var connection: NetworkManager? = null

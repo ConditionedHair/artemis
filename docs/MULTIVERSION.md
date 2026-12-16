@@ -28,10 +28,30 @@ caches that version's adapter in the runtime's classloader. Unknown versions fai
 separate version-owned eligibility list to keep in sync. Unsupported mods are not constructed or registered.
 
 The 1.8.9 `ArtemisTweaker` registers a LaunchWrapper adapter that feeds class bytes to the
-shared `InjectionEngine`. The 1.8.9 injector list lives in `platform.minecraft189.injector`
+shared `InjectionEngine`. Each version's injector list lives in `platform.<version>.injector.Injectors.kt`
 and groups native patches by target class, independently of `GamePlatform` and mod enablement.
 `Minecraft.run` HEAD initializes the client on the game thread. There is no Java agent or shared
 class loader in either version. Shared mod definitions, mod IDs and settings filenames are unchanged.
+
+## Version module layout
+
+Both version modules use the same layout. Keep a new file in the slot its counterpart uses.
+
+| Path | Contents |
+| --- | --- |
+| `launch/` | How Artemis enters the game: `ArtemisTweaker` and `ArtemisClassTransformer` (1.8.9), `PatchClient` (1.21.10). |
+| `platform/<version>/injector/Injectors.kt` | The ordered `injectors` list, `hookSymbols`, and the `callback`/`hasCallback` helpers. |
+| `platform/<version>/injector/<Target>Injector.kt` | One `object` per hooked class: its `@Modify`/`@Inject` edits and the callbacks they insert. |
+| `platform/<version>/Minecraft<version>*.kt` | Flat platform adapters (`Platform`, `Renderer`, `Input`, `Items`, `StatusPing`, ...). |
+| `platform/<version>/nametag/`, `ui/` | Native nametag behaviour and the native client screen. |
+
+Rules:
+
+- `injector/` holds only injectors and `Injectors.kt`. Loader adapters go in `launch/`; feature logic goes in the platform adapters.
+- An injector inserts calls only to its own `@JvmStatic` callbacks (or to core code). Callback signatures use `Any`
+  and primitives so that reflecting on an injector never loads a game class; the body casts and delegates.
+- 1.21.10's `PatchClient` derives the expected callbacks from each injector's public static non-`@Modify`
+  methods and fails the build if a patched class does not call all of them.
 
 For 1.21.10, Gradle downloads the verified vanilla client and Mojang mappings, compiles against a
 named copy, and remaps Artemis back to the game's runtime names. `patchedClient` applies the

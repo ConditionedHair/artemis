@@ -6,9 +6,10 @@ once OptiFine's tweaker has run when present, or on its own for `-PvanillaClient
 Experimental vanilla 1.21.10 uses a locally patched client, not Fabric or a Java agent.
 
 Core owns `InjectionEngine` and the Sorus-style `@Hook`, `@Inject`/`@At` and `@Modify`
-API. The 1.8.9 injector list lives in `platform.minecraft189.injector`, independently
-of `GamePlatform`. `ClientStartupInjector` initializes Artemis on the game thread at
-`Minecraft.run` HEAD. Production mappings are the default; an optional game JVM property,
+API. Each version lists its injectors in `platform.<version>.injector.Injectors.kt`, independently
+of `GamePlatform`, and its loader adapter lives in `launch`. `MinecraftInjector` initializes
+Artemis on the game thread at `Minecraft.run` HEAD. Both version modules share one layout:
+see `docs/MULTIVERSION.md`. Production mappings are the default; an optional game JVM property,
 `-Dartemis.mappings=name`, loads `Artemis/mappings/name.txt`. Native rendering adapters,
 startup and native optimizations stay in their respective version module. All mod definitions, settings, metadata and shared behaviour live in
 `core`, alongside reusable UI and events. Core must compile without Minecraft,

@@ -1,4 +1,4 @@
-package com.github.conditioner.artemis.platform.minecraft189.input
+package com.github.conditioner.artemis.platform.minecraft189
 
 import com.github.conditioner.artemis.input.InputCodes
 import com.github.conditioner.artemis.mod.impl.keystrokes.KeyBindingAccess.Keybind

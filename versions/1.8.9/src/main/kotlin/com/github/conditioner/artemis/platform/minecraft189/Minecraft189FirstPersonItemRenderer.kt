@@ -1,4 +1,4 @@
-package com.github.conditioner.artemis.platform.minecraft189.render
+package com.github.conditioner.artemis.platform.minecraft189
 
 import com.github.conditioner.artemis.client.ArtemisClient
 import com.github.conditioner.artemis.mapping.RuntimeMappings

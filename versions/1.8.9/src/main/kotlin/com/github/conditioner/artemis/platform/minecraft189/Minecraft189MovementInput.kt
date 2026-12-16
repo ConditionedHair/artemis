@@ -1,4 +1,4 @@
-package com.github.conditioner.artemis.platform.minecraft189.input
+package com.github.conditioner.artemis.platform.minecraft189
 
 import com.github.conditioner.artemis.platform.MovementPolicy
 import net.minecraft.client.Minecraft

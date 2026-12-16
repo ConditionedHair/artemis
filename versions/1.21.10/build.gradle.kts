@@ -100,7 +100,7 @@ val patchedClient = tasks.register<JavaExec>("patchedClient") {
 	description = "Build a local patched 1.21.10 client. Do not redistribute this JAR."
 	dependsOn(remapRuntime)
 	classpath = sourceSets.main.get().runtimeClasspath
-	mainClass = "com.github.conditioner.artemis.platform.minecraft12110.injector.PatchClient"
+	mainClass = "com.github.conditioner.artemis.launch.PatchClient"
 	inputs.files(vanilla, runtimeJar)
 	outputs.file(patchedGame)
 	doFirst { args(vanilla.asFile, runtimeJar.get().asFile, patchedGame.get().asFile) }

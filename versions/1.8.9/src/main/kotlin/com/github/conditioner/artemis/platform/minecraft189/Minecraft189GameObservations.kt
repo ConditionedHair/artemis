@@ -78,7 +78,7 @@ class Minecraft189GameObservations : GameObservations {
 			)
 		}
 
-	override fun ping(address: String): PingRequest = ServerStatusPing(address)
+	override fun ping(address: String): PingRequest = Minecraft189StatusPing(address)
 
 	override val clientPlayer: Any? get() = Minecraft.getMinecraft().thePlayer
 	override val lookAt: Any? get() = Minecraft.getMinecraft().objectMouseOver

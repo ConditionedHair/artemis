@@ -16,34 +16,26 @@ import org.objectweb.asm.tree.VarInsnNode
 
 /** Minecraft 1.8.9 hook, installed by the native platform rather than shared HUD construction. */
 @Hook("net/minecraft/entity/Entity")
-open class EntityInjector : Injector() {
-	companion object {
-		@JvmStatic
-		@Modify(name = "hitByEntity", desc = "(Lnet/minecraft/entity/Entity;)Z")
-		fun hitByEntity(method: MethodNode) {
-			method.instructions.insert(
-				InsnList().apply {
-					add(VarInsnNode(Opcodes.ALOAD, 0))
-					add(VarInsnNode(Opcodes.ALOAD, 1))
-					add(
-						MethodInsnNode(
-							Opcodes.INVOKESTATIC,
-							Type.getInternalName(EntityInjector::class.java),
-							"onHitByEntity",
-							"(Ljava/lang/Object;Ljava/lang/Object;)V",
-							false,
-						)
-					)
-				}
-			)
-		}
-
-		@JvmStatic
-		fun onHitByEntity(victim: Any?, attacker: Any?) {
-			// Keep the latest attack available when the registered HUD is toggled back on.
-			if (ModRegistry.findMods(ReachDistanceHud::class.java).isNotEmpty()) {
-				PlayerAttackEvent(victim, attacker).call()
+internal object EntityInjector : Injector() {
+	@JvmStatic
+	@Modify(name = "hitByEntity", desc = "(Lnet/minecraft/entity/Entity;)Z")
+	fun hitByEntity(method: MethodNode) {
+		method.instructions.insert(
+			InsnList().apply {
+				add(VarInsnNode(Opcodes.ALOAD, 0))
+				add(VarInsnNode(Opcodes.ALOAD, 1))
+				add(
+					callback("onHitByEntity", "(Ljava/lang/Object;Ljava/lang/Object;)V")
+				)
 			}
+		)
+	}
+
+	@JvmStatic
+	fun onHitByEntity(victim: Any?, attacker: Any?) {
+		// Keep the latest attack available when the registered HUD is toggled back on.
+		if (ModRegistry.findMods(ReachDistanceHud::class.java).isNotEmpty()) {
+			PlayerAttackEvent(victim, attacker).call()
 		}
 	}
 }

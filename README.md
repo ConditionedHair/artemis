@@ -10,11 +10,11 @@ A source-built **Kotlin/JVM Minecraft client mod**. Minecraft 1.8.9 uses LaunchW
 
 ```text
 LaunchWrapper → OptiFineTweaker (if present) → ArtemisTweaker
-  → ArtemisClassTransformer uses InjectionEngine at class load
+  → launch.ArtemisClassTransformer uses InjectionEngine at class load
   → Minecraft.run HEAD → ArtemisClient.initialize → registerClientFeatures
 ```
 
-`registerClientFeatures` installs the renderer, built-in mods, persisted settings, image resources and event listeners on the game thread. The shared `InjectionEngine` handles Sorus-style `@Hook`, `@Inject`/`@At` and `@Modify`. The 1.8.9 injector list lives in `platform.minecraft189.injector`, not `GamePlatform`. Callbacks consult the live mod registry. See [architecture](docs/ARCHITECTURE.md) for hook authoring.
+`registerClientFeatures` installs the renderer, built-in mods, persisted settings, image resources and event listeners on the game thread. The shared `InjectionEngine` handles Sorus-style `@Hook`, `@Inject`/`@At` and `@Modify`. Each version lists its injectors in `platform.<version>.injector.Injectors.kt`, not `GamePlatform`. Callbacks consult the live mod registry. See [architecture](docs/ARCHITECTURE.md) for hook authoring.
 
 | Responsibility | Production package |
 | --- | --- |

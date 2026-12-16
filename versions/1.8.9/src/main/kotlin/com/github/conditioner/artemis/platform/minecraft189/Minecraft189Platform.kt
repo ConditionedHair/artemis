@@ -10,7 +10,6 @@ import com.github.conditioner.artemis.platform.GamePlatform
 import com.github.conditioner.artemis.platform.GamePlayer
 import com.github.conditioner.artemis.platform.GameWindow
 import com.github.conditioner.artemis.platform.PlatformInput
-import com.github.conditioner.artemis.platform.minecraft189.input.Minecraft189Input
 import com.github.conditioner.artemis.platform.minecraft189.ui.ClientGuiScreen
 import com.github.conditioner.artemis.ui.render.FontRenderer
 import com.github.conditioner.artemis.ui.render.GuiRenderer
