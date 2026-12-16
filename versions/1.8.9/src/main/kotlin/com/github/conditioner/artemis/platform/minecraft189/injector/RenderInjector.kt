@@ -3,17 +3,17 @@ package com.github.conditioner.artemis.platform.minecraft189.injector
 import com.github.conditioner.artemis.injection.Injector
 import com.github.conditioner.artemis.injection.Hook
 import com.github.conditioner.artemis.injection.Modify
-import com.github.conditioner.artemis.mapping.RuntimeMappings
+import com.github.conditioner.artemis.platform.minecraft189.nametag.Minecraft189Nametags
+import net.minecraft.client.renderer.entity.Render
+import net.minecraft.entity.Entity
 import org.objectweb.asm.Opcodes.*
-import org.objectweb.asm.Type
 import org.objectweb.asm.tree.*
 
 @Hook("net/minecraft/client/renderer/entity/Render")
-class RenderInjector : Injector() {
+internal object RenderInjector : Injector() {
 	@Modify(name = "renderLivingLabel", desc = "(Lnet/minecraft/entity/Entity;Ljava/lang/String;DDDI)V")
 	fun renderLivingLabel(method: MethodNode) {
-		if (method.hasNametagHook("renderLabel")) return
-		val mappings = RuntimeMappings.forClass(Type.getArgumentTypes(method.desc)[0].internalName)
+		if (hasCallback(method, "nametagLabel")) return
 		val range = method.instructions.filterIsInstance<JumpInsnNode>().first()
 		require(range.opcode == IFGT || range.opcode == IFLE)
 		// Retain the exact vanilla range comparison, including OptiFine's spelling.
@@ -24,7 +24,7 @@ class RenderInjector : Injector() {
 			add(VarInsnNode(DLOAD, 3))
 			add(VarInsnNode(DLOAD, 5))
 			add(VarInsnNode(DLOAD, 7))
-			add(MethodInsnNode(INVOKESTATIC, nametagHooks, "renderLabel", mappings.descriptor("(Lnet/minecraft/client/renderer/entity/Render;Lnet/minecraft/entity/Entity;Ljava/lang/String;DDD)Z"), false))
+			add(callback("nametagLabel", "(Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/String;DDD)Z"))
 		}
 		if (range.opcode == IFGT) {
 			paint.add(JumpInsnNode(IFNE, range.label))
@@ -39,4 +39,9 @@ class RenderInjector : Injector() {
 			method.instructions.insertBefore(start, paint)
 		}
 	}
+
+	/** After the range check; true skips vanilla's label. */
+	@JvmStatic
+	fun nametagLabel(renderer: Any, entity: Any, text: String, x: Double, y: Double, z: Double): Boolean =
+		Minecraft189Nametags.renderLabel(renderer as Render<*>, entity as Entity, text, x, y, z)
 }

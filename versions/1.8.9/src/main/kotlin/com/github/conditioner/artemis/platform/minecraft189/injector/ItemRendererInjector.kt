@@ -4,66 +4,58 @@ import com.github.conditioner.artemis.injection.Injector
 import com.github.conditioner.artemis.injection.Hook
 import com.github.conditioner.artemis.injection.Modify
 import com.github.conditioner.artemis.mod.impl.legacyanimations.LegacyAnimationsMod
-import com.github.conditioner.artemis.platform.minecraft189.render.Minecraft189FirstPersonItemRenderer
+import com.github.conditioner.artemis.platform.minecraft189.Minecraft189FirstPersonItemRenderer
 import org.objectweb.asm.Opcodes.*
 import org.objectweb.asm.Type
 import org.objectweb.asm.tree.*
 
 /** Redirects the first four first-person item transforms to the legacy swing policy. */
 @Hook("net/minecraft/client/renderer/ItemRenderer")
-open class ItemRendererInjector : Injector() {
-	companion object {
-		@JvmStatic
-		@Modify(name = "renderItemInFirstPerson", desc = "(F)V")
-		fun patchFirstPersonItem(method: MethodNode) {
-			val mappings = minecraft189HookSymbols
-			val transformMethod = mappings.method(
-				"net/minecraft/client/renderer/ItemRenderer",
-				"transformFirstPersonItem",
-				"(FF)V",
-			)
-			val instructions = method.instructions
-			instructions
-				.filterIsInstance<MethodInsnNode>()
-				.filter { it.name == transformMethod && it.desc == "(FF)V" }
-				.take(4)
-				.forEach { instruction ->
-					val insertionPoint = instruction.previous.previous.previous.previous
-					repeat(3) {
-						instructions.remove(instruction.previous)
-					}
-					instructions.remove(instruction)
-					instructions.insert(
-						insertionPoint,
-						InsnList().apply {
-							add(VarInsnNode(ALOAD, 0))
-							add(VarInsnNode(FLOAD, 2))
-							add(VarInsnNode(FLOAD, 4))
-							add(
-								MethodInsnNode(
-									INVOKESTATIC,
-									Type.getInternalName(ItemRendererInjector::class.java),
-									"applyFirstPersonTransform",
-									"(Ljava/lang/Object;FF)V",
-									false,
-								)
-							)
-						}
-					)
+internal object ItemRendererInjector : Injector() {
+	@JvmStatic
+	@Modify(name = "renderItemInFirstPerson", desc = "(F)V")
+	fun patchFirstPersonItem(method: MethodNode) {
+		val mappings = hookSymbols
+		val transformMethod = mappings.method(
+			"net/minecraft/client/renderer/ItemRenderer",
+			"transformFirstPersonItem",
+			"(FF)V",
+		)
+		val instructions = method.instructions
+		instructions
+			.filterIsInstance<MethodInsnNode>()
+			.filter { it.name == transformMethod && it.desc == "(FF)V" }
+			.take(4)
+			.forEach { instruction ->
+				val insertionPoint = instruction.previous.previous.previous.previous
+				repeat(3) {
+					instructions.remove(instruction.previous)
 				}
-		}
+				instructions.remove(instruction)
+				instructions.insert(
+					insertionPoint,
+					InsnList().apply {
+						add(VarInsnNode(ALOAD, 0))
+						add(VarInsnNode(FLOAD, 2))
+						add(VarInsnNode(FLOAD, 4))
+						add(
+							callback("applyFirstPersonTransform", "(Ljava/lang/Object;FF)V")
+						)
+					}
+				)
+			}
+	}
 
-		/**
-		 * Calls the vanilla transform, retaining swing progress only for enabled legacy block
-		 * hitting.
-		 */
-		@JvmStatic
-		fun applyFirstPersonTransform(renderer: Any?, equipProgress: Float, swingProgress: Float) {
-			if (renderer == null) return
-			val nativeRenderer = Minecraft189FirstPersonItemRenderer(renderer)
-			val mod = LegacyAnimationsMod.instance
-			if (mod == null) nativeRenderer.transform(equipProgress, 0.0F)
-			else mod.applyFirstPersonTransform(nativeRenderer, equipProgress, swingProgress)
-		}
+	/**
+	 * Calls the vanilla transform, retaining swing progress only for enabled legacy block
+	 * hitting.
+	 */
+	@JvmStatic
+	fun applyFirstPersonTransform(renderer: Any?, equipProgress: Float, swingProgress: Float) {
+		if (renderer == null) return
+		val nativeRenderer = Minecraft189FirstPersonItemRenderer(renderer)
+		val mod = LegacyAnimationsMod.instance
+		if (mod == null) nativeRenderer.transform(equipProgress, 0.0F)
+		else mod.applyFirstPersonTransform(nativeRenderer, equipProgress, swingProgress)
 	}
 }

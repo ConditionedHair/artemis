@@ -20,7 +20,7 @@ class ArtemisTweaker : ITweaker {
 
 	override fun injectIntoClassLoader(classLoader: LaunchClassLoader) {
 		classLoader.addTransformerExclusion("com.github.conditioner.artemis.")
-		val adapter = "com.github.conditioner.artemis.platform.minecraft189.injector.ArtemisClassTransformer"
+		val adapter = "com.github.conditioner.artemis.launch.ArtemisClassTransformer"
 		classLoader.registerTransformer(adapter)
 		check(classLoader.transformers.any { it.javaClass.name == adapter }) {
 			"Artemis could not register its class transformer"

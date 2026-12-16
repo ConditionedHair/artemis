@@ -10,7 +10,7 @@ import org.objectweb.asm.tree.MethodNode
 
 /** On macOS, leave display mode and resize handling to Minecraft. */
 @Hook("Config")
-class OptiFineWindowInjector : Injector() {
+internal object OptiFineWindowInjector : Injector() {
 	@Modify(name = "checkDisplayMode")
 	fun checkDisplayMode(method: MethodNode) {
 		method.instructions.clear()

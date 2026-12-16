@@ -9,21 +9,19 @@ import com.github.conditioner.artemis.reflection.ClassAccess
 import org.objectweb.asm.tree.MethodNode
 
 @Hook("net/minecraft/client/gui/GuiScreen")
-open class GuiScreenInjector : Injector() {
-	companion object {
-		@Modify(name = "handleInput")
-		@JvmStatic
-		fun handleInputHook(method: MethodNode) {
-			KeystrokesInputHooks.patch(method)
-		}
+internal object GuiScreenInjector : Injector() {
+	@Modify(name = "handleInput")
+	@JvmStatic
+	fun handleInputHook(method: MethodNode) {
+		method.redirectInputPolling()
+	}
 
-		@Inject(
-			name = "handleInput",
-			at = At("INVOKE", target = "net/minecraft/client/gui/GuiScreen;handleMouseInput()V", shift = At.Shift.BEFORE),
-		)
-		@JvmStatic
-		fun onClick() {
-			ClassAccess.getAccess("org.lwjgl.input.Mouse")
-		}
+	@Inject(
+		name = "handleInput",
+		at = At("INVOKE", target = "net/minecraft/client/gui/GuiScreen;handleMouseInput()V", shift = At.Shift.BEFORE),
+	)
+	@JvmStatic
+	fun onClick() {
+		ClassAccess.getAccess("org.lwjgl.input.Mouse")
 	}
 }

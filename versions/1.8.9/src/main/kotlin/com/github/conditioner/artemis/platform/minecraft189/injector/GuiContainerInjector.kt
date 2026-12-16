@@ -12,30 +12,22 @@ import org.objectweb.asm.tree.MethodNode
 import org.objectweb.asm.tree.VarInsnNode
 
 @Hook("net/minecraft/client/gui/inventory/GuiContainer")
-class GuiContainerInjector : Injector() {
-	companion object {
-		@Modify(name = "onGuiClosed")
-		@JvmStatic
-		fun transformOnGuiClosed(method: MethodNode) {
-			method.instructions.insert(
-				InsnList().apply {
-					add(VarInsnNode(Opcodes.ALOAD, 0))
-					add(
-						MethodInsnNode(
-							Opcodes.INVOKESTATIC,
-							Type.getInternalName(GuiContainerInjector::class.java),
-							"onClose",
-							"(Ljava/lang/Object;)V",
-							false,
-						)
-					)
-				}
-			)
-		}
+internal object GuiContainerInjector : Injector() {
+	@Modify(name = "onGuiClosed")
+	@JvmStatic
+	fun transformOnGuiClosed(method: MethodNode) {
+		method.instructions.insert(
+			InsnList().apply {
+				add(VarInsnNode(Opcodes.ALOAD, 0))
+				add(
+					callback("onClose", "(Ljava/lang/Object;)V")
+				)
+			}
+		)
+	}
 
-		@JvmStatic
-		fun onClose(screen: Any) {
-			Minecraft189EnderChestTracker.onClose(screen)
-		}
+	@JvmStatic
+	fun onClose(screen: Any) {
+		Minecraft189EnderChestTracker.onClose(screen)
 	}
 }

@@ -1,8 +1,12 @@
-package com.github.conditioner.artemis.platform.minecraft12110.injector
+package com.github.conditioner.artemis.launch
 
 import com.github.conditioner.artemis.injection.Hook
 import com.github.conditioner.artemis.injection.InjectionEngine
-import com.github.conditioner.artemis.mapping.RuntimeMappings
+import com.github.conditioner.artemis.injection.Injector
+import com.github.conditioner.artemis.injection.Modify
+import com.github.conditioner.artemis.platform.minecraft12110.injector.hookSymbols
+import com.github.conditioner.artemis.platform.minecraft12110.injector.injectors
+import java.lang.reflect.Modifier
 import org.objectweb.asm.ClassReader
 import org.objectweb.asm.Type
 import org.objectweb.asm.tree.ClassNode
@@ -34,32 +38,9 @@ internal object PatchClient {
 	}
 
 	private fun assemble(vanilla: Path, runtime: Path, output: Path) {
-		val symbols = RuntimeMappings.forHooks("/mappings/12110-hooks.srg")
-		val injectors = listOf(
-			MinecraftInjector, GameRendererInjector, KeyboardHandlerInjector, AbstractContainerScreenInjector, MouseHandlerInjector, LivingEntityInjector, MultiPlayerGameModeInjector, KeyboardInputInjector, ChatComponentInjector,
-			LivingEntityRendererInjector, EntityRendererInjector, InventoryScreenInjector, NameTagStorageInjector, NameTagFeatureRendererInjector,
-		)
-		val engine = InjectionEngine(injectors, symbols)
-		val expected = injectors.associate { injector ->
-			val target = symbols[injector.javaClass.getAnnotation(Hook::class.java).value] + ".class"
-			target to when (injector) {
-				MinecraftInjector -> setOf("start", "tick")
-				GameRendererInjector -> setOf("render")
-				KeyboardHandlerInjector -> setOf("keyPress")
-				AbstractContainerScreenInjector -> setOf("containerClosed")
-				MouseHandlerInjector -> setOf("mouseButton", "turnPlayer")
-				LivingEntityInjector -> setOf("jump")
-				MultiPlayerGameModeInjector -> setOf("attack")
-				KeyboardInputInjector -> setOf("sneakKey", "sprintKey")
-				ChatComponentInjector -> setOf("chatTextShadow")
-				LivingEntityRendererInjector -> setOf("nametagGuiEnabled", "nametagIsCamera")
-				EntityRendererInjector -> setOf("nametagVisible")
-				InventoryScreenInjector -> setOf("inventoryRenderState")
-				NameTagStorageInjector -> setOf("nametagSubmit", "nametagsCleared")
-				NameTagFeatureRendererInjector -> setOf("nametagsRender")
-				else -> error("No expected calls defined for $injector")
-			}
-		}
+		val engine = InjectionEngine(injectors, hookSymbols)
+		// Target class entry -> each injector for it, with the callbacks it must leave behind.
+		val expected = injectors.groupBy { hookSymbols[it.javaClass.getAnnotation(Hook::class.java).value] + ".class" }
 		val patched = mutableSetOf<String>()
 		val written = mutableSetOf(JarFile.MANIFEST_NAME)
 		JarFile(vanilla.toFile()).use { game ->
@@ -78,7 +59,7 @@ internal object PatchClient {
 								data.copyTo(destination)
 							} else {
 								val bytes = engine.apply(name.removeSuffix(".class"), data.readBytes())
-								checkCallbacks(name, bytes, calls)
+								calls.forEach { checkCallbacks(name, bytes, it) }
 								destination.write(bytes)
 								patched.add(name)
 							}
@@ -93,12 +74,17 @@ internal object PatchClient {
 		}
 	}
 
-	private fun checkCallbacks(target: String, bytes: ByteArray, expected: Set<String>) {
+	/** Every public static method of an injector that is not a @Modify edit is a callback it inserts. */
+	private fun checkCallbacks(target: String, bytes: ByteArray, injector: Injector) {
+		val callbacks = injector.javaClass.declaredMethods
+			.filter { Modifier.isStatic(it.modifiers) && Modifier.isPublic(it.modifiers) && !it.isSynthetic && !it.isAnnotationPresent(Modify::class.java) }
+			.map { it.name }.toSet()
+		check(callbacks.isNotEmpty()) { "${injector.javaClass.name} declares no callbacks" }
+		val owner = Type.getInternalName(injector.javaClass)
 		val node = ClassNode().also { ClassReader(bytes).accept(it, 0) }
-		val owners = setOf(Type.getInternalName(MinecraftInjector::class.java), Type.getInternalName(ClientCallbacks::class.java))
 		val found = node.methods.flatMap { it.instructions.toArray().filterIsInstance<MethodInsnNode>() }
-			.filter { it.owner in owners }.map { it.name }.toSet()
-		check(found.containsAll(expected)) { "Missing Artemis callbacks in $target: ${expected - found}" }
+			.filter { it.owner == owner }.map { it.name }.toSet()
+		check(found.containsAll(callbacks)) { "Missing ${injector.javaClass.simpleName} callbacks in $target: ${callbacks - found}" }
 	}
 
 	private fun isSignature(name: String): Boolean =
