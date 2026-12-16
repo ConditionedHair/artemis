@@ -2,7 +2,7 @@ package com.github.conditioner.artemis.platform.minecraft12110.injector
 
 import com.github.conditioner.artemis.event.call
 import com.github.conditioner.artemis.mod.ModRegistry
-import com.github.conditioner.artemis.mod.impl.reach.PlayerAttackEvent
+import com.github.conditioner.artemis.event.impl.PlayerAttackEvent
 import com.github.conditioner.artemis.mod.impl.reach.ReachDistanceHud
 import com.github.conditioner.artemis.injection.Hook
 import com.github.conditioner.artemis.injection.Injector

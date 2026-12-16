@@ -5,12 +5,10 @@ import com.github.conditioner.artemis.injection.Injector
 import com.github.conditioner.artemis.injection.Hook
 import com.github.conditioner.artemis.injection.Modify
 import com.github.conditioner.artemis.mod.ModRegistry
-import com.github.conditioner.artemis.mod.impl.reach.PlayerAttackEvent
+import com.github.conditioner.artemis.event.impl.PlayerAttackEvent
 import com.github.conditioner.artemis.mod.impl.reach.ReachDistanceHud
 import org.objectweb.asm.Opcodes
-import org.objectweb.asm.Type
 import org.objectweb.asm.tree.InsnList
-import org.objectweb.asm.tree.MethodInsnNode
 import org.objectweb.asm.tree.MethodNode
 import org.objectweb.asm.tree.VarInsnNode
 

@@ -77,10 +77,13 @@ open class HudEditorScreen(draggableMods: List<HudMod>) : Screen(true) {
 		val overlay = ElementGroup("group", x, y, 1.0, 1.0, Color.WHITE)
 		addChild(overlay)
 		val bodyHovered = hoverX > x && hoverX < x + width && hoverY > y && hoverY < y + height
-		addResizeHandle(overlay, mod, DragHandle.TOP_RIGHT, "1", width, 0.0, x, y)
-		addResizeHandle(overlay, mod, DragHandle.TOP_LEFT, "2", 0.0, 0.0, x, y)
-		addResizeHandle(overlay, mod, DragHandle.BOTTOM_LEFT, "3", 0.0, height, x, y)
-		addResizeHandle(overlay, mod, DragHandle.BOTTOM_RIGHT, "4", width, height, x, y)
+		val locked = mod.locked.value
+		if (!locked) {
+			addResizeHandle(overlay, mod, DragHandle.TOP_RIGHT, "1", width, 0.0, x, y)
+			addResizeHandle(overlay, mod, DragHandle.TOP_LEFT, "2", 0.0, 0.0, x, y)
+			addResizeHandle(overlay, mod, DragHandle.BOTTOM_LEFT, "3", 0.0, height, x, y)
+			addResizeHandle(overlay, mod, DragHandle.BOTTOM_RIGHT, "4", width, height, x, y)
+		}
 		overlay.addChild(
 			HollowRectangleElement(
 				"border",
@@ -89,10 +92,21 @@ open class HudEditorScreen(draggableMods: List<HudMod>) : Screen(true) {
 				width,
 				height,
 				0.5,
-				if (mod == draggedMod || bodyHovered) Theme.accent else Theme.border,
+				when {
+					locked -> Theme.muted
+					mod == draggedMod || bodyHovered -> Theme.accent
+					else -> Theme.border
+				},
 			)
 		)
+		if (locked) {
+			val badge = ElementGroup("lock-badge", width - LOCK_BADGE_SIZE - 1.0, 1.0, 1.0, 1.0, Color.WHITE)
+			overlay.addChild(badge)
+			badge.addChild(RoundedRectangleElement("surface", 0.0, 0.0, LOCK_BADGE_SIZE, LOCK_BADGE_SIZE, 1.5, Theme.surface))
+			badge.addChild(actionIcon(LOCKED_CELL, 1.0, LOCK_BADGE_SIZE - 2.0))
+		}
 	}
+
 
 	private fun moduleActions(mod: HudMod): ActionBar {
 		val position = mod.position.value
@@ -116,13 +130,22 @@ open class HudEditorScreen(draggableMods: List<HudMod>) : Screen(true) {
 			if (bar.hit(hoverX, hoverY) == action) {
 				group.addChild(RoundedRectangleElement("hover", 0.0, 0.0, ACTION_SIZE, ACTION_SIZE, 2.0, Theme.hover))
 			}
-			group.addChild(ImageElement("icon", ACTION_RESOURCE, 1.5, 1.5, 9.0, 9.0,
-				action.ordinal * UiIcon.CELL_SIZE, 0.0, UiIcon.CELL_SIZE, UiIcon.CELL_SIZE,
-				ModuleAction.entries.size * UiIcon.CELL_SIZE, UiIcon.CELL_SIZE, Color.WHITE))
+			val cell =
+				when (action) {
+					ModuleAction.LOCK -> if (mod.locked.value) LOCKED_CELL else UNLOCKED_CELL
+					else -> action.ordinal
+				}
+			group.addChild(actionIcon(cell, 1.5, 9.0))
 		}
 	}
 
-	internal enum class ModuleAction { SETTINGS, REMOVE }
+	/** SETTINGS and REMOVE index [ACTION_RESOURCE] by ordinal; LOCK uses its two padlock cells. */
+	private fun actionIcon(cell: Int, offset: Double, size: Double) =
+		ImageElement("icon", ACTION_RESOURCE, offset, offset, size, size,
+			cell * UiIcon.CELL_SIZE, 0.0, UiIcon.CELL_SIZE, UiIcon.CELL_SIZE,
+			ACTION_SPRITE_CELLS * UiIcon.CELL_SIZE, UiIcon.CELL_SIZE, Color.WHITE)
+
+	internal enum class ModuleAction { SETTINGS, REMOVE, LOCK }
 
 	internal data class ActionBar(val x: Double, val y: Double, val scale: Double = 1.0) {
 		fun contains(mouseX: Double, mouseY: Double): Boolean =
@@ -212,7 +235,7 @@ open class HudEditorScreen(draggableMods: List<HudMod>) : Screen(true) {
 
 	private fun updateDraggedModule() {
 		val mod = draggedMod!!
-		if (!mod.enabled.value || !hasContent(mod)) {
+		if (!mod.enabled.value || !hasContent(mod) || mod.locked.value) {
 			cancelDrag()
 			return
 		}
@@ -387,6 +410,11 @@ open class HudEditorScreen(draggableMods: List<HudMod>) : Screen(true) {
 					ModSettingsStore.save(mod)
 					return
 				}
+				ModuleAction.LOCK -> {
+					mod.locked.value = !mod.locked.value
+					ModSettingsStore.save(mod)
+					return
+				}
 				ModuleAction.SETTINGS -> {
 					// Keep this editor underneath; closing settings reveals it without rebuilding.
 					ScreenController.show(ModSettingsScreen(mod, true) {})
@@ -412,6 +440,8 @@ open class HudEditorScreen(draggableMods: List<HudMod>) : Screen(true) {
 					mod.realHeight * scale,
 				)
 			if (handle != DragHandle.NONE) {
+				// A locked module still absorbs the click so modules beneath it do not move.
+				if (mod.locked.value) return
 				dragHandle = handle
 				dragStartScale = scale
 				dragStartModX = x
@@ -489,7 +519,13 @@ open class HudEditorScreen(draggableMods: List<HudMod>) : Screen(true) {
 		private const val ACTION_SIZE = 12.0
 		private const val ACTION_GAP = 2.0
 		private const val ACTION_PADDING = 2.0
-		private const val ACTION_WIDTH = ACTION_SIZE * 2 + ACTION_GAP + ACTION_PADDING * 2
+		/** Cells of [ACTION_RESOURCE]; sources are design/icons/hud-editor-actions, rebuilt by design/icons/rasterize.sh. */
+		private const val ACTION_SPRITE_CELLS = 4
+		private const val UNLOCKED_CELL = 2
+		private const val LOCKED_CELL = 3
+		private const val LOCK_BADGE_SIZE = 7.0
+		private val ACTION_COUNT = ModuleAction.entries.size
+		private val ACTION_WIDTH = ACTION_SIZE * ACTION_COUNT + ACTION_GAP * (ACTION_COUNT - 1) + ACTION_PADDING * 2
 		private const val ACTION_HEIGHT = ACTION_SIZE + ACTION_PADDING * 2
 
 		/** Centre below the module, flipping above only when the toolbar would leave the screen. */

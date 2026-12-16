@@ -64,7 +64,7 @@ internal object Minecraft12110Input : GameInput {
 
 	override fun held(code: Int): Boolean {
 		val client = Minecraft.getInstance()
-		val window = client.window?.handle() ?: return false
+		val window = client.window.handle()
 		return when (code) {
 			in 1..255 -> KeyMapping.getKeyMapping(code, LWJGL2)?.code(LWJGL3)
 				?.let { it > 0 && GLFW.glfwGetKey(window, it) == GLFW.GLFW_PRESS } ?: false

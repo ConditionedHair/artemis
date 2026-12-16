@@ -2,11 +2,11 @@ package com.github.conditioner.artemis.ui.screen
 
 import com.github.conditioner.artemis.client.ArtemisClient
 import com.github.conditioner.artemis.event.EventManager
-import com.github.conditioner.artemis.event.impl.game.RenderGuiEvent
-import com.github.conditioner.artemis.event.impl.input.keyboard.KeyPressEvent
-import com.github.conditioner.artemis.event.impl.input.mouse.MouseClickEvent
-import com.github.conditioner.artemis.event.impl.input.mouse.MouseDragEvent
-import com.github.conditioner.artemis.event.impl.input.mouse.MouseReleaseEvent
+import com.github.conditioner.artemis.event.impl.RenderGuiEvent
+import com.github.conditioner.artemis.event.impl.KeyPressEvent
+import com.github.conditioner.artemis.event.impl.MouseClickEvent
+import com.github.conditioner.artemis.event.impl.MouseDragEvent
+import com.github.conditioner.artemis.event.impl.MouseReleaseEvent
 import com.github.conditioner.artemis.input.InputState
 import com.github.conditioner.artemis.ui.render.GuiRenderer
 

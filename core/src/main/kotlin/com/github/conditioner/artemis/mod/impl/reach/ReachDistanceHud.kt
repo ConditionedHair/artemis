@@ -2,6 +2,7 @@ package com.github.conditioner.artemis.mod.impl.reach
 
 import com.github.conditioner.artemis.client.ArtemisClient
 import com.github.conditioner.artemis.event.EventManager
+import com.github.conditioner.artemis.event.impl.PlayerAttackEvent
 import com.github.conditioner.artemis.mod.HudMod
 import com.github.conditioner.artemis.mod.ModDescriptor
 import com.github.conditioner.artemis.ui.element.ElementGroup
