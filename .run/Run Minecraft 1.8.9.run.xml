@@ -1,5 +1,5 @@
 <component name="ProjectRunConfigurationManager">
-  <configuration default="false" name="Run Minecraft with Artemis" type="GradleRunConfiguration" factoryName="Gradle">
+  <configuration default="false" name="Run Minecraft 1.8.9" type="GradleRunConfiguration" factoryName="Gradle">
     <ExternalSystemSettings>
       <option name="executionName" />
       <option name="externalProjectPath" value="$PROJECT_DIR$" />

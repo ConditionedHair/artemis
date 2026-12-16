@@ -1,10 +1,10 @@
 # Artemis
 
-A source-built **Kotlin/JVM LaunchWrapper client mod for Minecraft 1.8.9 with OptiFine**, targeting Java 8. Original client credit: **Danterus** ([upstream publisher](https://github.com/LynithDev)). Install the source-built `build/libs/Artemis.jar`.
+A source-built **Kotlin/JVM Minecraft client mod**. Minecraft 1.8.9 uses LaunchWrapper with optional OptiFine and targets Java 8. Experimental vanilla 1.21.10 uses a locally patched client and does not require Fabric. Original client credit: **Danterus** ([upstream publisher](https://github.com/LynithDev)).
 
 ## Start here
 
-**Modules:** `core` contains all mod definitions, shared behaviour and UI, without Minecraft dependencies. `versions/1.8.9` supplies native rendering adapters, patches and optimizations. Only 1.8.9 is implemented. See [multi-version architecture](docs/MULTIVERSION.md).
+**Modules:** `core` contains all mod definitions, shared behaviour and UI, without Minecraft dependencies. Each `versions/<version>` module supplies native rendering adapters and patches. See [multi-version architecture](docs/MULTIVERSION.md).
 
 **Client registration:** [`client/ArtemisClient.kt`](core/src/main/kotlin/com/github/conditioner/artemis/client/ArtemisClient.kt), method **`registerClientFeatures`**.
 
@@ -31,9 +31,23 @@ LaunchWrapper → OptiFineTweaker (if present) → ArtemisTweaker
 
 Minecraft and OptiFine own the startup screen, main menu and native controls. Artemis's mod catalogue, settings and HUD editor use a charcoal/lavender theme and bundled sans-serif typography without changing actual HUD styling. See [`docs/UI.md`](docs/UI.md) for the retained UI interface and [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) for module registration. New menus use build-once elements, local callbacks, typed values, layout containers and centralised focus/drag/clipping.
 
+## Vanilla 1.21.10 (experimental)
+
+From source, using JDK 21 or newer and Python 3:
+
+```bash
+./gradlew :versions:1.21.10:installClientProfile -PminecraftDir="/absolute/path/to/.minecraft"
+```
+
+Restart the official Minecraft Launcher. Create an installation for `artemis-1.21.10` and set a separate **Game Directory** for its settings and worlds. Enter a world and press **Right Shift** to open the Artemis HUD editor. Frame Rate, Armor, Inventory, Coordinates, CPS, Keystrokes, Mouse Strokes, Resource Pack, Potions, Latency, Reach, Toggle Sprint/Sneak, Chat Optimizations and Nametags are ported so far; Chat Background is left to vanilla's Text Background Opacity. Legacy Animations, FOV, Item Physics and Borderless Window stay on 1.8.9.
+
+The install task leaves vanilla and `launcher_profiles.json` alone. To reinstall, close the launcher and remove only `versions/artemis-1.21.10` before rerunning the task. Do not distribute the patched client JAR, which contains local Minecraft game code.
+
+In IntelliJ, reload the Gradle project with a **JDK 21+ Gradle JVM** and choose **Run Minecraft 1.21.10**. This launches the patched client directly for offline development, without installing a launcher profile. The first run downloads vanilla libraries and assets. Its worlds and settings are isolated in `.cache/vanilla12110/dev-game`. The CLI equivalent is `./gradlew :versions:1.21.10:runClient`.
+
 ## Build and validation
 
-Run Gradle **9.9.0** with **JDK 17+**. Kotlin **2.4.21** compiles to Java 8 bytecode and APIs. The Kotlin runtime is bundled and relocated to avoid conflicts with other mods. Build configuration uses `build.gradle.kts` and `settings.gradle.kts`.
+Run the full Gradle **9.9.0** build with **JDK 21+**. The 1.8.9 module still targets Java 8 bytecode and APIs and can be built on its own with JDK 17+. The Kotlin runtime is bundled and relocated to avoid conflicts with other mods. Build configuration uses `build.gradle.kts` and `settings.gradle.kts`.
 
 ```sh
 ./gradlew clean build
@@ -78,7 +92,7 @@ The Minecraft 1.8.9 mouse-delay correction is an unconditional injector, not a m
 
 ## IntelliJ: standalone Run/Debug
 
-**Minecraft Launcher is not required.** The shared **Run Minecraft with Artemis** configuration builds the client JAR, prepares official Minecraft 1.8.9 dependencies and launches through LaunchWrapper. Gradle uses JDK 17+, while the game uses a separate **x64 Java 8** runtime. Python 3.10+ is required for runtime preparation.
+**Minecraft Launcher is not required.** The shared **Run Minecraft 1.8.9** configuration builds the client JAR, prepares official Minecraft 1.8.9 dependencies and launches through LaunchWrapper. Gradle uses JDK 17+, while the game uses a separate **x64 Java 8** runtime. Python 3.10+ is required for runtime preparation.
 
 ### One-time setup
 
@@ -91,7 +105,7 @@ The Minecraft 1.8.9 mouse-delay correction is an unconditional injector, not a m
    ```
 
    On macOS, the default Java home is `.cache/jdk8-x64/Contents/Home`. On Linux/Windows it is `.cache/jdk8`. **Apple Silicon requires Rosetta and x64 Java 8**, because Mojang's LWJGL 2 natives are Intel binaries. ARM Java 8 is rejected before launch. Java is not automatically installed by the tasks.
-3. Reload the Gradle project in IntelliJ, select **Run Minecraft with Artemis**, then click **Run** or **Debug**. The configuration enables debugging forked Gradle JVM tasks, so Debug targets the game `JavaExec`, not the Gradle daemon. Set breakpoints in Artemis source before launch. Do not add JDWP arguments manually to this configuration.
+3. Reload the Gradle project in IntelliJ, select **Run Minecraft 1.8.9**, then click **Run** or **Debug**. The configuration enables debugging forked Gradle JVM tasks, so Debug targets the game `JavaExec`, not the Gradle daemon. Set breakpoints in Artemis source before launch. Do not add JDWP arguments manually to this configuration.
 
 The first run downloads checksum-verified game files, libraries, assets, logging configuration and OS-specific natives into `.cache/minecraft/`. Subsequent runs verify and reuse them. The game runs in **`.cache/client/`**, isolated from normal Minecraft settings, worlds and Artemis settings. The launch adds the newly built `build/libs/Artemis.jar` and, by default, your trusted local OptiFine JAR. Historical reference binaries are never used.
 
@@ -104,13 +118,13 @@ The development identity defaults to `ArtemisDev`, with an offline UUID and plac
 ```sh
 ./gradlew prepareClientRuntime       # Download/verify only; no Java 8 or OptiFine needed
 ./gradlew validateClientRuntime      # Check Java 8, architecture and local OptiFine
-./gradlew runClient                  # Build and launch with OptiFine + Artemis
-./gradlew runClient --debug-jvm      # Suspend game JVM on port 5005 for remote attachment
+./gradlew :versions:1.8.9:runClient               # Build and launch with OptiFine + Artemis
+./gradlew :versions:1.8.9:runClient --debug-jvm   # Suspend game JVM on port 5005 for remote attachment
 ```
 
 For the last command, click Debug on **Attach Minecraft 1.8.9** after the console prints `Listening for transport dt_socket at address: 5005`. Java 8's debug socket must not be exposed to untrusted networks. The attach configuration remains an optional fallback, not the primary launch workflow.
 
-`./gradlew runClient -PvanillaClient=true` uses the same LaunchWrapper path with `ArtemisTweaker` alone. This mode is for diagnostics and does not establish OptiFine compatibility. `-PpythonExecutable=/path/to/python3` overrides the preparation interpreter.
+`./gradlew :versions:1.8.9:runClient -PvanillaClient=true` uses the same LaunchWrapper path with `ArtemisTweaker` alone. This mode is for diagnostics and does not establish OptiFine compatibility. `-PpythonExecutable=/path/to/python3` overrides the preparation interpreter.
 
 Restart after injector changes so the built JAR and loaded classes stay in sync. Do not add `-XstartOnFirstThread`, which is an LWJGL 3 convention, to this LWJGL 2 launch.
 

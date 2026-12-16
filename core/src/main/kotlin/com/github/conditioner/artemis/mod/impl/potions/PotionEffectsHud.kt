@@ -137,7 +137,7 @@ open class PotionEffectsHud
 		companion object : ModDescriptor {
 			override val displayName = "Potions"
 			override val id = "PotionDisplay"
-			override val supportedVersions get() = arrayOf("1.8.9")
+			override val supportedVersions get() = arrayOf("1.8.9", "1.21.10")
 			internal fun createDefaultSettings(): Map<String, Any> = buildMap {
 				for (prefix in listOf("background", "name", "duration")) {
 					put(prefix + "Color", if (prefix == "background") Color.BLACK else Color.WHITE)

@@ -69,6 +69,6 @@ class ResourcePackHud : HudMod(
 	companion object : ModDescriptor {
 		override val displayName = "Resource Pack"
 		override val id = "ResourcePackDisplay"
-		override val supportedVersions get() = arrayOf("1.8.9")
+		override val supportedVersions get() = arrayOf("1.8.9", "1.21.10")
 	}
 }

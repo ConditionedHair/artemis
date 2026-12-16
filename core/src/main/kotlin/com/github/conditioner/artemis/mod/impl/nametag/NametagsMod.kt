@@ -89,7 +89,7 @@ class NametagsMod : ConfigurableMod(
 	companion object : ModDescriptor {
 		override val displayName = "Nametags"
 		override val id = "Nametags"
-		override val supportedVersions get() = arrayOf("1.8.9")
+		override val supportedVersions get() = arrayOf("1.8.9", "1.21.10")
 		var instance: NametagsMod? = null
 			private set
 

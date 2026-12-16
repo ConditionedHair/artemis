@@ -47,7 +47,7 @@ open class ReachDistanceHud : HudMod(defaultSettings, defaultSettingsSections), 
 	companion object : ModDescriptor {
 		override val displayName = "Reach Display"
 		override val id = "ReachDisplay"
-		override val supportedVersions get() = arrayOf("1.8.9")
+		override val supportedVersions get() = arrayOf("1.8.9", "1.21.10")
 		private val defaultSettings = createDefaultSettings()
 		private val defaultSettingsSections = createSettingsSections()
 

@@ -1,13 +1,69 @@
 # Manual verification and limitations
 
-A build packages the client JAR but does not launch Minecraft. The LaunchWrapper and injector cutover has not been verified in a native Minecraft session. Only Minecraft 1.8.9 is implemented.
+A build packages the client JAR but does not launch Minecraft. The LaunchWrapper and injector cutover has not been verified in a native Minecraft session.
+
+## Check experimental vanilla 1.21.10
+
+Use the [local profile installer](../README.md#vanilla-12110-experimental). Select `artemis-1.21.10`
+with a separate Game Directory. Check the vanilla title screen and enter a temporary world. Open
+Artemis with Right Shift, enable Frame Rate, move it in the HUD editor, and verify that it updates
+in-game and that its position persists after restarting. Close the menu with Escape and confirm
+that vanilla input resumes. Verify that the unmodified 1.21.10 profile still launches independently.
+
+The HUDs ported beyond Frame Rate build and patch, but have not been checked in-game. In the same
+temporary world:
+
+- **Armor:** wear armor and hold a damaged tool. Check icons, durability/count overlays and each
+  Extra Info mode. Switch Style to Vanilla in both directions and confirm the hotbar strip is sliced
+  and rotated correctly behind the items.
+- **Inventory:** check Player slots against the vanilla inventory, then the Vanilla style's
+  container texture. Select Ender Chest, open and close a real Ender Chest, and confirm the snapshot
+  fills, follows changes made just before closing, and clears after leaving the world. A renamed
+  normal chest must not populate it.
+- **Coordinates:** compare X/Y/Z and yaw/pitch with the F3 screen, including in third person. Enter
+  the Nether and check the Overworld/Nether conversion modes.
+- **CPS and Keystrokes:** click each button at a steady rate and compare counts. Rebind attack, use
+  and movement to other keys and mouse buttons, and confirm labels (`LSHIFT`, `MOUSE 4`) and
+  highlighting follow. Check the jump tile only lights for the local player's real jumps.
+- **Mouse Strokes:** in both modes, turn the camera and confirm the trail follows, stops in menus
+  and when unfocused, and restarts cleanly after changing world.
+- **Resource Pack:** select a texture pack, then two with Ignore Overlay on and off, a pack without
+  textures, and a server pack. Check title, description and icon, and the vanilla default.
+- **Potions:** apply effects with `/effect`, including an infinite and an ambient beacon effect.
+  Check icons, names, amplifiers, durations, filters, blinking and the editor preview.
+- **Latency:** compare with the server list ping on a multiplayer server, then check single-player
+  behaviour and that the status ping stops after leaving.
+- **Reach:** hit mobs at known distances and compare with F3's targeted entity. Hit an item frame
+  and an armor stand too.
+
+The tier 3 mods also build, patch and pass JVM verification of the patched classes, but have not
+been checked in-game:
+
+- **Toggle Sprint/Sneak:** with vanilla Sneak and Sprint set to Hold, enable both toggles. Tap
+  (under 500 ms) Sprint while walking forward and confirm sprint latches until the next tap; hold
+  it longer and confirm the toggle does not change. Repeat for Sneak, including crouch speed and
+  edge-stopping. Tap and release within one tick. Then set vanilla Sneak and Sprint to Toggle and
+  confirm the mod no longer adds anything (vanilla's toggle alone decides). Rebind both keys.
+- **Chat Optimizations:** turn Chat Text Shadow off and on and compare chat lines and the
+  "messages pending" indicator. Confirm Chat Background is not listed on 1.21.10, and that
+  vanilla's Text Background Opacity still controls the chat background.
+- **Nametags:** with the mod disabled, confirm vanilla labels, sneaking labels and scoreboard
+  lines are unchanged. Enable it and check every control in [NAMETAGS.md](NAMETAGS.md): scale,
+  vertical offset, shadow, custom colour (formatting kept), text opacity, background colour,
+  opacity, padding and corner radius. Check the label behind a wall (faint see-through pass, as
+  vanilla) and while the target sneaks (no through-wall pass). Check Show Own Nametag in third
+  person, Show in Inventory, Hide All, and each Visible with F1 switch for a player, a named armour
+  stand and a named mob. Check a label on a non-living entity (a named minecart) and a team with
+  hidden name tags. Watch for z-fighting between background and text, and inspect corner winding.
+
+Restore the world, settings and HUD positions afterwards and record the evidence path.
 
 ## Launch the packaged client
 
 Follow the [standalone runtime instructions](../README.md). Supply x64 Java 8 and run:
 
-- `./gradlew runClient` with a trusted OptiFine JAR. LaunchWrapper runs `OptiFineTweaker` before `ArtemisTweaker`.
-- `./gradlew runClient -PvanillaClient=true` with `ArtemisTweaker` alone. This diagnostic mode does not establish OptiFine compatibility.
+- `./gradlew :versions:1.8.9:runClient` with a trusted OptiFine JAR. LaunchWrapper runs `OptiFineTweaker` before `ArtemisTweaker`.
+- `./gradlew :versions:1.8.9:runClient -PvanillaClient=true` with `ArtemisTweaker` alone. This diagnostic mode does not establish OptiFine compatibility.
 
 Use neither a Java agent nor legacy agent arguments. In both modes, check that the original startup screen leads to the original main menu without Artemis branding or progress UI. Open Options and verify that its background, buttons and sliders use native styling.
 

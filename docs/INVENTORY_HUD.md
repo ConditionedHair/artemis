@@ -7,7 +7,8 @@ The built-in **Inventory** mod (`InventoryDisplay`) is disabled by default. Enab
 - **Player** displays the three storage rows (inventory slots 9–35), not the hotbar or equipped armour. Empty slots retain their positions.
 - **Ender Chest** displays the last observed Ender Chest contents in the current session. Open an Ender Chest to populate it. The client cannot discover contents that the server has not sent. Tracking operates even while this HUD is disabled or Player is selected.
 - Ender Chest snapshots are cleared when the world/player session changes, including disconnects. They are not saved to disk or shared between servers. An unobserved chest appears as an empty grid.
-- Detection correlates an interaction with a real Ender Chest block and the expected 27-slot GUI. A normal chest renamed “Ender Chest” does not qualify by name alone. Command/plugin-only Ender Chest menus are intentionally not tracked, and plugins that replace or rename the normal GUI may not be recognised.
+- On 1.8.9, detection correlates an interaction with a real Ender Chest block and the expected 27-slot GUI. A normal chest renamed “Ender Chest” does not qualify by name alone. Command/plugin-only Ender Chest menus are intentionally not tracked, and plugins that replace or rename the normal GUI may not be recognised.
+- On 1.21.10, the open-screen packet keeps the title's translation key, so detection requires a 27-slot chest screen titled `container.enderchest`. Renamed chests send their custom name and do not qualify. A plugin menu that deliberately reuses the vanilla key is tracked.
 
 ## Appearance
 
@@ -24,6 +25,6 @@ The editor supplies detached example stacks only when the selected inventory has
 
 ## Implementation
 
-`mod.impl.inventory` owns the HUD and pure grid geometry. The platform boundary exposes nullable storage slots and session-scoped Ender Chest snapshots. Minecraft-specific observation stays under `platform.minecraft189`, not in the feature. `ContainerBackgroundElement` draws the native resource-pack texture through the existing renderer seam.
+`mod.impl.inventory` owns the HUD and pure grid geometry. The platform boundary exposes nullable storage slots and session-scoped Ender Chest snapshots. Minecraft-specific observation stays under `platform.minecraft189` and `platform.minecraft12110`, not in the feature. `ContainerBackgroundElement` draws the native resource-pack texture through the existing renderer seam.
 
 The presentation is inspired by [EvergreenHUD's InventoryHud](https://github.com/Polyfrost/EvergreenHUD/blob/oneconfig/src/main/kotlin/org/polyfrost/evergreenhud/client/hud/InventoryHud.kt), reimplemented for Artemis's HUD, settings and rendering architecture without adding OneConfig or Compose. Shulker previews are not applicable to Minecraft 1.8.9.

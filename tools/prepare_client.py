@@ -33,6 +33,7 @@ import shutil
 import stat
 import sys
 import tempfile
+import time
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -42,6 +43,7 @@ import zipfile
 VERSION = "1.8.9"
 MANIFEST_URL = "https://piston-meta.mojang.com/mc/game/version_manifest_v2.json"
 ASSET_URL = "https://resources.download.minecraft.net"
+DOWNLOAD_ATTEMPTS = 5
 
 
 def require_https(url):
@@ -107,6 +109,19 @@ def download(url, path, sha1, size=None):
         sha1 = checked_sha1(sha1)
         if verified(path, sha1, size):
             return path
+    for attempt in range(DOWNLOAD_ATTEMPTS):
+        try:
+            return fetch_once(url, path, sha1, size)
+        except (urllib.error.URLError, OSError) as error:
+            # HTTP errors are definitive; transient DNS and socket failures are retried.
+            if isinstance(error, urllib.error.HTTPError) or attempt + 1 == DOWNLOAD_ATTEMPTS:
+                raise
+            delay = 2 ** attempt
+            print("Retrying in {}s after {}: {}".format(delay, error, url), file=sys.stderr)
+            time.sleep(delay)
+
+
+def fetch_once(url, path, sha1, size):
     digest = hashlib.sha1()
     length = 0
     with open_url(url) as response, atomic_writer(path) as output:

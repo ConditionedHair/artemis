@@ -64,7 +64,7 @@ open class LatencyHud : HudMod(defaultSettings, defaultSettingsSections), ModDes
 	companion object : ModDescriptor {
 		override val displayName = "Ping"
 		override val id = "PingDisplay"
-		override val supportedVersions get() = arrayOf("1.8.9")
+		override val supportedVersions get() = arrayOf("1.8.9", "1.21.10")
 		private val defaultSettings = createDefaultSettings()
 		private val defaultSettingsSections = createSettingsSections()
 

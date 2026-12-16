@@ -99,7 +99,7 @@ class MouseStrokesHud : HudMod(defaults(), sections()), ModDescriptor by Compani
 	companion object : ModDescriptor {
 		override val displayName = "Mouse Strokes"
 		override val id = "MouseStrokesDisplay"
-		override val supportedVersions get() = arrayOf("1.8.9")
+		override val supportedVersions get() = arrayOf("1.8.9", "1.21.10")
 		internal const val MAX_TRAIL_DISCS = 512
 
 		internal fun trailSteps(a: MouseStrokesState.Point, b: MouseStrokesState.Point, usable: Double, radius: Double, segments: Int): Int =

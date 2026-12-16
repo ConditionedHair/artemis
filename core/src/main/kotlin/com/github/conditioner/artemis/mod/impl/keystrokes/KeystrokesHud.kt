@@ -63,7 +63,7 @@ open class KeystrokesHud :
 	companion object : ModDescriptor {
 		override val displayName = "Keystrokes"
 		override val id = "KeystrokesDisplay"
-		override val supportedVersions get() = arrayOf("1.8.9")
+		override val supportedVersions get() = arrayOf("1.8.9", "1.21.10")
 		internal fun createDefaultSettings(): Map<String, Any> = buildMap {
 			put("rowOrder", "MOVEMENT,SPACEBAR,MOUSE,SPRINT,SNEAK")
 			for (row in KeystrokesLayout.Row.entries) put(

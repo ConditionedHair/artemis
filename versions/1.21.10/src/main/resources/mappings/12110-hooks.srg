@@ -1,0 +1,44 @@
+CL: fzz net/minecraft/client/Minecraft
+CL: fzy net/minecraft/client/KeyboardHandler
+CL: gth net/minecraft/client/input/KeyEvent
+CL: hfk net/minecraft/client/renderer/GameRenderer
+CL: fzp net/minecraft/client/DeltaTracker
+CL: gnq net/minecraft/client/gui/screens/inventory/AbstractContainerScreen
+CL: gaa net/minecraft/client/MouseHandler
+CL: gtj net/minecraft/client/input/MouseButtonInfo
+CL: cew net/minecraft/world/entity/LivingEntity
+CL: gzw net/minecraft/client/multiplayer/MultiPlayerGameMode
+CL: czl net/minecraft/world/entity/player/Player
+CL: cdv net/minecraft/world/entity/Entity
+CL: heo net/minecraft/client/player/KeyboardInput
+CL: gdq net/minecraft/client/gui/components/ChatComponent
+CL: hpa net/minecraft/client/renderer/entity/LivingEntityRenderer
+CL: hnx net/minecraft/client/renderer/entity/EntityRenderer
+CL: huk net/minecraft/client/renderer/entity/state/EntityRenderState
+CL: gos net/minecraft/client/gui/screens/inventory/InventoryScreen
+CL: gdd net/minecraft/client/gui/GuiGraphics
+CL: hxq net/minecraft/client/renderer/feature/NameTagFeatureRenderer
+CL: hxq$a net/minecraft/client/renderer/feature/NameTagFeatureRenderer$Storage
+CL: fua com/mojang/blaze3d/vertex/PoseStack
+CL: foh net/minecraft/world/phys/Vec3
+CL: xx net/minecraft/network/chat/Component
+CL: ibo net/minecraft/client/renderer/state/CameraRenderState
+CL: hgx net/minecraft/client/renderer/SubmitNodeCollection
+CL: hfw$a net/minecraft/client/renderer/MultiBufferSource$BufferSource
+CL: gda net/minecraft/client/gui/Font
+MD: fzz/j ()V net/minecraft/client/Minecraft/run ()V
+MD: fzz/x ()V net/minecraft/client/Minecraft/tick ()V
+MD: fzy/a (JILgth;)V net/minecraft/client/KeyboardHandler/keyPress (JILnet/minecraft/client/input/KeyEvent;)V
+MD: hfk/a (Lfzp;Z)V net/minecraft/client/renderer/GameRenderer/render (Lnet/minecraft/client/DeltaTracker;Z)V
+MD: gnq/aZ_ ()V net/minecraft/client/gui/screens/inventory/AbstractContainerScreen/removed ()V
+MD: gaa/a (JLgtj;I)V net/minecraft/client/MouseHandler/onButton (JLnet/minecraft/client/input/MouseButtonInfo;I)V
+MD: gaa/a (D)V net/minecraft/client/MouseHandler/turnPlayer (D)V
+MD: cew/u ()V net/minecraft/world/entity/LivingEntity/jumpFromGround ()V
+MD: gzw/a (Lczl;Lcdv;)V net/minecraft/client/multiplayer/MultiPlayerGameMode/attack (Lnet/minecraft/world/entity/player/Player;Lnet/minecraft/world/entity/Entity;)V
+MD: heo/a ()V net/minecraft/client/player/KeyboardInput/tick ()V
+MD: hpa/a (Lcew;D)Z net/minecraft/client/renderer/entity/LivingEntityRenderer/shouldShowName (Lnet/minecraft/world/entity/LivingEntity;D)Z
+MD: hnx/a (Lcdv;Lhuk;F)V net/minecraft/client/renderer/entity/EntityRenderer/extractRenderState (Lnet/minecraft/world/entity/Entity;Lnet/minecraft/client/renderer/entity/state/EntityRenderState;F)V
+MD: gos/a (Lgdd;IIIIFLorg/joml/Vector3f;Lorg/joml/Quaternionf;Lorg/joml/Quaternionf;Lcew;)V net/minecraft/client/gui/screens/inventory/InventoryScreen/renderEntityInInventory (Lnet/minecraft/client/gui/GuiGraphics;IIIIFLorg/joml/Vector3f;Lorg/joml/Quaternionf;Lorg/joml/Quaternionf;Lnet/minecraft/world/entity/LivingEntity;)V
+MD: hxq$a/a (Lfua;Lfoh;ILxx;ZIDLibo;)V net/minecraft/client/renderer/feature/NameTagFeatureRenderer$Storage/add (Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/world/phys/Vec3;ILnet/minecraft/network/chat/Component;ZIDLnet/minecraft/client/renderer/state/CameraRenderState;)V
+MD: hxq$a/a ()V net/minecraft/client/renderer/feature/NameTagFeatureRenderer$Storage/clear ()V
+MD: hxq/a (Lhgx;Lhfw$a;Lgda;)V net/minecraft/client/renderer/feature/NameTagFeatureRenderer/render (Lnet/minecraft/client/renderer/SubmitNodeCollection;Lnet/minecraft/client/renderer/MultiBufferSource$BufferSource;Lnet/minecraft/client/gui/Font;)V

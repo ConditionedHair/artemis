@@ -80,7 +80,7 @@ class InventoryHud(private val platform: () -> GamePlatform = { ArtemisClient.pl
 	companion object : ModDescriptor {
 		override val displayName = "Inventory"
 		override val id = "InventoryDisplay"
-		override val supportedVersions get() = arrayOf("1.8.9")
+		override val supportedVersions get() = arrayOf("1.8.9", "1.21.10")
 		private fun defaults(): Map<String, Any> = mapOf(
 			"position" to ScreenPosition(0.0, 0.5, ScreenPosition.Anchor.TOP_LEFT),
 			"inventory" to 0, "style" to 0, "showTitle" to 1, "slotBounds" to 0,

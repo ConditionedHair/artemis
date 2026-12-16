@@ -84,7 +84,7 @@ open class CoordinatesHud : HudMod(defaultSettings, defaultSettingsSections), Mo
 	companion object : ModDescriptor {
 		override val displayName = "Coordinates"
 		override val id = "Coordinates"
-		override val supportedVersions get() = arrayOf("1.8.9")
+		override val supportedVersions get() = arrayOf("1.8.9", "1.21.10")
 		private val axisColors = linkedMapOf("X" to Color(255, 85, 85), "Y" to Color(85, 255, 85), "Z" to Color(85, 85, 255), "Yaw" to Color.WHITE, "Pitch" to Color.WHITE)
 		private val defaultSettings = createDefaultSettings()
 		private val defaultSettingsSections = createSettingsSections()

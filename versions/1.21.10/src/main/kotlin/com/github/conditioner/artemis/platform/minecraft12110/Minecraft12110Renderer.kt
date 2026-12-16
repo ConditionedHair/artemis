@@ -1,0 +1,263 @@
+package com.github.conditioner.artemis.platform.minecraft12110
+
+import com.github.conditioner.artemis.resource.ImageResources
+import com.github.conditioner.artemis.ui.chrome.MenuFontMetrics
+import com.github.conditioner.artemis.ui.render.GuiRenderer
+import java.awt.Color
+import kotlin.math.atan2
+import kotlin.math.ceil
+import kotlin.math.floor
+import kotlin.math.roundToInt
+import net.minecraft.client.Minecraft
+import net.minecraft.client.gui.GuiGraphics
+import net.minecraft.client.renderer.RenderPipelines
+import net.minecraft.resources.ResourceLocation
+import net.minecraft.world.item.ItemStack
+
+/** Submits into the active GuiGraphics batch. No separate GL state or flush. */
+internal class Minecraft12110Renderer private constructor(
+	private val frame: Frame,
+	private val useMenuFont: Boolean,
+) : GuiRenderer() {
+	constructor() : this(Frame(), false)
+
+	private class Frame {
+		var graphics: GuiGraphics? = null
+		var clipped = false
+	}
+
+	private val graphics: GuiGraphics
+		get() = checkNotNull(frame.graphics) { "Artemis drawing requires an active GuiGraphics frame" }
+	private val vanillaFont get() = Minecraft.getInstance().font
+
+	override val menuRenderer: GuiRenderer by lazy(LazyThreadSafetyMode.NONE) {
+		if (useMenuFont) this else Minecraft12110Renderer(frame, true)
+	}
+
+	fun render(graphics: GuiGraphics, action: () -> Unit) {
+		check(frame.graphics == null) { "Nested Artemis GUI frames are not supported" }
+		frame.graphics = graphics
+		try {
+			action()
+		} finally {
+			try {
+				disableScissor()
+			} finally {
+				frame.graphics = null
+			}
+		}
+	}
+
+	override fun beginScreenLayer() {
+		disableScissor()
+		graphics.nextStratum()
+	}
+
+	override val fontHeight: Int get() = if (useMenuFont) 12 else vanillaFont.lineHeight
+
+	override fun getStringWidth(text: String): Int =
+		if (useMenuFont && MenuFontMetrics.supports(text)) MenuFontMetrics.width(text) else vanillaFont.width(text)
+
+	override fun drawString(
+		text: String,
+		x: Double,
+		y: Double,
+		scaleX: Double,
+		scaleY: Double,
+		color: Color,
+	) {
+		if (text.isEmpty() || color.alpha == 0 || scaleX == 0.0 || scaleY == 0.0) return
+		val atlas = if (useMenuFont && MenuFontMetrics.supports(text)) {
+			(ImageResources.getResource("menu-font.png") as? ResourceLocation)?.takeIf { it.namespace == "artemis" }
+		} else null
+		withPose(x, y, scaleX, scaleY) {
+			if (atlas == null) {
+				graphics.drawString(vanillaFont, text, 0, 0, color.rgb, false)
+			} else {
+				val scale = MenuFontMetrics.SCALE
+				var left = 0.0
+				MenuFontMetrics.glyphs(text) { index, formatting ->
+					if (index != 0) {
+						val width = MenuFontMetrics.cellWidth(index)
+						withPose(left - 2 * scale, 10.0 - 58 * scale, scale, scale) {
+							graphics.blit(
+								RenderPipelines.GUI_TEXTURED, atlas, 0, 0,
+								(index % 16 * 64).toFloat(), (index / 16 * 80).toFloat(),
+								width, 80, width, 80, 1024, 512,
+								MenuFontMetrics.color(formatting, color).rgb,
+							)
+						}
+					}
+					left += MenuFontMetrics.advance(index)
+				}
+			}
+		}
+	}
+
+	override fun enableScissor(x: Double, y: Double, width: Double, height: Double) {
+		disableScissor()
+		val left = floor(x).toInt()
+		val top = floor(y).toInt()
+		val right = if (width > 0.0) ceil(x + width).toInt() else left
+		val bottom = if (height > 0.0) ceil(y + height).toInt() else top
+		graphics.enableScissor(left, top, right, bottom)
+		frame.clipped = true
+	}
+
+	override fun disableScissor() {
+		if (!frame.clipped) return
+		graphics.disableScissor()
+		frame.clipped = false
+	}
+
+	override fun drawRectangle(x: Double, y: Double, width: Double, height: Double, color: Color) {
+		if (width <= 0.0 || height <= 0.0 || color.alpha == 0) return
+		withPose(x, y, width, height) { graphics.fill(0, 0, 1, 1, color.rgb) }
+	}
+
+	override fun drawGradientRectangle(
+		x: Double,
+		y: Double,
+		width: Double,
+		height: Double,
+		top: Color,
+		bottom: Color,
+	) {
+		if (width <= 0.0 || height <= 0.0 || (top.alpha == 0 && bottom.alpha == 0)) return
+		withPose(x, y, width, height) { graphics.fillGradient(0, 0, 1, 1, top.rgb, bottom.rgb) }
+	}
+
+	override fun drawImage(
+		image: Any?,
+		x: Double,
+		y: Double,
+		width: Double,
+		height: Double,
+		u: Double,
+		v: Double,
+		regionWidth: Double,
+		regionHeight: Double,
+		textureWidth: Double,
+		textureHeight: Double,
+	) {
+		if (image is GuiSprite) {
+			// Atlas sprites are drawn whole; callers describe them as a full-texture region.
+			if (width != 0.0 && height != 0.0) {
+				withPose(x, y, width, height) { graphics.blitSprite(RenderPipelines.GUI_TEXTURED, image.location, 0, 0, 1, 1) }
+			}
+			return
+		}
+		val location = image as? ResourceLocation ?: return
+		if (width == 0.0 || height == 0.0 || textureWidth <= 0.0 || textureHeight <= 0.0) return
+		withPose(x, y, width, height) {
+			graphics.blit(
+				location, 0, 0, 1, 1,
+				(u / textureWidth).toFloat(), ((u + regionWidth) / textureWidth).toFloat(),
+				(v / textureHeight).toFloat(), ((v + regionHeight) / textureHeight).toFloat(),
+			)
+		}
+	}
+
+	override fun drawItem(item: Any?, x: Double, y: Double, scaleX: Double, scaleY: Double) =
+		drawItem(item, x, y, scaleX, scaleY, false, null)
+
+	override fun drawItem(
+		item: Any?,
+		x: Double,
+		y: Double,
+		scaleX: Double,
+		scaleY: Double,
+		decorations: Boolean,
+		countOverride: String?,
+	) {
+		val stack = item as? ItemStack ?: return
+		if (stack.isEmpty || scaleX == 0.0 || scaleY == 0.0) return
+		withPose(x, y, scaleX, scaleY) {
+			graphics.renderFakeItem(stack, 0, 0)
+			if (decorations) graphics.renderItemDecorations(vanillaFont, stack, 0, 0, countOverride)
+		}
+	}
+
+	override fun drawHotbar(
+		x: Double,
+		y: Double,
+		slots: Int,
+		vertical: Boolean,
+		scaleX: Double,
+		scaleY: Double,
+	) {
+		require(slots in 1..5) { "Hotbar slots must be between 1 and 5" }
+		if (scaleX == 0.0 || scaleY == 0.0) return
+		withPose(x, y, scaleX, scaleY) {
+			if (vertical) graphics.pose().translate(22f, 0f).rotate((Math.PI / 2).toFloat())
+			// Keep the left edge and whole slots, then splice in the sprite's right edge.
+			val stripWidth = slots * 20 + 1
+			graphics.blitSprite(RenderPipelines.GUI_TEXTURED, hotbarSprite, 182, 22, 0, 0, 0, 0, stripWidth, 22)
+			graphics.blitSprite(RenderPipelines.GUI_TEXTURED, hotbarSprite, 182, 22, 181, 0, stripWidth, 0, 1, 22)
+		}
+	}
+
+	override fun drawArc(x: Double, y: Double, radius: Double, start: Int, end: Int, color: Color) =
+		drawSector(x, y, radius, 0.0, start, end, color)
+
+	override fun drawHollowArc(
+		x: Double,
+		y: Double,
+		radius: Double,
+		start: Int,
+		end: Int,
+		thickness: Double,
+		color: Color,
+	) {
+		if (thickness > 0.0) drawSector(x, y, radius, (radius - thickness).coerceAtLeast(0.0), start, end, color)
+	}
+
+	/** Rasterize into non-overlapping row spans for correct alpha blending in the GUI batch. */
+	private fun drawSector(
+		x: Double,
+		y: Double,
+		radius: Double,
+		innerRadius: Double,
+		start: Int,
+		end: Int,
+		color: Color,
+	) {
+		if (!radius.isFinite() || radius <= 0.0 || end <= start || color.alpha == 0) return
+		val span = end.toDouble() - start
+		val from = Math.floorMod(start, 360)
+		val cells = (radius * 4).roundToInt().coerceIn(2, 512).let { it + (it and 1) }
+		val step = 2 * radius / cells
+		val outerSquared = radius * radius
+		val innerSquared = innerRadius * innerRadius
+		for (row in 0 until cells) {
+			val dy = (row + 0.5) * step - radius
+			var left = -1
+			for (col in 0..cells) {
+				val dx = (col + 0.5) * step - radius
+				val distance = dx * dx + dy * dy
+				val inside = col < cells && distance in innerSquared..outerSquared &&
+					(span >= 360.0 || (Math.toDegrees(atan2(-dx, -dy)) - from + 720.0) % 360.0 < span)
+				if (inside) {
+					if (left < 0) left = col
+				} else if (left >= 0) {
+					drawRectangle(x - radius + left * step, y - radius + row * step, (col - left) * step, step, color)
+					left = -1
+				}
+			}
+		}
+	}
+
+	private companion object {
+		val hotbarSprite: ResourceLocation = ResourceLocation.withDefaultNamespace("hud/hotbar")
+	}
+
+	private inline fun withPose(x: Double, y: Double, scaleX: Double, scaleY: Double, draw: () -> Unit) {
+		val pose = graphics.pose().pushMatrix()
+		try {
+			pose.translate(x.toFloat(), y.toFloat()).scale(scaleX.toFloat(), scaleY.toFloat())
+			draw()
+		} finally {
+			pose.popMatrix()
+		}
+	}
+}

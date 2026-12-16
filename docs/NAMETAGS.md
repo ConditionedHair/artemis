@@ -29,7 +29,18 @@ eligibility boundaries. The module is cosmetic, not an unrestricted name reveal.
 ## Implementation and validation
 
 Shared settings and immutable style snapshots live in `mod/impl/nametag/`.
-Minecraft-specific rendering and bytecode hooks live under `platform/minecraft189/`.
-The renderer uses Minecraft's own font rather than the client menu font.
+Minecraft-specific rendering and bytecode hooks live under `platform/minecraft189/` and
+`platform/minecraft12110/`. The renderer uses Minecraft's own font rather than the client menu font.
+
+On experimental 1.21.10 the module takes every label at the name-tag submit queue, after vanilla's
+eligibility has run, and paints it itself. Differences from 1.8.9 follow vanilla 1.21.10:
+
+- The faint pass uses vanilla 1.21's half opacity rather than 1.8.9's 32/255, and a non-sneaking
+  label's background is drawn only in the see-through pass, as vanilla does.
+- **Custom Text Color** removes component colours but keeps bold, italic and other formatting.
+- Hide All and the F1 switches also apply to labels from renderers that skip the living-entity
+  check, such as named armour stands, which vanilla 1.21 shows even with F1.
+- Vanilla's Text Background Opacity option no longer affects labels while the module is enabled;
+  the module's Background controls replace it.
 
 See [VALIDATION.md](VALIDATION.md) for manual checks of the vanilla path and deliberate visibility overrides.

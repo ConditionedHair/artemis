@@ -4,13 +4,17 @@ Artemis separates reusable behaviour from native game integration with Gradle mo
 
 ```text
 core/src/main/                  shared runtime, UI, events, settings, HUD/state policy
-versions/1.8.9/src/main/        native adapters, hooks, mappings, startup and optimisations
+versions/1.8.9/src/main/        LaunchWrapper adapters, hooks and optimisations
+versions/1.21.10/src/main/      vanilla adapters, hooks and local patch assembly
 ```
 
-The dependency direction is `versions:1.8.9 -> core`. Core has no Minecraft or LWJGL
-compile dependency and cannot import a version implementation. ASM transformation infrastructure
-and generic mapping resolution remain shared; concrete game hooks and mapping resources do not.
-Only **Minecraft 1.8.9** is implemented. This extraction is not a claim that another version runs.
+Both version modules depend on `core`. Core has no Minecraft or LWJGL compile dependency and
+cannot import a version implementation. ASM transformation infrastructure and generic mapping
+resolution remain shared. Concrete hooks and mapping resources do not. **1.21.10 is experimental**,
+with the shared menu, the Frame Rate, Armor, Inventory, Coordinates, CPS, Keystrokes, Mouse
+Strokes, Resource Pack, Potions, Latency and Reach HUDs, and the Toggle Sprint/Sneak, Chat
+Optimizations and Nametags mods ported so far. Legacy Animations, FOV, Item Physics and Borderless
+Window are deliberately not ported. Other mods declare only `1.8.9` and are not registered on 1.21.10.
 
 ## Assembly
 
@@ -27,7 +31,52 @@ The 1.8.9 `ArtemisTweaker` registers a LaunchWrapper adapter that feeds class by
 shared `InjectionEngine`. The 1.8.9 injector list lives in `platform.minecraft189.injector`
 and groups native patches by target class, independently of `GamePlatform` and mod enablement.
 `Minecraft.run` HEAD initializes the client on the game thread. There is no Java agent or shared
-class loader. Shared mod definitions, mod IDs and settings filenames are unchanged.
+class loader in either version. Shared mod definitions, mod IDs and settings filenames are unchanged.
+
+For 1.21.10, Gradle downloads the verified vanilla client and Mojang mappings, compiles against a
+named copy, and remaps Artemis back to the game's runtime names. `patchedClient` applies the
+shared `InjectionEngine` offline to the original class bytes and copies the result into a separate
+local JAR. The custom launcher version uses Mojang's normal main class. Do not distribute the
+patched JAR. See [installation](../README.md#vanilla-12110-experimental).
+
+The 1.21.10 hooks are:
+
+- `Minecraft.run` HEAD (startup) and `Minecraft.tick` RETURN (Ender Chest observation, then `TickEvent`).
+- `KeyboardHandler.keyPress` HEAD: every key press on the game window feeds `KeystrokesInput`.
+  With a player and no screen or overlay, presses and repeats raise `KeyPressEvent` and releases
+  raise `KeyReleaseEvent`, like 1.8.9's `dispatchKeypresses`. Open screens get keys from vanilla.
+- `KeyboardInput.tick`, after `keyShift.isDown()` and `keySprint.isDown()`: the values that build
+  this tick's `Input` record pass through the live `MovementPolicy` (Toggle Sprint/Sneak). As on
+  1.8.9, the policy is read when movement consumes input, so a release earlier in the tick applies.
+  Vanilla's own Sneak/Sprint "Toggle" option owns its key: while it is on, the mod adds nothing.
+- `ChatComponent`, every method: implicit-shadow `GuiGraphics.drawString` calls (chat lines in the
+  render lambda, and the queued-message indicator) become the explicit-shadow overload, with the
+  flag from Chat Optimizations. Chat Background is not patched: vanilla's Accessibility > Text
+  Background Opacity already controls it, so that setting is hidden on 1.21.10.
+- Nametags: `LivingEntityRenderer.shouldShowName` (only the `Minecraft.renderNames()` operand and
+  the camera-entity comparison change, as in 1.8.9's `canRenderName`); `EntityRenderer.extractRenderState`
+  after `shouldShowName` (Hide All and F1 for every renderer, including armour stands and non-living
+  entities that bypass the living check); `InventoryScreen.renderEntityInInventory`, which brackets
+  `createRenderState` for Show in Inventory; `NameTagFeatureRenderer$Storage.add` HEAD, which takes
+  every label while the mod is enabled by returning a null attachment to vanilla's own early exit;
+  `Storage.clear` HEAD; and `NameTagFeatureRenderer.render` HEAD, which paints the taken labels.
+  HEAD, because vanilla's frame at the final return declares all locals dead.
+- `MouseHandler.onButton` HEAD (button presses) and `MouseHandler.turnPlayer` HEAD, which reads the
+  accumulated cursor deltas vanilla is about to consume for Mouse Strokes' raw mode.
+- `LivingEntity.jumpFromGround` HEAD (Keystrokes' jump tile; only the local player counts).
+- `MultiPlayerGameMode.attack` HEAD (`PlayerAttackEvent` for Reach). Unlike 1.8.9's
+  `Entity.hitByEntity`, this catches every local attack, including targets that override
+  `skipAttackInteraction`.
+- `GameRenderer.render` before the GUI flush (`RenderGuiEvent`) and `AbstractContainerScreen.removed`
+  HEAD (final Ender Chest observation).
+
+Each target's obfuscated names live in `12110-hooks.srg`. Raw field reads inside a patch (the
+`turnPlayer` deltas) use runtime names directly, as `GameRendererInjector` does for its owners.
+`patchedClient` fails if any expected callback is missing. The input adapter converts GLFW codes to
+the LWJGL2 numbering shared code uses, so binding labels and click histories match 1.8.9. Effect icons
+are atlas sprites on 1.21.10: the adapter returns a `sprite:` path from `effectIcon`, resolves it to a
+sprite handle in `resourceLocation`, and its renderer draws that handle with `blitSprite`. No
+`CloseGameEvent` is raised yet, so Keystrokes history resets on player change rather than shutdown.
 
 Native callbacks look up the relevant mod in the live registry and use its current enabled
 state and settings when the game invokes the hook. If the mod is missing or disabled, preserve
@@ -62,7 +111,7 @@ at the end-of-tick event. This preserves same-tick key release and settings beha
 - Shared frame/draw-call measurement is instrumentation, not a version-specific optimisation.
 
 Some version-local classes retain their historical package names for JVM linkage. Their Gradle source module, not their package spelling, establishes
-ownership. Built-in compatibility declarations still advertise only the implemented version.
+ownership. Built-in compatibility declarations advertise only the versions with native support for that feature.
 
 ## Adding another version
 
@@ -87,6 +136,7 @@ No Sorus source or Kiln launcher/build implementation is copied.
 
 ## Verification
 
-`./gradlew clean build` builds both modules and packages the 1.8.9 client JAR. Use
+`./gradlew build` builds all modules and packages the 1.8.9 client JAR. The local 1.21.10 game JAR
+is only built by `:versions:1.21.10:patchedClient` or the profile installation task. Use
 `./gradlew :core:build` to build core independently without game downloads. Neither command
 launches Minecraft. See [VALIDATION.md](VALIDATION.md) for manual verification and limitations.

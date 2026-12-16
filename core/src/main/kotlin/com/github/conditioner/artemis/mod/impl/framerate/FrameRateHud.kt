@@ -140,7 +140,7 @@ open class FrameRateHud : HudMod(defaultSettings, defaultSettingsSections), ModD
 	companion object : ModDescriptor {
 		override val displayName = "FPS"
 		override val id = "FPSDisplay"
-		override val supportedVersions get() = arrayOf("1.8.9")
+		override val supportedVersions get() = arrayOf("1.8.9", "1.21.10")
 		private fun hint(label: String) =
 			object : SettingsLabel(label) {
 				override fun createView(

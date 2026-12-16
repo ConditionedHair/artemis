@@ -79,7 +79,7 @@ open class ClickRateHud : HudMod(defaultSettings, defaultSettingsSections), ModD
 	companion object : ModDescriptor {
 		override val displayName = "CPS"
 		override val id = "CPSDisplay"
-		override val supportedVersions get() = arrayOf("1.8.9")
+		override val supportedVersions get() = arrayOf("1.8.9", "1.21.10")
 		private val defaultSettings = createDefaultSettings()
 		private val defaultSettingsSections = createSettingsSections()
 

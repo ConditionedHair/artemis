@@ -2,6 +2,7 @@ package com.github.conditioner.artemis.mod.impl.chat
 
 import com.github.conditioner.artemis.mod.ConfigurableMod
 import com.github.conditioner.artemis.mod.ModDescriptor
+import com.github.conditioner.artemis.platform.GameVersion
 import com.github.conditioner.artemis.ui.settings.control.BooleanSettingControl
 import com.github.conditioner.artemis.ui.settings.section.SettingsGroup
 import com.github.conditioner.artemis.ui.settings.section.SettingsSection
@@ -28,7 +29,7 @@ open class ChatOptimizationsMod :
 		override val id: String = "Optimizations"
 
 		override val supportedVersions: Array<String>
-			get() = arrayOf("1.8.9")
+			get() = arrayOf("1.8.9", "1.21.10")
 
 		@get:JvmStatic
 		var instance: ChatOptimizationsMod? = null
@@ -41,7 +42,10 @@ open class ChatOptimizationsMod :
 			listOf(
 				SettingsGroup(
 					8.0,
-					BooleanSettingControl("Chat Background", "chatBackground"),
+					// 1.21.10 already has Accessibility > Text Background Opacity for the chat background.
+					object : BooleanSettingControl("Chat Background", "chatBackground") {
+						override val supportedVersions = listOf(GameVersion.ONE_EIGHT_NINE)
+					},
 					BooleanSettingControl("Chat Text Shadow", "textShadow"),
 				)
 			)
