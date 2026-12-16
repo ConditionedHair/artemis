@@ -124,11 +124,11 @@ Use `clipChildren = true` on ordinary containers when needed. Scroll clips by de
 Programmatic assignments update the control without firing its user callback. This makes model-to-view refresh safe:
 
 ```kotlin
-root.toggle(checked = settings.getBoolean("enabled")) {
-    settings["enabled"] = it
+root.toggle(checked = mod.enabled.value) {
+    mod.enabled.value = it
 }.apply {
     text = "Enabled"
-    onUpdate = { checked = settings.getBoolean("enabled") }
+    onUpdate = { checked = mod.enabled.value }
 }
 ```
 
@@ -153,7 +153,7 @@ Current text editing supports typing and backspace, rather than a full selection
 
 ## Settings declarations
 
-Existing declarations such as `BooleanSettingControl`, `SliderSettingControl` and `SettingsGroup` now implement `createView(mod, width)`. Built-in views are constructed once and immediately write typed values to `mod.settings` in change callbacks. Integer-backed Boolean settings retain their original 0/1 representation. Choice controls translate between persisted indices and displayed options.
+Existing declarations such as `BooleanSettingControl`, `SliderSettingControl` and `SettingsGroup` now implement `createView(mod, width)` and take the mod's typed `Setting` properties rather than keys. Built-in views are constructed once and immediately write through those settings in change callbacks. Integer-backed Boolean settings (`settings.booleanAsInt`) retain their original 0/1 representation. Choice controls read their labels from a `ChoiceSetting`, which translates between persisted indices and options. `ColorSettingControl` takes one `ColorStyle`. See [ARCHITECTURE.md](ARCHITECTURE.md#add-a-configurable-mod) for declaring settings.
 
 Conditional controls keep their child object and update visibility without overwriting hidden values. Colour controls expand explicitly and bind colour, opacity and chroma independently. Editing a colour disables chroma.
 

@@ -16,11 +16,11 @@ class ScreenPosition(
 
 	fun getAbsoluteX(mod: HudMod): Double =
 		x * ArtemisClient.platform.scaledWidth -
-			requiredAnchor.xOffset * mod.realWidth * mod.settings.getDouble("scale")
+			requiredAnchor.xOffset * mod.realWidth * mod.scale.value
 
 	fun getAbsoluteY(mod: HudMod): Double =
 		y * ArtemisClient.platform.scaledHeight -
-			requiredAnchor.yOffset * mod.realHeight * mod.settings.getDouble("scale")
+			requiredAnchor.yOffset * mod.realHeight * mod.scale.value
 
 	/** Moves by scaled-screen deltas; screen dimensions must be nonzero. */
 	fun adjust(deltaX: Double, deltaY: Double): ScreenPosition {
@@ -32,7 +32,7 @@ class ScreenPosition(
 
 	/** Changes attachment while preserving the absolute top-left corner. */
 	fun updateAnchor(anchor: Anchor, mod: HudMod): ScreenPosition {
-		val scale = mod.settings.getDouble("scale")
+		val scale = mod.scale.value
 		x +=
 			(anchor.xOffset - requiredAnchor.xOffset) * mod.realWidth * scale /
 			ArtemisClient.platform.scaledWidth

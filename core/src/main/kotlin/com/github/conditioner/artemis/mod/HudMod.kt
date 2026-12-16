@@ -1,19 +1,22 @@
 package com.github.conditioner.artemis.mod
 
 import com.github.conditioner.artemis.client.ArtemisClient
+import com.github.conditioner.artemis.mod.settings.ColorStyle
+import com.github.conditioner.artemis.mod.settings.Setting
 import com.github.conditioner.artemis.ui.element.ElementGroup
-import com.github.conditioner.artemis.ui.settings.section.SettingsSection
+import java.awt.Color
 
 /** HUD sized uniformly against a 450-wide design space, with screen-relative positioning. */
-abstract class HudMod(defaults: Map<String, Any?>, settingsSections: List<SettingsSection>) :
-	ConfigurableMod(
-		mapOf(
-			"position" to ScreenPosition(0.0, 0.0, ScreenPosition.Anchor.TOP_LEFT),
-			"scale" to 1.0,
-			"backgroundRadius" to 4.0,
-		) + defaults,
-		settingsSections,
-	) {
+abstract class HudMod(
+	defaultPosition: () -> ScreenPosition = {
+		ScreenPosition(0.0, 0.0, ScreenPosition.Anchor.TOP_LEFT)
+	}
+) : ConfigurableMod() {
+	val position: Setting<ScreenPosition> = settings.custom("position", defaultPosition)
+	val scale: Setting<Double> = settings.double("scale", 1.0)
+	val background: ColorStyle = settings.colorStyle("background", Color.BLACK, alpha = 128)
+	val backgroundRadius: Setting<Double> = settings.double("backgroundRadius", 4.0)
+
 	/** True while the position editor requests representative preview content. */
 	var showPreview = false
 

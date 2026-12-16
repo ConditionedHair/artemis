@@ -8,9 +8,24 @@ import com.github.conditioner.artemis.ui.settings.control.SliderSettingControl
 import com.github.conditioner.artemis.ui.settings.section.SettingsGroup
 import com.github.conditioner.artemis.ui.settings.section.SettingsSection
 
-/** Configurable sprint field of view; setting keys remain stable for persistence. */
-open class FieldOfViewMod :
-	ConfigurableMod(createDefaultSettings(), createSettingsSections()), ModDescriptor by Companion {
+/** Configurable sprint field of view. */
+open class FieldOfViewMod : ConfigurableMod(), ModDescriptor by Companion {
+	val customFov = settings.booleanAsInt("customizableFov", false)
+	val sprintFov = settings.double("sprintFov", 1.1)
+
+	override val settingsSections: List<SettingsSection> =
+		listOf(
+			SettingsGroup(
+				8.0,
+				BooleanSettingControl("Customizable FOV", customFov),
+				ConditionalSettingControl(
+					SliderSettingControl("Sprint FOV Change", sprintFov, 0.5, 1.5)
+				) {
+					customFov.value
+				},
+			)
+		)
+
 	private var previousFov = 0.0
 	private var previousCheckTime = 0L
 
@@ -19,7 +34,7 @@ open class FieldOfViewMod :
 	}
 
 	val usesCustomFov: Boolean
-		get() = settings.getInt("customizableFov") == 1 && settings.getBoolean("enabled")
+		get() = customFov.value && enabled.value
 
 	/** Uses primitive observations so smoothing is independent of a native renderer. */
 	fun calculateFov(
@@ -33,7 +48,7 @@ open class FieldOfViewMod :
 		if (!usesCustomFov) {
 			return interpolateFov(baseFov, previousMultiplier, currentMultiplier, partialTicks)
 		}
-		val targetFov = baseFov * if (sprinting) settings.getDouble("sprintFov") else 1.0
+		val targetFov = baseFov * if (sprinting) sprintFov.value else 1.0
 		val smoothedFov = previousFov +
 			(targetFov - previousFov) / (80.0 * (currentTimeMillis() - previousCheckTime + 1L))
 		previousCheckTime = currentTimeMillis()
@@ -58,21 +73,5 @@ open class FieldOfViewMod :
 			partialTicks: Float,
 		): Float = baseFov *
 			(previousMultiplier + (currentMultiplier - previousMultiplier) * partialTicks)
-
-		private fun createDefaultSettings(): Map<String, Any> =
-			hashMapOf("customizableFov" to 0, "sprintFov" to 1.1)
-
-		private fun createSettingsSections(): List<SettingsSection> =
-			listOf(
-				SettingsGroup(
-					8.0,
-					BooleanSettingControl("Customizable FOV", "customizableFov"),
-					ConditionalSettingControl(
-						SliderSettingControl("Sprint FOV Change", "sprintFov", 0.5, 1.5),
-						"customizableFov",
-						1,
-					),
-				)
-			)
 	}
 }

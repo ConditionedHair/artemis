@@ -1,7 +1,7 @@
 package com.github.conditioner.artemis.mod.impl.keystrokes
 
 import com.github.conditioner.artemis.client.ArtemisClient
-import com.github.conditioner.artemis.mod.ScreenPosition
+import com.github.conditioner.artemis.mod.settings.ColorStyle
 import com.github.conditioner.artemis.ui.element.ElementGroup
 import com.github.conditioner.artemis.ui.element.RectangleElement
 import com.github.conditioner.artemis.ui.element.RoundedRectangleElement
@@ -11,34 +11,22 @@ import java.awt.Color
 
 internal class KeystrokeTile(private val tile: KeystrokesLayout.Tile, private val fade: KeyFade) {
 	fun buildContent(hud: KeystrokesHud, group: ElementGroup) {
-		val settings = hud.settings
-		val position = settings.get("position", ScreenPosition::class.java)
-		fun color(prefix: String): Color =
-			if (settings.getBoolean("${prefix}Chroma"))
-				HudElements.chroma(
-					tile.x + position.getAbsoluteX(hud),
-					tile.y + position.getAbsoluteY(hud),
-					settings.getInt("${prefix}Alpha"),
-					4000,
-				)
-			else
-				HudElements.withAlpha(
-					settings.get("${prefix}Color", Color::class.java),
-					settings.getInt("${prefix}Alpha"),
-				)
-		val background = blend(color("background"), color("backgroundPress"), fade.background)
-		val foreground = blend(color("key"), color("keyPress"), fade.text)
+		val position = hud.position.value
+		fun color(style: ColorStyle): Color =
+			style.resolve(tile.x + position.getAbsoluteX(hud), tile.y + position.getAbsoluteY(hud))
+		val background = blend(color(hud.background), color(hud.backgroundPress), fade.background)
+		val foreground = blend(color(hud.key), color(hud.keyPress), fade.text)
 		val keyGroup = ElementGroup("key-${tile.key}", tile.x, tile.y, 1.0, 1.0, Color.WHITE)
 		val radius =
-			settings.getDouble("keyRadius").coerceIn(0.0, minOf(tile.width, tile.height) / 2)
+			hud.keyRadius.value.coerceIn(0.0, minOf(tile.width, tile.height) / 2)
 		keyGroup.addChild(
 			if (radius == 0.0) RectangleElement("bg", 0.0, 0.0, tile.width, tile.height, background)
 			else
 				RoundedRectangleElement("bg", 0.0, 0.0, tile.width, tile.height, radius, background)
 		)
 		if (tile.key == KeyBindingAccess.Keybind.JUMP) {
-			val width = settings.getDouble("spaceLineWidth").coerceIn(1.0, tile.width)
-			val thickness = settings.getDouble("spaceLineThickness").coerceIn(0.5, tile.height)
+			val width = hud.spaceLineWidth.value.coerceIn(1.0, tile.width)
+			val thickness = hud.spaceLineThickness.value.coerceIn(0.5, tile.height)
 			keyGroup.addChild(
 				RectangleElement(
 					"space",
@@ -65,7 +53,7 @@ internal class KeystrokeTile(private val tile: KeystrokesLayout.Tile, private va
 				)
 			}
 			val label =
-				if (settings.getInt("arrows") == 1)
+				if (hud.arrows.value)
 					when (tile.key) {
 						KeyBindingAccess.Keybind.FORWARD -> "▲"
 						KeyBindingAccess.Keybind.LEFT -> "◀"
@@ -78,20 +66,20 @@ internal class KeystrokeTile(private val tile: KeystrokesLayout.Tile, private va
 				tile.key == KeyBindingAccess.Keybind.ATTACK ||
 					tile.key == KeyBindingAccess.Keybind.USE
 			val cps = if (hud.showPreview) 0 else KeystrokesInput.cps(tile.key)
-			when (if (mouse) settings.getInt("cpsMode") else 0) {
-				1 -> {
+			when (if (mouse) hud.clickCounter.value else KeystrokesHud.ClickCounter.NONE) {
+				KeystrokesHud.ClickCounter.SMALL -> {
 					val top = (tile.height - font.fontHeight * 1.5 - 1.0) / 2
 					text(label, 1.0, top)
 					text("$cps CPS", 0.5, top + font.fontHeight + 1.0)
 				}
-				2 ->
+				KeystrokesHud.ClickCounter.LARGE ->
 					text(
 						if (cps > 0) cps.toString() else label,
 						1.0,
 						(tile.height - font.fontHeight) / 2,
 					)
-				3 -> text(cps.toString(), 1.0, (tile.height - font.fontHeight) / 2)
-				else -> text(label, 1.0, (tile.height - font.fontHeight) / 2)
+				KeystrokesHud.ClickCounter.ONLY -> text(cps.toString(), 1.0, (tile.height - font.fontHeight) / 2)
+				KeystrokesHud.ClickCounter.NONE -> text(label, 1.0, (tile.height - font.fontHeight) / 2)
 			}
 		}
 		group.addChild(keyGroup)

@@ -56,7 +56,7 @@ object ModRegistry {
 
 	fun restoreSettings() {
 		for (mod in mods) {
-			if (mod is ConfigurableMod) mod.settings = ModSettingsStore.loadSettings(mod)
+			if (mod is ConfigurableMod) mod.settings.values = ModSettingsStore.load(mod)
 		}
 	}
 }

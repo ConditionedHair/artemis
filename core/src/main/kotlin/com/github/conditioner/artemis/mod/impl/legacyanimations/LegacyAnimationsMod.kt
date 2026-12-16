@@ -8,14 +8,25 @@ import com.github.conditioner.artemis.ui.settings.section.SettingsGroup
 import com.github.conditioner.artemis.ui.settings.section.SettingsSection
 
 /** Restores selected legacy first-person and armour animation effects. */
-open class LegacyAnimationsMod :
-	ConfigurableMod(createDefaultSettings(), createSettingsSections()), ModDescriptor by Companion {
+open class LegacyAnimationsMod : ConfigurableMod(), ModDescriptor by Companion {
+	val oldBlockHit = settings.booleanAsInt("oldBlockHit", false)
+	val redArmor = settings.booleanAsInt("redArmor", false)
+
+	override val settingsSections: List<SettingsSection> =
+		listOf(
+			SettingsGroup(
+				8.0,
+				BooleanSettingControl("Old Block Hitting / Eating", oldBlockHit),
+				BooleanSettingControl("Red Armor on Damage", redArmor),
+			)
+		)
+
 	init {
 		instance = this
 	}
 
 	val shouldCombineTextures: Boolean
-		get() = settings.getInt("redArmor") == 1 && settings.getBoolean("enabled")
+		get() = redArmor.value && enabled.value
 
 	/** The HUD swing intentionally depends on the option only, not the mod's enabled flag. */
 	fun shouldSwingWhileUsing(
@@ -25,7 +36,7 @@ open class LegacyAnimationsMod :
 		isUsing: Boolean,
 		targetsBlock: Boolean,
 	): Boolean =
-		settings.getInt("oldBlockHit") == 1 && hasHeldItem && isUsingItem &&
+		oldBlockHit.value && hasHeldItem && isUsingItem &&
 			isAttacking && isUsing && targetsBlock
 
 	fun shouldRestartSwing(
@@ -49,7 +60,7 @@ open class LegacyAnimationsMod :
 		swingProgress: Float,
 	) {
 		val swing =
-			if (settings.getInt("oldBlockHit") == 1 && settings.getBoolean("enabled"))
+			if (oldBlockHit.value && enabled.value)
 				swingProgress
 			else 0.0F
 		renderer.transform(equipProgress, swing)
@@ -66,17 +77,5 @@ open class LegacyAnimationsMod :
 		@get:JvmStatic
 		var instance: LegacyAnimationsMod? = null
 			private set
-
-		private fun createDefaultSettings(): Map<String, Any> =
-			hashMapOf("oldBlockHit" to 0, "redArmor" to 0, "test" to 1.0)
-
-		private fun createSettingsSections(): List<SettingsSection> =
-			listOf(
-				SettingsGroup(
-					8.0,
-					BooleanSettingControl("Old Block Hitting / Eating", "oldBlockHit"),
-					BooleanSettingControl("Red Armor on Damage", "redArmor"),
-				)
-			)
 	}
 }

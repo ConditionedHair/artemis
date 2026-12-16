@@ -9,6 +9,7 @@ import com.github.conditioner.artemis.mod.impl.keystrokes.KeystrokesInput
 import com.github.conditioner.artemis.ui.element.ElementGroup
 import com.github.conditioner.artemis.ui.element.text.MultiTextElement
 import com.github.conditioner.artemis.ui.hud.HudElements
+import com.github.conditioner.artemis.ui.hud.TagPosition
 import com.github.conditioner.artemis.ui.settings.control.ChoiceSettingControl
 import com.github.conditioner.artemis.ui.settings.control.ColorSettingControl
 import com.github.conditioner.artemis.ui.settings.control.SliderSettingControl
@@ -17,7 +18,39 @@ import com.github.conditioner.artemis.ui.settings.section.SettingsGroup
 import com.github.conditioner.artemis.ui.settings.section.SettingsSection
 import java.awt.Color
 
-open class ClickRateHud : HudMod(defaultSettings, defaultSettingsSections), ModDescriptor by Companion {
+open class ClickRateHud : HudMod(), ModDescriptor by Companion {
+	val mode =
+		settings.choice("mode", TagPosition.NONE) {
+			when (it) {
+				TagPosition.BEFORE -> "CPS: 6"
+				TagPosition.AFTER -> "6 CPS"
+				TagPosition.NONE -> "Value only"
+			}
+		}
+	val button = settings.choice("button", 2, "Left (Attack)", "Right (Use)", "Both")
+	val divider = settings.string("divider", " | ")
+	val hideAfter = settings.double("hideAfter", 0.0)
+	val tag = settings.colorStyle("tag", Color.WHITE)
+	val cps = settings.colorStyle("cps", Color.WHITE)
+
+	override val settingsSections: List<SettingsSection> =
+		listOf(
+			SettingsGroup(
+				8.0,
+				ChoiceSettingControl("Mode", 20.0, mode),
+				ChoiceSettingControl("Button", 20.0, button),
+				TextSettingControl("CPS Button Divider", divider),
+				SliderSettingControl("Hide After (seconds, 0 = always show)", hideAfter, 0.0, 30.0),
+			),
+			SettingsGroup(
+				8.0,
+				ColorSettingControl("Background Color", background),
+				SliderSettingControl("Background Radius", backgroundRadius, 0.0, 16.0),
+				ColorSettingControl("CPS Tag Color", tag),
+				ColorSettingControl("CPS Color", cps),
+			),
+		)
+
 	private val presentation = ClickRatePresentation()
 	private var current = ClickRateDisplay("0 | 0", true)
 
@@ -27,11 +60,7 @@ open class ClickRateHud : HudMod(defaultSettings, defaultSettingsSections), ModD
 	}
 
 	private fun options() =
-		ClickRateOptions(
-			settings.getInt("button"),
-			settings.get("divider", String::class.java),
-			settings.getDouble("hideAfter"),
-		)
+		ClickRateOptions(button.value, divider.value, hideAfter.value)
 
 	private val display: ClickRateDisplay
 		get() =
@@ -53,22 +82,24 @@ open class ClickRateHud : HudMod(defaultSettings, defaultSettingsSections), ModD
 		val display = display
 		if (!display.visible) return
 		HudElements.addBackground(this, group)
-		if (settings.getInt("mode") == 2) {
+		if (mode.value == TagPosition.NONE) {
 			group.addChild(
 				MultiTextElement(
 					"text", 0.0, 0.0, 1.0, 1.0, Color.WHITE,
-					HudElements.text(settings, "cps", display.text, HudElements.TEXT_PADDING, HudElements.TEXT_PADDING, "cps"),
+					HudElements.text(cps, "cps", display.text, HudElements.TEXT_PADDING, HudElements.TEXT_PADDING),
 				)
 			)
 		} else {
-			HudElements.addCenteredValue(this, group, display.text, "cps", "CPS: ", " CPS")
+			HudElements.addCenteredValue(
+				this, group, display.text, mode.value == TagPosition.BEFORE, tag, cps, "CPS: ", " CPS",
+			)
 		}
 	}
 
 	override val width: Double
 		get() = HudElements.textWidth(
-			if (settings.getInt("mode") == 2) display.text
-			else HudElements.valueText(settings, display.text, "CPS: ", " CPS")
+			if (mode.value == TagPosition.NONE) display.text
+			else HudElements.valueText(mode.value == TagPosition.BEFORE, display.text, "CPS: ", " CPS")
 		)
 
 	override val height: Double
@@ -80,47 +111,5 @@ open class ClickRateHud : HudMod(defaultSettings, defaultSettingsSections), ModD
 		override val displayName = "CPS"
 		override val id = "CPSDisplay"
 		override val supportedVersions get() = arrayOf("1.8.9", "1.21.10")
-		private val defaultSettings = createDefaultSettings()
-		private val defaultSettingsSections = createSettingsSections()
-
-		private fun createDefaultSettings(): Map<String, Any> =
-			hashMapOf(
-				"mode" to 2,
-				"button" to 2,
-				"divider" to " | ",
-				"hideAfter" to 0.0,
-				"backgroundColor" to Color(0, 0, 0),
-				"backgroundChroma" to false,
-				"backgroundAlpha" to 128,
-				"tagColor" to Color.WHITE,
-				"tagChroma" to false,
-				"tagAlpha" to 255,
-				"cpsColor" to Color.WHITE,
-				"cpsChroma" to false,
-				"cpsAlpha" to 255,
-			)
-
-		private fun createSettingsSections(): List<SettingsSection> =
-			arrayListOf(
-				SettingsGroup(
-					8.0,
-					ChoiceSettingControl("Mode", 20.0, "mode", "CPS: 6", "6 CPS", "Value only"),
-					ChoiceSettingControl("Button", 20.0, "button", "Left (Attack)", "Right (Use)", "Both"),
-					TextSettingControl("CPS Button Divider", "divider"),
-					SliderSettingControl("Hide After (seconds, 0 = always show)", "hideAfter", 0.0, 30.0),
-				),
-				SettingsGroup(
-					8.0,
-					ColorSettingControl(
-						"Background Color",
-						"backgroundColor",
-						"backgroundAlpha",
-						"backgroundChroma",
-					),
-					SliderSettingControl("Background Radius", "backgroundRadius", 0.0, 16.0),
-					ColorSettingControl("CPS Tag Color", "tagColor", "tagAlpha", "tagChroma"),
-					ColorSettingControl("CPS Color", "cpsColor", "cpsAlpha", "cpsChroma"),
-				),
-			)
 	}
 }

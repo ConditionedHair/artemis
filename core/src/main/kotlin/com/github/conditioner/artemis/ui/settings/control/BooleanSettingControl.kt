@@ -2,6 +2,7 @@ package com.github.conditioner.artemis.ui.settings.control
 
 import com.github.conditioner.artemis.client.ArtemisClient
 import com.github.conditioner.artemis.mod.ConfigurableMod
+import com.github.conditioner.artemis.mod.settings.Setting
 import com.github.conditioner.artemis.ui.Palette
 import com.github.conditioner.artemis.ui.control.ToggleSwitch
 import com.github.conditioner.artemis.ui.element.ElementGroup
@@ -11,14 +12,13 @@ import com.github.conditioner.artemis.ui.retained.Element
 import com.github.conditioner.artemis.ui.retained.Toggle
 import java.awt.Color
 
-open class BooleanSettingControl(text: String, setting: String) :
+open class BooleanSettingControl(text: String, private val setting: Setting<Boolean>) :
 	SettingControl(text, 15.0, setting) {
 	private lateinit var toggle: ToggleSwitch
 
 	override fun createView(mod: ConfigurableMod, width: Double): Element {
-		val key = settingKeys[0]
-		val toggle = Toggle(mod.settings.checked(key)) { mod.settings.setChecked(key, it) }
-		toggle.onUpdate = { toggle.checked = mod.settings.checked(key) }
+		val toggle = Toggle(setting.value) { setting.value = it }
+		toggle.onUpdate = { toggle.checked = setting.value }
 		return settingRow(text, width, toggle)
 	}
 

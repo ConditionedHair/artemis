@@ -6,11 +6,10 @@ import com.github.conditioner.artemis.ui.retained.Box
 import com.github.conditioner.artemis.ui.retained.Element
 import com.github.conditioner.artemis.ui.settings.retainedView
 
-/** Shows a wrapped control only while another setting has the required value. */
+/** Shows a wrapped control only while [shownWhen] holds, for example `{ style.value == Style.CUSTOM }`. */
 open class ConditionalSettingControl(
 	private val control: SettingControl,
-	private val requiredSetting: String,
-	private val requiredValue: Any?,
+	private val shownWhen: () -> Boolean,
 ) : SettingControl(control.text, control.height, *control.settingKeys) {
 	private var shown = false
 	private lateinit var mod: ConfigurableMod
@@ -19,8 +18,8 @@ open class ConditionalSettingControl(
 		Box().apply {
 			this.width = width
 			add(control.retainedView(mod, width))
-			visible = isShown(mod)
-			onUpdate = { visible = isShown(mod) }
+			visible = shownWhen()
+			onUpdate = { visible = shownWhen() }
 		}
 
 	override val supportedVersions
@@ -33,7 +32,7 @@ open class ConditionalSettingControl(
 		firstLoad: Boolean,
 	) {
 		this.mod = mod
-		shown = isShown(mod)
+		shown = shownWhen()
 		if (shown) {
 			control.buildContent(group, width, mod, firstLoad)
 			height = control.height
@@ -47,7 +46,7 @@ open class ConditionalSettingControl(
 	}
 
 	override var values: Array<Any?>
-		get() = if (shown) control.values else settingKeys.map { mod.settings[it] }.toTypedArray()
+		get() = if (shown) control.values else settingKeys.map { mod.settings.values[it] }.toTypedArray()
 		set(value) {
 			control.values = value
 		}
@@ -58,6 +57,5 @@ open class ConditionalSettingControl(
 			control.y = value
 		}
 
-	private fun isShown(mod: ConfigurableMod): Boolean =
-		mod.settings[requiredSetting] == requiredValue
+
 }

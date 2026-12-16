@@ -2,6 +2,7 @@ package com.github.conditioner.artemis.ui.settings.control
 
 import com.github.conditioner.artemis.input.InputCodes
 import com.github.conditioner.artemis.mod.ConfigurableMod
+import com.github.conditioner.artemis.mod.settings.Setting
 import com.github.conditioner.artemis.ui.Palette
 import com.github.conditioner.artemis.ui.control.KeyBindingField
 import com.github.conditioner.artemis.ui.element.ElementGroup
@@ -12,19 +13,18 @@ import com.github.conditioner.artemis.ui.retained.Element
 import com.github.conditioner.artemis.ui.retained.KeyField
 import java.awt.Color
 
-open class KeyBindingSettingControl(text: String, height: Double, setting: String) :
-	SettingControl(text, height, setting) {
+open class KeyBindingSettingControl(
+	text: String,
+	height: Double,
+	private val setting: Setting<InputCodes.InputMapping?>,
+) : SettingControl(text, height, setting) {
 	private var restoreKey = false
 	private var key: InputCodes.InputMapping? = null
 	private lateinit var keySelector: KeyBindingField
 
 	override fun createView(mod: ConfigurableMod, width: Double): Element {
-		val setting = settingKeys[0]
-		val field =
-			KeyField(mod.settings[setting] as? InputCodes.InputMapping) {
-				mod.settings[setting] = it
-			}
-		field.onUpdate = { field.value = mod.settings[setting] as? InputCodes.InputMapping }
+		val field = KeyField(setting.value) { setting.value = it }
+		field.onUpdate = { field.value = setting.value }
 		return settingRow(text, width, field)
 	}
 

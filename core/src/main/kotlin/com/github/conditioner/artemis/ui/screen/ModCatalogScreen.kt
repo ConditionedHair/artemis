@@ -66,7 +66,7 @@ open class ModCatalogScreen(
 								y = 33.0
 								scale = .75
 								onUpdate = {
-									val enabled = mod.settings.getBoolean("enabled")
+									val enabled = mod.enabled.value
 									text = if (enabled) "Enabled" else "Disabled"
 									color = if (enabled) Theme.accent else Theme.muted
 								}
@@ -87,15 +87,15 @@ open class ModCatalogScreen(
 								}
 						)
 						add(
-							Toggle(mod.settings.getBoolean("enabled")) { enabled ->
-								mod.settings["enabled"] = enabled
+							Toggle(mod.enabled.value) { enabled ->
+								mod.enabled.value = enabled
 							}
 								.apply {
 									x = cardWidth - 40.0
 									y = 46.0
 									width = 30.0
 									height = 20.0
-									onUpdate = { checked = mod.settings.getBoolean("enabled") }
+									onUpdate = { checked = mod.enabled.value }
 								}
 						)
 					}
@@ -138,6 +138,6 @@ open class ModCatalogScreen(
 	}
 
 	override fun exit() {
-		mods.forEach(ModSettingsStore::saveSettings)
+		mods.forEach(ModSettingsStore::save)
 	}
 }

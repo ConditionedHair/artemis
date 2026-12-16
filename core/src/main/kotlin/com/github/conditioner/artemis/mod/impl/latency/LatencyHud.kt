@@ -18,7 +18,31 @@ import com.github.conditioner.artemis.ui.settings.section.SettingsGroup
 import com.github.conditioner.artemis.ui.settings.section.SettingsSection
 import java.awt.Color
 
-open class LatencyHud : HudMod(defaultSettings, defaultSettingsSections), ModDescriptor by Companion {
+open class LatencyHud : HudMod(), ModDescriptor by Companion {
+	val format = settings.string("format", "#pingms")
+	val updateRate = settings.double("updateRate", 1000.0)
+	val showInSinglePlayer = settings.boolean("showInSinglePlayer", true)
+	val colorByValue = settings.boolean("colorByValue", false)
+	val ping = settings.colorStyle("ping", Color.WHITE)
+
+	override val settingsSections: List<SettingsSection> =
+		listOf(
+			SettingsGroup(
+				8.0,
+				SliderSettingControl("Update Rate (ms)", updateRate, 1000.0, 5000.0),
+				TextSettingControl("Format String", format),
+				SettingsLabel("#ping: current, #avg: average, #high: highest"),
+				BooleanSettingControl("Show in Single Player", showInSinglePlayer),
+				BooleanSettingControl("Color By Value", colorByValue),
+			),
+			SettingsGroup(
+				8.0,
+				ColorSettingControl("Background Color", background),
+				SliderSettingControl("Background Radius", backgroundRadius, 0.0, 16.0),
+				ColorSettingControl("Ping Color", ping),
+			),
+		)
+
 	private val state = LatencyState { address -> ArtemisClient.platform.observations.ping(address) }
 	private var singleplayer = false
 
@@ -27,17 +51,17 @@ open class LatencyHud : HudMod(defaultSettings, defaultSettingsSections), ModDes
 	}
 
 	private val text: String
-		get() = state.text(settings.get("format", String::class.java), singleplayer, showPreview)
+		get() = state.text(format.value, singleplayer, showPreview)
 
 	override fun buildContent(group: ElementGroup) {
-		if (!showPreview && singleplayer && !settings.getBoolean("showInSinglePlayer")) return
+		if (!showPreview && singleplayer && !showInSinglePlayer.value) return
 		HudElements.addBackground(this, group)
-		val ping = if (showPreview) null else if (singleplayer) 0L else state.ping
+		val current = if (showPreview) null else if (singleplayer) 0L else state.ping
 		val x = HudElements.TEXT_PADDING
 		val y = HudElements.TEXT_PADDING
-		val value = if (settings.getBoolean("colorByValue") && ping != null)
-			TextElement("ping", text, x, y, 1.0, 1.0, LatencyColor.forPing(ping, settings.getInt("pingAlpha")))
-		else HudElements.text(settings, "ping", text, x, y, "ping")
+		val value = if (colorByValue.value && current != null)
+			TextElement("ping", text, x, y, 1.0, 1.0, LatencyColor.forPing(current, ping.alpha.value))
+		else HudElements.text(ping, "ping", text, x, y)
 		group.addChild(MultiTextElement("text", 0.0, 0.0, 1.0, 1.0, Color.WHITE, value))
 	}
 
@@ -48,8 +72,8 @@ open class LatencyHud : HudMod(defaultSettings, defaultSettingsSections), ModDes
 			System.nanoTime() / 1_000_000,
 			connection.session,
 			connection.address,
-			settings.getBoolean("enabled") && !showPreview,
-			settings.getDouble("updateRate").toLong(),
+			enabled.value && !showPreview,
+			updateRate.value.toLong(),
 		)
 	}
 
@@ -65,39 +89,5 @@ open class LatencyHud : HudMod(defaultSettings, defaultSettingsSections), ModDes
 		override val displayName = "Ping"
 		override val id = "PingDisplay"
 		override val supportedVersions get() = arrayOf("1.8.9", "1.21.10")
-		private val defaultSettings = createDefaultSettings()
-		private val defaultSettingsSections = createSettingsSections()
-
-		private fun createDefaultSettings(): Map<String, Any> =
-			hashMapOf(
-				"format" to "#pingms",
-				"updateRate" to 1000.0,
-				"showInSinglePlayer" to true,
-				"colorByValue" to false,
-				"backgroundColor" to Color(0, 0, 0),
-				"backgroundChroma" to false,
-				"backgroundAlpha" to 128,
-				"pingColor" to Color.WHITE,
-				"pingChroma" to false,
-				"pingAlpha" to 255,
-			)
-
-		private fun createSettingsSections(): List<SettingsSection> =
-			arrayListOf(
-				SettingsGroup(
-					8.0,
-					SliderSettingControl("Update Rate (ms)", "updateRate", 1000.0, 5000.0),
-					TextSettingControl("Format String", "format"),
-					SettingsLabel("#ping: current, #avg: average, #high: highest"),
-					BooleanSettingControl("Show in Single Player", "showInSinglePlayer"),
-					BooleanSettingControl("Color By Value", "colorByValue"),
-				),
-				SettingsGroup(
-					8.0,
-					ColorSettingControl("Background Color", "backgroundColor", "backgroundAlpha", "backgroundChroma"),
-					SliderSettingControl("Background Radius", "backgroundRadius", 0.0, 16.0),
-					ColorSettingControl("Ping Color", "pingColor", "pingAlpha", "pingChroma"),
-				),
-			)
 	}
 }

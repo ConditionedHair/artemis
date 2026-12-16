@@ -22,7 +22,7 @@ Built-in setting keys use lower camelCase. Background settings are `backgroundCo
 
 Keystroke row visibility uses `movement`, `spacebar`, `mouse`, `sprint` and `sneak`. The `rowOrder` value still stores uppercase row identifiers, for example `MOVEMENT,SPACEBAR,MOUSE,SPRINT,SNEAK`.
 
-Loading migrates legacy lowercase keys and uppercase row-toggle keys to their declared canonical spelling before validation. If both spellings exist, the canonical value wins. Invalid values still fall back to defaults. Loading alone does not rewrite files, while the next save writes the migrated keys. Unknown settings and ambiguous extension keys are preserved. Runtime setting access is case-sensitive and uses only the declared names, so external callers must use the new spelling.
+Loading migrates legacy lowercase keys and uppercase row-toggle keys to their declared canonical spelling before validation. If both spellings exist, the canonical value wins. Invalid values still fall back to defaults. Loading alone does not rewrite files, while the next save writes the migrated keys. Unknown settings and ambiguous extension keys are preserved. Mods access settings through typed `Setting` properties, so a key appears only at its declaration. Raw `settings.values` (`SettingValues`) access is case-sensitive and uses only the declared names, so external callers must use the new spelling.
 
 ## Existing settings
 

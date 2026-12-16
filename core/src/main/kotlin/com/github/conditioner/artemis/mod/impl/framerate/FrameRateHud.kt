@@ -14,6 +14,7 @@ import com.github.conditioner.artemis.ui.element.ElementGroup
 import com.github.conditioner.artemis.ui.element.text.MultiTextElement
 import com.github.conditioner.artemis.ui.element.text.TextElement
 import com.github.conditioner.artemis.ui.hud.HudElements
+import com.github.conditioner.artemis.ui.hud.TagPosition
 import com.github.conditioner.artemis.ui.retained.Element
 import com.github.conditioner.artemis.ui.retained.Text
 import com.github.conditioner.artemis.ui.settings.control.BooleanSettingControl
@@ -27,7 +28,64 @@ import com.github.conditioner.artemis.ui.settings.section.SettingsGroup
 import com.github.conditioner.artemis.ui.settings.section.SettingsSection
 import java.awt.Color
 
-open class FrameRateHud : HudMod(defaultSettings, defaultSettingsSections), ModDescriptor by Companion {
+open class FrameRateHud : HudMod(), ModDescriptor by Companion {
+	val smoothFps = settings.booleanAsInt("smoothFps", false)
+	val mode =
+		settings.choice("mode", TagPosition.BEFORE) {
+			when (it) {
+				TagPosition.BEFORE -> "FPS: 60"
+				TagPosition.AFTER -> "60 FPS"
+				TagPosition.NONE -> "Value only"
+			}
+		}
+	val format = settings.string("format", "#fps")
+	val updateRate = settings.double("updateRate", 1.0)
+	val accuracy = settings.choice("accuracy", 0, *(0..8).map { it.toString() }.toTypedArray())
+	val trailingZeros = settings.boolean("trailingZeros", true)
+	val colorByValue = settings.boolean("colorByValue", false)
+	val qualityMin = settings.double("qualityMin", 0.0)
+	val qualityMax = settings.double("qualityMax", 100.0)
+	val hideAbove = settings.int("hideAbove", 0)
+	val recordPhases = settings.boolean("recordPhases", false)
+	val tagStyle = settings.colorStyle("tag", Color.WHITE)
+	val fpsStyle = settings.colorStyle("fps", Color.WHITE)
+
+	override val settingsSections: List<SettingsSection> =
+		listOf(
+			SettingsGroup(
+				8.0,
+				ChoiceSettingControl("Mode", 20.0, mode),
+				TextSettingControl("Format String", format),
+				hint("Tokens: #fps #avg #med #p50 #p95 #p99"),
+				hint("#low1 (1% low), #low01 (0.1% low), #cst (%)"),
+				SliderSettingControl("Update Rate (seconds, 0 = every frame)", updateRate, 0.0, 5.0),
+				ChoiceSettingControl("Accuracy", 20.0, accuracy),
+				BooleanSettingControl("Trailing Zeros", trailingZeros),
+				BooleanSettingControl("Smooth FPS (legacy)", smoothFps),
+			),
+			SettingsGroup(
+				8.0,
+				BooleanSettingControl("Color By Value", colorByValue),
+				ColorSettingControl("Background Color", background),
+				SliderSettingControl("Background Radius", backgroundRadius, 0.0, 16.0),
+				ColorSettingControl("FPS Tag Color", tagStyle),
+				ColorSettingControl("FPS Color", fpsStyle),
+			),
+			SettingsGroup(
+				8.0,
+				hint("Quality: half usual FPS = 0%, usual = 100%"),
+				SliderSettingControl("Minimum Quality (%)", qualityMin, 0.0, 100.0),
+				SliderSettingControl("Maximum Quality (%)", qualityMax, 0.0, 100.0),
+				IntegerSettingControl("Hide Above FPS (0 = always show)", hideAbove, 0..100000),
+			),
+			SettingsGroup(
+				8.0,
+				hint("Frame phases: #render #overlay #gui (ms), #calls"),
+				BooleanSettingControl("Record Frame Phases (CSV)", recordPhases),
+				hint("Writes one row per second to .cache/perf"),
+			),
+		)
+
 	private var fps = 0
 	private val statistics = FrameStatistics()
 	private val cache = FrameRateCache()
@@ -39,15 +97,15 @@ open class FrameRateHud : HudMod(defaultSettings, defaultSettingsSections), ModD
 
 	private fun options() =
 		FrameRateOptions(
-			settings.get("format", String::class.java),
-			settings.getInt("accuracy"),
-			settings.getBoolean("trailingZeros"),
-			settings.getDouble("updateRate"),
-			settings.getBoolean("colorByValue"),
-			settings.getDouble("qualityMin"),
-			settings.getDouble("qualityMax"),
-			settings.getInt("hideAbove"),
-			settings.getInt("fpsAlpha"),
+			format.value,
+			accuracy.value,
+			trailingZeros.value,
+			updateRate.value,
+			colorByValue.value,
+			qualityMin.value,
+			qualityMax.value,
+			hideAbove.value,
+			fpsStyle.alpha.value,
 		)
 
 	private val display: FrameRateDisplay
@@ -67,10 +125,10 @@ open class FrameRateHud : HudMod(defaultSettings, defaultSettingsSections), ModD
 
 	private val tag: String
 		get() =
-			when (settings.getInt("mode")) {
-				0 -> "FPS: "
-				1 -> " FPS"
-				else -> ""
+			when (mode.value) {
+				TagPosition.BEFORE -> "FPS: "
+				TagPosition.AFTER -> " FPS"
+				TagPosition.NONE -> ""
 			}
 
 	override fun buildContent(group: ElementGroup) {
@@ -80,12 +138,12 @@ open class FrameRateHud : HudMod(defaultSettings, defaultSettingsSections), ModD
 		val font = ArtemisClient.platform.font
 		val x = (width - font.getStringWidth(tag + display.text)) / 2
 		val y = (height - font.fontHeight) / 2
-		val tagElement = HudElements.text(settings, "tag", tag, x, y, "tag")
+		val tagElement = HudElements.text(tagStyle, "tag", tag, x, y)
 		val valueElement =
 			display.color?.let {
 				TextElement("fps", display.text, x, y, 1.0, 1.0, it)
-			} ?: HudElements.text(settings, "fps", display.text, x, y, "fps")
-		val tagFirst = settings.getInt("mode") == 0
+			} ?: HudElements.text(fpsStyle, "fps", display.text, x, y)
+		val tagFirst = mode.value == TagPosition.BEFORE
 		group.addChild(
 			MultiTextElement(
 				"text",
@@ -108,7 +166,7 @@ open class FrameRateHud : HudMod(defaultSettings, defaultSettingsSections), ModD
 
 	open fun updateFPS(event: TickEvent) {
 		val currentFps = ArtemisClient.platform.observations.fps
-		if (settings.getInt("smoothFps") == 1) fps += currentFps.compareTo(fps)
+		if (smoothFps.value) fps += currentFps.compareTo(fps)
 		else fps = currentFps
 	}
 
@@ -116,8 +174,8 @@ open class FrameRateHud : HudMod(defaultSettings, defaultSettingsSections), ModD
 	fun sampleFrame(event: RenderGuiEvent) {
 		val now = System.nanoTime()
 		val options = options()
-		statistics.record(now, "#low" in options.template && settings.getBoolean("enabled"))
-		val currentFps = if (settings.getInt("smoothFps") == 1) fps else ArtemisClient.platform.observations.fps
+		statistics.record(now, "#low" in options.template && enabled.value)
+		val currentFps = if (smoothFps.value) fps else ArtemisClient.platform.observations.fps
 		cache.update(
 			now,
 			currentFps,
@@ -126,7 +184,7 @@ open class FrameRateHud : HudMod(defaultSettings, defaultSettingsSections), ModD
 			options,
 			diagnostics(),
 		)
-		if (settings.getBoolean("recordPhases"))
+		if (recordPhases.value)
 			FramePhaseCsv.append(
 				now,
 				FramePhases.latest,
@@ -148,83 +206,5 @@ open class FrameRateHud : HudMod(defaultSettings, defaultSettingsSections), ModD
 					width: Double,
 				): Element = Text(text)
 			}
-
-		private val defaultSettings =
-			mapOf<String, Any>(
-				"smoothFps" to 0,
-				"mode" to 0,
-				"format" to "#fps",
-				"updateRate" to 1.0,
-				"accuracy" to 0,
-				"trailingZeros" to true,
-				"colorByValue" to false,
-				"qualityMin" to 0.0,
-				"qualityMax" to 100.0,
-				"hideAbove" to 0,
-				"recordPhases" to false,
-				"backgroundColor" to Color(0, 0, 0),
-				"backgroundChroma" to false,
-				"backgroundAlpha" to 128,
-				"tagColor" to Color.WHITE,
-				"tagChroma" to false,
-				"tagAlpha" to 255,
-				"fpsColor" to Color.WHITE,
-				"fpsChroma" to false,
-				"fpsAlpha" to 255,
-			)
-		private val defaultSettingsSections: List<SettingsSection> =
-			listOf(
-				SettingsGroup(
-					8.0,
-					ChoiceSettingControl("Mode", 20.0, "mode", "FPS: 60", "60 FPS", "Value only"),
-					TextSettingControl("Format String", "format"),
-					hint("Tokens: #fps #avg #med #p50 #p95 #p99"),
-					hint("#low1 (1% low), #low01 (0.1% low), #cst (%)"),
-					SliderSettingControl(
-						"Update Rate (seconds, 0 = every frame)",
-						"updateRate",
-						0.0,
-						5.0,
-					),
-					ChoiceSettingControl(
-						"Accuracy",
-						20.0,
-						"accuracy",
-						*(0..8).map { it.toString() }.toTypedArray(),
-					),
-					BooleanSettingControl("Trailing Zeros", "trailingZeros"),
-					BooleanSettingControl("Smooth FPS (legacy)", "smoothFps"),
-				),
-				SettingsGroup(
-					8.0,
-					BooleanSettingControl("Color By Value", "colorByValue"),
-					ColorSettingControl(
-						"Background Color",
-						"backgroundColor",
-						"backgroundAlpha",
-						"backgroundChroma",
-					),
-					SliderSettingControl("Background Radius", "backgroundRadius", 0.0, 16.0),
-					ColorSettingControl("FPS Tag Color", "tagColor", "tagAlpha", "tagChroma"),
-					ColorSettingControl("FPS Color", "fpsColor", "fpsAlpha", "fpsChroma"),
-				),
-				SettingsGroup(
-					8.0,
-					hint("Quality: half usual FPS = 0%, usual = 100%"),
-					SliderSettingControl("Minimum Quality (%)", "qualityMin", 0.0, 100.0),
-					SliderSettingControl("Maximum Quality (%)", "qualityMax", 0.0, 100.0),
-					IntegerSettingControl(
-						"Hide Above FPS (0 = always show)",
-						"hideAbove",
-						0..100000,
-					),
-				),
-				SettingsGroup(
-					8.0,
-					hint("Frame phases: #render #overlay #gui (ms), #calls"),
-					BooleanSettingControl("Record Frame Phases (CSV)", "recordPhases"),
-					hint("Writes one row per second to .cache/perf"),
-				),
-			)
 	}
 }

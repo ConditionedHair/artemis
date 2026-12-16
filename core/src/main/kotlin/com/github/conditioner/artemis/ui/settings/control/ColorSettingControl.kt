@@ -1,6 +1,7 @@
 package com.github.conditioner.artemis.ui.settings.control
 
 import com.github.conditioner.artemis.mod.ConfigurableMod
+import com.github.conditioner.artemis.mod.settings.ColorStyle
 import com.github.conditioner.artemis.ui.Palette
 import com.github.conditioner.artemis.ui.control.ColorPicker
 import com.github.conditioner.artemis.ui.control.CycleButton
@@ -18,13 +19,9 @@ import com.github.conditioner.artemis.ui.retained.Slider
 import com.github.conditioner.artemis.ui.retained.Toggle
 import java.awt.Color
 
-/** Expandable colour, opacity and chroma control backed by three settings keys. */
-open class ColorSettingControl(
-	text: String,
-	colorSetting: String,
-	transparencySetting: String,
-	chromaSetting: String,
-) : SettingControl(text, COLLAPSED_HEIGHT, colorSetting, transparencySetting, chromaSetting) {
+/** Expandable colour, opacity and chroma control for one [ColorStyle]. */
+open class ColorSettingControl(text: String, private val style: ColorStyle) :
+	SettingControl(text, COLLAPSED_HEIGHT, style.color, style.alpha, style.chroma) {
 	private var expanded = false
 	private lateinit var mod: ConfigurableMod
 	private var restoreValues = false
@@ -36,37 +33,30 @@ open class ColorSettingControl(
 	private lateinit var chromaToggle: CycleButton
 
 	override fun createView(mod: ConfigurableMod, width: Double): Element {
-		val (colorKey, opacityKey, chromaKey) = settingKeys
 		val details =
 			Column().apply {
 				this.width = width
 				visible = false
 			}
-		val chroma =
-			Toggle(mod.settings.checked(chromaKey)) {
-				mod.settings.setChecked(chromaKey, it)
-			}
+		val chroma = Toggle(style.chroma.value) { style.chroma.value = it }
 		val picker = ColorField {
-			mod.settings[colorKey] = Color(it.red, it.green, it.blue)
-			mod.settings[opacityKey] = it.alpha
-			mod.settings.setChecked(chromaKey, false)
+			style.color.value = Color(it.red, it.green, it.blue)
+			style.alpha.value = it.alpha
+			style.chroma.value = false
 			chroma.checked = false
 		}
 		val opacity =
-			Slider(mod.settings.getInt(opacityKey).toDouble(), 0.0..255.0) {
-				mod.settings[opacityKey] = it.toInt()
-			}
+			Slider(style.alpha.value.toDouble(), 0.0..255.0) { style.alpha.value = it.toInt() }
 		fun syncColor() {
-			val color = mod.settings.get(colorKey, Color::class.java)
-			val alpha = mod.settings.getInt(opacityKey)
-			val setted = Color(color.red, color.green, color.blue, alpha)
+			val color = style.color.value
+			val setted = Color(color.red, color.green, color.blue, style.alpha.value)
 			if (picker.value != setted) picker.value = setted
 		}
 		syncColor()
 		picker.fillWidth = true
 		picker.onUpdate = ::syncColor
-		opacity.onUpdate = { opacity.value = mod.settings.getInt(opacityKey).toDouble() }
-		chroma.onUpdate = { chroma.checked = mod.settings.checked(chromaKey) }
+		opacity.onUpdate = { opacity.value = style.alpha.value.toDouble() }
+		chroma.onUpdate = { chroma.checked = style.chroma.value }
 		details.add(picker)
 		details.add(settingRow("Opacity", width, opacity))
 		details.add(settingRow("Chroma", width, chroma))
@@ -83,9 +73,9 @@ open class ColorSettingControl(
 							this.width = 12.0
 							height = 12.0
 							onUpdate = {
-								val saved = mod.settings.get(colorKey, Color::class.java)
+								val saved = style.color.value
 								background =
-									if (mod.settings.checked(chromaKey)) {
+									if (style.chroma.value) {
 										Color(
 											Color.HSBtoRGB(
 												(System.currentTimeMillis() % 4000) / 4000f,
@@ -125,7 +115,7 @@ open class ColorSettingControl(
 			restoreControlValues()
 		} else {
 			val preview =
-				if (chroma) chromaPreview() else mod.settings.get(settingKeys[0], Color::class.java)
+				if (chroma) chromaPreview() else style.color.value
 			addColorSwatch(group, pickerX, 2.5, preview)
 		}
 	}
@@ -225,9 +215,9 @@ open class ColorSettingControl(
 
 	private fun savedValues(): Array<Any?> =
 		arrayOf(
-			mod.settings[settingKeys[0]],
-			mod.settings[settingKeys[1]],
-			mod.settings[settingKeys[2]],
+			mod.settings.values[settingKeys[0]],
+			mod.settings.values[settingKeys[1]],
+			mod.settings.values[settingKeys[2]],
 		)
 
 	private fun chromaPreview(): Color {

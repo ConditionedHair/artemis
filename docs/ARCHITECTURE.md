@@ -20,8 +20,9 @@ Shared production source is under `core/src/main/kotlin/com/github/conditioner/a
 | `client.ArtemisClient` | Initialisation and client registration |
 | `event.EventManager` | Typed registration, subscription lifetime and synchronous exact-type dispatch |
 | `mod.ModRegistry` | Ordered registry of mod instances |
-| `mod.ConfigurableMod` | Settings plus a read-only sequence of settings sections |
+| `mod.ConfigurableMod` | `settings` plus a read-only sequence of settings sections |
 | `mod.HudMod` | Draggable/scalable HUD layout and independent default positions |
+| `mod.settings` | `Settings` (declarations, factories, live `SettingValues`), `Setting<T>`, `ChoiceSetting<T>`, `ColorStyle`, `Labeled` |
 | `mod.settings.ModSettingsStore` | Settings validation, legacy serialization and safe replacement |
 | `perf` | `FramePhases` phase means, `GuiDrawCalls` seam submissions and the optional CSV capture |
 | `ui.screen.ScreenController` | Screen lifecycle, active-screen snapshots and input routing |
@@ -101,22 +102,40 @@ Legacy `Screen`, `DrawableElement`, `InputControl<T>` and `StatefulElement` rema
 
 Extend `ConfigurableMod` or `HudMod` and delegate `ModDescriptor` to the companion (`ModDescriptor by Companion`). Supply a stable `id` for persisted settings, a `displayName` and `supportedVersions`. Keep IDs stable when changing display text or source names.
 
-Settings layout is composed from `SettingsSection` implementations:
+Declare each setting once, as a typed property, then build the layout from those properties:
 
 ```kotlin
-val sections = listOf(
-    SettingsHeading("Example"),
-    SettingsGroup(
-        4.0,
-        BooleanSettingControl("Enabled", "enabled"),
-        SliderSettingControl("Scale", "scale", 0.5, 2.0),
-    ),
-)
+class ExampleMod : ConfigurableMod(), ModDescriptor by Companion {
+    enum class Style(override val label: String) : Labeled { DOT("Dot"), SNAKE("Snake") }
+
+    val style = settings.choice("style", Style.DOT)               // ChoiceSetting<Style>, stored as 0/1
+    val customFov = settings.booleanAsInt("customFov", false)     // Setting<Boolean>, stored as 0/1
+    val sprintFov = settings.double("sprintFov", 1.1)             // Setting<Double>
+    val text = settings.colorStyle("text", Color.WHITE)           // textColor, textAlpha, textChroma
+
+    override val settingsSections = listOf(
+        SettingsGroup(
+            8.0,
+            ChoiceSettingControl("Style", 20.0, style),
+            BooleanSettingControl("Custom FOV", customFov),
+            ConditionalSettingControl(SliderSettingControl("Sprint FOV", sprintFov, 0.5, 1.5)) {
+                customFov.value
+            },
+            ColorSettingControl("Text Color", text),
+        ),
+    )
+
+    val usesCustomFov get() = customFov.value && enabled.value
+}
 ```
 
-Defaults must include keys and types expected by controls. Built-in setting keys use lower camelCase, including acronym words (`smoothFps`, `cpsMode`, `sprintFov`) and style suffixes (`backgroundColor`, `backgroundAlpha`, `backgroundChroma`). Computed keys must use the same spelling, such as `style + "Color"`. Built-in declarations implement `createView(mod, width)` and bind typed callbacks directly to settings, including multi-key colour/alpha/chroma controls. Conditional views retain their child and update visibility. The old `settingKeys`/`values` array interface is isolated to legacy compatibility adapters. Legacy overrides of built-in declarations are detected when opening settings, rather than silently bypassed.
+`ConfigurableMod` declares `enabled`. `HudMod` declares `position`, `scale`, `background` (a `ColorStyle`) and `backgroundRadius`, and accepts a default position. Every setting is declared through the mod's `settings` (a `mod.settings.Settings`). Its factories are `boolean`, `booleanAsInt`, `int`, `double`, `string`, `color`, `colorStyle`, `choice` (an enum implementing `Labeled`, an enum with per-mod labels, an option list, or numbered labels), `custom` for other types the settings file can hold (such as `ScreenPosition`) and `mapped` for a value persisted in another form, such as `rowOrder` stored as comma-separated text. Declare settings before `settingsSections`, which refers to them. Declaring a key twice fails at construction. `Settings.migrate` registers a rewrite that runs whenever loaded values are assigned; `ArmorHud` uses it to reset files from before its `armorSchema` 1.
 
-To register a mod, add `register(ExampleMod, ::ExampleMod)` to `ModRegistry.registerMods` in display order. Add native hooks to the appropriate target-class injector in each supported version and read the live registry and mod settings in callbacks. Use `registerClientFeatures` for other client-owned listeners/resources. `ModSettings.asMap` is read-only, while typed accessors and `set` operate on declared keys. Layout collections are structurally read-only, while controls retain their own UI state.
+The key passed to a factory is only the setting's name in the settings file, so released keys must never change. Each factory fixes the persisted representation: settings files written before typed settings store many toggles as 0/1 (`booleanAsInt`) and choices as indices, and `ModSettingsStore` resets values whose stored type differs from the declared default, so a converted setting must keep its old representation. Built-in setting keys use lower camelCase, including acronym words (`smoothFps`, `cpsMode`, `sprintFov`) and style suffixes (`backgroundColor`, `backgroundAlpha`, `backgroundChroma`).
+
+Built-in declarations implement `createView(mod, width)` and bind typed callbacks directly to `Setting` objects. Conditional views take a predicate, retain their child and update visibility. The old `settingKeys`/`values` array interface, and the `SettingControl` constructor that takes string keys, are isolated to legacy compatibility adapters. Legacy overrides of built-in declarations are detected when opening settings, rather than silently bypassed.
+
+To register a mod, add `register(ExampleMod, ::ExampleMod)` to `ModRegistry.registerMods` in display order. Add native hooks to the appropriate target-class injector in each supported version and read the live registry and mod settings in callbacks. Use `registerClientFeatures` for other client-owned listeners/resources. Mod code reads and writes typed `Setting` properties. `settings.values` (a `SettingValues`) is only the raw persisted map behind them, for persistence and legacy declarations: `asMap` is read-only, and `get`/`set` operate on declared keys. `ModRegistry.restoreSettings` assigns `ModSettingsStore.load(mod)` to it, and screens call `ModSettingsStore.save(mod)`. Layout collections are structurally read-only, while controls retain their own UI state.
 
 ## Events
 

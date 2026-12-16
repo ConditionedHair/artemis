@@ -20,10 +20,10 @@ internal fun applySettingValues(
 ) {
 	for (control in controls) {
 		if (firstLoad) {
-			control.values = control.settingKeys.map { mod.settings[it] }.toTypedArray()
+			control.values = control.settingKeys.map { mod.settings.values[it] }.toTypedArray()
 		} else {
 			val values = control.values
-			control.settingKeys.forEachIndexed { index, key -> mod.settings[key] = values[index] }
+			control.settingKeys.forEachIndexed { index, key -> mod.settings.values[key] = values[index] }
 		}
 	}
 }
@@ -87,7 +87,7 @@ open class ModSettingsScreen(
 	}
 
 	override fun exit() {
-		ModSettingsStore.saveSettings(mod)
+		ModSettingsStore.save(mod)
 	}
 
 	companion object {

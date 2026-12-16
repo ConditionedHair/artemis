@@ -2,6 +2,7 @@ package com.github.conditioner.artemis.ui.settings.control
 
 import com.github.conditioner.artemis.client.ArtemisClient
 import com.github.conditioner.artemis.mod.ConfigurableMod
+import com.github.conditioner.artemis.mod.settings.Setting
 import com.github.conditioner.artemis.ui.control.HorizontalSlider
 import com.github.conditioner.artemis.ui.element.ElementGroup
 import com.github.conditioner.artemis.ui.element.HollowRectangleElement
@@ -13,7 +14,7 @@ import java.awt.Color
 
 open class SliderSettingControl(
 	text: String,
-	setting: String,
+	private val setting: Setting<Double>,
 	private val min: Double,
 	private val max: Double,
 ) : SettingControl(text, 15.0, setting) {
@@ -22,9 +23,8 @@ open class SliderSettingControl(
 	private lateinit var slider: HorizontalSlider
 
 	override fun createView(mod: ConfigurableMod, width: Double): Element {
-		val key = settingKeys[0]
-		val slider = Slider(mod.settings.getDouble(key), min..max) { mod.settings[key] = it }
-		slider.onUpdate = { slider.value = mod.settings.getDouble(key) }
+		val slider = Slider(setting.value, min..max) { setting.value = it }
+		slider.onUpdate = { slider.value = setting.value }
 		return settingRow(text, width, slider)
 	}
 

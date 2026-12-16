@@ -2,6 +2,7 @@ package com.github.conditioner.artemis.ui.settings.control
 
 import com.github.conditioner.artemis.client.ArtemisClient
 import com.github.conditioner.artemis.mod.ConfigurableMod
+import com.github.conditioner.artemis.mod.settings.ChoiceSetting
 import com.github.conditioner.artemis.ui.control.CycleButton
 import com.github.conditioner.artemis.ui.element.ElementGroup
 import com.github.conditioner.artemis.ui.element.text.TextElement
@@ -12,20 +13,19 @@ import java.awt.Color
 open class ChoiceSettingControl(
 	text: String,
 	height: Double,
-	setting: String,
-	private vararg val modes: String,
+	private val setting: ChoiceSetting<*>,
 ) : SettingControl(text, height, setting) {
+	private val modes: List<String> = setting.labels()
+
 	private lateinit var modeSelector: CycleButton
 
 	override fun createView(mod: ConfigurableMod, width: Double): Element {
-		val key = settingKeys[0]
-		fun selected() = mod.settings.getInt(key).coerceIn(0, maxOf(0, modes.lastIndex))
 		val choice =
-			Choice(modes.indices.toList(), selected(), { modes.getOrNull(it) ?: "No choices" }) {
-				mod.settings[key] = it
+			Choice(modes.indices.toList(), setting.index, { modes.getOrNull(it) ?: "No choices" }) {
+				setting.index = it
 			}
 		choice.enabled = modes.isNotEmpty()
-		choice.onUpdate = { choice.value = selected() }
+		choice.onUpdate = { choice.value = setting.index }
 		return settingRow(text, width, choice)
 	}
 

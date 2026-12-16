@@ -10,7 +10,6 @@ import com.cedarsoftware.io.Resolver
 import com.cedarsoftware.io.WriteOptionsBuilder
 import com.cedarsoftware.io.WriterContext
 import com.github.conditioner.artemis.mod.ConfigurableMod
-import com.github.conditioner.artemis.mod.ModSettings
 import com.github.conditioner.artemis.mod.ScreenPosition
 import java.awt.Color
 import java.io.IOException
@@ -77,17 +76,17 @@ object ModSettingsStore {
 
 	/**
 	 * Migrates unambiguous legacy lowercase/uppercase keys to declared names, preferring canonical keys.
-	 * Fills missing/invalid known values from defaults, preserving unknown keys. Corrupt files are
+	 * Fills missing/invalid known values from the mod's declared defaults, preserving unknown keys. Corrupt files are
 	 * logged and treated as empty. Values are shallow-copied, including mutable positions. Files
 	 * use trusted json-io type metadata and must not come from untrusted sources.
 	 */
 	@JvmStatic
-	fun loadSettings(mod: ConfigurableMod): ModSettings =
-		loadSettings(Paths.get("Artemis", "settings"), mod)
+	fun load(mod: ConfigurableMod): SettingValues =
+		load(Paths.get("Artemis", "settings"), mod)
 
 	@JvmStatic
-	fun loadSettings(directory: Path, mod: ConfigurableMod): ModSettings {
-		val defaults = mod.settings.asMap()
+	fun load(directory: Path, mod: ConfigurableMod): SettingValues {
+		val defaults = mod.settings.defaults()
 		val settings =
 			guarded("load") {
 				val file = settingsFile(directory, mod.id)
@@ -108,7 +107,7 @@ object ModSettingsStore {
 			val saved = settings[key]
 			if (!settings.containsKey(key) || !isValid(saved, fallback)) settings[key] = fallback
 		}
-		return ModSettings(settings)
+		return SettingValues(settings)
 	}
 
 	/**
@@ -116,18 +115,18 @@ object ModSettingsStore {
 	 * where supported. Failures are logged. Call on the game thread without concurrent mutation.
 	 */
 	@JvmStatic
-	fun saveSettings(mod: ConfigurableMod) {
-		saveSettings(Paths.get("Artemis", "settings"), mod)
+	fun save(mod: ConfigurableMod) {
+		save(Paths.get("Artemis", "settings"), mod)
 	}
 
 	@JvmStatic
-	fun saveSettings(directory: Path, mod: ConfigurableMod) {
+	fun save(directory: Path, mod: ConfigurableMod) {
 		var temporary: Path? = null
 		try {
 			guarded("save") {
 				val file = settingsFile(directory, mod.id)
 				Files.createDirectories(directory)
-				val snapshot = HashMap(mod.settings.asMap())
+				val snapshot = HashMap(mod.settings.values.asMap())
 				val json = JsonIo.toJson(snapshot, WRITE_OPTIONS)
 				val pending = Files.createTempFile(directory, ".artemis-settings-", ".tmp")
 				temporary = pending

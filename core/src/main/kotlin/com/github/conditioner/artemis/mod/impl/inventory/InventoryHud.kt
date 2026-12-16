@@ -4,6 +4,7 @@ import com.github.conditioner.artemis.client.ArtemisClient
 import com.github.conditioner.artemis.mod.HudMod
 import com.github.conditioner.artemis.mod.ModDescriptor
 import com.github.conditioner.artemis.mod.ScreenPosition
+import com.github.conditioner.artemis.mod.settings.Labeled
 import com.github.conditioner.artemis.platform.GameItemStack
 import com.github.conditioner.artemis.platform.GamePlatform
 import com.github.conditioner.artemis.ui.element.ContainerBackgroundElement
@@ -24,9 +25,54 @@ import java.awt.Color
 
 /** Player storage or a session-only snapshot of the last opened Ender Chest. */
 class InventoryHud(private val platform: () -> GamePlatform = { ArtemisClient.platform }) :
-	HudMod(defaults(), sections()), ModDescriptor by Companion {
-	private val vanilla get() = settings.getInt("style") == 1
-	private val titled get() = settings.getInt("showTitle") == 1
+	HudMod({ ScreenPosition(0.0, 0.5, ScreenPosition.Anchor.TOP_LEFT) }), ModDescriptor by Companion {
+	enum class Source(override val label: String) : Labeled {
+		PLAYER("Player"),
+		ENDER_CHEST("Ender Chest"),
+	}
+
+	enum class Style(override val label: String) : Labeled {
+		CUSTOM("Custom"),
+		VANILLA("Vanilla"),
+	}
+
+	val inventory = settings.choice("inventory", Source.PLAYER)
+	val style = settings.choice("style", Style.CUSTOM)
+	val showTitle = settings.booleanAsInt("showTitle", true)
+	val decorations = settings.booleanAsInt("decorations", true)
+	val slotBounds = settings.booleanAsInt("slotBounds", false)
+	val slotRadius = settings.double("slotRadius", 0.0)
+	val slot = settings.colorStyle("slot", Color.BLACK, alpha = 96)
+	val text = settings.colorStyle("text", Color.WHITE)
+
+	override val settingsSections: List<SettingsSection> =
+		listOf(
+			SettingsGroup(
+				8.0,
+				ChoiceSettingControl("Inventory", 15.0, inventory),
+				ChoiceSettingControl("Style", 15.0, style),
+				BooleanSettingControl("Show Title", showTitle),
+				BooleanSettingControl("Item Decorations", decorations),
+				ConditionalSettingControl(BooleanSettingControl("Slot Bounds", slotBounds)) { !vanilla },
+				ConditionalSettingControl(ColorSettingControl("Slot Bounds Color", slot)) {
+					!vanilla && slotBounds.value
+				},
+				ConditionalSettingControl(SliderSettingControl("Slot Bounds Radius", slotRadius, 0.0, 8.0)) {
+					!vanilla && slotBounds.value
+				},
+				ConditionalSettingControl(ColorSettingControl("Title Color", text)) { showTitle.value },
+				ConditionalSettingControl(
+					SliderSettingControl("Background Radius", backgroundRadius, 0.0, 16.0)
+				) {
+					!vanilla
+				},
+				ConditionalSettingControl(ColorSettingControl("Background Color", background)) { !vanilla },
+			)
+		)
+
+	private val vanilla get() = style.value == Style.VANILLA
+	private val titled get() = showTitle.value
+	private val enderChest get() = inventory.value == Source.ENDER_CHEST
 
 	private val examples by lazy(LazyThreadSafetyMode.NONE) {
 		val items = platform().items
@@ -42,7 +88,7 @@ class InventoryHud(private val platform: () -> GamePlatform = { ArtemisClient.pl
 	}
 
 	internal fun slots(): List<GameItemStack?> {
-		val source = if (settings.getInt("inventory") == 1) platform().enderChestContents
+		val source = if (enderChest) platform().enderChestContents
 		else platform().player?.inventory?.storageSlots
 		// Only editor previews use examples. A known-empty chest stays empty during normal play.
 		val selected = if (showPreview && source.orEmpty().all { it == null }) examples else source.orEmpty()
@@ -54,21 +100,18 @@ class InventoryHud(private val platform: () -> GamePlatform = { ArtemisClient.pl
 			platform().resourceLocation("minecraft:textures/gui/container/generic_54.png"), titled,
 		)) else HudElements.addBackground(this, group)
 		if (titled) group.addChild(HudElements.text(
-			settings, "title", if (settings.getInt("inventory") == 1) "Ender Chest" else "Inventory",
-			8.0, 6.0, "text",
+			text, "title", if (enderChest) "Ender Chest" else "Inventory", 8.0, 6.0,
 		) as DrawableElement)
-		val bounds = !vanilla && settings.getInt("slotBounds") == 1
-		val radius = settings.getDouble("slotRadius").coerceIn(0.0, 8.0)
-		val color = if (settings.getBoolean("slotChroma"))
-			HudElements.chroma(0.0, 0.0, settings.getInt("slotAlpha"), 4000)
-		else HudElements.withAlpha(settings.get("slotColor", Color::class.java), settings.getInt("slotAlpha"))
+		val bounds = !vanilla && slotBounds.value
+		val radius = slotRadius.value.coerceIn(0.0, 8.0)
+		val color = slot.resolve()
 		slots().forEachIndexed { index, stack ->
-			val slot = InventoryLayout.slot(index, vanilla, titled)
+			val cell = InventoryLayout.slot(index, vanilla, titled)
 			if (bounds) group.addChild(if (radius == 0.0)
-				RectangleElement("slot$index", slot.x, slot.y, 16.0, 16.0, color)
-			else RoundedRectangleElement("slot$index", slot.x, slot.y, 16.0, 16.0, radius, color))
+				RectangleElement("slot$index", cell.x, cell.y, 16.0, 16.0, color)
+			else RoundedRectangleElement("slot$index", cell.x, cell.y, 16.0, 16.0, radius, color))
 			if (stack != null) group.addChild(ItemElement(
-				"item$index", slot.x, slot.y, stack.renderHandle, settings.getInt("decorations") == 1,
+				"item$index", cell.x, cell.y, stack.renderHandle, decorations.value,
 			))
 		}
 	}
@@ -81,30 +124,5 @@ class InventoryHud(private val platform: () -> GamePlatform = { ArtemisClient.pl
 		override val displayName = "Inventory"
 		override val id = "InventoryDisplay"
 		override val supportedVersions get() = arrayOf("1.8.9", "1.21.10")
-		private fun defaults(): Map<String, Any> = mapOf(
-			"position" to ScreenPosition(0.0, 0.5, ScreenPosition.Anchor.TOP_LEFT),
-			"inventory" to 0, "style" to 0, "showTitle" to 1, "slotBounds" to 0,
-			"slotRadius" to 0.0, "slotColor" to Color.BLACK, "slotAlpha" to 96, "slotChroma" to false,
-			"decorations" to 1, "textColor" to Color.WHITE, "textAlpha" to 255, "textChroma" to false,
-			"backgroundColor" to Color.BLACK, "backgroundAlpha" to 128, "backgroundChroma" to false,
-		)
-
-		private fun sections(): List<SettingsSection> = listOf(SettingsGroup(
-			8.0,
-			ChoiceSettingControl("Inventory", 15.0, "inventory", "Player", "Ender Chest"),
-			ChoiceSettingControl("Style", 15.0, "style", "Custom", "Vanilla"),
-			BooleanSettingControl("Show Title", "showTitle"),
-			BooleanSettingControl("Item Decorations", "decorations"),
-			ConditionalSettingControl(BooleanSettingControl("Slot Bounds", "slotBounds"), "style", 0),
-			ConditionalSettingControl(ConditionalSettingControl(
-				ColorSettingControl("Slot Bounds Color", "slotColor", "slotAlpha", "slotChroma"), "slotBounds", 1,
-			), "style", 0),
-			ConditionalSettingControl(ConditionalSettingControl(
-				SliderSettingControl("Slot Bounds Radius", "slotRadius", 0.0, 8.0), "slotBounds", 1,
-			), "style", 0),
-			ConditionalSettingControl(ColorSettingControl("Title Color", "textColor", "textAlpha", "textChroma"), "showTitle", 1),
-			ConditionalSettingControl(SliderSettingControl("Background Radius", "backgroundRadius", 0.0, 16.0), "style", 0),
-			ConditionalSettingControl(ColorSettingControl("Background Color", "backgroundColor", "backgroundAlpha", "backgroundChroma"), "style", 0),
-		))
 	}
 }

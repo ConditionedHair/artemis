@@ -1,6 +1,5 @@
 package com.github.conditioner.artemis.mod.impl.coordinates
 
-import com.github.conditioner.artemis.mod.ModSettings
 import java.util.Locale
 import kotlin.math.roundToInt
 
@@ -13,10 +12,10 @@ data class PositionSample(
 	val pitch: Double = 0.0,
 	val dimension: Int = 0,
 ) {
-	fun entries(settings: ModSettings): List<PositionEntry> {
+	internal fun entries(hud: CoordinatesHud): List<PositionEntry> {
 		val scale = when {
-			settings.getInt("dimensionMode") == 0 && dimension == -1 -> 8.0
-			settings.getInt("dimensionMode") == 1 && dimension == 0 -> 0.125
+			hud.dimension.value == CoordinatesHud.Dimension.OVERWORLD && dimension == -1 -> 8.0
+			hud.dimension.value == CoordinatesHud.Dimension.NETHER && dimension == 0 -> 0.125
 			else -> 1.0
 		}
 		val wrappedYaw = ((yaw % 360.0 + 540.0) % 360.0) - 180.0
@@ -32,16 +31,16 @@ data class PositionSample(
 		}
 		fun entry(axis: String, value: Double, direction: String = ""): PositionEntry = PositionEntry(
 			axis,
-			if (settings.getBoolean("showAxis")) "$axis: " else "",
-			format(value, settings.getInt("decimalPlaces").coerceIn(0, 3)),
-			if (settings.getBoolean("showDirection") && direction.isNotEmpty()) "  ($direction)" else "",
+			if (hud.showAxis.value) "$axis: " else "",
+			format(value, hud.decimalPlaces.value.coerceIn(0, 3)),
+			if (hud.showDirection.value && direction.isNotEmpty()) "  ($direction)" else "",
 		)
 		return buildList {
-			if (settings.getBoolean("showX")) add(entry("X", x * scale, xDirection))
-			if (settings.getBoolean("showY")) add(entry("Y", y))
-			if (settings.getBoolean("showZ")) add(entry("Z", z * scale, zDirection))
-			if (settings.getBoolean("showYaw")) add(entry("Yaw", wrappedYaw))
-			if (settings.getBoolean("showPitch")) add(entry("Pitch", pitch))
+			if (hud.showX.value) add(entry("X", x * scale, xDirection))
+			if (hud.showY.value) add(entry("Y", y))
+			if (hud.showZ.value) add(entry("Z", z * scale, zDirection))
+			if (hud.showYaw.value) add(entry("Yaw", wrappedYaw))
+			if (hud.showPitch.value) add(entry("Pitch", pitch))
 		}
 	}
 

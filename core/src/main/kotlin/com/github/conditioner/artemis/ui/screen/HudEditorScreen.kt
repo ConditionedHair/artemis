@@ -6,7 +6,6 @@ import com.github.conditioner.artemis.input.InputState
 import com.github.conditioner.artemis.mod.ConfigurableMod
 import com.github.conditioner.artemis.mod.HudMod
 import com.github.conditioner.artemis.mod.ModRegistry
-import com.github.conditioner.artemis.mod.ModSettings
 import com.github.conditioner.artemis.mod.ScreenPosition
 import com.github.conditioner.artemis.mod.settings.ModSettingsStore
 import com.github.conditioner.artemis.ui.element.ElementGroup
@@ -57,7 +56,7 @@ open class HudEditorScreen(draggableMods: List<HudMod>) : Screen(true) {
 			hoverX = InputState.mouseX
 			hoverY = InputState.mouseY
 		}
-		val enabled = mods.filter { it.settings.getBoolean("enabled") }
+		val enabled = mods.filter { it.enabled.value }
 		enabled.forEach(::addModuleOverlay)
 		if (mouseDown && draggedMod != null) updateDraggedModule()
 		val chrome = chromeLayout(platform.scaledWidth, platform.scaledHeight)
@@ -69,9 +68,8 @@ open class HudEditorScreen(draggableMods: List<HudMod>) : Screen(true) {
 
 	private fun addModuleOverlay(mod: HudMod) {
 		if (!hasContent(mod)) return
-		val settings = mod.settings
-		val position = settings.get("position", ScreenPosition::class.java)
-		val scale = settings.getDouble("scale")
+		val position = mod.position.value
+		val scale = mod.scale.value
 		val x = position.getAbsoluteX(mod)
 		val y = position.getAbsoluteY(mod)
 		val width = mod.realWidth * scale
@@ -97,8 +95,8 @@ open class HudEditorScreen(draggableMods: List<HudMod>) : Screen(true) {
 	}
 
 	private fun moduleActions(mod: HudMod): ActionBar {
-		val position = mod.settings.get("position", ScreenPosition::class.java)
-		val scale = mod.settings.getDouble("scale")
+		val position = mod.position.value
+		val scale = mod.scale.value
 		val hasContent = hasContent(mod)
 		return actionBar(
 			position.getAbsoluteX(mod), position.getAbsoluteY(mod),
@@ -214,12 +212,11 @@ open class HudEditorScreen(draggableMods: List<HudMod>) : Screen(true) {
 
 	private fun updateDraggedModule() {
 		val mod = draggedMod!!
-		if (!mod.settings.getBoolean("enabled") || !hasContent(mod)) {
+		if (!mod.enabled.value || !hasContent(mod)) {
 			cancelDrag()
 			return
 		}
-		val settings = mod.settings
-		val savedPosition = settings.get("position", ScreenPosition::class.java)
+		val savedPosition = mod.position.value
 		val position =
 			ScreenPosition(
 				savedPosition.getAbsoluteX(mod) / platform.scaledWidth,
@@ -231,12 +228,12 @@ open class HudEditorScreen(draggableMods: List<HudMod>) : Screen(true) {
 		val xGuides = ArrayList<Double>()
 		val yGuides = ArrayList<Double>()
 		if (dragHandle == DragHandle.MOVE) {
-			moveModule(position, settings.getDouble("scale"), xSnaps, ySnaps, xGuides, yGuides)
+			moveModule(position, mod.scale.value, xSnaps, ySnaps, xGuides, yGuides)
 		} else if (dragHandle != DragHandle.NONE) {
-			resizeModule(position, settings, xSnaps, ySnaps, xGuides, yGuides)
+			resizeModule(position, xSnaps, ySnaps, xGuides, yGuides)
 		}
 		addAlignmentGuides(xGuides, yGuides)
-		saveAnchoredPosition(settings, position)
+		saveAnchoredPosition(position)
 	}
 
 	private fun moveModule(
@@ -273,14 +270,13 @@ open class HudEditorScreen(draggableMods: List<HudMod>) : Screen(true) {
 
 	private fun resizeModule(
 		position: ScreenPosition,
-		settings: ModSettings,
 		xSnaps: List<Double>,
 		ySnaps: List<Double>,
 		xGuides: MutableList<Double>,
 		yGuides: MutableList<Double>,
 	) {
-		val oldScale = settings.getDouble("scale")
 		val mod = draggedMod!!
+		val oldScale = mod.scale.value
 		val width = mod.realWidth
 		val height = mod.realHeight
 		val mouseDelta = InputState.mouseX - dragStartMouseX
@@ -309,7 +305,7 @@ open class HudEditorScreen(draggableMods: List<HudMod>) : Screen(true) {
 				else (snappedY - y) / height
 			yGuides.add(snappedY)
 		}
-		settings["scale"] = scale
+		mod.scale.value = scale
 		position.adjust(
 			if (dragHandle.isLeft) -(scale - oldScale) * width else 0.0,
 			if (dragHandle.isTop) -(scale - oldScale) * height else 0.0,
@@ -325,7 +321,7 @@ open class HudEditorScreen(draggableMods: List<HudMod>) : Screen(true) {
 		}
 	}
 
-	private fun saveAnchoredPosition(settings: ModSettings, position: ScreenPosition) {
+	private fun saveAnchoredPosition(position: ScreenPosition) {
 		val mod = draggedMod!!
 		val relativeCenterX =
 			(position.getAbsoluteX(mod) + mod.realWidth / 2.0) / platform.scaledWidth
@@ -336,7 +332,7 @@ open class HudEditorScreen(draggableMods: List<HudMod>) : Screen(true) {
 				anchorCoordinate(relativeCenterX),
 				anchorCoordinate(relativeCenterY),
 			)
-		settings["position"] = position.updateAnchor(anchor!!, mod)
+		mod.position.value = position.updateAnchor(anchor!!, mod)
 	}
 
 	private fun snapAndRecord(
@@ -350,18 +346,18 @@ open class HudEditorScreen(draggableMods: List<HudMod>) : Screen(true) {
 	}
 
 	private fun collectSnapEdges(horizontal: Boolean): List<Double> =
-		mods.filter { it != draggedMod && it.settings.getBoolean("enabled") && hasContent(it) }
+		mods.filter { it != draggedMod && it.enabled.value && hasContent(it) }
 			.flatMap { mod ->
-				val position = mod.settings.get("position", ScreenPosition::class.java)
+				val position = mod.position.value
 				val start =
 					if (horizontal) position.getAbsoluteX(mod) else position.getAbsoluteY(mod)
 				val size = if (horizontal) mod.realWidth else mod.realHeight
-				listOf(start, start + size * mod.settings.getDouble("scale"))
+				listOf(start, start + size * mod.scale.value)
 			}
 
 	override fun exit() {
 		mods.forEach { mod ->
-			ModSettingsStore.saveSettings(mod)
+			ModSettingsStore.save(mod)
 		}
 	}
 
@@ -383,12 +379,12 @@ open class HudEditorScreen(draggableMods: List<HudMod>) : Screen(true) {
 		}
 		// Match paint order: toolbars first, then the frontmost module body.
 		for (mod in mods.asReversed()) {
-			if (!mod.settings.getBoolean("enabled")) continue
+			if (!mod.enabled.value) continue
 			val bar = moduleActions(mod)
 			when (bar.hit(mouseX, mouseY)) {
 				ModuleAction.REMOVE -> {
-					mod.settings["enabled"] = false
-					ModSettingsStore.saveSettings(mod)
+					mod.enabled.value = false
+					ModSettingsStore.save(mod)
 					return
 				}
 				ModuleAction.SETTINGS -> {
@@ -401,12 +397,11 @@ open class HudEditorScreen(draggableMods: List<HudMod>) : Screen(true) {
 		}
 		// Branding is decorative: modules beneath it must remain draggable.
 		for (mod in mods.asReversed()) {
-			if (!mod.settings.getBoolean("enabled") || !hasContent(mod)) continue
-			val settings = mod.settings
-			val position = settings.get("position", ScreenPosition::class.java)
+			if (!mod.enabled.value || !hasContent(mod)) continue
+			val position = mod.position.value
 			val x = position.getAbsoluteX(mod)
 			val y = position.getAbsoluteY(mod)
-			val scale = settings.getDouble("scale")
+			val scale = mod.scale.value
 			val handle =
 				hitTest(
 					mouseX,

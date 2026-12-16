@@ -1,27 +1,26 @@
 package com.github.conditioner.artemis.ui.settings.control
 
 import com.github.conditioner.artemis.mod.ConfigurableMod
+import com.github.conditioner.artemis.mod.settings.Setting
 import com.github.conditioner.artemis.ui.element.ElementGroup
 import com.github.conditioner.artemis.ui.element.text.TextElement
 import com.github.conditioner.artemis.ui.retained.Element
 import com.github.conditioner.artemis.ui.retained.TextField
 import java.awt.Color
 
-/** Retained text editor; the legacy path is a read-only label. */
-open class TextSettingControl(text: String, setting: String) : SettingControl(text, 15.0, setting) {
+/**
+ * Retained text editor; the legacy path is a read-only label. [parse] returns null for input that
+ * must not be committed yet.
+ */
+abstract class ParsedTextSettingControl<T>(text: String, private val setting: Setting<T>) :
+	SettingControl(text, 15.0, setting) {
 	private var value: Any? = ""
 
-	protected open fun parse(text: String): Any? = text
+	protected abstract fun parse(text: String): T?
 
 	override fun createView(mod: ConfigurableMod, width: Double): Element {
-		val key = settingKeys[0]
-		val field =
-			TextField(mod.settings[key].toString()) { next ->
-				parse(next)?.let { mod.settings[key] = it }
-			}
-		field.onUpdate = {
-			if (!field.focused) field.value = mod.settings[key].toString()
-		}
+		val field = TextField(setting.value.toString()) { next -> parse(next)?.let { setting.value = it } }
+		field.onUpdate = { if (!field.focused) field.value = setting.value.toString() }
 		return settingRow(text, width, field)
 	}
 
@@ -42,8 +41,13 @@ open class TextSettingControl(text: String, setting: String) : SettingControl(te
 		}
 }
 
+open class TextSettingControl(text: String, setting: Setting<String>) :
+	ParsedTextSettingControl<String>(text, setting) {
+	override fun parse(text: String): String = text
+}
+
 /** Invalid intermediate input is left editable without committing an invalid configuration. */
-class IntegerSettingControl(text: String, setting: String, private val range: IntRange) :
-	TextSettingControl(text, setting) {
-	override fun parse(text: String): Any? = text.toIntOrNull()?.coerceIn(range)
+class IntegerSettingControl(text: String, setting: Setting<Int>, private val range: IntRange) :
+	ParsedTextSettingControl<Int>(text, setting) {
+	override fun parse(text: String): Int? = text.toIntOrNull()?.coerceIn(range)
 }

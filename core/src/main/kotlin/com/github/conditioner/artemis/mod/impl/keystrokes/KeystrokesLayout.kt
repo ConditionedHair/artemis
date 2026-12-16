@@ -4,6 +4,7 @@ package com.github.conditioner.artemis.mod.impl.keystrokes
 internal object KeystrokesLayout {
 	private const val KEY_SIZE = 16.0
 
+	/** [settingKey] names the row's visibility toggle in the settings file. */
 	enum class Row(val title: String, val settingKey: String) {
 		MOVEMENT("Movement", "movement"),
 		SPACEBAR("Spacebar", "spacebar"),

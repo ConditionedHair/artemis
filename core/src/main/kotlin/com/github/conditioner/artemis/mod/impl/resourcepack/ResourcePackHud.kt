@@ -14,29 +14,30 @@ import com.github.conditioner.artemis.ui.settings.control.BooleanSettingControl
 import com.github.conditioner.artemis.ui.settings.control.ColorSettingControl
 import com.github.conditioner.artemis.ui.settings.control.SliderSettingControl
 import com.github.conditioner.artemis.ui.settings.section.SettingsGroup
+import com.github.conditioner.artemis.ui.settings.section.SettingsSection
 import java.awt.Color
 
 /** EvergreenHUD's resource-pack card adapted to Artemis's native HUD and settings. */
-class ResourcePackHud : HudMod(
-	mapOf(
-		"ignoreOverlay" to true,
-		"backgroundColor" to Color.BLACK, "backgroundAlpha" to 128, "backgroundChroma" to false,
-		"textColor" to Color.WHITE, "textAlpha" to 255, "textChroma" to false,
-	),
-	listOf(
-		SettingsGroup(8.0, BooleanSettingControl("Ignore Overlay", "ignoreOverlay")),
-		SettingsGroup(8.0,
-			ColorSettingControl("Background Color", "backgroundColor", "backgroundAlpha", "backgroundChroma"),
-			SliderSettingControl("Background Radius", "backgroundRadius", 0.0, 16.0),
-			ColorSettingControl("Text Color", "textColor", "textAlpha", "textChroma"),
-		),
-	),
-), ModDescriptor by Companion {
+class ResourcePackHud : HudMod(), ModDescriptor by Companion {
+	val ignoreOverlay = settings.boolean("ignoreOverlay", true)
+	val text = settings.colorStyle("text", Color.WHITE)
+
+	override val settingsSections: List<SettingsSection> =
+		listOf(
+			SettingsGroup(8.0, BooleanSettingControl("Ignore Overlay", ignoreOverlay)),
+			SettingsGroup(
+				8.0,
+				ColorSettingControl("Background Color", background),
+				SliderSettingControl("Background Radius", backgroundRadius, 0.0, 16.0),
+				ColorSettingControl("Text Color", text),
+			),
+		)
+
 	private var current = ResourcePackInfo.DEFAULT
 
 	init {
 		EventManager.register<TickEvent>(this) {
-			if (settings.getBoolean("enabled")) beginRender()
+			if (enabled.value) beginRender()
 		}
 	}
 	private val pack get() = if (showPreview) ArtemisClient.platform.defaultResourcePack() else current
@@ -44,7 +45,7 @@ class ResourcePackHud : HudMod(
 	private val lines get() = listOf(pack.title) + wrapPackDescription(pack.description, 140.0) { font.getStringWidth(it).toDouble() }
 
 	override fun beginRender() {
-		if (!showPreview) current = ArtemisClient.platform.resourcePack(settings.getBoolean("ignoreOverlay"))
+		if (!showPreview) current = ArtemisClient.platform.resourcePack(ignoreOverlay.value)
 	}
 
 	override fun buildContent(group: ElementGroup) {
@@ -60,7 +61,7 @@ class ResourcePackHud : HudMod(
 		}
 		for ((index, line) in lines.withIndex()) {
 			group.addChild(MultiTextElement("line$index", 40.0, 4.0 + index * (font.fontHeight + 1.0), 1.0, 1.0, Color.WHITE,
-				HudElements.text(settings, "text", line, 0.0, 0.0, "text")))
+				HudElements.text(text, "text", line, 0.0, 0.0)))
 		}
 	}
 

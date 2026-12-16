@@ -3,8 +3,9 @@ package com.github.conditioner.artemis.mod.impl.armor
 import com.github.conditioner.artemis.client.ArtemisClient
 import com.github.conditioner.artemis.mod.HudMod
 import com.github.conditioner.artemis.mod.ModDescriptor
-import com.github.conditioner.artemis.mod.ModSettings
 import com.github.conditioner.artemis.mod.ScreenPosition
+import com.github.conditioner.artemis.mod.settings.Labeled
+import com.github.conditioner.artemis.mod.settings.SettingValues
 import com.github.conditioner.artemis.platform.GameItemStack
 import com.github.conditioner.artemis.platform.GamePlatform
 import com.github.conditioner.artemis.ui.element.DrawableElement
@@ -25,18 +26,91 @@ import kotlin.math.ceil
 import kotlin.math.roundToInt
 
 open class ArmorHud(private val platform: () -> GamePlatform = { ArtemisClient.platform }) :
-	HudMod(defaults(), sections()), ModDescriptor by Companion {
-	// Missing schema is filled with zero by the settings store. Reset once, then persist version 1.
-	override var settings: ModSettings
-		get() = super.settings
-		set(value) {
-			super.settings =
-				if (value.asMap()["armorSchema"] == 1) value
-				else
-					ModSettings(
-						defaults() + mapOf("armorSchema" to 1, "enabled" to false, "scale" to 1.0)
-					)
+	HudMod({ ScreenPosition(0.71, 1.0, ScreenPosition.Anchor.BOTTOM_LEFT) }),
+	ModDescriptor by Companion {
+	enum class Style(override val label: String) : Labeled {
+		CUSTOM("Custom"),
+		VANILLA("Vanilla"),
+	}
+
+	enum class Direction(override val label: String) : Labeled {
+		HORIZONTAL("Horizontal"),
+		VERTICAL("Vertical"),
+	}
+
+	enum class ExtraInfo(override val label: String) : Labeled {
+		NONE("None"),
+		DURABILITY("Durability"),
+		DURABILITY_PERCENT("Durability %"),
+		ITEM_NAME("Item Name"),
+		ITEM_COUNT("Item Count"),
+	}
+
+	/** Missing schema is filled with 0 by the settings store; see the migration below. */
+	val armorSchema = settings.int("armorSchema", 0)
+	val style = settings.choice("style", Style.CUSTOM)
+	val padding = settings.double("padding", 5.0)
+	val direction = settings.choice("direction", Direction.HORIZONTAL)
+	val reversed = settings.booleanAsInt("reversed", false)
+	/** Helmet, chestplate, leggings, boots, then main hand. */
+	val slotShown =
+		listOf("helmet", "chestplate", "leggings", "boots", "mainHand").map { settings.booleanAsInt(it, true) }
+	val decorations = settings.booleanAsInt("decorations", true)
+	val arrowCount = settings.booleanAsInt("arrowCount", true)
+	val heldCount = settings.booleanAsInt("heldCount", false)
+	val extraInfo = settings.choice("extraInfo", ExtraInfo.NONE)
+	val textPosition = settings.choice("textPosition", 1, "Left", "Right", "Above", "Below")
+	val dynamicColor = settings.booleanAsInt("dynamicColor", false)
+	val fullDurability = settings.colorStyle("full", Color.WHITE)
+	val emptyDurability = settings.colorStyle("empty", Color(255, 85, 85))
+	val text = settings.colorStyle("text", Color.WHITE)
+
+	override val settingsSections: List<SettingsSection> =
+		listOf(
+			SettingsGroup(
+				8.0,
+				ChoiceSettingControl("Style", 15.0, style),
+				BooleanSettingControl("Helmet", slotShown[0]),
+				BooleanSettingControl("Chestplate", slotShown[1]),
+				BooleanSettingControl("Leggings", slotShown[2]),
+				BooleanSettingControl("Boots", slotShown[3]),
+				BooleanSettingControl("Main Hand", slotShown[4]),
+				ConditionalSettingControl(SliderSettingControl("Padding", padding, 0.0, 20.0)) {
+					style.value == Style.CUSTOM
+				},
+				ChoiceSettingControl("Direction", 15.0, direction),
+				BooleanSettingControl("Reversed", reversed),
+				BooleanSettingControl("Item Decorations", decorations),
+				BooleanSettingControl("Bow Arrow Count", arrowCount),
+				BooleanSettingControl("Held Item Count", heldCount),
+				ChoiceSettingControl("Extra Info", 15.0, extraInfo),
+				ChoiceSettingControl("Text Position", 15.0, textPosition),
+				BooleanSettingControl("Dynamic Durability Color", dynamicColor),
+				ConditionalSettingControl(ColorSettingControl("Full Durability Color", fullDurability)) {
+					dynamicColor.value
+				},
+				ConditionalSettingControl(ColorSettingControl("Empty Durability Color", emptyDurability)) {
+					dynamicColor.value
+				},
+				ColorSettingControl("Text Color", text),
+				ConditionalSettingControl(
+					SliderSettingControl("Background Radius", backgroundRadius, 0.0, 16.0)
+				) {
+					style.value == Style.CUSTOM
+				},
+				ConditionalSettingControl(ColorSettingControl("Background Color", background)) {
+					style.value == Style.CUSTOM
+				},
+			)
+		)
+
+	init {
+		// Files from before schema 1 are reset to defaults once, then persist schema 1.
+		settings.migrate { values ->
+			if (values[armorSchema.key] == 1) values
+			else SettingValues(settings.defaults()).also { it[armorSchema.key] = 1 }
 		}
+	}
 
 	private val examples by
 		lazy(LazyThreadSafetyMode.NONE) {
@@ -56,16 +130,16 @@ open class ArmorHud(private val platform: () -> GamePlatform = { ArtemisClient.p
 		val inventory = platform().player?.inventory
 		val equipped = inventory?.equippedArmor.orEmpty()
 		val slots = (3 downTo 0).map { equipped.getOrNull(it) } + inventory?.mainHand
-		val enabled = slotKeys.map { settings.getInt(it) == 1 }
+		val shown = slotShown.map { it.value }
 		var selected = slots.mapIndexedNotNull { i, stack ->
-			if (enabled[i] && stack != null) stack to (i == 4) else null
+			if (shown[i] && stack != null) stack to (i == 4) else null
 		}
 		val preview = showPreview && selected.isEmpty()
 		if (preview)
 			selected = examples.mapIndexedNotNull { i, stack ->
-				if (enabled[i]) stack to (i == 4) else null
+				if (shown[i]) stack to (i == 4) else null
 			}
-		if (settings.getInt("reversed") == 1) selected = selected.reversed()
+		if (reversed.value) selected = selected.reversed()
 		val items by lazy(LazyThreadSafetyMode.NONE) { inventory?.items.orEmpty() }
 		val counts by
 			lazy(LazyThreadSafetyMode.NONE) {
@@ -79,41 +153,34 @@ open class ArmorHud(private val platform: () -> GamePlatform = { ArtemisClient.p
 			}
 		return selected.map { (stack, held) ->
 			val percent = ceil(stack.durabilityFraction * 100).toInt()
-			val mode = settings.getInt("extraInfo")
+			val info = extraInfo.value
 			val text =
-				when (mode) {
-					1 -> if (stack.maxDurability > 0) stack.durability.toString() else ""
-					2 -> if (stack.maxDurability > 0) "$percent%" else ""
-					3 -> stack.displayName
-					4 -> carried(stack).toString()
-					else -> ""
+				when (info) {
+					ExtraInfo.DURABILITY ->
+						if (stack.maxDurability > 0) stack.durability.toString() else ""
+					ExtraInfo.DURABILITY_PERCENT -> if (stack.maxDurability > 0) "$percent%" else ""
+					ExtraInfo.ITEM_NAME -> stack.displayName
+					ExtraInfo.ITEM_COUNT -> carried(stack).toString()
+					ExtraInfo.NONE -> ""
 				}
 			val count =
 				when {
-					settings.getInt("arrowCount") == 1 && stack.registryName == "minecraft:bow" ->
+					arrowCount.value && stack.registryName == "minecraft:bow" ->
 						arrows.toString()
-					settings.getInt("heldCount") == 1 && held ->
+					heldCount.value && held ->
 						carried(stack).takeIf { it > 1 }?.toString()
 					else -> null
 				}
 			val color =
 				if (
-					settings.getInt("dynamicColor") == 1 && stack.maxDurability > 0 && mode in 1..2
+					dynamicColor.value && stack.maxDurability > 0 &&
+					(info == ExtraInfo.DURABILITY || info == ExtraInfo.DURABILITY_PERCENT)
 				) {
-					interpolate(endpointColor("empty"), endpointColor("full"), percent)
+					interpolate(emptyDurability.resolve(), fullDurability.resolve(), percent)
 				} else null
 			Entry(stack, text, count, color)
 		}
 	}
-
-	private fun endpointColor(prefix: String): Color =
-		if (settings.getBoolean(prefix + "Chroma"))
-			HudElements.chroma(0.0, 0.0, settings.getInt(prefix + "Alpha"), 4000)
-		else
-			HudElements.withAlpha(
-				settings.get(prefix + "Color", Color::class.java),
-				settings.getInt(prefix + "Alpha"),
-			)
 
 	private fun layout(entries: List<Entry>): ArmorLayout.Result =
 		ArmorLayout.measure(
@@ -122,17 +189,17 @@ open class ArmorHud(private val platform: () -> GamePlatform = { ArtemisClient.p
 			},
 			if (entries.any { it.text.isNotEmpty() }) platform().font.fontHeight.toDouble()
 			else 0.0,
-			settings.getInt("direction") == 0,
-			settings.getInt("style") == 1,
-			settings.getDouble("padding").coerceIn(0.0, 20.0).roundToInt().toDouble(),
-			settings.getInt("textPosition").coerceIn(0, 3),
+			direction.value == Direction.HORIZONTAL,
+			style.value == Style.VANILLA,
+			padding.value.coerceIn(0.0, 20.0).roundToInt().toDouble(),
+			textPosition.value,
 		)
 
 	override fun buildContent(group: ElementGroup) {
 		val entries = entries()
 		if (entries.isEmpty()) return
 		val layout = layout(entries)
-		if (settings.getInt("style") == 0) HudElements.addBackground(this, group)
+		if (style.value == Style.CUSTOM) HudElements.addBackground(this, group)
 		else
 			group.addChild(
 				HotbarElement(
@@ -140,7 +207,7 @@ open class ArmorHud(private val platform: () -> GamePlatform = { ArtemisClient.p
 					layout.stripX,
 					layout.stripY,
 					entries.size,
-					settings.getInt("direction") != 0,
+					direction.value != Direction.HORIZONTAL,
 				)
 			)
 		entries.forEachIndexed { i, entry ->
@@ -151,21 +218,15 @@ open class ArmorHud(private val platform: () -> GamePlatform = { ArtemisClient.p
 					slot.iconX,
 					slot.iconY,
 					entry.stack.renderHandle,
-					settings.getInt("decorations") == 1,
+					decorations.value,
 					entry.count,
 				)
 			)
 			if (entry.text.isNotEmpty()) {
 				val label =
 					if (entry.color == null)
-						HudElements.text(
-							settings,
-							"info$i",
-							entry.text,
-							slot.textX,
-							slot.textY,
-							"text",
-						) as DrawableElement
+						HudElements.text(text, "info$i", entry.text, slot.textX, slot.textY)
+							as DrawableElement
 					else
 						TextElement(
 							"info$i",
@@ -193,7 +254,6 @@ open class ArmorHud(private val platform: () -> GamePlatform = { ArtemisClient.p
 		override val displayName = "Armor"
 		override val id = "ArmorDisplay"
 		override val supportedVersions get() = arrayOf("1.8.9", "1.21.10")
-		private val slotKeys = listOf("helmet", "chestplate", "leggings", "boots", "mainHand")
 
 		private fun countKey(stack: GameItemStack) =
 			stack.registryName to if (stack.hasSubtypes) stack.metadata else 0
@@ -208,118 +268,5 @@ open class ArmorHud(private val platform: () -> GamePlatform = { ArtemisClient.p
 				channel(empty.alpha, full.alpha),
 			)
 		}
-
-		private fun defaults(): Map<String, Any> =
-			mapOf(
-				"armorSchema" to 0,
-				"position" to ScreenPosition(0.71, 1.0, ScreenPosition.Anchor.BOTTOM_LEFT),
-				"style" to 0,
-				"padding" to 5.0,
-				"direction" to 0,
-				"reversed" to 0,
-				"helmet" to 1,
-				"chestplate" to 1,
-				"leggings" to 1,
-				"boots" to 1,
-				"mainHand" to 1,
-				"decorations" to 1,
-				"arrowCount" to 1,
-				"heldCount" to 0,
-				"extraInfo" to 0,
-				"textPosition" to 1,
-				"dynamicColor" to 0,
-				"fullColor" to Color.WHITE,
-				"fullAlpha" to 255,
-				"fullChroma" to false,
-				"emptyColor" to Color(255, 85, 85),
-				"emptyAlpha" to 255,
-				"emptyChroma" to false,
-				"textColor" to Color.WHITE,
-				"textAlpha" to 255,
-				"textChroma" to false,
-				"backgroundColor" to Color.BLACK,
-				"backgroundAlpha" to 128,
-				"backgroundRadius" to 4.0,
-				"backgroundChroma" to false,
-			)
-
-		private fun sections(): List<SettingsSection> =
-			listOf(
-				SettingsGroup(
-					8.0,
-					ChoiceSettingControl("Style", 15.0, "style", "Custom", "Vanilla"),
-					BooleanSettingControl("Helmet", "helmet"),
-					BooleanSettingControl("Chestplate", "chestplate"),
-					BooleanSettingControl("Leggings", "leggings"),
-					BooleanSettingControl("Boots", "boots"),
-					BooleanSettingControl("Main Hand", "mainHand"),
-					ConditionalSettingControl(
-						SliderSettingControl("Padding", "padding", 0.0, 20.0),
-						"style",
-						0,
-					),
-					ChoiceSettingControl("Direction", 15.0, "direction", "Horizontal", "Vertical"),
-					BooleanSettingControl("Reversed", "reversed"),
-					BooleanSettingControl("Item Decorations", "decorations"),
-					BooleanSettingControl("Bow Arrow Count", "arrowCount"),
-					BooleanSettingControl("Held Item Count", "heldCount"),
-					ChoiceSettingControl(
-						"Extra Info",
-						15.0,
-						"extraInfo",
-						"None",
-						"Durability",
-						"Durability %",
-						"Item Name",
-						"Item Count",
-					),
-					ChoiceSettingControl(
-						"Text Position",
-						15.0,
-						"textPosition",
-						"Left",
-						"Right",
-						"Above",
-						"Below",
-					),
-					BooleanSettingControl("Dynamic Durability Color", "dynamicColor"),
-					ConditionalSettingControl(
-						ColorSettingControl(
-							"Full Durability Color",
-							"fullColor",
-							"fullAlpha",
-							"fullChroma",
-						),
-						"dynamicColor",
-						1,
-					),
-					ConditionalSettingControl(
-						ColorSettingControl(
-							"Empty Durability Color",
-							"emptyColor",
-							"emptyAlpha",
-							"emptyChroma",
-						),
-						"dynamicColor",
-						1,
-					),
-					ColorSettingControl("Text Color", "textColor", "textAlpha", "textChroma"),
-					ConditionalSettingControl(
-						SliderSettingControl("Background Radius", "backgroundRadius", 0.0, 16.0),
-						"style",
-						0,
-					),
-					ConditionalSettingControl(
-						ColorSettingControl(
-							"Background Color",
-							"backgroundColor",
-							"backgroundAlpha",
-							"backgroundChroma",
-						),
-						"style",
-						0,
-					),
-				)
-			)
 	}
 }

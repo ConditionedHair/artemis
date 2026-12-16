@@ -15,7 +15,19 @@ import com.github.conditioner.artemis.ui.settings.section.SettingsSection
 
 /** Short key taps toggle movement; holds of at least 500 ms leave toggle state unchanged. */
 open class ToggleMovementMod(private val clock: () -> Long = System::currentTimeMillis) :
-	ConfigurableMod(createDefaultSettings(), createSettingsSections()), ModDescriptor by Companion {
+	ConfigurableMod(), ModDescriptor by Companion {
+	val toggleSprint = settings.booleanAsInt("toggleSprint", false)
+	val toggleSneak = settings.booleanAsInt("toggleSneak", false)
+
+	override val settingsSections: List<SettingsSection> =
+		listOf(
+			SettingsGroup(
+				8.0,
+				BooleanSettingControl("Toggle Sprint", toggleSprint),
+				BooleanSettingControl("Toggle Sneak", toggleSneak),
+			)
+		)
+
 	private var sprintPressTime = 0L
 	var isSprintToggled = false
 		private set
@@ -25,8 +37,8 @@ open class ToggleMovementMod(private val clock: () -> Long = System::currentTime
 		private set
 
 	private val movement = object : MovementPolicy {
-		override val sprint get() = settings.getBoolean("enabled") && isSprintToggled && settings.getInt("toggleSprint") == 1
-		override val sneak get() = settings.getBoolean("enabled") && isSneakToggled && settings.getInt("toggleSneak") == 1
+		override val sprint get() = enabled.value && isSprintToggled && toggleSprint.value
+		override val sneak get() = enabled.value && isSneakToggled && toggleSneak.value
 	}
 
 	init {
@@ -67,17 +79,5 @@ open class ToggleMovementMod(private val clock: () -> Long = System::currentTime
 		@get:JvmStatic
 		var instance: ToggleMovementMod? = null
 			private set
-
-		private fun createDefaultSettings(): Map<String, Any> =
-			hashMapOf("toggleSprint" to 0, "toggleSneak" to 0)
-
-		private fun createSettingsSections(): List<SettingsSection> =
-			listOf(
-				SettingsGroup(
-					8.0,
-					BooleanSettingControl("Toggle Sprint", "toggleSprint"),
-					BooleanSettingControl("Toggle Sneak", "toggleSneak"),
-				)
-			)
 	}
 }
