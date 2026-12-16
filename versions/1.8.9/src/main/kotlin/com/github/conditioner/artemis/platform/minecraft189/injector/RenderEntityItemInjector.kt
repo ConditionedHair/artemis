@@ -47,7 +47,7 @@ internal object RenderEntityItemInjector : Injector() {
 
 		if (rotationIndex == -1) return
 
-		translation.subList(1, rotationIndex + 1)
+		translation.subList(0, rotationIndex + 1)
 			.forEach(instructions::remove)
 
 		instructions.insertBefore(insertionPoint, InsnList().apply {
