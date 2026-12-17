@@ -51,10 +51,10 @@ been checked in-game:
   other side and compare the `E:` count (entities rendered) with culling on and off. Turn quickly
   around a corner and strafe past doorways: nothing should visibly pop in. Check third person,
   riding, players' nametags through walls (on and off), beacon beams, double chests, glass and
-  leaves (fast and fancy), and an OptiFine shader pack's entity shadows. Disable the mod and confirm
+  leaves (fast and fancy). Disable the mod and confirm
   vanilla counts return.
 - **Entity Culling (1.21.10):** repeat the 1.8.9 checks (F3's entity count, corners, third person,
-  riding, nametags through walls, beacons, double chests, glass and leaves) without OptiFine. Also
+  riding, nametags through walls, beacons, double chests, glass and leaves). Also
   check spectator mode (nothing culled, including inside blocks), glowing mobs and the spectator
   highlight key, a guardian's beam and an end crystal's beam aimed past a wall, a leashed mob behind
   a wall with its fence visible, item frames and display entities, and a named mob whose label must
@@ -75,10 +75,9 @@ Restore the world, settings and HUD positions afterwards and record the evidence
 
 Follow the [standalone runtime instructions](../README.md). Supply x64 Java 8 and run:
 
-- `./gradlew :versions:1.8.9:runClient` with a trusted OptiFine JAR. LaunchWrapper runs `OptiFineTweaker` before `ArtemisTweaker`.
-- `./gradlew :versions:1.8.9:runClient -PvanillaClient=true` with `ArtemisTweaker` alone. This diagnostic mode does not establish OptiFine compatibility.
+- `./gradlew :versions:1.8.9:runClient`, which launches vanilla 1.8.9 with `ArtemisTweaker` as its only tweaker. OptiFine is not supported.
 
-Use neither a Java agent nor legacy agent arguments. In both modes, check that the original startup screen leads to the original main menu without Artemis branding or progress UI. Open Options and verify that its background, buttons and sliders use native styling.
+Use neither a Java agent nor legacy agent arguments. Check that the original startup screen leads to the original main menu without Artemis branding or progress UI. Open Options and verify that its background, buttons and sliders use native styling.
 
 ## Check built-in-only startup
 
@@ -88,7 +87,7 @@ The mod catalogue should show the packaged configurable mods in their existing d
 
 - Open a local world and check the main menu, native controls (including slider drag and release), Right Shift catalogue, settings, and HUD editor. Verify HUD drag and resize at different GUI scales. Review the launch log for mapping, transformation and linkage errors.
 - In the same session, toggle FOV, Item Physics, Legacy Animations, Nametags and relevant Optimizations options. Check that changes take effect without restarting. With the relevant mod disabled or absent, compare against vanilla behaviour. Check unrelated behaviour on the same target class too.
-- Check deliberate overrides separately. For Nametags, compare F1 visibility with each entity-type option off and on, and verify that ordinary team, sneaking and invisibility rules still apply. Check the permanent mouse-delay correction independently of the mod toggles.
+- Check deliberate overrides separately. For Nametags, compare F1 visibility with each entity-type option off and on, and verify that ordinary team, sneaking and invisibility rules still apply. Check the permanent fixes independently of the mod toggles: mouse delay; hit delay, where after a miss in survival the next click attacks immediately and the click that refocuses the window does not; no multi-second freeze from an explicit GC when entering or leaving a world; and resource pack icons of large packs, which should still render, now at 64×64.
 - Hit an entity while observing the Reach HUD, then switch worlds. Confirm that hooks affecting HUD state use the current world and registry rather than keeping stale state. Restart once to confirm settings restore correctly.
 - For additional feature-specific checks, see [Armour HUD](ARMOR_HUD.md), [FPS HUD](FPS_HUD.md), [Keystrokes HUD](KEYSTROKES_HUD.md), [Latency HUD](LATENCY_HUD.md) and [Resource Pack HUD](RESOURCE_PACK_HUD.md).
 
@@ -96,6 +95,6 @@ The mod catalogue should show the packaged configurable mods in their existing d
 
 - Earlier offline sessions hit a null-pointer exception in `NetworkLatencyAccess.getClientPing` when player or network data was unavailable. The Ping HUD now reads null-safe connection context and explicit single-player values directly from `GameObservations`. Include offline play when verifying latency behaviour.
 - The former agent path had an intermittent cold-start ASM class-loading/retransformation deadlock. The new path does not retransform loaded classes, but native cold-start behaviour still needs verification.
-- macOS uses an OptiFine window compatibility patch, with OptiFine-specific fullscreen resolution overrides disabled. Apple Silicon requires Rosetta and x64 Java 8 for the bundled legacy Intel natives.
-- `runClient` loads Pylon 0.3.3 as a Java agent (`-javaagent`), drops Mojang's `org.lwjgl.lwjgl` jars from the classpath and no longer passes `java.library.path` or `org.lwjgl.librarypath`: LWJGL 3 extracts Pylon's bundled natives. Not yet verified natively: startup with OptiFine's tweaker, the macOS OptiFine window patch under Pylon, F11 borderless entry and exit with Windowed Fullscreen enabled, and input. Installs through the Minecraft Launcher also need Pylon on the client (agent or in place of LWJGL 2).
+- Apple Silicon requires Rosetta and x64 Java 8 for the bundled legacy Intel natives.
+- `runClient` loads Pylon 0.3.3 as a Java agent (`-javaagent`), drops Mojang's `org.lwjgl.lwjgl` jars from the classpath and no longer passes `java.library.path` or `org.lwjgl.librarypath`: LWJGL 3 extracts Pylon's bundled natives. Not yet verified natively: F11 borderless entry and exit with Windowed Fullscreen enabled, and input. Installs through the Minecraft Launcher also need Pylon on the client (agent or in place of LWJGL 2).
 - Runtime preparation uses Mojang's legacy libraries rather than a modern launcher's patched replacements. The launch task applies Mojang's Log4j configuration and mitigation property. The offline development identity does not establish authenticated multiplayer compatibility.

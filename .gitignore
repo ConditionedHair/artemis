@@ -14,7 +14,7 @@
 /.idea/
 *.iml
 
-# Never redistribute local game/OptiFine binaries; keep the Gradle wrapper
+# Never redistribute local game binaries; keep the Gradle wrapper
 *.jar
 !gradle/wrapper/gradle-wrapper.jar
 *.zip

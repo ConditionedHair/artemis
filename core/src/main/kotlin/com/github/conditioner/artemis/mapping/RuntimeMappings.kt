@@ -88,7 +88,7 @@ class RuntimeMappings private constructor(
 		fun configured(mappings: Mappings?): RuntimeMappings =
 			if (mappings == null) obfuscated else RuntimeMappings(bundled, true, mappings)
 
-		/** Unknown external owners (notably OptiFine's named classes) use readable symbols. */
+		/** Unknown external owners use readable symbols. */
 		fun forClass(internalName: String): RuntimeMappings {
 			val owner = internalName.asInternalName()
 			if (owner in bundled.obfuscatedOwners) return obfuscated

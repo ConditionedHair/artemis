@@ -9,7 +9,7 @@ Pass loggingConfig as -Dlog4j.configurationFile to apply Mojang's mitigation
 for the bundled legacy Log4j version. Preparation alone does not apply it.
 
 Requires a separately installed Java 8 (x86_64 on macOS, including under Rosetta
-on Apple Silicon). Does not install Java, authenticate, launch, or add OptiFine.
+on Apple Silicon). Does not install Java, authenticate or launch.
 Uses Mojang's original libraries, not security-patched launcher replacements.
 All downloads require HTTPS. Mojang SHA-1 values verify every payload except
 the manifest, whose trust root is HTTPS and whose local checksum detects cache

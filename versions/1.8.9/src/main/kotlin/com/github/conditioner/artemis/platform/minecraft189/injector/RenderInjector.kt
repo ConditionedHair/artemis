@@ -16,7 +16,7 @@ internal object RenderInjector : Injector() {
 		if (hasCallback(method, "nametagLabel")) return
 		val range = method.instructions.filterIsInstance<JumpInsnNode>().first()
 		require(range.opcode == IFGT || range.opcode == IFLE)
-		// Retain the exact vanilla range comparison, including OptiFine's spelling.
+		// Retain the exact vanilla range comparison.
 		val paint = InsnList().apply {
 			add(VarInsnNode(ALOAD, 0))
 			add(VarInsnNode(ALOAD, 1))

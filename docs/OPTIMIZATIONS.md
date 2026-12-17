@@ -50,8 +50,7 @@ shown only on versions listed in `OptimizationsMod.ENTITY_CULLING_VERSIONS`.
 
 ### 1.8.9
 
-- `RenderGlobal.renderEntities` HEAD: `Minecraft189EntityCulling.beforeEntities` reads OptiFine's
-  `Shaders.isShadowPass` (reflectively, if present), then builds a snapshot from
+- `RenderGlobal.renderEntities` HEAD: `Minecraft189EntityCulling.beforeEntities` builds a snapshot from
   `loadedEntityList` and, with Block Entities on, every `loadedTileEntityList` entry that has a
   special renderer. The camera is `ActiveRenderInfo.projectViewFromEntity`, so third person traces
   from the real camera.

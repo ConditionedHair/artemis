@@ -17,8 +17,14 @@ import com.github.conditioner.artemis.platform.minecraft189.Minecraft189EnderChe
 import com.github.conditioner.artemis.input.MouseEventDispatcher
 import com.github.conditioner.artemis.mod.impl.keystrokes.KeystrokesInput
 import com.github.conditioner.artemis.reflection.ClassAccess
+import org.objectweb.asm.Opcodes.BIPUSH
+import org.objectweb.asm.Opcodes.ICONST_0
 import org.objectweb.asm.Opcodes.INVOKESTATIC
+import org.objectweb.asm.Opcodes.PUTFIELD
 import org.objectweb.asm.Type
+import org.objectweb.asm.tree.FieldInsnNode
+import org.objectweb.asm.tree.InsnNode
+import org.objectweb.asm.tree.IntInsnNode
 import org.objectweb.asm.tree.MethodInsnNode
 import org.objectweb.asm.tree.MethodNode
 
@@ -45,6 +51,40 @@ internal object MinecraftInjector : Injector() {
 	@JvmStatic
 	fun transformRunTick(method: MethodNode) {
 		method.redirectInputPolling()
+	}
+
+	/**
+	 * Permanent hit-delay fix: a left click that hits nothing no longer sets a 10-tick
+	 * `leftClickCounter` before the next attack. The 10000-tick focus guard from
+	 * `setIngameFocus` is kept, so the click that regains focus still does not attack.
+	 */
+	@Modify(name = "clickMouse")
+	@JvmStatic
+	fun removeMissPenalty(method: MethodNode) {
+		val owner = hookSymbols["net/minecraft/client/Minecraft"]
+		val counter = hookSymbols.field("net/minecraft/client/Minecraft", "leftClickCounter")
+		method.instructions
+			.filterIsInstance<FieldInsnNode>()
+			.filter { it.opcode == PUTFIELD && it.owner == owner && it.name == counter && it.desc == "I" }
+			.mapNotNull { store -> (store.previous as? IntInsnNode)?.takeIf { it.opcode == BIPUSH && it.operand == 10 } }
+			.forEach { method.instructions.set(it, InsnNode(ICONST_0)) }
+	}
+
+	/**
+	 * Permanent MemoryFix port: no explicit full GC while loading or leaving a world, which stalls
+	 * the game thread for seconds with a large heap. The out-of-memory recovery in `run` and
+	 * `freeMemory` keeps its collections.
+	 */
+	@Modify(name = "loadWorld", desc = "(Lnet/minecraft/client/multiplayer/WorldClient;Ljava/lang/String;)V")
+	@JvmStatic
+	fun removeLoadWorldGc(method: MethodNode) {
+		method.removeExplicitGc()
+	}
+
+	@Modify(name = "launchIntegratedServer", desc = "(Ljava/lang/String;Ljava/lang/String;Lnet/minecraft/world/WorldSettings;)V")
+	@JvmStatic
+	fun removeIntegratedServerGc(method: MethodNode) {
+		method.removeExplicitGc()
 	}
 
 	@Inject(name = "rightClickMouse", at = At("HEAD"))
@@ -104,6 +144,14 @@ internal object MinecraftInjector : Injector() {
 	fun callCloseGameEvent() {
 		CloseGameEvent().call()
 	}
+}
+
+/** `System.gc()` takes and leaves nothing on the stack, so dropping the call needs no frame change. */
+private fun MethodNode.removeExplicitGc() {
+	instructions
+		.filterIsInstance<MethodInsnNode>()
+		.filter { it.opcode == INVOKESTATIC && it.owner == "java/lang/System" && it.name == "gc" && it.desc == "()V" }
+		.forEach(instructions::remove)
 }
 
 /** Observe each consumed raw input event once without changing existing UI event delivery. */

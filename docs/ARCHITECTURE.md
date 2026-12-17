@@ -2,13 +2,15 @@
 
 ## Entry points
 
-Minecraft 1.8.9 starts through `net.minecraft.launchwrapper.Launch`. `launch.ArtemisTweaker` runs after `optifine.OptiFineTweaker` when present, or alone in vanilla diagnostics. It registers `launch.ArtemisClassTransformer` in the game loader to apply the shared `InjectionEngine` before class definition. There is no Java agent or retransformation path.
+Minecraft 1.8.9 starts through `net.minecraft.launchwrapper.Launch`. `launch.ArtemisTweaker` is the only tweaker: Artemis targets vanilla 1.8.9 and does not support OptiFine. It registers `launch.ArtemisClassTransformer` in the game loader to apply the shared `InjectionEngine` before class definition. There is no Java agent or retransformation path.
 
 **`ArtemisClient.registerClientFeatures` is the client registration location.** `MinecraftInjector.initializeClient` calls `ArtemisClient.initialize` at `Minecraft.run` HEAD on the game thread. Registration installs the renderer before constructing features, registers mods, restores settings, loads images and registers listeners. `ModRegistry.registerMods` checks each mod companion's `ModDescriptor` before construction and stores instances in display order. Injector registration is independent of `GamePlatform` and mod enablement. Mod constructors do not install native hooks.
 
 `ArtemisClient` is a Kotlin object. Consumers read its `version`, `platform` and `mappings` properties, with runtime configuration setters restricted to the client. `event.EventManager` owns typed event registrations independently of client initialisation.
 
 The permanent 1.8.9 mouse-delay correction is registered as `EntityLivingBaseInjector` in the 1.8.9 `injectors` list, independent of mod construction/settings. Its local-player-only `getLook` branch delegates to `Entity.getLook`, which uses camera yaw rather than tick-updated head yaw. Partial-tick interpolation and non-local entities remain vanilla. There is no MouseDelayFix mod entry.
+
+The other permanent 1.8.9 fixes are injectors in the same list, and they do not depend on any mod, including Optimizations. `MinecraftInjector` replaces the `bipush 10` miss penalty stored into `leftClickCounter` in `clickMouse` with `0` (HitDelayFix), keeping the 10000-tick focus guard. It also removes `System.gc()` from `loadWorld(WorldClient, String)` and `launchIntegratedServer`, while `run`, `freeMemory` and shutdown keep theirs (MemoryFix). `AbstractResourcePackInjector` passes each `getPackImage` result through a callback that scales icons larger than 64×64 down to 64×64 (MemoryFix). MemoryFix's `CapeUtils` patch is not ported, because it targets OptiFine's cape loader, which vanilla does not have.
 
 ## Modules and seams
 
@@ -174,7 +176,7 @@ The shared `injection.InjectionEngine` implements the Sorus-style API: `@Hook` d
 
 Use readable owners, member names and JVM descriptors in game hook annotations. `RuntimeMappings` resolves them to obfuscated production names by default. The optional JVM property `-Dartemis.mappings=name` loads `Artemis/mappings/name.txt` relative to the working directory, using readable names for omitted classes and obfuscated member names when an explicitly mapped class omits a member. Use `descriptor`, `method` and `field` for symbolic references inside injected instructions and supply the member's declaring owner. Do not load game classes during transformation.
 
-`ArtemisClassTransformer` applies the `injectors` list from `platform.minecraft189.injector.Injectors.kt`, which adds the OptiFine window injector only on macOS. Add new target-class injectors to that version list, not `GamePlatform`. The callbacks an injector inserts are `@JvmStatic` members of that injector with `Any`/primitive signatures, because `InjectionEngine` reflects on injector methods during transformation. Typed behaviour lives in the platform adapter the callback delegates to. Callbacks consult the live registry and preserve vanilla behaviour for missing or disabled mods. Unconditional version fixes do not consult mod state.
+`ArtemisClassTransformer` applies the `injectors` list from `platform.minecraft189.injector.Injectors.kt`. Add new target-class injectors to that version list, not `GamePlatform`. The callbacks an injector inserts are `@JvmStatic` members of that injector with `Any`/primitive signatures, because `InjectionEngine` reflects on injector methods during transformation. Typed behaviour lives in the platform adapter the callback delegates to. Callbacks consult the live registry and preserve vanilla behaviour for missing or disabled mods. Unconditional version fixes do not consult mod state.
 
 `InjectionEngine` parses only registered targets and reports injector failures with target context. Check JVM descriptors, stack effects and frame validity when editing ASM. `COMPUTE_MAXS` does not repair arbitrary control-flow frames.
 

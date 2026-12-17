@@ -20,18 +20,7 @@ import net.minecraft.world.chunk.Chunk
  * answers the render gates. Render thread only, except [Blocks], which the culling thread reads.
  */
 internal object Minecraft189EntityCulling {
-	/** Set per `renderEntities` call. OptiFine's shader shadow pass sees from the sun, not the camera. */
-	private var shadowPass = false
-
-	private val shadowPassField by lazy {
-		listOf("shadersmod.client.Shaders", "net.optifine.shaders.Shaders").firstNotNullOfOrNull { name ->
-			runCatching { Class.forName(name).getField("isShadowPass") }.getOrNull()
-		}
-	}
-
 	fun beforeEntities(viewer: Entity, partialTicks: Float) {
-		shadowPass = shadowPassField?.let { runCatching { it.getBoolean(null) }.getOrDefault(false) } ?: false
-		if (shadowPass) return
 		val mod = OptimizationsMod.instance
 		if (mod == null || !mod.entityCullingActive) {
 			CullingEngine.clear()
@@ -78,11 +67,11 @@ internal object Minecraft189EntityCulling {
 
 	/** `RenderManager.shouldRender`, after vanilla's frustum and distance checks. */
 	fun entityVisible(vanilla: Boolean, entity: Entity): Boolean =
-		vanilla && (shadowPass || OptimizationsMod.instance?.entityCullingActive != true || !CullingEngine.isCulled(entity))
+		vanilla && (OptimizationsMod.instance?.entityCullingActive != true || !CullingEngine.isCulled(entity))
 
 	/** `TileEntityRendererDispatcher.renderTileEntity` HEAD; true skips the draw. */
 	fun blockEntityCulled(blockEntity: TileEntity): Boolean =
-		!shadowPass && OptimizationsMod.instance?.blockEntityCullingActive == true && CullingEngine.isCulled(blockEntity)
+		OptimizationsMod.instance?.blockEntityCullingActive == true && CullingEngine.isCulled(blockEntity)
 
 	/** The camera, what it rides, labels that show through walls, and anything drawn beyond its box. */
 	private fun alwaysDrawn(entity: Entity, viewer: Entity, labels: Boolean): Boolean =

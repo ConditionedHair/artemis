@@ -45,7 +45,7 @@ internal object RendererLivingEntityInjector : Injector() {
 		require(branch.opcode == IFEQ)
 		val skip = generateSequence(branch.next) { it.next }.takeWhile { it !== branch.label }.filterIsInstance<JumpInsnNode>().last { it.opcode == GOTO }
 		// Paint only after vanilla eligibility AND strict range gates. Reuse the native
-		// sneak-branch exit, retaining OptiFine's configurable ranges and Forge post event.
+		// sneak-branch exit, retaining vanilla's range checks.
 		method.instructions.insert(branch, InsnList().apply {
 			add(VarInsnNode(ALOAD, 0))
 			add(VarInsnNode(ALOAD, 1))

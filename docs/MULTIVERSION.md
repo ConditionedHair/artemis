@@ -107,7 +107,7 @@ Native callbacks look up the relevant mod in the live registry and use its curre
 state and settings when the game invokes the hook. If the mod is missing or disabled, preserve
 vanilla behaviour unless the option deliberately specifies otherwise. For example, Nametags'
 explicit F1 visibility options can override vanilla hiding while the mod is enabled. Unconditional
-version fixes, such as the mouse-delay correction, do not consult mod state.
+version fixes, such as the mouse-delay, hit-delay and memory corrections, do not consult mod state.
 
 `GamePlatform`, player/inventory/items, window and drawing interfaces retain the existing seams.
 Game observations and input adapters carry native state into shared feature policy. Native
@@ -123,7 +123,7 @@ at the end-of-tick event. This preserves same-tick key release and settings beha
   This includes mouse click/drag event dispatch, nametag visibility, and Ender Chest snapshot
   correlation. Native input polling, entity classification and inventory reads supply observations.
 - `core.ui.chrome` owns the bundled font metrics for Artemis menus; the version adapter draws
-  the font atlas. Artemis does not replace Minecraft or OptiFine startup screens, menus or controls.
+  the font atlas. Artemis does not replace Minecraft's startup screens, menus or controls.
 - Position/FPS, potion metadata/icons, latency transport, target measurement and input polling
   belong to the version implementation, not a version conditional inside the shared HUD.
 - FOV calculation/smoothing belongs to the shared mod; the native hook supplies primitive sprint
@@ -132,7 +132,8 @@ at the end-of-tick event. This preserves same-tick key release and settings beha
 - Only the native rendering implementations and bytecode patches for these mods are version-local.
 - The Optimizations mod definition and its settings/policy are shared. Its actual chat patches and
   native performance enhancements stay version-local. See [OPTIMIZATIONS.md](OPTIMIZATIONS.md).
-- The permanent mouse-delay correction stays an unconditional 1.8.9 injector.
+- The permanent mouse-delay, hit-delay, world-load GC and pack-icon fixes stay unconditional 1.8.9
+  injectors, outside the Optimizations mod.
 - Shared frame/draw-call measurement is instrumentation, not a version-specific optimisation.
 
 Some version-local classes retain their historical package names for JVM linkage. Their Gradle source module, not their package spelling, establishes

@@ -21,7 +21,7 @@ import net.minecraft.client.renderer.texture.DynamicTexture
 import net.minecraft.util.ResourceLocation
 import org.lwjgl.input.Mouse
 
-/** OptiFine 1.8.9 adapter. Shared runtime code does not depend on Minecraft types. */
+/** Vanilla 1.8.9 adapter. Shared runtime code does not depend on Minecraft types. */
 class Minecraft189Platform : GamePlatform() {
 	override val observations = Minecraft189GameObservations()
 	override val window: GameWindow = Minecraft189Window()

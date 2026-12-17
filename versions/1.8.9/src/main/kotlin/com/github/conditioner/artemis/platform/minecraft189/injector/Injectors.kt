@@ -26,8 +26,6 @@ internal val hookSymbols by lazy {
 internal val injectors: List<Injector> by lazy {
 	buildList {
 		add(MinecraftInjector)
-		// On macOS, leave display mode and resize handling to Minecraft.
-		if (System.getProperty("os.name").startsWith("Mac", ignoreCase = true)) add(OptiFineWindowInjector)
 		addAll(
 			listOf(
 				GuiContainerInjector,
@@ -47,6 +45,7 @@ internal val injectors: List<Injector> by lazy {
 				RenderGlobalInjector,
 				RenderManagerInjector,
 				TileEntityRendererDispatcherInjector,
+				AbstractResourcePackInjector,
 			)
 		)
 	}

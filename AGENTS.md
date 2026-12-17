@@ -1,8 +1,8 @@
 # Artemis — Agent Guide
 
 Artemis is a Kotlin/JVM client mod with a shared `core` Gradle module and native integration
-under `versions/<version>`. Minecraft 1.8.9 uses LaunchWrapper: `ArtemisTweaker` runs
-once OptiFine's tweaker has run when present, or on its own for `-PvanillaClient=true`.
+under `versions/<version>`. Minecraft 1.8.9 runs vanilla through LaunchWrapper, with
+`ArtemisTweaker` as its only tweaker. OptiFine is not supported.
 Experimental vanilla 1.21.10 uses a locally patched client, not Fabric or a Java agent.
 
 Core owns `InjectionEngine` and the Sorus-style `@Hook`, `@Inject`/`@At` and `@Modify`
@@ -113,7 +113,6 @@ learned where the next session will find it (the matching `docs/<MODULE>.md`,
 | Format only | `./gradlew formatKotlin` |
 | 1.8.9 standalone runtime prep | `./gradlew prepareClientRuntime` |
 | 1.21.10 local launcher version | `./gradlew :versions:1.21.10:installClientProfile -PminecraftDir=/absolute/path/to/.minecraft` |
-| OptiFine import | `./gradlew importOptiFine -PoptifineJar=/absolute/path/OptiFine_1.8.9_HD_U_M5.jar` |
 
 - `./gradlew :versions:1.8.9:clientJar` produces the installable `build/libs/Artemis.jar`.
   Named/development JARs are not installation artifacts.
@@ -318,7 +317,7 @@ client runtime and temp attach probes, not by a browser.
 **Native/graphical validation**
 1. Graph: locate the render path and every adapter implementing the seam being verified.
 2. Build `Artemis.jar`.
-3. Launch the supported Java 8 + OptiFine client, capture screenshots/logs under
+3. Launch the supported Java 8 vanilla client, capture screenshots/logs under
    `.cache/<task>/`.
 4. Restore settings/state and quit.
 5. Record exactly what was and was not verified.

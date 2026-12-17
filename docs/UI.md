@@ -21,7 +21,7 @@ font-dependent geometry. The private atlas uses smooth filtering and does not
 initialise desktop fonts. Unsupported glyphs become `?`, vanilla colour/reset
 codes remain supported, and decorative font styles have no atlas variants.
 
-Minecraft and OptiFine retain their own startup screen, main menu, settings
+Minecraft retains its own startup screen, main menu, settings
 backgrounds and native controls.
 
 ## Built-in menus

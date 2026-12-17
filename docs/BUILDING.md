@@ -8,7 +8,7 @@ Install JDK 17+ (JDK 21 is used in CI), then run:
 ./gradlew clean build
 ```
 
-On Windows use `gradlew.bat`. No Minecraft launcher, local game JAR, OptiFine,
+On Windows use `gradlew.bat`. No Minecraft launcher, local game JAR,
 Python, or Java 8 installation is needed to build Artemis. Gradle
 itself is installed by the checked-in wrapper. `:versions:1.8.9:clientJar`
 produces `build/libs/Artemis.jar`. Development/named JARs are not installation artifacts.
@@ -50,25 +50,9 @@ not depend on historical binaries, decompiled Artemis references or agent caches
 `versions/1.8.9/gradle/client.gradle.kts` and `tools/prepare_client.py` supply the optional
 standalone runtime. `./gradlew prepareClientRuntime` downloads verified game
 libraries, assets, logging configuration and natives. It needs Python 3.10+,
-but does not require Java 8 or OptiFine. `runClient` uses LaunchWrapper 1.12 with
-OptiFine first and Artemis second, or Artemis alone with `-PvanillaClient=true`.
+but does not require Java 8. `runClient` launches vanilla 1.8.9 through LaunchWrapper 1.12
+with `ArtemisTweaker` as its only tweaker. OptiFine is not supported.
 See the [README](../README.md#intellij-standalone-rundebug) for launching.
-
-## OptiFine
-
-OptiFine is needed for the default launch, not for compilation or standalone diagnostics.
-Download **OptiFine 1.8.9** yourself from <https://optifine.net/downloads>
-(select older versions), then either:
-
-```sh
-./gradlew importOptiFine -PoptifineJar="/absolute/path/to/OptiFine_1.8.9_HD_U_M5.jar"
-```
-
-or point `optifineJar` in your **user-level** `~/.gradle/gradle.properties` at
-that file. Import validates the tweaker entry and copies the JAR into
-`.cache/optifine/OptiFine-1.8.9.jar`. This check is not a signature or version
-authentication check, so use a trusted 1.8.9 download. No task scrapes download
-pages, bypasses ads, or redistributes OptiFine.
 
 ## What belongs on GitHub
 
@@ -77,9 +61,9 @@ Commit `core/`, `versions/`, `gradle/` (including the wrapper JAR), `tools/`, `.
 `gradlew`, `gradlew.bat`, `.editorconfig`, `.gitignore` and `README.md`.
 
 Do not commit `.cache/`, build output, IDE workspace state, analysis/reference
-trees, generated graphs, game/OptiFine JARs, downloaded runtimes, worlds,
+trees, generated graphs, game JARs, downloaded runtimes, worlds,
 settings, credentials, or logs. `.gitignore` excludes these, with an exception
-for `gradle/wrapper/gradle-wrapper.jar`. Keep personal Java/OptiFine paths in
+for `gradle/wrapper/gradle-wrapper.jar`. Keep personal Java paths in
 user-level Gradle properties, not repository files.
 
 The GitHub workflow builds from these checked-in sources, compiles the

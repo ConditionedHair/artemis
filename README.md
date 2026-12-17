@@ -4,7 +4,7 @@ A source-built **Kotlin/JVM Minecraft client mod**.
 
 | Target | Loader | Java (game) | Status |
 | --- | --- | --- | --- |
-| **Minecraft 1.8.9** | LaunchWrapper, with optional OptiFine | Java 8 (x64) | Supported |
+| **Minecraft 1.8.9** | LaunchWrapper (vanilla, no OptiFine) | Java 8 (x64) | Supported |
 | **Minecraft 1.21.10** | Locally patched vanilla client (no Fabric) | Java 21+ | Experimental |
 
 Original client credit: **Danterus** ([upstream publisher](https://github.com/LynithDev)).
@@ -31,7 +31,7 @@ flowchart TD
     q1 -->|Play on 1.8.9| a1["./gradlew :versions:1.8.9:clientJar<br/>then add Artemis.jar to a LaunchWrapper profile"]
     q1 -->|Play on 1.21.10| a2["./gradlew :versions:1.21.10:installClientProfile<br/>-PminecraftDir=..."]
     q1 -->|Develop| q2{Which version?}
-    q2 -->|1.8.9| d1["IntelliJ: Run Minecraft 1.8.9<br/>(needs x64 Java 8 + OptiFine)"]
+    q2 -->|1.8.9| d1["IntelliJ: Run Minecraft 1.8.9<br/>(needs x64 Java 8)"]
     q2 -->|1.21.10| d2["IntelliJ: Run Minecraft 1.21.10<br/>(needs JDK 21+)"]
     a1 --> see1[See Install on 1.8.9]
     a2 --> see2[See Install on 1.21.10]
@@ -47,7 +47,6 @@ flowchart TD
 | **x64 Java 8** | Running 1.8.9 | The runtime uses x86_64 natives, so Apple Silicon needs Rosetta. ARM Java 8 is rejected. |
 | **Python 3** (3.10+ for 1.8.9 runtime prep) | Runtime preparation, 1.21.10 install | Not needed for a plain build. |
 | **Pylon 0.3.3** | Running 1.8.9 | LWJGL 3 + SDL 3 behind the LWJGL 2 API. `runClient` fetches it for you; Launcher installs must add it themselves. |
-| **OptiFine 1.8.9** | Running 1.8.9 with OptiFine | Download it yourself from [optifine.net](https://optifine.net/downloads). It is never downloaded or redistributed. |
 
 The first build downloads checksum-verified official client and mapping inputs into `.cache/minecraft/`. Minecraft and its libraries are compile-only and are never bundled into Artemis. The Kotlin runtime is bundled and relocated to avoid conflicts with other mods.
 
@@ -89,7 +88,7 @@ flowchart LR
     b["Build<br/>Artemis.jar"] --> p["Minecraft 1.8.9 profile<br/>main class:<br/>net.minecraft.launchwrapper.Launch"]
     p --> c[Add Artemis.jar<br/>to the classpath]
     c --> y[Add Pylon<br/>-javaagent]
-    y --> t[Add the Artemis tweaker<br/>after OptiFine's]
+    y --> t[Add the Artemis tweaker]
     t --> r([Launch with Java 8])
 ```
 
@@ -97,13 +96,13 @@ flowchart LR
 2. Use a Minecraft 1.8.9 profile running **Java 8**, with main class `net.minecraft.launchwrapper.Launch`.
 3. Put `Artemis.jar` on the launch classpath.
 4. Add Pylon 0.3.3, either as a JVM option (`-javaagent:/path/to/pylon-0.3.3.jar`) or in place of the LWJGL 2 jars. Pylon on Launcher installs has not been verified natively yet.
-5. Add the Artemis tweaker to the game arguments, **after** OptiFine's:
+5. Add the Artemis tweaker to the game arguments:
 
    ```text
-   --tweakClass optifine.OptiFineTweaker --tweakClass com.github.conditioner.artemis.launch.ArtemisTweaker
+   --tweakClass com.github.conditioner.artemis.launch.ArtemisTweaker
    ```
 
-   Keep the existing OptiFine tweaker entry rather than adding it twice.
+   Artemis targets vanilla 1.8.9. OptiFine is not supported: remove its tweaker from the profile.
 6. Remove any old Artemis `-javaagent` option. Pylon's agent stays.
 
 **Optional mappings.** Production uses obfuscated mappings by default. To load `Artemis/mappings/name.txt` (relative to the game's working directory), add the JVM option `-Dartemis.mappings=name`.
@@ -144,40 +143,31 @@ The Minecraft Launcher is **not** needed for development. Shared IntelliJ run co
 | Configuration | What it does |
 | --- | --- |
 | **Build Artemis** | Runs the Gradle build. |
-| **Run Minecraft 1.8.9** | Builds `Artemis.jar`, prepares the runtime and launches through LaunchWrapper with OptiFine and Pylon. Run or Debug. |
+| **Run Minecraft 1.8.9** | Builds `Artemis.jar`, prepares the runtime and launches vanilla 1.8.9 through LaunchWrapper with Pylon. Run or Debug. |
 | **Attach Minecraft 1.8.9** | Optional fallback: attaches to a game started with `--debug-jvm`. |
 | **Run Minecraft 1.21.10** | Launches the patched 1.21.10 client directly, offline. |
 
 ### 1.8.9 one-time setup
 
-1. **Import OptiFine.** Download OptiFine 1.8.9, then:
-
-   ```bash
-   ./gradlew importOptiFine -PoptifineJar="/absolute/path/to/OptiFine.jar"
-   ```
-
-   Alternatively place it at `.cache/optifine/OptiFine-1.8.9.jar`, or set `optifineJar` in Gradle properties. Use a trusted JAR containing `optifine.OptiFineTweaker`.
-
-2. **Point Gradle at x64 Java 8.** In `~/.gradle/gradle.properties`, set the Java *home* (not `bin/java`):
+1. **Point Gradle at x64 Java 8.** In `~/.gradle/gradle.properties`, set the Java *home* (not `bin/java`):
 
    ```properties
    clientJavaHome=/absolute/path/to/x64-java8/Contents/Home
-   optifineJar=/absolute/path/to/OptiFine_1.8.9_HD_U_M5.jar
    ```
 
    Lookup order is `clientJavaHome`, then `JAVA8_HOME`, then `java8Home`. The default is `.cache/jdk8-x64/Contents/Home` on macOS and `.cache/jdk8` on Linux and Windows. Java is never installed automatically.
 
-3. **Run.** Reload the Gradle project in IntelliJ, pick **Run Minecraft 1.8.9** and click **Run** or **Debug**. Debug targets the game JVM, not the Gradle daemon, so set breakpoints before launching. Do not add JDWP arguments by hand.
+2. **Run.** Reload the Gradle project in IntelliJ, pick **Run Minecraft 1.8.9** and click **Run** or **Debug**. Debug targets the game JVM, not the Gradle daemon, so set breakpoints before launching. Do not add JDWP arguments by hand.
 
 ```mermaid
 sequenceDiagram
     participant IDE as IntelliJ / Gradle
     participant Cache as .cache/minecraft
     participant Game as Java 8 game JVM
-    IDE->>IDE: validateClientRuntime (Java 8, x64, OptiFine)
+    IDE->>IDE: validateClientRuntime (Java 8, x64)
     IDE->>Cache: prepareClientRuntime (download + verify)
     IDE->>IDE: clientJar → build/libs/Artemis.jar
-    IDE->>Game: runClient (Pylon agent + LaunchWrapper + OptiFine + Artemis)
+    IDE->>Game: runClient (Pylon agent + LaunchWrapper + Artemis)
     Note over Game: Runs in .cache/client/,<br/>isolated from your normal game
 ```
 
@@ -187,16 +177,15 @@ The first run downloads checksum-verified game files, libraries, assets and nati
 
 | Command | Purpose |
 | --- | --- |
-| `./gradlew prepareClientRuntime` | Download and verify only. Needs no Java 8 or OptiFine. |
-| `./gradlew validateClientRuntime` | Check Java 8, architecture and the local OptiFine JAR. |
-| `./gradlew :versions:1.8.9:runClient` | Build and launch with Pylon, OptiFine and Artemis. |
+| `./gradlew prepareClientRuntime` | Download and verify only. Needs no Java 8. |
+| `./gradlew validateClientRuntime` | Check Java 8 and its architecture. |
+| `./gradlew :versions:1.8.9:runClient` | Build and launch vanilla 1.8.9 with Pylon and Artemis. |
 | `./gradlew :versions:1.8.9:runClient --debug-jvm` | Suspend the game on port 5005, then attach with **Attach Minecraft 1.8.9**. |
-| `./gradlew :versions:1.8.9:runClient -PvanillaClient=true` | Launch with `ArtemisTweaker` alone, for diagnostics. Does not establish OptiFine compatibility. |
 
 Use `-PpythonExecutable=/path/to/python3` to override the preparation interpreter. Never expose the Java 8 debug socket to untrusted networks. Restart the game after injector changes so the built JAR and loaded classes stay in sync.
 
 > [!IMPORTANT]
-> Do not add `-XstartOnFirstThread` or forced high-DPI flags to the 1.8.9 launch: Pylon dispatches SDL calls to the macOS main queue itself. Do not point `java.library.path` at the old LWJGL 2 natives either, because LWJGL 3 extracts Pylon's own. On macOS, Artemis lets Minecraft handle display-mode transitions instead of OptiFine, so OptiFine's fullscreen resolution overrides are unavailable there.
+> Do not add `-XstartOnFirstThread` or forced high-DPI flags to the 1.8.9 launch: Pylon dispatches SDL calls to the macOS main queue itself. Do not point `java.library.path` at the old LWJGL 2 natives either, because LWJGL 3 extracts Pylon's own.
 
 ### 1.21.10 development
 
@@ -214,11 +203,16 @@ The first run downloads vanilla libraries and assets. Worlds and settings are is
 - Built-in mods are **disabled** until enabled.
 - Settings are saved under `Artemis/settings/`. Built-in keys use lower camelCase, such as `backgroundColor` and `showInSinglePlayer`.
 
-**Built-in mods (1.8.9):** armour, click rate, FOV, frame rate, coordinates, item physics, keystrokes, attack-delay fix, legacy animations, chat optimisations, latency, potion effects, reach distance, toggle movement and borderless fullscreen. Artemis loads only built-in mods.
+**Built-in mods (1.8.9):** armour, click rate, FOV, frame rate, coordinates, item physics, keystrokes, legacy animations, chat optimisations, latency, potion effects, reach distance, toggle movement and borderless fullscreen. Artemis loads only built-in mods.
 
-HUDs use aspect-preserving sizing and [Evergreen-inspired appearance defaults](docs/HUD_APPEARANCE.md). Saved appearance settings are preserved. The Minecraft and OptiFine menus stay native, while Artemis's own catalogue, settings and HUD editor use a charcoal and lavender theme.
+HUDs use aspect-preserving sizing and [Evergreen-inspired appearance defaults](docs/HUD_APPEARANCE.md). Saved appearance settings are preserved. The Minecraft menus stay native, while Artemis's own catalogue, settings and HUD editor use a charcoal and lavender theme.
 
-The 1.8.9 mouse-delay correction is always on: it is an injector, not a mod. Local-player targeting uses camera yaw instead of tick-updated head yaw. It does not remove attack cooldowns or change raw mouse polling.
+Four 1.8.9 fixes are always on. They are injectors, not mods, and have no settings:
+
+- **Mouse delay** (MouseDelayFix): local-player targeting uses camera yaw instead of tick-updated head yaw. It does not change raw mouse polling.
+- **Hit delay** (HitDelayFix): a left click that misses no longer blocks attacks for the next 10 ticks. The click that refocuses the game window still does not attack.
+- **World-load stall** (MemoryFix): loading or leaving a world no longer forces a full `System.gc()`. Out-of-memory recovery keeps its collections.
+- **Pack icons** (MemoryFix): resource pack icons larger than 64×64 are scaled down when read. MemoryFix's cape-leak patch targets OptiFine's `CapeUtils`, which vanilla does not have.
 
 > [!TIP]
 > **Upgrading from `GPSDisplay`?** That mod is now `Coordinates`. Rename `GPSDisplay.config` to `Coordinates.config` to keep your profile.
@@ -253,12 +247,10 @@ flowchart TB
 ```mermaid
 sequenceDiagram
     participant LW as LaunchWrapper
-    participant OF as OptiFineTweaker
     participant AT as ArtemisTweaker
     participant CT as launch.ArtemisClassTransformer
     participant MC as Minecraft.run
     participant AC as ArtemisClient
-    LW->>OF: run tweaker (if present)
     LW->>AT: run tweaker
     AT->>CT: register transformer
     CT->>CT: InjectionEngine patches classes at load
