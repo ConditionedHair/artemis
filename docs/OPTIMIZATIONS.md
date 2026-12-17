@@ -21,7 +21,7 @@ rename from `ChatOptimizationsMod`, so existing settings still load.
 | Chat | Chat Background, Chat Text Shadow | Both | Chat Text Shadow (background is vanilla's Text Background Opacity) |
 | Entity Culling | Entity Culling, Block Entities, Tracing Distance (32-128, default 128), Nametags Through Walls | All four | All four |
 | Particles | Particle Culling | Yes | Not offered (vanilla already culls) |
-| Chunk Building | Builder Threads (Auto, 1-8; default Auto), Async Nearby Rebuilds (default on) | Both | Not offered (vanilla has a worker pool and Video Settings > Chunk Builder) |
+| Chunk Building | Builder Threads (Auto, 1-8; default Auto), Async Nearby Rebuilds (default on), Fast Visibility Search (default on) | All three | Not offered (vanilla has a worker pool, Video Settings > Chunk Builder and an off-thread section occlusion graph) |
 
 ## Entity Culling
 
@@ -193,7 +193,86 @@ Trade-off: block changes in the camera's own section no longer stall the frame, 
 a frame or more later (a broken block can briefly show the section as it was). Off, or with the mod
 disabled, the camera's section rebuilds inline as vanilla.
 
+### Fast visibility search (1.8.9)
+
+Setting `fastVisibilitySearch` (default on), gate `fastVisibilitySearchActive`. Off, or with the mod
+disabled, the callback returns at once and vanilla's search runs unchanged.
+
+**Vanilla.** `RenderGlobal.setupTerrain` sets `displayListEntitiesDirty` whenever the camera's
+position, pitch or yaw changed or `chunksToUpdate` is non-empty (block updates and drawn sections
+that need a rebuild also set it), which while moving or turning is nearly every frame. Each such frame (unless the terrain frustum is frozen) it
+replaces `renderInfos` with a new list, seeds a `LinkedList` queue and searches the
+`ViewFrustum.renderChunks` grid (`(2r+1) x 16 x (2r+1)` sections for render distance `r`):
+
+- Seeding, under the profiler section `culling`. With the eye inside the world, the start is the
+  eye's section. `getVisibleFacings` flood-fills that section from the eye; if exactly one face is
+  open and it is the face behind the view direction, it is dropped. No open face and not a spectator: only the start
+  section is drawn (it goes straight to `renderInfos`, the queue stays empty). Otherwise the start
+  is queued, and a spectator whose eye is in an opaque block searches with `renderChunksMany` off.
+  With the eye below Y 0 or at 256 and above, every frustum-visible section of the bottom (Y 8) or
+  top (Y 248) layer is queued, in column order from the grid's absolute X and Z. Seeds are marked
+  with `setFrameIndex` and carry no facing, counter 0 and an empty facing set.
+- The loop polls each entry into `renderInfos` and tries the six faces in `EnumFacing` order. With
+  `renderChunksMany` (normally on) a face is skipped when the entry's facing set holds its opposite
+  (paths never turn back) or when the entry was entered through a face and its
+  `CompiledChunk.isVisible(entered.opposite, face)` is false. `getRenderChunkOffset` then takes the
+  section's stored position plus 16 blocks, rejects it more than `renderDistanceChunks * 16` blocks
+  from the camera's chunk origin on X or Z or outside Y 0-255, and returns whatever section occupies
+  the slot that position wraps to. A section already marked this frame is skipped; otherwise it is
+  marked and then frustum-tested, so a section outside the frustum stays marked. A passing section
+  is queued with a new `ContainerLocalRenderInformation` (facing, counter + 1, a copy of the facing
+  set plus the face).
+
+That allocates a list node, an entry and an `EnumSet` for every section reached, and frustum-tests
+every reached neighbour, on the render thread, every moving frame.
+
+**Core.** `optimizations/terrain/SectionVisibilitySearch` runs the same search over integer slot
+indices: one `IntArray` queue that doubles as the result (each section is queued once, after the
+seeds), a packed entry face plus six-bit path mask per entry, and an epoch-stamped `IntArray` in
+place of the frame index. Buffers grow to the largest grid seen and are reused, so a search
+allocates nothing. The adapter supplies a `SectionGraph`: `inFrustum(slot)` and `visibility(slot)`,
+36 bits `from * 6 + to`, read only for entered sections when `renderChunksMany` is on. Range checks
+use each column's stored X and each row's stored Z, so stale grid positions behave as vanilla.
+
+**1.8.9 adapter.** `RenderGlobalInjector.visibilitySearch` inserts a call before both forward `goto`s
+into the queue loop (after layer seeding and after queueing the start section), passing `this`,
+`viewFrustum`, `renderDistanceChunks`, `renderInfos`, the queue local, the `renderChunksMany` local,
+the `ICamera` parameter and the camera's chunk-origin local. It finds the loop by its single
+`Queue.isEmpty` and `Queue.poll`, and `require`s two forward jumps and one back edge to the loop head;
+one `Lists.newLinkedList` queue store, `renderInfos` store and `renderChunksMany` local, all before
+the first jump; one `getRenderChunkOffset` call inside the loop, whose first argument is the
+chunk-origin local; and no reassignment of those inputs between the jumps and the loop's end. It
+skips a method that already calls the callback, and adds no labels, so the class's stack map frames
+stay valid. `Minecraft189VisibilitySearch` then:
+
+- reads each column's X and each row's Z from the first layer every frame (`2r+1` reads each), and
+  whenever they or the grid change checks that every slot holds the section `updateChunkPositions`
+  would put there (Y = 16 x layer, each column and row in the slot it wraps to);
+- maps each queued seed's `RenderChunk` back to its slot, keeping vanilla's seed entries;
+- caches the 36 visibility bits per slot by `CompiledChunk` identity (36 `isVisible` calls per
+  rebuilt section) and frustum-tests with the frame's `ICamera` and the section's `boundingBox`;
+- keeps one `ContainerLocalRenderInformation` per slot, made by its constructor (found by member
+  types, so no obfuscated name is needed) and reused while the slot holds the same `RenderChunk`.
+  Their facing, counter and facing set stay at null, 0 and empty: only vanilla's search loop reads
+  those (checked across every client class), and it does not run on frames this search handles;
+- clears the queue and appends the seeds then the found sections to `renderInfos`.
+
+Fail-open: the mod or setting off, an empty queue, an unexpected argument type, a grid of the wrong
+size, a slot whose position does not match, a seed outside the grid, an entry class without the
+expected field or constructor, or facings whose order, opposites or offsets differ from core's all
+leave the queue and `renderInfos` untouched, and vanilla's loop runs as normal. So does any exception
+or linkage error during the search, which is reported once on stderr. The adapter writes neither
+until the search has finished.
+
+**Not changed.** The `displayListEntitiesDirty` trigger, the seeding (including `getVisibleFacings`,
+which still flood-fills the camera's section each moving frame), the frozen-frustum debug path,
+`setFrameIndex` (sections this search reaches keep an older frame index; only `setFrameIndex` reads
+it) and everything after the search: `chunksToUpdate`, `build near` and the Async Nearby Rebuilds
+callback.
+
 ### 1.21.10
 
 Not offered. Vanilla 1.21.10 already compiles sections on a worker pool sized from the CPU and has
 Video Settings > Chunk Builder (`prioritizeChunkUpdates`: Threaded, Semi Blocking, Fully Blocking).
+Its `SectionOcclusionGraph` searches sections off the render thread, so there is no per-frame search
+to replace.

@@ -40,6 +40,7 @@ Shared production source is under `core/src/main/kotlin/com/github/conditioner/a
 | `platform.GamePlayer` / `PlayerInventory` | Current-player access and equipped non-empty armour stacks |
 | `platform.GameItems` / `GameItemStack` | Named item creation, durability and opaque rendering handles |
 | `injection` | Shared injector API and class-byte transformation |
+| `mod.impl.optimizations.terrain` | `SectionVisibilitySearch` over plain arrays and its `SectionGraph` seam (frustum and per-section visibility bits) |
 | `launch` (per version) | Game-loader adapter: LaunchWrapper tweaker and transformer (1.8.9), offline `PatchClient` (1.21.10) |
 | `platform.<version>.injector` | One injector object per target class, and `Injectors.kt` with the ordered list and hook symbols |
 | `mapping` | Explicit runtime namespace mapping |
@@ -47,6 +48,8 @@ Shared production source is under `core/src/main/kotlin/com/github/conditioner/a
 | `resource.ImageResources` | Stream ownership, image decoding and queued GPU uploads |
 
 `Minecraft189Renderer` implements the rendering seam for 1.8.9. Elements do not dispatch magic class-name strings or cast drawing `Any` varargs. The player/inventory/item and window adapters keep native game types in `platform.minecraft189`. Game observations and input polling now cross shared `GameObservations` and `GameInput` interfaces. Native transports, hooks and rendering remain version-local. Opaque game items/textures cross the shared drawing seam as objects.
+
+`mod.impl.optimizations.terrain.SectionVisibilitySearch` is 1.8.9's per-frame chunk-section visibility search (`RenderGlobal.setupTerrain`) rewritten over integer grid slots, reused buffers and a `SectionGraph` the version supplies: a frustum predicate and 36 visibility bits per section. It returns vanilla's exact `renderInfos` order. `Minecraft189VisibilitySearch` is the adapter: `RenderGlobalInjector.visibilitySearch` offers it vanilla's seeded queue before both forward jumps into the queue loop, and it either drains the queue and fills `renderInfos` (vanilla's loop then runs zero times) or leaves both untouched so vanilla searches that frame. Details are in [OPTIMIZATIONS.md](OPTIMIZATIONS.md#fast-visibility-search-189).
 
 `perf.FramePhases` records how a frame splits between world render, the vanilla overlay and this client's GUI. Three marks feed it: `GuiIngameInjector` at the head and every return of `GuiIngame.renderGameOverlay`, and `EntityRendererInjector.callRenderGuiEvent` after `RenderGuiEvent` listeners. The marks are observational, unconditional and cost three `System.nanoTime` calls per frame. They are measurement only, so no mod setting can alter what is sampled.
 

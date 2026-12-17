@@ -35,6 +35,7 @@ open class OptimizationsMod : ConfigurableMod(), ModDescriptor by Companion {
 			if (it == AUTO_CHUNK_BUILDER_THREADS) "Auto ($autoChunkBuilderThreads)" else it.toString()
 		}
 	val asyncNearbyRebuilds = settings.boolean("asyncNearbyRebuilds", true)
+	val fastVisibilitySearch = settings.boolean("fastVisibilitySearch", true)
 
 	override val settingsSections: List<SettingsSection> = buildList {
 		add(SettingsHeading("Chat"))
@@ -100,6 +101,9 @@ open class OptimizationsMod : ConfigurableMod(), ModDescriptor by Companion {
 					object : BooleanSettingControl("Async Nearby Rebuilds", asyncNearbyRebuilds) {
 						override val supportedVersions = CHUNK_BUILDING_VERSIONS
 					},
+					object : BooleanSettingControl("Fast Visibility Search", fastVisibilitySearch) {
+						override val supportedVersions = CHUNK_BUILDING_VERSIONS
+					},
 				)
 			)
 		}
@@ -141,6 +145,14 @@ open class OptimizationsMod : ConfigurableMod(), ModDescriptor by Companion {
 	/** True while sections containing the camera should rebuild on a worker instead of the render thread. */
 	val asyncNearbyRebuildsActive: Boolean
 		get() = enabled.value && asyncNearbyRebuilds.value && ArtemisClient.version in CHUNK_BUILDING_VERSIONS
+
+	/**
+	 * True while the per-frame chunk-section visibility search should run on the allocation-free
+	 * search in `optimizations/terrain`. It gives vanilla's exact section list; 1.21.10 already
+	 * searches its section graph off the render thread.
+	 */
+	val fastVisibilitySearchActive: Boolean
+		get() = enabled.value && fastVisibilitySearch.value && ArtemisClient.version in CHUNK_BUILDING_VERSIONS
 
 	/** Whole blocks traced from the camera; anything beyond is left to vanilla. Clamped at the boundary. */
 	val cullingDistanceBlocks: Int

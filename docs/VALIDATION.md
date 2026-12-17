@@ -85,6 +85,25 @@ been checked in-game:
   constructed outside the game: 2/5 off, 8/11 with 8 threads, 6/9 for Auto on 8 cores, 1/4 for 1
   thread, and `stopChunkUpdates` returned each time, even after the setting changed. Nothing has
   been checked in-game.
+- **Fast Visibility Search (1.8.9):** the section list must equal vanilla's, so any visible
+  difference is a bug. Cost: at render distance 8, 16 and 32, stand still, then turn steadily (hold a
+  mouse sweep or ride a minecart loop) with the setting on and off, and compare FPS and the profiler
+  (F3 + Shift: `gameRenderer` > `level` > `terrain_setup` > `culling`; 1.8.9 has no `iteration`
+  section, the search runs under `culling`). Also compare GC frequency (`jstat -gcutil` or F3's
+  memory line) while turning at 32: young collections should drop. F3's `C: drawn/total` must match
+  with the setting on and off from the same spot. Correctness: fly through caves and ravines, swim
+  under water and lava, stand on the world's top and bottom (Y 255, above 256 and below 0, where the
+  search starts from a whole layer), use spectator mode inside stone, sand and glass (inside opaque
+  blocks vanilla turns off facing-based culling), and walk across chunk borders quickly and with
+  `/tp`, watching for missing sections, holes at the edge of render distance and flicker while
+  turning. Check translucent ordering through layers of water and stained glass from several
+  angles (it follows `renderInfos` order). Check entities and block entities (chests, signs, banners,
+  beacons) still draw and that Entity Culling still behaves, since both iterate `renderInfos`. Change
+  render distance and press F3+A while moving (the grid is rebuilt). Disable the mod and confirm
+  vanilla. Offline only so far: the real `InjectionEngine` with every 1.8.9 injector patches the obfuscated `RenderGlobal`
+  from an unsigned client JAR, re-patching is a no-op (with and without the marker), and both ASM's
+  verifier and HotSpot's stack-map verifier accept it (`.cache/visibility-search/`). The adapter has
+  not run against the real game.
 - **Nametags:** with the mod disabled, confirm vanilla labels, sneaking labels and scoreboard
   lines are unchanged. Enable it and check every control in [NAMETAGS.md](NAMETAGS.md): scale,
   vertical offset, shadow, custom colour (formatting kept), text opacity, background colour,
