@@ -1,7 +1,7 @@
 # Region terrain renderer (1.8.9): design and plan
 
-Status: **milestone 1 implemented; verified offline and partly in game** (section 8); milestones 2 to 6 are
-not started. This document records how vanilla 1.8.9 draws
+Status: **milestones 1 and 2 implemented**. Milestone 1 is verified offline and partly in game
+(section 8). Milestone 2 is verified offline only (section 9). Milestones 3 to 6 are not started. This document records how vanilla 1.8.9 draws
 terrain, which Artemis patches already sit on that path, what OpenGL the game gets under Pylon,
 and the design and milestones for replacing the per-section terrain draw with region buffers and
 multi-draw. Each milestone ships behind one `OptimizationsMod` setting that falls back to vanilla.
@@ -366,7 +366,7 @@ and has its own native check.
 | # | Milestone | What changes | Verification | Effort |
 | --- | --- | --- | --- | --- |
 | 1 | Region store, vanilla format, per-section draws | Setting and mode latch; the four seams; `RegionStore` + GL `PageBuffers`; meshes copied byte-for-byte into pages; draw with vanilla's fixed-function pointers, one `glDrawArrays` per section at its page offset with vanilla's `preRenderChunk` translate and section matrix | Core tests for allocation and stale tokens; native screenshots exactly equal; toggling and reloads; works with VBOs off | 3-4 days |
-| 2 | Multi-draw | On upload, rewrite positions to region-relative floats (section offset added during the copy); one translate per region; `DrawListBuilder` runs and one `glMultiDrawArrays` per page per layer; ordered translucent runs | Order tests; screenshots equal or sub-pixel at edges (the per-section `1.000001` scale is dropped); measure Apple quad cost | 2 days |
+| 2 | Multi-draw (built, section 9) | On upload, rewrite positions to region-relative floats (section offset added during the copy); one translate per region; `DrawListBuilder` runs and one `glMultiDrawArrays` per page per layer; ordered translucent runs | Order tests; screenshots equal or sub-pixel at edges (the per-section `1.000001` scale is dropped); measure Apple quad cost | 2 days |
 | 3 | Compact format and shader | `SectionMeshEncoder` 20-byte format; GLSL 1.20 program; VAOs where present; state restore | Encoder round-trip tests; screenshot diffs within a stated bound for every fog mode, mipmap level and cutout layer; GUI after world | 4-6 days |
 | 4 | Face culling | Buckets and plane bounds in the encoder; conservative skips in the draw list | Culling tests; screenshots exactly equal to milestone 3; vertex-count drop recorded | 1-2 days |
 | 5 | Off-thread encoding and upload budget | Encode on workers; render thread only uploads; page stats on F3 | Frame-phase numbers with 1 and 8 builder threads; no stalls on fast flight | 2 days |
@@ -469,3 +469,87 @@ Region mode draws natively with Use VBOs off and survives mid-game toggles. Exac
 established: the 9 one-step differences in translucent glass still need a vanilla-vs-vanilla
 baseline across a reload (translucent resorting may itself vary), and Use VBOs on, a
 render-distance change and further poses are still to check.
+
+## 9. Milestone 2: what was built and verified
+
+### Built
+
+- **Region-relative positions.** On the render-thread upload, `RegionVertices.copyRegionRelative`
+  (core) copies the mesh into a reused native-order direct buffer and adds the section's offset in
+  its region (`RegionStore.sectionOffsetX/Y/Z`: 0 to 112 on X and Z, 0 to 48 on Y) to each vertex's
+  three position floats. Colour, UV and lightmap bytes are copied unchanged, and the format stays
+  vanilla's 28-byte `BLOCK`. The worker's `WorldRenderer` buffer is not written. (Its
+  `duplicate()` resets the byte order, so the adapter sets native order before reading floats.)
+- **Region origins.** Each `RegionStore` region records its corner in blocks
+  (`regionOriginX/Y/Z`, floored for negative sections), exposed as `Allocation.regionX/Y/Z`.
+- **`DrawListBuilder` and `DrawRuns` (core).** `begin(layer, cameraX, cameraY, cameraZ)`,
+  `add(section, token)` in vanilla's order, `finish(out)`. A run is one page plus its region origin
+  minus the camera, computed in double and stored as float as `preRenderChunk` does. Consecutive
+  sections on the same page join one run, and any page change starts a new one, even back to an
+  earlier page, so draw order is exactly `add` order. Inside a run, a draw that starts where the
+  previous draw ends is extended instead of added. That draws the same vertices in the same order
+  with fewer entries. Sections whose allocation was not built for their current `CompiledChunk` are
+  skipped. The arrays grow and are reused, so a warm frame allocates nothing.
+- **Camera.** `RenderGlobalTerrainInjector.setupTerrain` also replaces the single
+  `renderContainer.initialize(x, y, z)` call with a static callback (same stack effect) that records
+  the camera and then calls `initialize`. Region origins are therefore relative to exactly the
+  doubles vanilla's per-section translate uses, with no reflection on the container's private
+  fields.
+- **Draw.** `Minecraft189RegionRenderer.draw`: `enableLightmap` and vanilla's four client arrays as
+  before, then per run: bind the page, set the four pointers, `pushMatrix`, one `translate` to the
+  run origin, one `GL14.glMultiDrawArrays(GL_QUADS, firsts, counts)` from reused direct
+  `IntBuffer`s (a run with one draw uses `glDrawArrays`), `popMatrix`. Afterwards it does the same
+  teardown as milestone 1: `GL_ARRAY_BUFFER` 0, `resetColor`, the arrays disabled in `BLOCK` order,
+  `disableLightmap`. This happens even when no run draws, so the state matches vanilla's VBO path.
+  No shader program or VAO is touched. Without OpenGL 1.4 (the gate also accepts
+  `GL_EXT_multi_draw_arrays`, which LWJGL's `GL14` cannot call) each run becomes a `glDrawArrays`
+  loop. `-Dartemis.terrain.multiDraw=false` forces that loop, to measure what multi-draw saves.
+- **Dropped:** vanilla's per-section `translate(-8) scale(1.000001) translate(8)` seam-hiding
+  matrix (`RenderChunk.multModelviewMatrix`). Without it, pixels at section seams may differ from
+  vanilla by sub-pixel amounts. Positions near the far side of a region carry float rounding of
+  about 7.6e-6 blocks, compared with vanilla's section-local floats. Milestone 3's shader is
+  planned to reapply the scale.
+
+Per frame and layer, GL calls drop from about 10 per visible section (vanilla VBO) or about 6
+(milestone 1) to about 10 per run. Most layers have one run per region in view. TRANSLUCENT can
+have more, because back-to-front order alternates between regions.
+
+### Known limits (carried over)
+
+Milestone 1's limits in section 8 still apply. A layer a rebuild no longer produces keeps its
+stale, undrawn allocation until the next upload, deletion or reload. A late upload from an older
+compile replaces a newer one. Neither is in milestone 2's code path, and both need a hook on
+`RenderChunk.setCompiledChunk`, so they are left for milestone 5's upload work.
+
+### Verification
+
+| Check | Result | Evidence (`.cache/region-renderer-m2/`) |
+| --- | --- | --- |
+| `./gradlew formatKotlin build` | Passed | `build.log` |
+| `DrawListBuilderTest` (7): add order on one page with contiguous draws joined, TRANSLUCENT back-to-front across a region boundary, interleaved regions breaking runs at every page change, a page change inside one region, stale, null-token, other-layer and unknown sections skipped, empty layer, origins for negative regions and large camera coordinates (double then float), array reuse and growth past 600 runs, misuse | Passed | Gradle test report |
+| `RegionVerticesTest` (4): positions offset in both byte orders with every other byte unchanged, source position honoured, bad input rejected, section offsets plus region origins equal `section * 16` from -20 to 20 | Passed | Gradle test report |
+| `RegionStoreTest` (14, milestone 1; `FakePages` moved to its own test file) | Passed | Gradle test report |
+| Full 1.8.9 injector list on the unsigned client (`bfr`, `bho`, `bht`, `bhs`): marker idempotence, raw-edit idempotence with the marker stripped, `CheckClassAdapter.verify`; `setupTerrain` now calls `initializeContainer` in place of `bfq.a(DDD)V` | All passed | `inject.log`, `patched/`, `harness/` |
+| HotSpot type-checking verification (new format, no fail-over) of patched `bfr`, `bho`, `bht` | Passed | `hotspot-verify.log`, `hotspot-verify-summary.log` |
+| Native: `runClient` loaded the world, and someone at the machine switched the setting on and quit about 22 s after joining | No errors, linkage or verify failures in the log. **Nothing visual was checked** | `native-smoke-vanilla-mode.log` |
+| FPS (vanilla with VBOs off and on, `multiDraw=false`, milestone 2), screenshot parity, VBOs on and off, mid-game toggle, F3+A, render-distance change, Apple `GL_QUADS` and multi-draw cost | **Not run** | none |
+
+So the multi-draw path is verified to compile, patch and verify, and the ordering and run logic
+is unit-tested. Its pixels, its GL state on a real driver and its speed are **assumed**. The FPS
+question from milestone 1 (a 2 to 3x gain reported for a path that still drew per section) is
+still open. The likeliest explanation remains that the comparison used vanilla's default Use VBOs
+off (display lists) on Apple's Metal-backed GL. The checks below would settle it.
+
+### Native checks still to run
+
+1. Fixed pose: flat or plains world, `/gamerule doDaylightCycle false`, `/weather clear`, clouds
+   off, F1, one F3 reading after 10 s still. Only "Region Terrain Renderer" changes between runs.
+2. F3 FPS for: Use VBOs off, setting off. Use VBOs on, setting off. Setting on with
+   `-Dartemis.terrain.multiDraw=false` (closest to milestone 1's per-section draws). Setting on.
+3. F2 screenshots with the setting off and on, with VBOs off and on, compared with
+   `compare -metric AE` (ImageMagick). Expect 0 or a few seam pixels. Also take vanilla against
+   vanilla across a reload, to settle milestone 1's 9 translucent pixels.
+4. Mid-game toggle, F3+A, a render-distance change, and stained glass seen through water across a
+   region boundary (X or Z a multiple of 128).
+5. Restore options and `Artemis/settings/Optimizations.config` afterwards.
+

@@ -72,7 +72,9 @@ class RegionStore(
 		// The old page may empty here; keep it until the new mesh is placed, which may reuse it.
 		val vacated = if (old != null) release(section, slots, layer, keepEmptyPage = true) else null
 
-		val region = regions.getOrPut(key) { Region(key) }
+		val region = regions.getOrPut(key) {
+			Region(key, regionOriginX(sectionX), regionOriginY(sectionY), regionOriginZ(sectionZ))
+		}
 		var page: Page? = null
 		var offset = -1
 		for (candidate in region.pages) {
@@ -171,6 +173,16 @@ class RegionStore(
 		val buffer: Int
 			get() = page.handle
 
+		/** The block coordinates of the north-west bottom corner of the region holding this mesh. */
+		val regionX: Int
+			get() = page.region.originX
+
+		val regionY: Int
+			get() = page.region.originY
+
+		val regionZ: Int
+			get() = page.region.originZ
+
 		var bytes: Int = bytes
 			internal set
 
@@ -178,7 +190,7 @@ class RegionStore(
 			internal set
 	}
 
-	internal class Region(val key: Long) {
+	internal class Region(val key: Long, val originX: Int, val originY: Int, val originZ: Int) {
 		val pages = ArrayList<Page>(1)
 	}
 
@@ -233,6 +245,24 @@ class RegionStore(
 		const val DEFAULT_PAGE_BYTES = 1 shl 20
 		const val REGION_WIDTH = 8
 		const val REGION_HEIGHT = 4
+
+		/** Region width and height in blocks: sections are 16 blocks on every axis. */
+		const val REGION_BLOCKS_WIDTH = REGION_WIDTH * 16
+		const val REGION_BLOCKS_HEIGHT = REGION_HEIGHT * 16
+
+		/** Block X of the region holding section column [sectionX]; floors for negative sections. */
+		fun regionOriginX(sectionX: Int): Int = (sectionX shr 3) * REGION_BLOCKS_WIDTH
+
+		fun regionOriginY(sectionY: Int): Int = (sectionY shr 2) * REGION_BLOCKS_HEIGHT
+
+		fun regionOriginZ(sectionZ: Int): Int = (sectionZ shr 3) * REGION_BLOCKS_WIDTH
+
+		/** Block offset of section [sectionX] from its region's origin: 0, 16, ... 112. */
+		fun sectionOffsetX(sectionX: Int): Int = (sectionX and REGION_WIDTH - 1) * 16
+
+		fun sectionOffsetY(sectionY: Int): Int = (sectionY and REGION_HEIGHT - 1) * 16
+
+		fun sectionOffsetZ(sectionZ: Int): Int = (sectionZ and REGION_WIDTH - 1) * 16
 
 		/** The fixed-grid region holding section ([sectionX], [sectionY], [sectionZ]). */
 		fun regionKey(sectionX: Int, sectionY: Int, sectionZ: Int): Long {

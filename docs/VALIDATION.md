@@ -104,7 +104,8 @@ been checked in-game:
   from an unsigned client JAR, re-patching is a no-op (with and without the marker), and both ASM's
   verifier and HotSpot's stack-map verifier accept it (`.cache/visibility-search/`). The adapter has
   not run against the real game.
-- **Region Terrain Renderer (1.8.9, milestone 1, default off):** pixels must equal vanilla's. In a
+- **Region Terrain Renderer (1.8.9, milestone 2, default off):** pixels must equal vanilla's, apart
+  from sub-pixel seams now that milestone 2 drops the per-section `1.000001` scale. In a
   world with time, weather, mob spawning and clouds frozen and no animated textures in view, take
   F2 screenshots at several poses with the setting off and on (toggle it in place, wait for the
   sections to rebuild) and compare with `compare -metric AE`; repeat with Use VBOs on and off. Then
@@ -117,6 +118,10 @@ been checked in-game:
   In game so far (VBOs off, one pose): region mode draws and toggles cleanly, but 9 glass pixels
   differed by 1/255 from vanilla, and the vanilla-vs-vanilla baseline across a reload is still
   missing. VBOs on and render-distance changes are not yet checked.
+  Milestone 2 (multi-draw, region-relative positions) is verified offline only: build, core tests,
+  idempotent patches and HotSpot verification (`.cache/region-renderer-m2/`). Also record F3 FPS
+  with Use VBOs off and on, with the setting off, on, and on with
+  `-Dartemis.terrain.multiDraw=false` ([RENDERER.md](RENDERER.md#9-milestone-2-what-was-built-and-verified)).
 - **Fast Translucent Sorting (1.8.9 and 1.21.10):** the quad order must equal vanilla's, so any
   visible difference is a bug. With the setting on, look for wrong-order artefacts (far faces drawn
   over near ones, flicker, faces popping as the camera crosses a block boundary) in water (an ocean

@@ -23,6 +23,7 @@ internal object RenderGlobalTerrainInjector : Injector() {
 	private const val ADD_DESC = "(Lnet/minecraft/client/renderer/chunk/RenderChunk;Lnet/minecraft/util/EnumWorldBlockLayer;)V"
 	private const val LAYER_DESC = "(Lnet/minecraft/util/EnumWorldBlockLayer;)V"
 	private const val CONTAINER_DESC = "Lnet/minecraft/client/renderer/ChunkRenderContainer;"
+	private const val INITIALIZE_DESC = "(DDD)V"
 
 	/** Latch the mode for the frustum being built, and empty every region. */
 	@Modify(name = "loadRenderers", desc = "()V")
@@ -31,17 +32,35 @@ internal object RenderGlobalTerrainInjector : Injector() {
 		method.instructions.insert(callback("beforeLoadRenderers", "()V"))
 	}
 
-	/** Reload once the gate leaves the latched mode, before this frame's terrain is set up. */
+	/**
+	 * Reload once the gate leaves the latched mode, before this frame's terrain is set up. Also
+	 * routes `renderContainer.initialize(x, y, z)` through a callback (same stack effect) that
+	 * records the camera position vanilla gives the container, so region origins are relative to
+	 * exactly the position vanilla's per-section translate would use.
+	 */
 	@Modify(
 		name = "setupTerrain",
 		desc = "(Lnet/minecraft/entity/Entity;DLnet/minecraft/client/renderer/culling/ICamera;IZ)V",
 	)
 	fun setupTerrain(method: MethodNode) {
-		if (hasCallback(method, "beforeSetupTerrain")) return
-		method.instructions.insert(InsnList().apply {
-			add(VarInsnNode(ALOAD, 0))
-			add(callback("beforeSetupTerrain", "(Ljava/lang/Object;)V"))
-		})
+		if (!hasCallback(method, "beforeSetupTerrain")) {
+			method.instructions.insert(InsnList().apply {
+				add(VarInsnNode(ALOAD, 0))
+				add(callback("beforeSetupTerrain", "(Ljava/lang/Object;)V"))
+			})
+		}
+		if (!hasCallback(method, "initializeContainer")) {
+			val container = hookSymbols[CONTAINER]
+			val initialize = hookSymbols.method(CONTAINER, "initialize", INITIALIZE_DESC)
+			val calls = method.instructions.filter {
+				it is MethodInsnNode && it.opcode == INVOKEVIRTUAL && it.owner == container && it.name == initialize &&
+					it.desc == INITIALIZE_DESC
+			}
+			require(calls.size == 1) {
+				"Expected one ChunkRenderContainer.initialize call in RenderGlobal.setupTerrain, found ${calls.size}"
+			}
+			method.instructions.set(calls.single(), callback("initializeContainer", "(Ljava/lang/Object;DDD)V"))
+		}
 	}
 
 	/**
@@ -127,6 +146,11 @@ internal object RenderGlobalTerrainInjector : Injector() {
 	/** setupTerrain HEAD. */
 	@JvmStatic
 	fun beforeSetupTerrain(renderGlobal: Any) = Minecraft189RegionRenderer.beforeSetupTerrain(renderGlobal as RenderGlobal)
+
+	/** Replaces `renderContainer.initialize(x, y, z)` in setupTerrain. */
+	@JvmStatic
+	fun initializeContainer(container: Any, x: Double, y: Double, z: Double) =
+		Minecraft189RegionRenderer.initializeContainer(container as ChunkRenderContainer, x, y, z)
 
 	/** Replaces `renderContainer.addRenderChunk(section, layer)`. */
 	@JvmStatic
