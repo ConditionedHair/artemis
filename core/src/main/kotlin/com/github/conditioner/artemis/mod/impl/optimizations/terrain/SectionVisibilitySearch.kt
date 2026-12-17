@@ -1,5 +1,7 @@
 package com.github.conditioner.artemis.mod.impl.optimizations.terrain
 
+import kotlin.math.abs
+
 /**
  * What a [SectionVisibilitySearch] asks of the game about one grid slot. Slots are indexed as
  * `(z * sizeY + y) * sizeX + x`, which is 1.8.9's `ViewFrustum.renderChunks` layout.
@@ -132,7 +134,7 @@ class SectionVisibilitySearch {
 				val x = columnX[gridX] + SectionFacing.offsetX[face]
 				val y = gridY + SectionFacing.offsetY[face]
 				val z = rowZ[gridZ] + SectionFacing.offsetZ[face]
-				if (Math.abs(cameraX - x) > renderDistance || y < 0 || y >= maxY || Math.abs(cameraZ - z) > renderDistance) continue
+				if (abs(cameraX - x) > renderDistance || y < 0 || y >= maxY || abs(cameraZ - z) > renderDistance) continue
 				val neighbour = (Math.floorMod(z, sizeZ) * sizeY + y) * sizeX + Math.floorMod(x, sizeX)
 				if (stamps[neighbour] == epoch) continue
 				stamps[neighbour] = epoch

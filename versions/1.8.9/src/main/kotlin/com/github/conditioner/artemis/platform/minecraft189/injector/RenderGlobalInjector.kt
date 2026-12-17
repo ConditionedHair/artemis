@@ -170,10 +170,14 @@ internal object RenderGlobalInjector : Injector() {
 		require(insns.any { it is VarInsnNode && it.opcode == ASTORE && it.`var` == chunkVar && index(it) < first }) {
 			"setupTerrain no longer computes the camera's chunk position before its search"
 		}
-		val rewritten = insns.subList(first, loopEnd + 1).filter {
-			it is VarInsnNode && it.opcode in ISTORE..ASTORE && it.`var` in setOf(queueVar, CAMERA_VAR, chunkVar)
-		} + insns.subList(last, loopEnd + 1).filter { it is VarInsnNode && it.opcode == ISTORE && it.`var` == manyVar } +
-			insns.subList(first, loopEnd + 1).filter { it is FieldInsnNode && it.opcode == PUTFIELD && it.name == infoField }
+		val rewritten = buildList {
+			insns.subList(first, loopEnd + 1).filterTo(this) {
+				it is VarInsnNode && it.opcode in ISTORE..ASTORE && it.`var` in setOf(queueVar,
+					this@RenderGlobalInjector.CAMERA_VAR, chunkVar)
+			}
+			insns.subList(last, loopEnd + 1).filterTo(this) { it is VarInsnNode && it.opcode == ISTORE && it.`var` == manyVar }
+			insns.subList(first, loopEnd + 1).filterTo(this) { it is FieldInsnNode && it.opcode == PUTFIELD && it.name == infoField }
+		}
 		require(rewritten.isEmpty()) { "setupTerrain reassigns a search input after the search starts" }
 
 		val viewFrustum = hookSymbols.field(RENDER_GLOBAL, "viewFrustum")
