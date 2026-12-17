@@ -135,7 +135,7 @@ The task leaves vanilla and `launcher_profiles.json` alone. To reinstall, close 
 > [!WARNING]
 > Do not distribute the patched client JAR. It contains local Minecraft game code.
 
-**Ported so far:** Frame Rate, Armor, Inventory, Coordinates, CPS, Keystrokes, Mouse Strokes, Resource Pack, Potions, Latency, Reach, Toggle Sprint/Sneak, Chat Optimizations and Nametags. Chat Background is left to vanilla's Text Background Opacity. Legacy Animations, FOV, Item Physics and Borderless Window stay on 1.8.9.
+**Ported so far:** Frame Rate, Armor, Inventory, Coordinates, CPS, Keystrokes, Mouse Strokes, Resource Pack, Potions, Latency, Reach, Toggle Sprint/Sneak, Optimizations (chat settings) and Nametags. Chat Background is left to vanilla's Text Background Opacity. Legacy Animations, FOV, Item Physics and Borderless Window stay on 1.8.9.
 
 ## Develop and debug
 
@@ -298,7 +298,7 @@ Read [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) for hook authoring and [`doc
 **HUDs and mods**
 
 - [Armor](docs/ARMOR_HUD.md) · [Coordinates](docs/COORDINATES_HUD.md) · [CPS](docs/CPS_HUD.md) · [FPS](docs/FPS_HUD.md) · [Inventory](docs/INVENTORY_HUD.md) · [Keystrokes](docs/KEYSTROKES_HUD.md)
-- [Latency](docs/LATENCY_HUD.md) · [Mouse Strokes](docs/MOUSE_STROKES_HUD.md) · [Nametags](docs/NAMETAGS.md) · [Potions](docs/POTIONS_HUD.md) · [Resource Pack](docs/RESOURCE_PACK_HUD.md) · [HUD appearance](docs/HUD_APPEARANCE.md)
+- [Latency](docs/LATENCY_HUD.md) · [Mouse Strokes](docs/MOUSE_STROKES_HUD.md) · [Nametags](docs/NAMETAGS.md) · [Optimizations](docs/OPTIMIZATIONS.md) · [Potions](docs/POTIONS_HUD.md) · [Resource Pack](docs/RESOURCE_PACK_HUD.md) · [HUD appearance](docs/HUD_APPEARANCE.md)
 
 ## Scope and licence
 

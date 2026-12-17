@@ -26,6 +26,16 @@ CL: ibo net/minecraft/client/renderer/state/CameraRenderState
 CL: hgx net/minecraft/client/renderer/SubmitNodeCollection
 CL: hfw$a net/minecraft/client/renderer/MultiBufferSource$BufferSource
 CL: gda net/minecraft/client/gui/Font
+CL: hfq net/minecraft/client/renderer/LevelRenderer
+CL: fzh net/minecraft/client/Camera
+CL: hlh net/minecraft/client/renderer/culling/Frustum
+CL: ibp net/minecraft/client/renderer/state/LevelRenderState
+CL: hnw net/minecraft/client/renderer/entity/EntityRenderDispatcher
+CL: foc net/minecraft/world/phys/AABB
+CL: hir net/minecraft/client/renderer/blockentity/BlockEntityRenderDispatcher
+CL: egg net/minecraft/world/level/block/entity/BlockEntity
+CL: hjw net/minecraft/client/renderer/blockentity/state/BlockEntityRenderState
+CL: hxo$a net/minecraft/client/renderer/feature/ModelFeatureRenderer$CrumblingOverlay
 MD: fzz/j ()V net/minecraft/client/Minecraft/run ()V
 MD: fzz/x ()V net/minecraft/client/Minecraft/tick ()V
 MD: fzy/a (JILgth;)V net/minecraft/client/KeyboardHandler/keyPress (JILnet/minecraft/client/input/KeyEvent;)V
@@ -42,3 +52,9 @@ MD: gos/a (Lgdd;IIIIFLorg/joml/Vector3f;Lorg/joml/Quaternionf;Lorg/joml/Quaterni
 MD: hxq$a/a (Lfua;Lfoh;ILxx;ZIDLibo;)V net/minecraft/client/renderer/feature/NameTagFeatureRenderer$Storage/add (Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/world/phys/Vec3;ILnet/minecraft/network/chat/Component;ZIDLnet/minecraft/client/renderer/state/CameraRenderState;)V
 MD: hxq$a/a ()V net/minecraft/client/renderer/feature/NameTagFeatureRenderer$Storage/clear ()V
 MD: hxq/a (Lhgx;Lhfw$a;Lgda;)V net/minecraft/client/renderer/feature/NameTagFeatureRenderer/render (Lnet/minecraft/client/renderer/SubmitNodeCollection;Lnet/minecraft/client/renderer/MultiBufferSource$BufferSource;Lnet/minecraft/client/gui/Font;)V
+MD: hfq/a (Lfzh;Lhlh;Lfzp;Libp;)V net/minecraft/client/renderer/LevelRenderer/extractVisibleEntities (Lnet/minecraft/client/Camera;Lnet/minecraft/client/renderer/culling/Frustum;Lnet/minecraft/client/DeltaTracker;Lnet/minecraft/client/renderer/state/LevelRenderState;)V
+MD: hfq/a (Lfzh;FLibp;)V net/minecraft/client/renderer/LevelRenderer/extractVisibleBlockEntities (Lnet/minecraft/client/Camera;FLnet/minecraft/client/renderer/state/LevelRenderState;)V
+MD: hnw/a (Lcdv;Lhlh;DDD)Z net/minecraft/client/renderer/entity/EntityRenderDispatcher/shouldRender (Lnet/minecraft/world/entity/Entity;Lnet/minecraft/client/renderer/culling/Frustum;DDD)Z
+MD: hnx/a (Lcdv;Lhlh;DDD)Z net/minecraft/client/renderer/entity/EntityRenderer/shouldRender (Lnet/minecraft/world/entity/Entity;Lnet/minecraft/client/renderer/culling/Frustum;DDD)Z
+MD: hnx/a (Lcdv;)Lfoc; net/minecraft/client/renderer/entity/EntityRenderer/getBoundingBoxForCulling (Lnet/minecraft/world/entity/Entity;)Lnet/minecraft/world/phys/AABB;
+MD: hir/a (Legg;FLhxo$a;)Lhjw; net/minecraft/client/renderer/blockentity/BlockEntityRenderDispatcher/tryExtractRenderState (Lnet/minecraft/world/level/block/entity/BlockEntity;FLnet/minecraft/client/renderer/feature/ModelFeatureRenderer$CrumblingOverlay;)Lnet/minecraft/client/renderer/blockentity/state/BlockEntityRenderState;

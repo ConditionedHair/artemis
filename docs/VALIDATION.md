@@ -44,9 +44,22 @@ been checked in-game:
   it longer and confirm the toggle does not change. Repeat for Sneak, including crouch speed and
   edge-stopping. Tap and release within one tick. Then set vanilla Sneak and Sprint to Toggle and
   confirm the mod no longer adds anything (vanilla's toggle alone decides). Rebind both keys.
-- **Chat Optimizations:** turn Chat Text Shadow off and on and compare chat lines and the
+- **Optimizations (Chat):** turn Chat Text Shadow off and on and compare chat lines and the
   "messages pending" indicator. Confirm Chat Background is not listed on 1.21.10, and that
   vanilla's Text Background Opacity still controls the chat background.
+- **Entity Culling (1.8.9):** with F3 open, stand behind a solid wall with mobs and chests on the
+  other side and compare the `E:` count (entities rendered) with culling on and off. Turn quickly
+  around a corner and strafe past doorways: nothing should visibly pop in. Check third person,
+  riding, players' nametags through walls (on and off), beacon beams, double chests, glass and
+  leaves (fast and fancy), and an OptiFine shader pack's entity shadows. Disable the mod and confirm
+  vanilla counts return.
+- **Entity Culling (1.21.10):** repeat the 1.8.9 checks (F3's entity count, corners, third person,
+  riding, nametags through walls, beacons, double chests, glass and leaves) without OptiFine. Also
+  check spectator mode (nothing culled, including inside blocks), glowing mobs and the spectator
+  highlight key, a guardian's beam and an end crystal's beam aimed past a wall, a leashed mob behind
+  a wall with its fence visible, item frames and display entities, and a named mob whose label must
+  not linger once it is hidden. The patched-class verify and hook names have been checked offline;
+  none of this has been checked in-game.
 - **Nametags:** with the mod disabled, confirm vanilla labels, sneaking labels and scoreboard
   lines are unchanged. Enable it and check every control in [NAMETAGS.md](NAMETAGS.md): scale,
   vertical offset, shadow, custom colour (formatting kept), text opacity, background colour,

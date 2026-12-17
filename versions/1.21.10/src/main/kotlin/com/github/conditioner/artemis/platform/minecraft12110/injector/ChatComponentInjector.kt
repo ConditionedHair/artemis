@@ -1,6 +1,6 @@
 package com.github.conditioner.artemis.platform.minecraft12110.injector
 
-import com.github.conditioner.artemis.mod.impl.chat.ChatOptimizationsMod
+import com.github.conditioner.artemis.mod.impl.optimizations.OptimizationsMod
 import com.github.conditioner.artemis.injection.Hook
 import com.github.conditioner.artemis.injection.Injector
 import com.github.conditioner.artemis.injection.Modify
@@ -27,5 +27,5 @@ internal object ChatComponentInjector : Injector() {
 	}
 
 	@JvmStatic
-	fun chatTextShadow(): Boolean = ChatOptimizationsMod.instance?.shouldDrawTextShadow ?: true
+	fun chatTextShadow(): Boolean = OptimizationsMod.instance?.shouldDrawTextShadow ?: true
 }

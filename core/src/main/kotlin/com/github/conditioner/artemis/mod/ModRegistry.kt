@@ -2,7 +2,7 @@ package com.github.conditioner.artemis.mod
 
 import com.github.conditioner.artemis.mod.impl.armor.ArmorHud
 import com.github.conditioner.artemis.mod.impl.borderless.BorderlessWindowMod
-import com.github.conditioner.artemis.mod.impl.chat.ChatOptimizationsMod
+import com.github.conditioner.artemis.mod.impl.optimizations.OptimizationsMod
 import com.github.conditioner.artemis.mod.impl.clickrate.ClickRateHud
 import com.github.conditioner.artemis.mod.impl.coordinates.CoordinatesHud
 import com.github.conditioner.artemis.mod.impl.fieldofview.FieldOfViewMod
@@ -40,7 +40,7 @@ object ModRegistry {
 		register(KeystrokesHud, ::KeystrokesHud)
 		register(MouseStrokesHud, ::MouseStrokesHud)
 		register(LegacyAnimationsMod, ::LegacyAnimationsMod)
-		register(ChatOptimizationsMod, ::ChatOptimizationsMod)
+		register(OptimizationsMod, ::OptimizationsMod)
 		register(LatencyHud, ::LatencyHud)
 		register(PotionEffectsHud, ::PotionEffectsHud)
 		register(ReachDistanceHud, ::ReachDistanceHud)

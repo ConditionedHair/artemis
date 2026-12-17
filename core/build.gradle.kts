@@ -15,7 +15,10 @@ dependencies {
 	api("org.ow2.asm:asm-tree:9.11.1")
 	api("org.ow2.asm:asm-commons:9.11.1")
 	implementation("com.cedarsoftware:json-io:4.118.0")
+	testImplementation(kotlin("test"))
 }
+
+tasks.test { useJUnitPlatform() }
 
 java {
 	sourceCompatibility = JavaVersion.VERSION_1_8

@@ -89,6 +89,11 @@ The 1.21.10 hooks are:
   `skipAttackInteraction`.
 - `GameRenderer.render` before the GUI flush (`RenderGuiEvent`) and `AbstractContainerScreen.removed`
   HEAD (final Ender Chest observation).
+- Entity Culling ([OPTIMIZATIONS.md](OPTIMIZATIONS.md#12110)): `LevelRenderer.extractVisibleEntities` HEAD
+  opens a snapshot and `extractVisibleBlockEntities` RETURN submits it; `EntityRenderer.shouldRender`
+  records each candidate with its own `getBoundingBoxForCulling` box; `EntityRenderDispatcher.shouldRender`
+  ANDs the gate into every return; `BlockEntityRenderDispatcher.tryExtractRenderState` HEAD records
+  block entities and returns `null` when culled.
 
 Each target's obfuscated names live in `12110-hooks.srg`. Raw field reads inside a patch (the
 `turnPlayer` deltas) use runtime names directly, as `GameRendererInjector` does for its owners.
@@ -126,7 +131,7 @@ at the end-of-tick event. This preserves same-tick key release and settings beha
   `FirstPersonItemRenderer`. These interfaces carry no Minecraft handles or classes.
 - Only the native rendering implementations and bytecode patches for these mods are version-local.
 - The Optimizations mod definition and its settings/policy are shared. Its actual chat patches and
-  native performance enhancements stay version-local.
+  native performance enhancements stay version-local. See [OPTIMIZATIONS.md](OPTIMIZATIONS.md).
 - The permanent mouse-delay correction stays an unconditional 1.8.9 injector.
 - Shared frame/draw-call measurement is instrumentation, not a version-specific optimisation.
 
