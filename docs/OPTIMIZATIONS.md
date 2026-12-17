@@ -21,7 +21,7 @@ rename from `ChatOptimizationsMod`, so existing settings still load.
 | Chat | Chat Background, Chat Text Shadow | Both | Chat Text Shadow (background is vanilla's Text Background Opacity) |
 | Entity Culling | Entity Culling, Block Entities, Tracing Distance (32-128, default 128), Nametags Through Walls | All four | All four |
 | Particles | Particle Culling | Yes | Not offered (vanilla already culls) |
-| Chunk Building | Builder Threads (Auto, 1-8; default Auto), Async Nearby Rebuilds (default on), Fast Visibility Search (default on) | All three | Not offered (vanilla has a worker pool, Video Settings > Chunk Builder and an off-thread section occlusion graph) |
+| Chunk Building | Builder Threads (Auto, 1-8; default Auto), Async Nearby Rebuilds (default on), Fast Visibility Search (default on), Region Terrain Renderer (default off) | All four | Not offered (vanilla has a worker pool, Video Settings > Chunk Builder and an off-thread section occlusion graph) |
 | Translucency | Fast Translucent Sorting (default on) | Yes | Yes |
 
 ## Entity Culling
@@ -270,6 +270,32 @@ which still flood-fills the camera's section each moving frame), the frozen-frus
 `setFrameIndex` (sections this search reaches keep an older frame index; only `setFrameIndex` reads
 it) and everything after the search: `chunksToUpdate`, `build near` and the Async Nearby Rebuilds
 callback.
+
+### Region terrain renderer (1.8.9, milestone 1)
+
+Setting `terrainRenderer`, "Region Terrain Renderer" (default **off**), gate `terrainRendererActive`
+(mod on, setting on, version in `TERRAIN_RENDERER_VERSIONS` = 1.8.9). `Minecraft189RegionRenderer`
+also requires `GLContext.getCapabilities()` to report OpenGL 1.5 and OpenGL 1.4 or
+`GL_EXT_multi_draw_arrays`, since core cannot read LWJGL. Design, milestones and the vanilla path
+it replaces are in [RENDERER.md](RENDERER.md).
+
+Milestone 1 keeps vanilla's 28-byte `DefaultVertexFormats.BLOCK` vertices, copied byte for byte
+into region pages (`terrain/render/RegionStore` over the `PageBuffers` port; one 1 MiB
+`GL_ARRAY_BUFFER` per page, `glBufferData(null)` then `glBufferSubData`), and draws one section at
+a time exactly as `VboRenderList` does: `pushMatrix`, `preRenderChunk`, `multModelviewMatrix`,
+vanilla's four pointers (set again only when the page changes), one `glDrawArrays(GL_QUADS)` at the
+section's first vertex in the page, `popMatrix`, in `renderInfos` order. It works the same with
+Use VBOs on or off: in region mode vanilla's VBOs and display lists are never filled or drawn.
+
+Patches (all idempotent, shape-asserted): `RenderGlobalTerrainInjector` (`loadRenderers` HEAD,
+`setupTerrain` HEAD, `renderBlockLayer`'s `addRenderChunk` call and private draw),
+`ChunkRenderDispatcherInjector.uploadChunk` (render-thread branch) and
+`RenderChunkInjector.deleteGlResources` HEAD. Off, every callback returns at once and vanilla's
+code runs unchanged; toggling the setting reloads the renderers through the mode latch before the
+next `setupTerrain`.
+
+Unchanged: `renderInfos`, entity and particle culling, builder threads, async nearby rebuilds, the
+fast visibility search and `QuadSorter`. Verification status is in RENDERER.md, section 8.
 
 ### 1.21.10
 

@@ -37,6 +37,9 @@ open class OptimizationsMod : ConfigurableMod(), ModDescriptor by Companion {
 	val asyncNearbyRebuilds = settings.boolean("asyncNearbyRebuilds", true)
 	val fastVisibilitySearch = settings.boolean("fastVisibilitySearch", true)
 
+	/** Off by default until the region renderer's later milestones; see `docs/RENDERER.md`. */
+	val terrainRenderer = settings.boolean("terrainRenderer", false)
+
 	val fastTranslucentSorting = settings.boolean("fastTranslucentSorting", true)
 
 	override val settingsSections: List<SettingsSection> = buildList {
@@ -106,6 +109,9 @@ open class OptimizationsMod : ConfigurableMod(), ModDescriptor by Companion {
 					object : BooleanSettingControl("Fast Visibility Search", fastVisibilitySearch) {
 						override val supportedVersions = CHUNK_BUILDING_VERSIONS
 					},
+					object : BooleanSettingControl("Region Terrain Renderer", terrainRenderer) {
+						override val supportedVersions = TERRAIN_RENDERER_VERSIONS
+					},
 				)
 			)
 		}
@@ -166,6 +172,15 @@ open class OptimizationsMod : ConfigurableMod(), ModDescriptor by Companion {
 		get() = enabled.value && fastVisibilitySearch.value && ArtemisClient.version in CHUNK_BUILDING_VERSIONS
 
 	/**
+	 * True while terrain should be kept in region buffers and drawn by the region renderer
+	 * (`optimizations/terrain/render`, `docs/RENDERER.md`). The version module also requires an
+	 * OpenGL context with 1.5 buffers and `glMultiDrawArrays`, which core cannot check. The renderer
+	 * latches this when it reloads, so a change takes effect through a renderer reload.
+	 */
+	val terrainRendererActive: Boolean
+		get() = enabled.value && terrainRenderer.value && ArtemisClient.version in TERRAIN_RENDERER_VERSIONS
+
+	/**
 	 * True while translucent quads should be ordered by `optimizations/sorting/QuadSorter`
 	 * instead of vanilla's comparison sort. Both give the same order; see `docs/OPTIMIZATIONS.md`.
 	 */
@@ -197,6 +212,9 @@ open class OptimizationsMod : ConfigurableMod(), ModDescriptor by Companion {
 
 		/** Versions whose vanilla chunk dispatcher has a fixed pool and rebuilds nearby sections inline. */
 		val CHUNK_BUILDING_VERSIONS: List<GameVersion> = listOf(GameVersion.ONE_EIGHT_NINE)
+
+		/** Versions whose module can draw terrain from region buffers instead of per-section buffers. */
+		val TERRAIN_RENDERER_VERSIONS: List<GameVersion> = listOf(GameVersion.ONE_EIGHT_NINE)
 
 		/** Versions whose module routes vanilla's back-to-front quad sort through `QuadSorter`. */
 		val TRANSLUCENT_SORTING_VERSIONS: List<GameVersion> =

@@ -104,6 +104,19 @@ been checked in-game:
   from an unsigned client JAR, re-patching is a no-op (with and without the marker), and both ASM's
   verifier and HotSpot's stack-map verifier accept it (`.cache/visibility-search/`). The adapter has
   not run against the real game.
+- **Region Terrain Renderer (1.8.9, milestone 1, default off):** pixels must equal vanilla's. In a
+  world with time, weather, mob spawning and clouds frozen and no animated textures in view, take
+  F2 screenshots at several poses with the setting off and on (toggle it in place, wait for the
+  sections to rebuild) and compare with `compare -metric AE`; repeat with Use VBOs on and off. Then
+  toggle the setting mid-game, press F3+A and change render distance in each mode, fly fast across
+  region boundaries (every 128 blocks on X and Z) and look for holes, stale sections and wrong
+  translucent order; check entities, block entities, particles and the GUI still draw. Offline
+  only so far: the full 1.8.9 injector list patches `RenderGlobal`, `ChunkRenderDispatcher` and
+  `RenderChunk` idempotently and passes ASM and HotSpot stack-map verification, and a native launch
+  with the setting off ran a world without errors (`.cache/region-renderer-m1/`, [RENDERER.md](RENDERER.md#8-milestone-1-what-was-built-and-verified)).
+  In game so far (VBOs off, one pose): region mode draws and toggles cleanly, but 9 glass pixels
+  differed by 1/255 from vanilla, and the vanilla-vs-vanilla baseline across a reload is still
+  missing. VBOs on and render-distance changes are not yet checked.
 - **Fast Translucent Sorting (1.8.9 and 1.21.10):** the quad order must equal vanilla's, so any
   visible difference is a bug. With the setting on, look for wrong-order artefacts (far faces drawn
   over near ones, flicker, faces popping as the camera crosses a block boundary) in water (an ocean

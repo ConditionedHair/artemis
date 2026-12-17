@@ -43,6 +43,8 @@ internal val injectors: List<Injector> by lazy {
 				LayerArmorBaseInjector,
 				GuiNewChatInjector,
 				RenderGlobalInjector,
+				RenderGlobalTerrainInjector,
+				RenderChunkInjector,
 				RenderManagerInjector,
 				TileEntityRendererDispatcherInjector,
 				EffectRendererInjector,
