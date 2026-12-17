@@ -6,14 +6,17 @@ import com.github.conditioner.artemis.ui.element.ElementGroup
 import com.github.conditioner.artemis.ui.element.text.TextElement
 import com.github.conditioner.artemis.ui.retained.Element
 import com.github.conditioner.artemis.ui.retained.Text
+import com.github.conditioner.artemis.ui.retained.Theme
 import java.awt.Color
 
 open class SettingsHeading(open val text: String) : SettingsSection(20.0) {
 	override fun createView(mod: ConfigurableMod, width: Double): Element =
-		Text(text).apply {
-			scale = 1.05
-			this.width = width / scale
-			height = 24.0 / scale
+		Text(text.uppercase()).apply {
+			scale = 0.7
+			color = Theme.muted
+			x = 4.0
+			this.width = (width - 4.0) / scale
+			height = 16.0 / scale
 		}
 
 	override fun buildContent(

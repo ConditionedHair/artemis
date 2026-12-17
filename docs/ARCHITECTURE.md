@@ -30,11 +30,15 @@ Shared production source is under `core/src/main/kotlin/com/github/conditioner/a
 | `ui.screen.ScreenController` | Screen lifecycle, active-screen snapshots and input routing |
 | `ui.screen.RetainedScreen` | Build-once menu lifecycle and platform input bridge |
 | `ui.retained.Scene` | Layout, nested clips, hit-testing, focus and pointer capture |
-| `ui.retained` | Retained elements, typed controls and Kotlin layout builders |
+| `ui.retained` | Retained elements, typed controls (`Toggle`, `Segmented`, `Swatches`, `Slider`), `Theme` tokens and Kotlin layout builders |
+| `ui.motion` | `Animated` values, `MotionToken` durations and easings, stagger and the reduced-motion switch |
+| `ui.render.FadedRenderer` | Opacity decorator `Scene` uses to fade retained subtrees |
+| `ui.render.MoonshotMark` | Vector Moonshot logo and wordmark, with their intro animation |
+| `client.ClientPreferences` | Client-wide interface settings (reduce motion, HUD editor snap/grid), persisted as `Interface` but not a registered mod |
 | `ui.screen.Screen` | Legacy per-frame HUD content and widget-state restoration |
 | `ui.element.ElementGroup` | Drawable hierarchy, inherited geometry/colour and named descendants |
 | `ui.control.InputControl<T>` | Typed widget values and input handling |
-| `ui.render.GuiRenderer` | Typed shape, text, image, item and scissor operations |
+| `ui.render.GuiRenderer` | Typed shape, triangle, text, image (with alpha), item and scissor operations |
 | `platform.GamePlatform` | Version-selected game adapters and native screens |
 | `platform.GameWindow` | Requested fullscreen state and native borderless/window restoration |
 | `platform.GamePlayer` / `PlayerInventory` | Current-player access and equipped non-empty armour stacks |
@@ -108,7 +112,7 @@ Legacy `Screen`, `DrawableElement`, `InputControl<T>` and `StatefulElement` rema
 
 ## Add a configurable mod
 
-Extend `ConfigurableMod` or `HudMod` and delegate `ModDescriptor` to the companion (`ModDescriptor by Companion`). Supply a stable `id` for persisted settings, a `displayName` and `supportedVersions`. Keep IDs stable when changing display text or source names.
+Extend `ConfigurableMod` or `HudMod` and delegate `ModDescriptor` to the companion (`ModDescriptor by Companion`). Supply a stable `id` for persisted settings, a `displayName` and `supportedVersions`. Optionally supply a one-line `description` and a `ModCategory` `category` for the module browser; without one, a `HudMod` is listed under HUD and any other mod under Gameplay. Keep IDs stable when changing display text or source names.
 
 Declare each setting once, as a typed property, then build the layout from those properties:
 

@@ -8,6 +8,8 @@ import com.github.conditioner.artemis.ui.element.ElementGroup
 import com.github.conditioner.artemis.ui.element.text.TextElement
 import com.github.conditioner.artemis.ui.retained.Choice
 import com.github.conditioner.artemis.ui.retained.Element
+import com.github.conditioner.artemis.ui.retained.Segmented
+import com.github.conditioner.artemis.ui.screen.ScreenController
 import java.awt.Color
 
 open class ChoiceSettingControl(
@@ -20,6 +22,14 @@ open class ChoiceSettingControl(
 	private lateinit var modeSelector: CycleButton
 
 	override fun createView(mod: ConfigurableMod, width: Double): Element {
+		if (modes.size in 2..4) {
+			val segmented =
+				Segmented(modes.indices.toList(), setting.index, { modes[it] }) { setting.index = it }
+			if (segmented.fits(ScreenController.renderer, width * 0.58)) {
+				segmented.onUpdate = { if (segmented.value != setting.index) segmented.value = setting.index }
+				return settingRow(text, width, segmented)
+			}
+		}
 		val choice =
 			Choice(modes.indices.toList(), setting.index, { modes.getOrNull(it) ?: "No choices" }) {
 				setting.index = it

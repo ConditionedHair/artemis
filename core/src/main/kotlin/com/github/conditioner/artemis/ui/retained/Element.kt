@@ -52,6 +52,16 @@ open class Element {
 			scene?.validateInput()
 		}
 
+	/** Visual-only offset for motion; layout and siblings ignore it, hit-testing follows it. */
+	var offsetX = 0.0
+	var offsetY = 0.0
+
+	/** Multiplies this subtree's colours while painting. */
+	var opacity = 1.0
+		set(value) {
+			field = value.coerceIn(0.0, 1.0)
+		}
+
 	var absolute = false
 	var fillWidth = false
 	var fillHeight = false
@@ -92,10 +102,10 @@ open class Element {
 		get() = (parent?.worldScaleY ?: 1.0) * scaleY
 
 	val left: Double
-		get() = (parent?.left ?: 0.0) + (layoutX + x) * (parent?.worldScaleX ?: 1.0)
+		get() = (parent?.left ?: 0.0) + (layoutX + x + offsetX) * (parent?.worldScaleX ?: 1.0)
 
 	val top: Double
-		get() = (parent?.top ?: 0.0) + (layoutY + y) * (parent?.worldScaleY ?: 1.0)
+		get() = (parent?.top ?: 0.0) + (layoutY + y + offsetY) * (parent?.worldScaleY ?: 1.0)
 
 	val right: Double
 		get() = left + measuredWidth * worldScaleX
@@ -205,24 +215,40 @@ open class Element {
 	open fun focusChanged(focused: Boolean) {}
 }
 
-/** Lunar design tokens shared by menus and editor chrome, matching the startup splash. */
+/** Nocturne design tokens shared by menus and editor chrome (see the Artemis UI redesign canvas). */
 object Theme {
-	const val PANEL_RADIUS = 8.0
-	const val CONTROL_RADIUS = 4.0
+	const val PANEL_RADIUS = 10.0
+	const val CONTROL_RADIUS = 5.0
+	const val CARD_RADIUS = 7.0
 	const val STROKE = 0.5
 	const val INSET = 20.0
 	const val GAP = 8.0
-	val text = Color(0xedece8)
-	val muted = Color(0x92938f)
-	val background = Color(0x151617)
-	val surface = Color(0x1c1e20)
-	val control = Color(0x232528)
-	val hover = Color(0x2c2d32)
-	val border = Color(0x343638)
-	val accent = Color(0xafa9ec)
-	val disabled = Color(0x45474b)
-	val danger = Color(0xc68e91)
-	val overlay = Color(21, 22, 23, 185)
+
+	// Palette
+	val ink = Color(0x0e0e12)
+	val surface = Color(0x15151b)
+	val raised = Color(0x1c1c24)
+	val line = Color(0x2a2a34)
+	val text = Color(0xedebf5)
+	val muted = Color(0x9a97a8)
+	val moonlight = Color(0xb9a8ff)
+	val violet = Color(0x7b61ff)
+	val moon = Color(0xff7ac6)
+
+	// Roles
+	val background = Color(0x121217)
+	val control = raised
+	val hover = Color(0x24232e)
+	val border = line
+	val accent = moonlight
+	val accentInk = Color(0x17132b)
+	val selected = Color(0x1e1c2b)
+	val cardOn = Color(0x1a1826)
+	val cardOnBorder = Color(0x463e72)
+	val disabled = Color(0x34333f)
+	val danger = Color(0xff8a8a)
+	val guide = Color(0xff8ad8)
+	val overlay = Color(8, 8, 12, 150)
 }
 
 open class Container : Element() {

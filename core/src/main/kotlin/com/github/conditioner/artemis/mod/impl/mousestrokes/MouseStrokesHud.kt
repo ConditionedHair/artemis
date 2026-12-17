@@ -138,6 +138,7 @@ class MouseStrokesHud : HudMod(), ModDescriptor by Companion {
 
 	companion object : ModDescriptor {
 		override val displayName = "Mouse Strokes"
+		override val description get() = "Traces recent mouse movement."
 		override val id = "MouseStrokesDisplay"
 		override val supportedVersions get() = arrayOf("1.8.9", "1.21.10")
 		internal const val MAX_TRAIL_DISCS = 512

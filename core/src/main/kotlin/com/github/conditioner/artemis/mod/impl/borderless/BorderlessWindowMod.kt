@@ -4,6 +4,7 @@ import com.github.conditioner.artemis.client.ArtemisClient
 import com.github.conditioner.artemis.event.EventManager
 import com.github.conditioner.artemis.event.impl.TickEvent
 import com.github.conditioner.artemis.mod.Mod
+import com.github.conditioner.artemis.mod.ModCategory
 import com.github.conditioner.artemis.mod.ModDescriptor
 import com.github.conditioner.artemis.platform.GameWindow
 import com.github.conditioner.artemis.platform.WindowBounds
@@ -38,6 +39,8 @@ open class BorderlessWindowMod(
 
 	companion object : ModDescriptor {
 		override val displayName = "Windowed Fullscreen"
+		override val description get() = "Fullscreen without a mode switch."
+		override val category get() = ModCategory.PERFORMANCE
 		override val id = "WindowedFullscreen"
 		override val supportedVersions get() = arrayOf("1.8.9")
 	}

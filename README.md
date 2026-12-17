@@ -185,7 +185,7 @@ The first run downloads checksum-verified game files, libraries, assets and nati
 Use `-PpythonExecutable=/path/to/python3` to override the preparation interpreter. Never expose the Java 8 debug socket to untrusted networks. Restart the game after injector changes so the built JAR and loaded classes stay in sync.
 
 > [!IMPORTANT]
-> Do not add `-XstartOnFirstThread` or forced high-DPI flags to the 1.8.9 launch: Pylon dispatches SDL calls to the macOS main queue itself. Do not point `java.library.path` at the old LWJGL 2 natives either, because LWJGL 3 extracts Pylon's own.
+> Do not add `-XstartOnFirstThread` or LWJGL 2 high-DPI flags to the 1.8.9 launch: Pylon dispatches SDL calls to the macOS main queue itself. `runClient` passes Pylon's own `-Dpylon.highDpi=true` so 1.8.9 renders at the display's full pixel density on Retina screens (`-PclientHighDpi=false` turns it off); Launcher installs should add the same JVM option. Do not point `java.library.path` at the old LWJGL 2 natives either, because LWJGL 3 extracts Pylon's own.
 
 ### 1.21.10 development
 

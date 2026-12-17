@@ -252,6 +252,7 @@ open class ArmorHud(private val platform: () -> GamePlatform = { ArtemisClient.p
 
 	companion object : ModDescriptor {
 		override val displayName = "Armor"
+		override val description get() = "Worn armour and held item with durability."
 		override val id = "ArmorDisplay"
 		override val supportedVersions get() = arrayOf("1.8.9", "1.21.10")
 

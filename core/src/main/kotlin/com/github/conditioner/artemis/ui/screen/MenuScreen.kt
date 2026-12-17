@@ -1,14 +1,32 @@
 package com.github.conditioner.artemis.ui.screen
 
+import com.github.conditioner.artemis.input.InputCodes.KeyMapping
+import com.github.conditioner.artemis.ui.motion.Animated
+import com.github.conditioner.artemis.ui.motion.Motion
+import com.github.conditioner.artemis.ui.motion.MotionToken
 import com.github.conditioner.artemis.ui.retained.Box
 import com.github.conditioner.artemis.ui.retained.Button
-import com.github.conditioner.artemis.ui.retained.ArtemisMark
-import com.github.conditioner.artemis.ui.retained.Scroll
-import com.github.conditioner.artemis.ui.retained.Text
+import com.github.conditioner.artemis.ui.retained.Container
+import com.github.conditioner.artemis.ui.retained.Glyph
+import com.github.conditioner.artemis.ui.retained.GlyphShape
 import com.github.conditioner.artemis.ui.retained.Theme
+import java.awt.Color
 
-/** Shared branded menu frame. Drawing and input use the same viewport transform. */
-abstract class MenuScreen(private val skipAnimation: Boolean) : RetainedScreen() {
+/**
+ * Shared branded menu frame. The panel scales to fit the viewport; drawing and input use the same
+ * transform. Entrances and the exit follow the Motion tokens and jump when motion is reduced.
+ */
+abstract class MenuScreen(private var entrance: Entrance) : RetainedScreen() {
+	/** How the panel arrives: opening fades and scales in, navigation slides. */
+	enum class Entrance {
+		OPEN,
+		PUSH,
+		POP,
+	}
+
+	/** `skipAnimation` screens arrive by navigation, sliding in rather than opening. */
+	constructor(skipAnimation: Boolean) : this(if (skipAnimation) Entrance.PUSH else Entrance.OPEN)
+
 	protected val panel =
 		Box().apply {
 			width = PANEL_WIDTH
@@ -17,104 +35,98 @@ abstract class MenuScreen(private val skipAnimation: Boolean) : RetainedScreen()
 			borderColor = Theme.border
 			cornerRadius = Theme.PANEL_RADIUS
 		}
-	protected val content =
-		Scroll().apply {
-			x = Theme.INSET
-			y = 98.0
-			width = PANEL_WIDTH - Theme.INSET * 2 - 6.0
-			height = PANEL_HEIGHT - y - 32.0
-		}
-	private var openedAt = 0L
-	protected abstract val title: String
-	protected open val subtitle = "Configure your experience"
-	protected open val closeLabel = "Close"
 
-	protected open fun closeMenu() = ScreenController.close(this)
+	private val enter = Animated(0.0, MotionToken.ENTER)
+	private val leave = Animated(0.0, MotionToken.EXIT)
+	private var afterClose: (() -> Unit)? = null
+
+	protected open fun closeMenu() = animateClose {}
+
+	/** Plays the exit, then closes and runs [then]. Repeated requests are ignored. */
+	protected fun animateClose(then: () -> Unit) {
+		if (afterClose != null) return
+		afterClose = then
+		leave.animateTo(1.0)
+	}
+
+	/** Replays an entrance the next time this already-built screen is shown. */
+	fun arriveBy(next: Entrance) {
+		entrance = next
+	}
+
+	override fun init() {
+		afterClose = null
+		leave.snapTo(0.0)
+		enter.play(0.0, 1.0, if (entrance == Entrance.OPEN) MotionToken.ENTER else MotionToken.STANDARD)
+		onEntrance()
+	}
+
+	/** Restart child entrances, such as staggered cards. */
+	protected open fun onEntrance() {}
 
 	final override fun buildContent() {
-		openedAt = System.nanoTime()
-		root.background = Theme.overlay
 		root.add(panel)
-		panel.add(ArtemisMark().apply { x = Theme.INSET; y = 15.0 })
-		panel.add(
-			Text("artemis").apply {
-				x = 42.0
-				y = 19.0
-				scale = .9
-				color = Theme.muted
-			}
-		)
-		panel.add(
-			Text(title).apply {
-				x = Theme.INSET
-				y = 43.0
-				scale = minOf(1.5, (PANEL_WIDTH - Theme.INSET * 2) / maxOf(1, ScreenController.renderer.getStringWidth(text)))
-			}
-		)
-		panel.add(
-			Text(subtitle).apply {
-				x = Theme.INSET
-				y = 68.0
-				color = Theme.muted
-				scale = .8
-			}
-		)
-		panel.add(
-			Button(closeLabel) { closeMenu() }
-				.apply {
-					x = PANEL_WIDTH - Theme.INSET - 62.0
-					y = 16.0
-					width = 62.0
-					height = 24.0
-				}
-		)
-		panel.add(
-			Box().apply {
-				x = Theme.INSET
-				y = 87.0
-				width = PANEL_WIDTH - Theme.INSET * 2
-				height = Theme.STROKE
-				background = Theme.border
-			}
-		)
-		panel.add(
-			Text("Changes apply immediately").apply {
-				x = Theme.INSET
-				y = PANEL_HEIGHT - 18.0
-				scale = .75
-				color = Theme.muted
-			}
-		)
-		panel.add(
-			Text("Esc to close").apply {
-				x = PANEL_WIDTH - Theme.INSET - ScreenController.renderer.getStringWidth(text) * .75
-				y = PANEL_HEIGHT - 18.0
-				scale = .75
-				color = Theme.muted
-			}
-		)
 		buildMenu()
-		panel.add(content)
 	}
 
 	protected abstract fun buildMenu()
 
 	final override fun updateContent(width: Double, height: Double) {
-		val progress =
-			if (skipAnimation) 1.0
-			else ((System.nanoTime() - openedAt) / 150_000_000.0).coerceIn(0.0, 1.0)
-		val eased = progress * progress * (3 - 2 * progress)
+		val shown = enter.value
+		val gone = leave.value
 		val fit =
 			minOf(1.0, (width - 16.0) / PANEL_WIDTH, (height - 16.0) / PANEL_HEIGHT)
 				.coerceAtLeast(0.001)
-		panel.scaleX = fit
-		panel.scaleY = fit
-		panel.x = (width - PANEL_WIDTH * fit) / 2.0
-		panel.y = (height - PANEL_HEIGHT * fit) / 2.0 + 6.0 * fit * (1 - eased)
+		val open = entrance == Entrance.OPEN
+		val scale = fit * (if (open) 0.97 + 0.03 * shown else 1.0) * (1 - 0.02 * gone)
+		panel.scaleX = scale
+		panel.scaleY = scale
+		panel.x = (width - PANEL_WIDTH * scale) / 2.0
+		panel.y = (height - PANEL_HEIGHT * scale) / 2.0
+		panel.offsetX =
+			when (entrance) {
+				Entrance.PUSH -> 14.0 * (1 - shown)
+				Entrance.POP -> -14.0 * (1 - shown)
+				Entrance.OPEN -> 0.0
+			} * fit
+		panel.offsetY = if (open) 5.0 * fit * (1 - shown) else 0.0
+		panel.opacity = shown.coerceIn(0.0, 1.0) * (1 - gone)
+		val dim = (if (open) shown.coerceIn(0.0, 1.0) else 1.0) * (1 - gone)
+		root.background = Color(Theme.overlay.red, Theme.overlay.green, Theme.overlay.blue, (Theme.overlay.alpha * dim).toInt())
+		val then = afterClose
+		if (then != null && (gone >= 1.0 || Motion.reduced)) {
+			afterClose = null
+			ScreenController.close(this)
+			then()
+		}
+		updateMenu()
 	}
 
+	protected open fun updateMenu() {}
+
+	override fun keyTyped(key: KeyMapping?, character: Char, repeatEvent: Boolean) {
+		if (!scene.keyTyped(key, character, repeatEvent) && key == KeyMapping.KEY_ESCAPE) closeMenu()
+	}
+
+	/** A square icon button with a vector glyph. */
+	protected fun Container.glyphButton(shape: GlyphShape, size: Double = 22.0, onClick: () -> Unit): Button =
+		add(
+			Button(onClick = onClick).apply {
+				width = size
+				height = size
+				padding = 0.0
+				add(
+					Glyph(shape, size * 0.5).apply {
+						x = size * 0.25
+						y = size * 0.25
+						color = Theme.text
+					}
+				)
+			}
+		)
+
 	companion object {
-		const val PANEL_WIDTH = 480.0
-		const val PANEL_HEIGHT = 340.0
+		const val PANEL_WIDTH = 520.0
+		const val PANEL_HEIGHT = 330.0
 	}
 }

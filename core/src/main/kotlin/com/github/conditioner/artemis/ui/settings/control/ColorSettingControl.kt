@@ -15,7 +15,10 @@ import com.github.conditioner.artemis.ui.retained.Button
 import com.github.conditioner.artemis.ui.retained.ColorField
 import com.github.conditioner.artemis.ui.retained.Column
 import com.github.conditioner.artemis.ui.retained.Element
+import com.github.conditioner.artemis.ui.retained.Row
 import com.github.conditioner.artemis.ui.retained.Slider
+import com.github.conditioner.artemis.ui.retained.Swatches
+import com.github.conditioner.artemis.ui.retained.Theme
 import com.github.conditioner.artemis.ui.retained.Toggle
 import java.awt.Color
 
@@ -61,17 +64,27 @@ open class ColorSettingControl(text: String, private val style: ColorStyle) :
 		details.add(settingRow("Opacity", width, opacity))
 		details.add(settingRow("Chroma", width, chroma))
 		val caption = text
-		val header =
-			Button("Edit >") { details.visible = !details.visible }
+		val swatches =
+			Swatches(PRESETS, style.color.value) {
+				style.color.value = Color(it.red, it.green, it.blue)
+				style.chroma.value = false
+			}
+				.apply { onUpdate = { value = style.color.value } }
+		// The chip shows the live colour (cycling for chroma) and opens the full editor.
+		val custom =
+			Button("") { details.visible = !details.visible }
 				.apply {
-					onUpdate = { text = if (details.visible) "Done" else "Edit >" }
+					this.width = 20.0
+					this.height = 20.0
+					padding = 0.0
 					add(
 						Box().apply {
 							absolute = true
-							x = 6.0
-							y = 4.0
-							this.width = 12.0
-							height = 12.0
+							x = 5.0
+							y = 5.0
+							this.width = 10.0
+							height = 10.0
+							cornerRadius = 5.0
 							onUpdate = {
 								val saved = style.color.value
 								background =
@@ -84,10 +97,19 @@ open class ColorSettingControl(text: String, private val style: ColorStyle) :
 											)
 										)
 									} else saved
+								borderColor = if (details.visible) Theme.accent else Theme.line
 							}
 						}
 					)
 				}
+		val header =
+			Row().apply {
+				gap = 4.0
+				padding = 0.0
+				this.width = Swatches.STEP * PRESETS.size + 4.0 + 20.0
+				add(swatches)
+				add(custom)
+			}
 		return Column().apply {
 			this.width = width
 			gap = 3.0
@@ -226,6 +248,17 @@ open class ColorSettingControl(text: String, private val style: ColorStyle) :
 	}
 
 	companion object {
+		/** White, Moonlight, Gold, Mint, Sky and Ink, as on the settings board. */
+		val PRESETS =
+			listOf(
+				Color(0xffffff),
+				Color(0xb9a8ff),
+				Color(0xffd36b),
+				Color(0x9ee6b8),
+				Color(0x8fd3ff),
+				Color(0x0e0e12),
+			)
+
 		private const val COLLAPSED_HEIGHT = 15.0
 		private const val EXPANDED_HEIGHT = 60.0
 	}

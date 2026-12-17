@@ -133,6 +133,7 @@ open class KeystrokesHud : HudMod(), ModDescriptor by Companion {
 
 	companion object : ModDescriptor {
 		override val displayName = "Keystrokes"
+		override val description get() = "Movement keys and clicks, lit as pressed."
 		override val id = "KeystrokesDisplay"
 		override val supportedVersions get() = arrayOf("1.8.9", "1.21.10")
 	}

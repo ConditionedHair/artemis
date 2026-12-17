@@ -197,6 +197,7 @@ open class FrameRateHud : HudMod(), ModDescriptor by Companion {
 
 	companion object : ModDescriptor {
 		override val displayName = "FPS"
+		override val description get() = "Frame rate, with optional smoothing."
 		override val id = "FPSDisplay"
 		override val supportedVersions get() = arrayOf("1.8.9", "1.21.10")
 		private fun hint(label: String) =

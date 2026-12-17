@@ -71,6 +71,7 @@ open class ReachDistanceHud : HudMod(), ModDescriptor by Companion {
 
 	companion object : ModDescriptor {
 		override val displayName = "Reach Display"
+		override val description get() = "Distance of your last hit."
 		override val id = "ReachDisplay"
 		override val supportedVersions get() = arrayOf("1.8.9", "1.21.10")
 	}

@@ -22,5 +22,3 @@ sheet() {
 
 sheet module module-icons.png
 sheet hud-editor-actions hud-editor-actions.png
-rsvg-convert -w 720 -h 720 "$here/brand/artemis-mark.svg" | magick - "PNG32:$out/artemis-mark.png"
-rsvg-convert -w 96 -h 96 "$here/brand/artemis-mark.svg" | magick - "PNG32:$out/artemis-mark-small.png"

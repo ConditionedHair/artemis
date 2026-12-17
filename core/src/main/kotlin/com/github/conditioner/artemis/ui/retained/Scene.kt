@@ -1,6 +1,7 @@
 package com.github.conditioner.artemis.ui.retained
 
 import com.github.conditioner.artemis.input.InputCodes.KeyMapping
+import com.github.conditioner.artemis.ui.render.FadedRenderer
 import com.github.conditioner.artemis.ui.render.GuiRenderer
 
 /** Owns layout, clipping, focus and a single primary-pointer capture. */
@@ -38,6 +39,8 @@ class Scene(val root: Container) {
 
 	internal var rendering = false
 		private set
+
+	private var faded: FadedRenderer? = null
 
 	init {
 		require(root.parent == null && root.ownerScene == null)
@@ -95,7 +98,8 @@ class Scene(val root: Container) {
 			root.layoutX = 0.0
 			root.layoutY = 0.0
 			root.arrange()
-			paint(renderer, root, null)
+			val fader = faded?.takeIf { it.base === renderer } ?: FadedRenderer(renderer).also { faded = it }
+			paint(fader, root, null, 1.0)
 		} finally {
 			rendering = false
 			renderer.disableScissor()
@@ -113,16 +117,20 @@ class Scene(val root: Container) {
 			)
 	}
 
-	private fun paint(renderer: GuiRenderer, element: Element, clip: Rect?) {
+	private fun paint(renderer: FadedRenderer, element: Element, clip: Rect?, inherited: Double) {
 		if (!element.visible) return
+		val alpha = inherited * element.opacity
+		if (alpha <= 0.004) return
+		renderer.alpha = alpha
 		applyClip(renderer, clip)
 		element.draw(renderer)
 		if (element is Container) {
 			val childClip =
 				if (element.clipsChildren) clip?.intersect(element.bounds) ?: element.bounds
 				else clip
-			element.children.forEach { paint(renderer, it, childClip) }
+			element.children.forEach { paint(renderer, it, childClip, alpha) }
 		}
+		renderer.alpha = inherited
 		applyClip(renderer, clip)
 	}
 

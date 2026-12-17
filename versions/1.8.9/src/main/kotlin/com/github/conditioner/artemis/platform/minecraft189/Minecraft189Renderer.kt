@@ -116,8 +116,24 @@ class Minecraft189Renderer(private val font: FontRenderer = Minecraft189FontRend
 		regionHeight: Double,
 		textureWidth: Double,
 		textureHeight: Double,
+	) = drawImage(image, x, y, width, height, u, v, regionWidth, regionHeight, textureWidth, textureHeight, 1.0)
+
+	override fun drawImage(
+		image: Any?,
+		x: Double,
+		y: Double,
+		width: Double,
+		height: Double,
+		u: Double,
+		v: Double,
+		regionWidth: Double,
+		regionHeight: Double,
+		textureWidth: Double,
+		textureHeight: Double,
+		alpha: Double,
 	) {
 		if (width == 0.0 || height == 0.0 || regionWidth == 0.0 || regionHeight == 0.0) return
+		if (alpha <= 0.0) return
 		GuiDrawCalls.record(GuiDrawCalls.Kind.IMAGE)
 		Minecraft189RenderState().use {
 			GlStateManager.enableTexture2D()
@@ -125,7 +141,7 @@ class Minecraft189Renderer(private val font: FontRenderer = Minecraft189FontRend
 			GlStateManager.tryBlendFuncSeparate(770, 771, 1, 0)
 			GlStateManager.translate(x, y, 0.0)
 			GlStateManager.scale(width / regionWidth, height / regionHeight, 1.0)
-			GlStateManager.color(1f, 1f, 1f, 1f)
+			GlStateManager.color(1f, 1f, 1f, alpha.coerceIn(0.0, 1.0).toFloat())
 			Minecraft.getMinecraft().textureManager.bindTexture(image as ResourceLocation?)
 			Gui.drawModalRectWithCustomSizedTexture(
 				0,
@@ -271,6 +287,29 @@ class Minecraft189Renderer(private val font: FontRenderer = Minecraft189FontRend
 				}
 			}
 			tessellator.draw()
+		}
+	}
+
+	override fun drawTriangle(
+		x1: Double,
+		y1: Double,
+		x2: Double,
+		y2: Double,
+		x3: Double,
+		y3: Double,
+		color: Color,
+	) {
+		if (color.alpha == 0) return
+		GuiDrawCalls.record(GuiDrawCalls.Kind.TRIANGLE)
+		Minecraft189RenderState().use {
+			arcState(color)
+			GlStateManager.disableCull()
+			val vertices = Tessellator.getInstance().worldRenderer
+			vertices.begin(4, DefaultVertexFormats.POSITION)
+			vertices.pos(x1, y1, 0.0).endVertex()
+			vertices.pos(x2, y2, 0.0).endVertex()
+			vertices.pos(x3, y3, 0.0).endVertex()
+			Tessellator.getInstance().draw()
 		}
 	}
 

@@ -122,6 +122,7 @@ class InventoryHud(private val platform: () -> GamePlatform = { ArtemisClient.pl
 
 	companion object : ModDescriptor {
 		override val displayName = "Inventory"
+		override val description get() = "Your inventory, always on screen."
 		override val id = "InventoryDisplay"
 		override val supportedVersions get() = arrayOf("1.8.9", "1.21.10")
 	}

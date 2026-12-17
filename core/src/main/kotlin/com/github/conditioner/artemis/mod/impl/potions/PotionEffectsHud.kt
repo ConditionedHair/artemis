@@ -234,6 +234,7 @@ open class PotionEffectsHud
 
 		companion object : ModDescriptor {
 			override val displayName = "Potions"
+			override val description get() = "Active effects with time remaining."
 			override val id = "PotionDisplay"
 			override val supportedVersions get() = arrayOf("1.8.9", "1.21.10")
 		}

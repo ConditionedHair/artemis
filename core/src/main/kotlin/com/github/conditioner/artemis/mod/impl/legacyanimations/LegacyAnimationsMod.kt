@@ -1,6 +1,7 @@
 package com.github.conditioner.artemis.mod.impl.legacyanimations
 
 import com.github.conditioner.artemis.mod.ConfigurableMod
+import com.github.conditioner.artemis.mod.ModCategory
 import com.github.conditioner.artemis.mod.ModDescriptor
 import com.github.conditioner.artemis.ui.render.FirstPersonItemRenderer
 import com.github.conditioner.artemis.ui.settings.control.BooleanSettingControl
@@ -68,6 +69,8 @@ open class LegacyAnimationsMod : ConfigurableMod(), ModDescriptor by Companion {
 
 	companion object : ModDescriptor {
 		override val displayName: String = "Old Animations"
+		override val description get() = "Classic block-hit and swing animations."
+		override val category get() = ModCategory.VISUAL
 
 		override val id: String = "OldAnimations"
 

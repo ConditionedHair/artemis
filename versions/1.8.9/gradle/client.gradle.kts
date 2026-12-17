@@ -149,6 +149,8 @@ val runClient =
 			jvmArgs(
 				"-javaagent:${pylon.absolutePath}",
 				"-Dpylon.fullscreen=borderless",
+				// Render at the display's full pixel density (Retina). -PclientHighDpi=false opts out.
+				"-Dpylon.highDpi=${providers.gradleProperty("clientHighDpi").orElse("true").get()}",
 				"-Dlog4j.configurationFile=${runtime.getValue("loggingConfig")}",
 				"-Dlog4j2.formatMsgNoLookups=true",
 			)

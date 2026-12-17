@@ -167,6 +167,36 @@ The mod catalogue should show the packaged configurable mods in their existing d
 - Hit an entity while observing the Reach HUD, then switch worlds. Confirm that hooks affecting HUD state use the current world and registry rather than keeping stale state. Restart once to confirm settings restore correctly.
 - For additional feature-specific checks, see [Armour HUD](ARMOR_HUD.md), [FPS HUD](FPS_HUD.md), [Keystrokes HUD](KEYSTROKES_HUD.md), [Latency HUD](LATENCY_HUD.md) and [Resource Pack HUD](RESOURCE_PACK_HUD.md).
 
+## Check the interface redesign
+
+Built and unit-tested only so far; record native runs here. On 1.8.9, at GUI
+scales 1 to 4 and with Reduce motion off and on:
+
+- Right Shift: the panel fades and rises in, the Moonshot mark and wordmark
+  animate, and cards stagger in. Escape plays the exit before the game returns.
+- Rail categories filter and show correct counts. Search shows the empty state.
+  Toggles slide and recolour. Cards lift on hover.
+- Settings slide in from the right and Back slides the catalogue back. Segmented
+  indicators slide. Swatches pick colours and the chip expands the full editor.
+  Reset restores defaults but keeps position, scale, lock and enabled state.
+- The HUD preview pane matches the in-game HUD and follows setting changes.
+- HUD editor: the dock springs up. Selection shows handles and the position chip.
+  Grid snaps to 4 GUI units, for moves and resizes. Pink centre guides appear. Shift places freely.
+  Arrow keys nudge. Reset restores default layout. Snap and Grid persist after a
+  restart.
+- Triangles (mark, glyphs) and faded images draw without GL state leaking into
+  HUD or world rendering.
+
+High DPI (1.8.9, `-Dpylon.highDpi=true`, on by default in `runClient`): on a
+Retina display, check that menus, text and the world render sharp, that Auto GUI
+scale keeps menus the same physical size, that clicks land where the pointer is
+(menus, HUD drag, native buttons), and that leaving Windowed Fullscreen (F11)
+restores the original window size, not double. Not yet verified natively.
+
+On 1.21.10, triangles use the rectangle-scan fallback and images draw opaque at
+alpha ≥ 0.5, so the mark and glyphs are slightly stepped and fades on images
+are abrupt.
+
 ## Known limitations
 
 - Earlier offline sessions hit a null-pointer exception in `NetworkLatencyAccess.getClientPing` when player or network data was unavailable. The Ping HUD now reads null-safe connection context and explicit single-player values directly from `GameObservations`. Include offline play when verifying latency behaviour.

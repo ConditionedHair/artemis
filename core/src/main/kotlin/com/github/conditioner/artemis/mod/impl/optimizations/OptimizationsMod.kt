@@ -2,6 +2,7 @@ package com.github.conditioner.artemis.mod.impl.optimizations
 
 import com.github.conditioner.artemis.client.ArtemisClient
 import com.github.conditioner.artemis.mod.ConfigurableMod
+import com.github.conditioner.artemis.mod.ModCategory
 import com.github.conditioner.artemis.mod.ModDescriptor
 import com.github.conditioner.artemis.platform.GameVersion
 import com.github.conditioner.artemis.ui.settings.control.BooleanSettingControl
@@ -197,6 +198,8 @@ open class OptimizationsMod : ConfigurableMod(), ModDescriptor by Companion {
 
 	companion object : ModDescriptor {
 		override val displayName: String = "Optimizations"
+		override val description get() = "Faster culling, sorting and terrain rendering."
+		override val category get() = ModCategory.PERFORMANCE
 
 		// Also the settings filename: unchanged so existing chat settings still load.
 		override val id: String = "Optimizations"

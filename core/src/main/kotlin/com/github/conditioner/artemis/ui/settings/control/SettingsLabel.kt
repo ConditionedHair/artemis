@@ -11,7 +11,7 @@ import java.awt.Color
 open class SettingsLabel(text: String) : SettingsContent(text, 19.0) {
 	override fun createView(mod: ConfigurableMod, width: Double): Element =
 		Text(text).apply {
-			scale = .9
+			scale = .75
 			this.width = width / scale
 			height = 18.0 / scale
 			color = Theme.muted

@@ -69,6 +69,7 @@ class ResourcePackHud : HudMod(), ModDescriptor by Companion {
 	override val height get() = 8.0 + maxOf(32.0, lines.size * (font.fontHeight + 1.0) - 1.0)
 	companion object : ModDescriptor {
 		override val displayName = "Resource Pack"
+		override val description get() = "Name and icon of the active pack."
 		override val id = "ResourcePackDisplay"
 		override val supportedVersions get() = arrayOf("1.8.9", "1.21.10")
 	}

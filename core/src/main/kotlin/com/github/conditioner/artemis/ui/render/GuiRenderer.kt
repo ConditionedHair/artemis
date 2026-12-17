@@ -80,6 +80,62 @@ abstract class GuiRenderer {
 		textureHeight: Double,
 	)
 
+	/** [drawImage] multiplied by [alpha]; adapters without a tinted path draw opaque above half. */
+	open fun drawImage(
+		image: Any?,
+		x: Double,
+		y: Double,
+		width: Double,
+		height: Double,
+		u: Double,
+		v: Double,
+		regionWidth: Double,
+		regionHeight: Double,
+		textureWidth: Double,
+		textureHeight: Double,
+		alpha: Double,
+	) {
+		if (alpha >= 0.5) {
+			drawImage(image, x, y, width, height, u, v, regionWidth, regionHeight, textureWidth, textureHeight)
+		}
+	}
+
+	/**
+	 * Filled triangle in GUI coordinates. The fallback scans half-unit strips; adapters should draw
+	 * one native triangle instead.
+	 */
+	open fun drawTriangle(
+		x1: Double,
+		y1: Double,
+		x2: Double,
+		y2: Double,
+		x3: Double,
+		y3: Double,
+		color: Color,
+	) {
+		if (color.alpha == 0) return
+		val top = minOf(y1, y2, y3)
+		val bottom = maxOf(y1, y2, y3)
+		val step = 0.5
+		var y = top
+		while (y < bottom) {
+			val middle = y + step / 2
+			var left = Double.POSITIVE_INFINITY
+			var right = Double.NEGATIVE_INFINITY
+			fun edge(ax: Double, ay: Double, bx: Double, by: Double) {
+				if ((middle < ay) == (middle < by)) return
+				val x = ax + (middle - ay) / (by - ay) * (bx - ax)
+				left = minOf(left, x)
+				right = maxOf(right, x)
+			}
+			edge(x1, y1, x2, y2)
+			edge(x2, y2, x3, y3)
+			edge(x3, y3, x1, y1)
+			if (right > left) drawRectangle(left, y, right - left, minOf(step, bottom - y), color)
+			y += step
+		}
+	}
+
 	abstract fun drawItem(item: Any?, x: Double, y: Double, scaleX: Double, scaleY: Double)
 
 	/**

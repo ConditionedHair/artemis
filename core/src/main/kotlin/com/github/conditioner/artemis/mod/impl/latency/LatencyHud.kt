@@ -87,6 +87,7 @@ open class LatencyHud : HudMod(), ModDescriptor by Companion {
 
 	companion object : ModDescriptor {
 		override val displayName = "Ping"
+		override val description get() = "Round-trip latency to the server."
 		override val id = "PingDisplay"
 		override val supportedVersions get() = arrayOf("1.8.9", "1.21.10")
 	}

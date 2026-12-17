@@ -2,11 +2,14 @@ package com.github.conditioner.artemis.ui.retained
 
 import com.github.conditioner.artemis.input.InputCodes
 import com.github.conditioner.artemis.input.InputCodes.KeyMapping
+import com.github.conditioner.artemis.ui.motion.Animated
+import com.github.conditioner.artemis.ui.motion.Motion
+import com.github.conditioner.artemis.ui.motion.MotionToken
 import com.github.conditioner.artemis.ui.render.GuiRenderer
 import java.awt.Color
 import java.util.Locale
 
-private fun GuiRenderer.fitText(text: String, width: Double): String {
+internal fun GuiRenderer.fitText(text: String, width: Double): String {
 	if (getStringWidth(text) <= width) return text
 	if (getStringWidth("...") > width) return ""
 	var end = text.length
@@ -50,15 +53,22 @@ open class Button(var text: String = "", var onClick: () -> Unit = {}) : Contain
 
 	protected open fun caption() = text
 
+	/** Filled Moonlight call to action with ink text. */
+	var primary = false
+
+	private val hoverFade = Animated(0.0, MotionToken.QUICK, essential = true)
+
 	override fun draw(renderer: GuiRenderer) {
-		val color =
-			when {
-				!effectiveEnabled -> Theme.disabled
-				pressed || focused || hovered -> Theme.hover
-				else -> background ?: Theme.control
-			}
-		surface(renderer, color)
-		if (focused) {
+		hoverFade.animateTo(if (pressed || focused || hovered) 1.0 else 0.0)
+		val idle = if (primary) Theme.accent else background ?: Theme.control
+		val active = if (primary) Color(0xd6ccff) else Theme.hover
+		val color = if (!effectiveEnabled) Theme.disabled else Motion.mix(idle, active, hoverFade.value)
+		if (primary) {
+			roundedRectangle(renderer, 0.0, 0.0, measuredWidth, measuredHeight, cornerRadius, color)
+		} else {
+			surface(renderer, color)
+		}
+		if (focused && !primary) {
 			rectangle(renderer, 4.0, measuredHeight - 2.0, (measuredWidth - 8.0).coerceAtLeast(0.0), 1.0, Theme.accent)
 		}
 		val caption = renderer.fitText(caption(), measuredWidth - 8.0)
@@ -67,7 +77,11 @@ open class Button(var text: String = "", var onClick: () -> Unit = {}) : Contain
 			caption,
 			maxOf(4.0, (measuredWidth - renderer.getStringWidth(caption)) / 2),
 			(measuredHeight - renderer.fontHeight) / 2,
-			if (effectiveEnabled) Theme.text else Theme.muted,
+			when {
+				!effectiveEnabled -> Theme.muted
+				primary -> Theme.accentInk
+				else -> Theme.text
+			},
 		)
 	}
 
@@ -96,6 +110,9 @@ open class Button(var text: String = "", var onClick: () -> Unit = {}) : Contain
 }
 
 class Toggle(var checked: Boolean = false, var onCheckedChange: (Boolean) -> Unit = {}) : Button() {
+	private val knob = Animated(if (checked) 1.0 else 0.0, MotionToken.SPRING)
+	private val fill = Animated(if (checked) 1.0 else 0.0, MotionToken.QUICK, essential = true)
+
 	init {
 		onClick = {
 			checked = !checked
@@ -104,30 +121,31 @@ class Toggle(var checked: Boolean = false, var onCheckedChange: (Boolean) -> Uni
 	}
 
 	override fun draw(renderer: GuiRenderer) {
-		val trackWidth = 26.0
-		val trackX = measuredWidth - trackWidth - 2.0
-		val trackY = (measuredHeight - 12.0) / 2.0
-		if (focused || hovered) {
-			roundedRectangle(renderer, trackX - 2, trackY - 2, trackWidth + 4, 16.0, 8.0, if (focused) Theme.accent else Theme.hover)
+		val on = if (checked) 1.0 else 0.0
+		knob.animateTo(on)
+		fill.animateTo(on)
+		val trackWidth = TRACK_WIDTH
+		val trackX = measuredWidth - trackWidth - 1.0
+		val trackY = (measuredHeight - TRACK_HEIGHT) / 2.0
+		if (focused) {
+			roundedRectangle(renderer, trackX - 1.5, trackY - 1.5, trackWidth + 3, TRACK_HEIGHT + 3, (TRACK_HEIGHT + 3) / 2, Theme.accent)
 		}
 		val track =
-			when {
-				!effectiveEnabled -> Theme.disabled
-				checked -> Theme.accent
-				else -> Theme.disabled
-			}
-		roundedRectangle(renderer, trackX, trackY, trackWidth, 12.0, 6.0, track)
+			if (!effectiveEnabled) Theme.disabled
+			else Motion.mix(if (hovered) Theme.hover else Theme.disabled, Theme.accent, fill.value)
+		roundedRectangle(renderer, trackX, trackY, trackWidth, TRACK_HEIGHT, TRACK_HEIGHT / 2, track)
+		val thumb = TRACK_HEIGHT - 3.0
+		val travel = trackWidth - thumb - 3.0
 		roundedRectangle(
 			renderer,
-			trackX + if (checked) 16.0 else 2.0,
-			trackY + 2,
-			8.0,
-			8.0,
-			4.0,
+			trackX + 1.5 + travel * knob.value,
+			trackY + 1.5,
+			thumb,
+			thumb,
+			thumb / 2,
 			when {
 				!effectiveEnabled -> Theme.muted
-				checked -> Theme.background
-				else -> Theme.text
+				else -> Motion.mix(Color(0xd9d6e4), Theme.accentInk, fill.value)
 			},
 		)
 		if (text.isNotEmpty()) {
@@ -141,7 +159,12 @@ class Toggle(var checked: Boolean = false, var onCheckedChange: (Boolean) -> Uni
 	}
 
 	override fun intrinsicSize(renderer: GuiRenderer) =
-		(if (text.isEmpty()) 30.0 else renderer.getStringWidth(text) + 38.0) to 20.0
+		(if (text.isEmpty()) TRACK_WIDTH + 2 else renderer.getStringWidth(text) + TRACK_WIDTH + 8) to 20.0
+
+	companion object {
+		const val TRACK_WIDTH = 20.0
+		const val TRACK_HEIGHT = 12.0
+	}
 }
 
 class Slider(
@@ -164,19 +187,38 @@ class Slider(
 		cornerRadius = Theme.CONTROL_RADIUS
 	}
 
-	override fun intrinsicSize(renderer: GuiRenderer) = 140.0 to 24.0
+	/** Value caption drawn right of the track. */
+	var format: (Double) -> String = { "%.2f".format(Locale.ROOT, it) }
+
+	private val grip = Animated(0.0, MotionToken.QUICK)
+
+	override fun intrinsicSize(renderer: GuiRenderer) = 140.0 to 20.0
 
 	override fun draw(renderer: GuiRenderer) {
 		val ratio =
 			if (range.start == range.endInclusive) 0.0
 			else (value - range.start) / (range.endInclusive - range.start)
-		val trackWidth = (measuredWidth - 12.0).coerceAtLeast(0.0)
-		val trackY = measuredHeight - 5.0
-		roundedRectangle(renderer, 6.0, trackY, trackWidth, 2.0, 1.0, Theme.disabled)
-		roundedRectangle(renderer, 6.0, trackY, trackWidth * ratio, 2.0, 1.0, Theme.accent)
-		roundedRectangle(renderer, 3.0 + trackWidth * ratio, trackY - 2.0, 6.0, 6.0, 3.0, if (focused || hovered) Theme.text else Theme.accent)
-		label(renderer, "%.2f".format(Locale.ROOT, value), 6.0, 0.0, if (effectiveEnabled) Theme.text else Theme.muted)
+		val caption = format(value)
+		val captionWidth = maxOf(24.0, renderer.getStringWidth(caption) * CAPTION_SCALE + 4.0)
+		val trackWidth = (measuredWidth - captionWidth - 10.0).coerceAtLeast(0.0)
+		val trackY = measuredHeight / 2.0 - 1.0
+		roundedRectangle(renderer, 4.0, trackY, trackWidth, 2.0, 1.0, Theme.disabled)
+		roundedRectangle(renderer, 4.0, trackY, trackWidth * ratio, 2.0, 1.0, if (effectiveEnabled) Theme.accent else Theme.muted)
+		grip.animateTo(if (focused || hovered) 1.0 else 0.0)
+		val radius = 3.0 + grip.value
+		roundedRectangle(renderer, 4.0 + trackWidth * ratio - radius, trackY + 1.0 - radius, radius * 2, radius * 2, radius, if (effectiveEnabled) Theme.accent else Theme.muted)
+		renderer.drawString(
+			caption,
+			left + (measuredWidth - renderer.getStringWidth(caption) * CAPTION_SCALE) * worldScaleX,
+			top + (measuredHeight - renderer.fontHeight * CAPTION_SCALE) / 2.0 * worldScaleY,
+			worldScaleX * CAPTION_SCALE,
+			worldScaleY * CAPTION_SCALE,
+			if (effectiveEnabled) Theme.text else Theme.muted,
+		)
+		trackRight = 4.0 + trackWidth
 	}
+
+	private var trackRight = 0.0
 
 	private fun change(next: Double) {
 		val previous = value
@@ -185,8 +227,8 @@ class Slider(
 	}
 
 	private fun at(x: Double) {
-		val trackWidth = (measuredWidth - 12.0).coerceAtLeast(1.0)
-		val ratio = (((x - left) / worldScaleX - 6.0) / trackWidth).coerceIn(0.0, 1.0)
+		val trackWidth = (trackRight - 4.0).coerceAtLeast(1.0)
+		val ratio = (((x - left) / worldScaleX - 4.0) / trackWidth).coerceIn(0.0, 1.0)
 		change(range.start + ratio * (range.endInclusive - range.start))
 	}
 
@@ -202,13 +244,184 @@ class Slider(
 		val direction =
 			when (key) {
 				KeyMapping.KEY_MINUS,
+				KeyMapping.KEY_LEFT,
 				KeyMapping.KEY_A -> -1
 				KeyMapping.KEY_EQUALS,
+				KeyMapping.KEY_RIGHT,
 				KeyMapping.KEY_D -> 1
 				else -> return false
 			}
 		change(value + direction * (range.endInclusive - range.start) / 100)
 		return true
+	}
+
+	companion object {
+		const val CAPTION_SCALE = 0.8
+	}
+}
+
+/**
+ * Mutually exclusive options with a sliding indicator. Replaces the old cycle button wherever the
+ * options fit side by side.
+ */
+class Segmented<T>(
+	val options: List<T>,
+	value: T,
+	var label: (T) -> String = { it.toString() },
+	var onValueChange: (T) -> Unit = {},
+) : Element() {
+	var value: T = value
+		set(next) {
+			field = next
+			indicator.animateTo(options.indexOf(next).coerceAtLeast(0).toDouble())
+		}
+
+	private val indicator = Animated(options.indexOf(value).coerceAtLeast(0).toDouble(), MotionToken.SPRING)
+	private var pressedIndex = -1
+
+	init {
+		require(options.isNotEmpty())
+		focusable = true
+	}
+
+	/** Each segment fits its widest label at 0.8 scale. */
+	override fun intrinsicSize(renderer: GuiRenderer) =
+		options.size * segmentWidth(renderer) + PAD * 2 to 20.0
+
+	private fun segmentWidth(renderer: GuiRenderer) =
+		maxOf(30.0, (options.maxOf { renderer.getStringWidth(label(it)) }) * SCALE + 12.0)
+
+	/** Whether [count] labels fit in [width]; otherwise callers keep the cycle button. */
+	fun fits(renderer: GuiRenderer, width: Double) = intrinsicSize(renderer).first <= width
+
+	override fun draw(renderer: GuiRenderer) {
+		val segment = (measuredWidth - PAD * 2) / options.size
+		roundedRectangle(renderer, 0.0, 0.0, measuredWidth, measuredHeight, Theme.CONTROL_RADIUS, if (focused) Theme.accent else Theme.border)
+		roundedRectangle(renderer, Theme.STROKE, Theme.STROKE, measuredWidth - Theme.STROKE * 2, measuredHeight - Theme.STROKE * 2, Theme.CONTROL_RADIUS - Theme.STROKE, Theme.ink)
+		roundedRectangle(renderer, PAD + segment * indicator.value, PAD, segment, measuredHeight - PAD * 2, Theme.CONTROL_RADIUS - 1.5, Color(0x2a2838))
+		val current = options.indexOf(value)
+		options.forEachIndexed { index, option ->
+			val text = renderer.fitText(label(option), segment / SCALE - 4.0)
+			val textWidth = renderer.getStringWidth(text) * SCALE
+			renderer.drawString(
+				text,
+				left + (PAD + segment * index + (segment - textWidth) / 2) * worldScaleX,
+				top + (measuredHeight - renderer.fontHeight * SCALE) / 2 * worldScaleY,
+				worldScaleX * SCALE,
+				worldScaleY * SCALE,
+				when {
+					!effectiveEnabled -> Theme.disabled
+					index == current -> Theme.text
+					else -> Theme.muted
+				},
+			)
+		}
+	}
+
+	private fun indexAt(x: Double): Int {
+		val local = (x - left) / worldScaleX - PAD
+		return (local / ((measuredWidth - PAD * 2) / options.size)).toInt().coerceIn(0, options.size - 1)
+	}
+
+	private fun select(index: Int) {
+		val next = options[index.coerceIn(0, options.size - 1)]
+		if (next == value) return
+		value = next
+		onValueChange(next)
+	}
+
+	override fun pointerDown(button: Int, x: Double, y: Double): Boolean {
+		if (button != 0) return false
+		pressedIndex = indexAt(x)
+		return true
+	}
+
+	override fun pointerUp(button: Int, x: Double, y: Double) {
+		if (pressedIndex >= 0 && bounds.contains(x, y)) select(indexAt(x))
+		pressedIndex = -1
+	}
+
+	override fun cancelInput() {
+		pressedIndex = -1
+	}
+
+	override fun keyTyped(key: KeyMapping?, char: Char, repeat: Boolean): Boolean {
+		val step =
+			when (key) {
+				KeyMapping.KEY_LEFT,
+				KeyMapping.KEY_A -> -1
+				KeyMapping.KEY_RIGHT,
+				KeyMapping.KEY_D -> 1
+				else -> return false
+			}
+		select(options.indexOf(value) + step)
+		return true
+	}
+
+	companion object {
+		private const val PAD = 1.5
+		private const val SCALE = 0.8
+	}
+}
+
+/** Preset colours with an animated selection ring; [onCustom] opens the full editor. */
+class Swatches(
+	val colors: List<Color>,
+	var value: Color,
+	var onPick: (Color) -> Unit = {},
+) : Element() {
+	private val ring = Animated(selectedIndex().toDouble(), MotionToken.SPRING)
+
+	init {
+		focusable = true
+	}
+
+	private fun selectedIndex() =
+		colors.indexOfFirst { it.red == value.red && it.green == value.green && it.blue == value.blue }
+
+	override fun intrinsicSize(renderer: GuiRenderer) = colors.size * STEP to 20.0
+
+	override fun draw(renderer: GuiRenderer) {
+		val selected = selectedIndex()
+		if (selected >= 0) ring.animateTo(selected.toDouble()) else ring.snapTo(-1.0)
+		val centreY = measuredHeight / 2
+		if (selected >= 0) {
+			val cx = STEP / 2 + STEP * ring.value
+			roundedRectangle(renderer, cx - 6.0, centreY - 6.0, 12.0, 12.0, 6.0, if (focused) Theme.text else Theme.accent)
+			roundedRectangle(renderer, cx - 5.0, centreY - 5.0, 10.0, 10.0, 5.0, Theme.surface)
+		}
+		colors.forEachIndexed { index, color ->
+			val cx = STEP / 2 + STEP * index
+			roundedRectangle(renderer, cx - 4.0, centreY - 4.0, 8.0, 8.0, 4.0, Theme.line)
+			roundedRectangle(renderer, cx - 3.5, centreY - 3.5, 7.0, 7.0, 3.5, Color(color.red, color.green, color.blue))
+		}
+	}
+
+	private fun pick(index: Int) {
+		val next = colors[index.coerceIn(0, colors.size - 1)]
+		value = next
+		onPick(next)
+	}
+
+	override fun pointerDown(button: Int, x: Double, y: Double): Boolean {
+		if (button != 0) return false
+		pick((((x - left) / worldScaleX) / STEP).toInt())
+		return true
+	}
+
+	override fun keyTyped(key: KeyMapping?, char: Char, repeat: Boolean): Boolean {
+		val step =
+			when (key) {
+				KeyMapping.KEY_LEFT -> -1
+				KeyMapping.KEY_RIGHT -> 1
+				else -> return false
+			}
+		pick(maxOf(0, selectedIndex()) + step)
+		return true
+	}
+
+	companion object {
+		const val STEP = 13.0
 	}
 }
 
@@ -230,7 +443,7 @@ class Choice<T>(
 		}
 	}
 
-	override fun caption() = "${label(value)} >"
+	override fun caption() = "${label(value)}  >"
 
 	override fun intrinsicSize(renderer: GuiRenderer) =
 		maxOf(90.0, (options.maxOfOrNull { renderer.getStringWidth(label(it)) } ?: 0) + 24.0) to
@@ -244,6 +457,9 @@ class TextField(
 ) : Element() {
 	var maxLength = 256
 	var onSubmit: () -> Unit = {}
+
+	/** Space before the text, for a leading glyph drawn over the field. */
+	var leadingInset = 6.0
 
 	init {
 		focusable = true
@@ -259,12 +475,12 @@ class TextField(
 		var display =
 			if (value.isEmpty() && !focused) placeholder else value + if (focused) "|" else ""
 		while (
-			display.isNotEmpty() && renderer.getStringWidth(display) > measuredWidth - 12
+			display.isNotEmpty() && renderer.getStringWidth(display) > measuredWidth - leadingInset - 6
 			) display = display.drop(1)
 		label(
 			renderer,
 			display,
-			6.0,
+			leadingInset,
 			(measuredHeight - renderer.fontHeight) / 2,
 			if (value.isEmpty()) Theme.muted else Theme.text,
 		)

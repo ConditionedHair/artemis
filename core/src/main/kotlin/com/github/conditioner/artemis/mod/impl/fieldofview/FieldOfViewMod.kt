@@ -58,6 +58,7 @@ open class FieldOfViewMod : ConfigurableMod(), ModDescriptor by Companion {
 
 	companion object : ModDescriptor {
 		override val displayName: String = "FOV Modifier"
+		override val description get() = "Steady field of view while sprinting or using effects."
 		override val id: String = "FOVModifier"
 		override val supportedVersions: Array<String>
 			get() = arrayOf("1.8.9")

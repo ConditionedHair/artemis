@@ -72,6 +72,7 @@ open class ToggleMovementMod(private val clock: () -> Long = System::currentTime
 
 	companion object : ModDescriptor {
 		override val displayName = "ToggleSprint"
+		override val description get() = "Sprint and sneak without holding keys."
 		override val id = "ToggleSprintSneak"
 		override val supportedVersions get() = arrayOf("1.8.9", "1.21.10")
 		private const val TAP_THRESHOLD_MILLIS = 500L

@@ -24,6 +24,8 @@ open class SliderSettingControl(
 
 	override fun createView(mod: ConfigurableMod, width: Double): Element {
 		val slider = Slider(setting.value, min..max) { setting.value = it }
+		// Wide ranges read as whole numbers; fine ranges such as scales keep two decimals.
+		if (max - min >= 10.0) slider.format = { "%.0f".format(java.util.Locale.ROOT, it) }
 		slider.onUpdate = { slider.value = setting.value }
 		return settingRow(text, width, slider)
 	}

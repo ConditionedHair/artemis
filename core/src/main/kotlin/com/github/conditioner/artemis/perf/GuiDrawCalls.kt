@@ -18,6 +18,7 @@ object GuiDrawCalls {
 		ARC,
 		HOLLOW_ARC,
 		SCISSOR,
+		TRIANGLE,
 	}
 
 	private val counts = LongArray(Kind.entries.size)

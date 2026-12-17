@@ -1,6 +1,7 @@
 package com.github.conditioner.artemis.mod.impl.nametag
 
 import com.github.conditioner.artemis.mod.ConfigurableMod
+import com.github.conditioner.artemis.mod.ModCategory
 import com.github.conditioner.artemis.mod.ModDescriptor
 import com.github.conditioner.artemis.mod.settings.ColorStyle
 import com.github.conditioner.artemis.mod.settings.Setting
@@ -102,6 +103,8 @@ class NametagsMod : ConfigurableMod(), ModDescriptor by Companion {
 
 	companion object : ModDescriptor {
 		override val displayName = "Nametags"
+		override val description get() = "Show your own nametag and restyle others."
+		override val category get() = ModCategory.VISUAL
 		override val id = "Nametags"
 		override val supportedVersions get() = arrayOf("1.8.9", "1.21.10")
 		var instance: NametagsMod? = null

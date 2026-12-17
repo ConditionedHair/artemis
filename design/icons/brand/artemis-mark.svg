@@ -1,5 +1,8 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="720" height="720" viewBox="0 0 720 720" fill="none" stroke-linecap="round" stroke-linejoin="round">
-  <path d="M312 100C420 210 432 500 312 620" stroke="#F1EFE8" stroke-width="22"/>
-  <path d="M312 100L162 360 312 620" stroke="#F1EFE8" stroke-width="8"/>
-  <path d="M120 360h510M600 330l30 30-30 30" stroke="#AFA9EC" stroke-width="20"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48">
+  <!-- Moonshot mark. The game draws this from triangles and discs in ui/render/MoonshotMark.kt;
+       this file is the design source for icons outside the client. -->
+  <path d="M4.5 30 C 8 17, 24 9, 35.5 10.5" fill="none" stroke="#FF7AC6" stroke-width=".9" stroke-linecap="round" stroke-opacity=".75"/>
+  <path d="M24 4 L24 33 L5.5 43.5 Z" fill="#B9A8FF"/>
+  <path d="M24 4 L42.5 43.5 L24 33 Z" fill="#7B61FF"/>
+  <circle cx="40.5" cy="9.5" r="5" fill="#FF7AC6"/>
 </svg>

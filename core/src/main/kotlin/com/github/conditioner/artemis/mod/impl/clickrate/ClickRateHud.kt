@@ -109,6 +109,7 @@ open class ClickRateHud : HudMod(), ModDescriptor by Companion {
 
 	companion object : ModDescriptor {
 		override val displayName = "CPS"
+		override val description get() = "Clicks per second for each mouse button."
 		override val id = "CPSDisplay"
 		override val supportedVersions get() = arrayOf("1.8.9", "1.21.10")
 	}

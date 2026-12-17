@@ -1,6 +1,7 @@
 package com.github.conditioner.artemis.mod.impl.itemphysics
 
 import com.github.conditioner.artemis.mod.ConfigurableMod
+import com.github.conditioner.artemis.mod.ModCategory
 import com.github.conditioner.artemis.mod.ModDescriptor
 import com.github.conditioner.artemis.ui.render.ModelTransform
 
@@ -23,6 +24,8 @@ open class ItemPhysicsMod : ConfigurableMod(), ModDescriptor by Companion {
 
 	companion object : ModDescriptor {
 		override val displayName: String = "Item Physics"
+		override val description get() = "Dropped items lie flat and tumble."
+		override val category get() = ModCategory.VISUAL
 		override val id: String = "ItemPhysics"
 		override val supportedVersions: Array<String>
 			get() = arrayOf("1.8.9")
