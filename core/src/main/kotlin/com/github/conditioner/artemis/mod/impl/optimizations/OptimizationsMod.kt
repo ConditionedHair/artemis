@@ -25,6 +25,8 @@ open class OptimizationsMod : ConfigurableMod(), ModDescriptor by Companion {
 	val cullingDistance = settings.double("cullingDistance", DEFAULT_CULLING_DISTANCE)
 	val nametagsThroughWalls = settings.boolean("nametagsThroughWalls", true)
 
+	val particleCulling = settings.boolean("particleCulling", true)
+
 	override val settingsSections: List<SettingsSection> = buildList {
 		add(SettingsHeading("Chat"))
 		add(
@@ -63,6 +65,18 @@ open class OptimizationsMod : ConfigurableMod(), ModDescriptor by Companion {
 				)
 			)
 		}
+		// 1.21.10 already frustum-tests every quad particle when it extracts render states.
+		if (ArtemisClient.version in PARTICLE_CULLING_VERSIONS) {
+			add(SettingsHeading("Particles"))
+			add(
+				SettingsGroup(
+					8.0,
+					object : BooleanSettingControl("Particle Culling", particleCulling) {
+						override val supportedVersions = PARTICLE_CULLING_VERSIONS
+					},
+				)
+			)
+		}
 	}
 
 	init {
@@ -83,6 +97,10 @@ open class OptimizationsMod : ConfigurableMod(), ModDescriptor by Companion {
 	val blockEntityCullingActive: Boolean
 		get() = entityCullingActive && blockEntityCulling.value
 
+	/** True while particles outside the view frustum should be skipped. False where vanilla already culls them. */
+	val particleCullingActive: Boolean
+		get() = enabled.value && particleCulling.value && ArtemisClient.version in PARTICLE_CULLING_VERSIONS
+
 	/** Whole blocks traced from the camera; anything beyond is left to vanilla. Clamped at the boundary. */
 	val cullingDistanceBlocks: Int
 		get() =
@@ -102,6 +120,9 @@ open class OptimizationsMod : ConfigurableMod(), ModDescriptor by Companion {
 
 		/** Versions whose module wires the culling engine. */
 		val ENTITY_CULLING_VERSIONS: List<GameVersion> = listOf(GameVersion.ONE_EIGHT_NINE, GameVersion.ONE_TWENTY_ONE_TEN)
+
+		/** Versions whose vanilla particle renderer draws every particle without a frustum test. */
+		val PARTICLE_CULLING_VERSIONS: List<GameVersion> = listOf(GameVersion.ONE_EIGHT_NINE)
 
 		const val MIN_CULLING_DISTANCE = 32.0
 		// The tracer's cache is (2 * distance)^3 / 4 bytes: 4 MiB at 128.

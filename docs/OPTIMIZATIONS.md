@@ -20,6 +20,7 @@ rename from `ChatOptimizationsMod`, so existing settings still load.
 | --- | --- | --- | --- |
 | Chat | Chat Background, Chat Text Shadow | Both | Chat Text Shadow (background is vanilla's Text Background Opacity) |
 | Entity Culling | Entity Culling, Block Entities, Tracing Distance (32-128, default 128), Nametags Through Walls | All four | All four |
+| Particles | Particle Culling | Yes | Not offered (vanilla already culls) |
 
 ## Entity Culling
 
@@ -99,3 +100,43 @@ vanilla would otherwise extract are traced.
   (null when not loaded, which the tracer treats as blocking) and `LevelChunk.getBlockState`.
   Opaque full cube is `BlockState.isSolidRender()` (can occlude and a full-block occlusion shape),
   vanilla's own face-culling test. Heights outside the level's min and max Y are transparent.
+
+## Particle Culling
+
+Skips drawing particles outside the view frustum. Setting `particleCulling` (default on); gate
+`particleCullingActive`; versions in `OptimizationsMod.PARTICLE_CULLING_VERSIONS` (1.8.9 only).
+Particles still tick, collide and count towards F3's `P:` (which counts live particles, not drawn
+ones); only the draw call is skipped.
+
+### 1.8.9
+
+Vanilla `EffectRenderer.renderParticles` and `renderLitParticles` call `EntityFX.renderParticle` for
+every particle in every layer with no visibility test. `EffectRendererInjector` patches both:
+
+- HEAD: `Minecraft189ParticleCulling.beginPass` drops the previous pass's frustum.
+- The single `EntityFX.renderParticle` call, read from the layer list and cast to `EntityFX`, is
+  replaced by a static callback with the same operand stack (the receiver becomes its first
+  argument). The callback calls `renderParticle` itself unless the particle is off screen, so
+  vanilla's crash-report try block still surrounds the draw. The injector `require`s exactly one
+  such call per method and the `EntityFX` cast before it, and skips methods it already patched.
+- The frustum is built lazily, at the first particle of a pass, as a vanilla `Frustum` over
+  `ClippingHelperImpl.getInstance()` (which reads the current projection and modelview) positioned
+  at `EntityFX.interpPosX/Y/Z`. Those are the matrices and the offset the particles are drawn
+  with: `renderParticles` sets `interpPos` before its loop and `renderLitParticles` reuses it. An
+  empty pass reads no GL state; a non-empty one costs two matrix reads per pass.
+- A particle is culled only when its `getEntityBoundingBox()`, grown by one block on every side,
+  is wholly outside that frustum. The margin covers billboard quads (vanilla's default quad is
+  `0.1 * particleScale` either side, under 0.75 blocks for explosion smoke) and movement between
+  the previous and current tick.
+- Never culled: `EntityPickupFX` (drawn between the item and its collector), `MobAppearance` (the
+  elder guardian face, drawn at the camera), `EntityLargeExplodeFX` and `EntityFirework.OverlayFX`
+  (quads wider than the margin).
+- Fail-open rules: the mod or setting off, a missing `OptimizationsMod`, a null or non-finite box,
+  or any failure building the frustum (which disables culling for the rest of that pass) draws the
+  particle as vanilla would.
+
+### 1.21.10
+
+Not offered. Vanilla `QuadParticleGroup.extractRenderState(Frustum, Camera, float)` already tests
+each `SingleQuadParticle` with `Frustum.pointInFrustum(x, y, z)` before extracting it (checked in
+the 1.21.10 client bytecode), so there is nothing to add.

@@ -60,6 +60,14 @@ been checked in-game:
   a wall with its fence visible, item frames and display entities, and a named mob whose label must
   not linger once it is hidden. The patched-class verify and hook names have been checked offline;
   none of this has been checked in-game.
+- **Particle Culling (1.8.9):** F3's `P:` counts live particles, so it does not change; compare the
+  frame rate and the profiler pie (F3 + Shift, then `gameRenderer` > `level` > `particles` and
+  `litParticles`) instead. Fill the area behind the camera with particles (a spawner, lots of
+  `/particle` or rain on a large area), face away and toggle Particle Culling: the particle sections
+  should shrink with it on. Then look for pop-in at the screen edges: turn quickly across TNT
+  explosions, rain and snow, redstone dust and portal particles, fireworks (flash and sparks), item
+  pickups, footsteps and an elder guardian's face, in first and third person and while moving fast.
+  Disable the mod and confirm vanilla returns. The patched class has been verified offline only.
 - **Nametags:** with the mod disabled, confirm vanilla labels, sneaking labels and scoreboard
   lines are unchanged. Enable it and check every control in [NAMETAGS.md](NAMETAGS.md): scale,
   vertical offset, shadow, custom colour (formatting kept), text opacity, background colour,
