@@ -21,6 +21,7 @@ rename from `ChatOptimizationsMod`, so existing settings still load.
 | Chat | Chat Background, Chat Text Shadow | Both | Chat Text Shadow (background is vanilla's Text Background Opacity) |
 | Entity Culling | Entity Culling, Block Entities, Tracing Distance (32-128, default 128), Nametags Through Walls | All four | All four |
 | Particles | Particle Culling | Yes | Not offered (vanilla already culls) |
+| Chunk Building | Builder Threads (Auto, 1-8; default Auto), Async Nearby Rebuilds (default on) | Both | Not offered (vanilla has a worker pool and Video Settings > Chunk Builder) |
 
 ## Entity Culling
 
@@ -140,3 +141,59 @@ every particle in every layer with no visibility test. `EffectRendererInjector` 
 Not offered. Vanilla `QuadParticleGroup.extractRenderState(Frustum, Camera, float)` already tests
 each `SingleQuadParticle` with `Frustum.pointInFrustum(x, y, z)` before extracting it (checked in
 the 1.21.10 client bytecode), so there is nothing to add.
+
+## Chunk Building
+
+Speeds up terrain section compiles. Settings `chunkBuilderThreads` (a choice: 0 is Auto, otherwise
+1-8) and `asyncNearbyRebuilds` (default on); gates `chunkBuilderThreadCount` and
+`asyncNearbyRebuildsActive`; versions in `OptimizationsMod.CHUNK_BUILDING_VERSIONS` (1.8.9 only).
+Written from vanilla's bytecode, not ported from another mod.
+
+### Builder threads (1.8.9)
+
+Vanilla `ChunkRenderDispatcher.<init>` starts exactly two `ChunkRenderWorker` threads and fills a
+free-buffer queue (`Queues.newArrayBlockingQueue(5)`) with five `RegionRenderCacheBuilder`s: one per
+worker plus three that hold compiled sections until the render thread uploads them.
+`ChunkRenderDispatcherInjector` replaces each hard-coded count with a callback that receives the
+dispatcher:
+
+- `<init>`: the buffer queue's capacity (`iconst_5` before `newArrayBlockingQueue` and the
+  `queueFreeRenderBuilders` store), the worker loop bound (`iconst_2` before `if_icmpge` and
+  `new ChunkRenderWorker`) and the buffer loop bound (`iconst_5` before `if_icmpge` and the
+  `queueFreeRenderBuilders` read). The injector `require`s exactly one of each, in that order. The
+  `bipush 100` task queue is untouched.
+- `stopChunkUpdates`: the `list.size() == 5` test that takes back every buffer, so it waits for all
+  of this dispatcher's buffers rather than five.
+
+Counts: threads = the chosen count, or Auto = `availableProcessors - 2` clamped to 2-8; buffers =
+threads + 3. With the mod off the callbacks return vanilla's 2 and 5. `Minecraft189ChunkBuilding`
+reads the setting once per dispatcher (a weak map keyed by the dispatcher) and keeps it, because
+the queue is fixed-size and `stopChunkUpdates` must wait for exactly the buffers created.
+
+Vanilla builds its only dispatcher as a field initializer in `RenderGlobal.<init>`, during game
+start, and `loadRenderers` (F3+A, joining a world, render distance changes) reuses it. **A thread
+change therefore applies after a game restart**, which the settings row says; threads are never
+hot-swapped. Each buffer allocates about 10 MiB of direct memory (2,621,440 ints across the four
+block layers), so 8 threads use 110 MiB against vanilla's 50 MiB. That counts towards
+`-XX:MaxDirectMemorySize`, which defaults to the heap size.
+
+### Async nearby rebuilds (1.8.9)
+
+In `RenderGlobal.setupTerrain`, a dirty section that contains the camera (`isPositionInRenderChunk`,
+within 16 blocks per axis of the section origin) is rebuilt synchronously on the render thread with
+`renderDispatcher.updateChunkNow` under the profiler section `build near`; every other dirty section
+goes into `chunksToUpdate` for the workers. `RenderGlobalInjector.setupTerrain` passes the
+`isPositionInRenderChunk` result through `rebuildNearbyNow(Z)Z`, which returns false while the
+setting is active, so those sections take the queued path too. This is what 1.21.10's default Chunk
+Builder "Threaded" does. The injector `require`s one `isPositionInRenderChunk` call followed by
+`ifeq`, `updateChunkNow` on the fall-through path before the branch target, and
+`this.chunksToUpdate` at the target; it skips a method that already calls the callback.
+
+Trade-off: block changes in the camera's own section no longer stall the frame, but they can appear
+a frame or more later (a broken block can briefly show the section as it was). Off, or with the mod
+disabled, the camera's section rebuilds inline as vanilla.
+
+### 1.21.10
+
+Not offered. Vanilla 1.21.10 already compiles sections on a worker pool sized from the CPU and has
+Video Settings > Chunk Builder (`prioritizeChunkUpdates`: Threaded, Semi Blocking, Fully Blocking).

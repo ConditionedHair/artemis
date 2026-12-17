@@ -46,6 +46,7 @@ internal val injectors: List<Injector> by lazy {
 				RenderManagerInjector,
 				TileEntityRendererDispatcherInjector,
 				EffectRendererInjector,
+				ChunkRenderDispatcherInjector,
 				AbstractResourcePackInjector,
 			)
 		)

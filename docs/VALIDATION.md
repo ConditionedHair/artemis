@@ -68,6 +68,23 @@ been checked in-game:
   explosions, rain and snow, redstone dust and portal particles, fireworks (flash and sparks), item
   pickups, footsteps and an elder guardian's face, in first and third person and while moving fast.
   Disable the mod and confirm vanilla returns. The patched class has been verified offline only.
+- **Chunk Building (1.8.9):** Builder Threads apply only after a game restart (the dispatcher is
+  built with `RenderGlobal`), so record the setting before each launch. Compare vanilla (mod off),
+  Auto and 1 thread: after joining a world, after `/tp` 1,000 blocks away and while flying in a
+  straight line, time how long the render distance takes to fill and watch F3's `C:` chunk-update
+  count and the profiler (`gameRenderer` > `level` > `terrain_setup`, `build near` and
+  `updatechunks`). The F3 `pC`/`pU`/`aB` dispatcher line shows free buffers (`aB`): it should
+  rest at threads + 3 (5 vanilla, 9 for 6 threads). F3+A must not change the thread count (count
+  the `Chunk Batcher` threads with `jstack`), and it must not hang. Check CPU usage with 1 thread
+  on a low-core setting and with Auto. For Async Nearby Rebuilds, place and break blocks, and
+  detonate TNT, in the section the camera is in: with it on, `build near` should vanish from the
+  profiler and frame spikes should shrink, and note how late placed and broken blocks appear (a
+  frame or more is expected). Turn it off and confirm `build near` returns. Disable the mod and
+  confirm vanilla returns after a restart. Offline, the patched `ChunkRenderDispatcher` and
+  `RenderGlobal` pass ASM's verifier and re-patching is a no-op, and the patched dispatcher has been
+  constructed outside the game: 2/5 off, 8/11 with 8 threads, 6/9 for Auto on 8 cores, 1/4 for 1
+  thread, and `stopChunkUpdates` returned each time, even after the setting changed. Nothing has
+  been checked in-game.
 - **Nametags:** with the mod disabled, confirm vanilla labels, sneaking labels and scoreboard
   lines are unchanged. Enable it and check every control in [NAMETAGS.md](NAMETAGS.md): scale,
   vertical offset, shadow, custom colour (formatting kept), text opacity, background colour,
