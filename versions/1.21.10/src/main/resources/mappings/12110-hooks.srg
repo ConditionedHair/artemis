@@ -36,6 +36,9 @@ CL: hir net/minecraft/client/renderer/blockentity/BlockEntityRenderDispatcher
 CL: egg net/minecraft/world/level/block/entity/BlockEntity
 CL: hjw net/minecraft/client/renderer/blockentity/state/BlockEntityRenderState
 CL: hxo$a net/minecraft/client/renderer/feature/ModelFeatureRenderer$CrumblingOverlay
+CL: fuf com/mojang/blaze3d/vertex/VertexSorting
+CL: fuf$a com/mojang/blaze3d/vertex/VertexSorting$DistanceFunction
+CL: ftx com/mojang/blaze3d/vertex/CompactVectorArray
 MD: fzz/j ()V net/minecraft/client/Minecraft/run ()V
 MD: fzz/x ()V net/minecraft/client/Minecraft/tick ()V
 MD: fzy/a (JILgth;)V net/minecraft/client/KeyboardHandler/keyPress (JILnet/minecraft/client/input/KeyEvent;)V
@@ -58,3 +61,4 @@ MD: hnw/a (Lcdv;Lhlh;DDD)Z net/minecraft/client/renderer/entity/EntityRenderDisp
 MD: hnx/a (Lcdv;Lhlh;DDD)Z net/minecraft/client/renderer/entity/EntityRenderer/shouldRender (Lnet/minecraft/world/entity/Entity;Lnet/minecraft/client/renderer/culling/Frustum;DDD)Z
 MD: hnx/a (Lcdv;)Lfoc; net/minecraft/client/renderer/entity/EntityRenderer/getBoundingBoxForCulling (Lnet/minecraft/world/entity/Entity;)Lnet/minecraft/world/phys/AABB;
 MD: hir/a (Legg;FLhxo$a;)Lhjw; net/minecraft/client/renderer/blockentity/BlockEntityRenderDispatcher/tryExtractRenderState (Lnet/minecraft/world/level/block/entity/BlockEntity;FLnet/minecraft/client/renderer/feature/ModelFeatureRenderer$CrumblingOverlay;)Lnet/minecraft/client/renderer/blockentity/state/BlockEntityRenderState;
+MD: fuf/a (Lfuf$a;Lftx;)[I com/mojang/blaze3d/vertex/VertexSorting/lambda$byDistance$2 (Lcom/mojang/blaze3d/vertex/VertexSorting$DistanceFunction;Lcom/mojang/blaze3d/vertex/CompactVectorArray;)[I

@@ -94,6 +94,9 @@ The 1.21.10 hooks are:
   records each candidate with its own `getBoundingBoxForCulling` box; `EntityRenderDispatcher.shouldRender`
   ANDs the gate into every return; `BlockEntityRenderDispatcher.tryExtractRenderState` HEAD records
   block entities and returns `null` when culled.
+- Fast Translucent Sorting ([OPTIMIZATIONS.md](OPTIMIZATIONS.md#fast-translucent-sorting)): in
+  `VertexSorting.lambda$byDistance$2`, the lambda behind every distance sorter, the
+  `IntArrays.mergeSort` call becomes a callback that also receives vanilla's key array.
 
 Each target's obfuscated names live in `12110-hooks.srg`. Raw field reads inside a patch (the
 `turnPlayer` deltas) use runtime names directly, as `GameRendererInjector` does for its owners.

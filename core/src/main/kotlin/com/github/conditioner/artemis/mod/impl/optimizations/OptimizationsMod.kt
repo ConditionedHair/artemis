@@ -37,6 +37,8 @@ open class OptimizationsMod : ConfigurableMod(), ModDescriptor by Companion {
 	val asyncNearbyRebuilds = settings.boolean("asyncNearbyRebuilds", true)
 	val fastVisibilitySearch = settings.boolean("fastVisibilitySearch", true)
 
+	val fastTranslucentSorting = settings.boolean("fastTranslucentSorting", true)
+
 	override val settingsSections: List<SettingsSection> = buildList {
 		add(SettingsHeading("Chat"))
 		add(
@@ -107,6 +109,15 @@ open class OptimizationsMod : ConfigurableMod(), ModDescriptor by Companion {
 				)
 			)
 		}
+		add(SettingsHeading("Translucency"))
+		add(
+			SettingsGroup(
+				8.0,
+				object : BooleanSettingControl("Fast Translucent Sorting", fastTranslucentSorting) {
+					override val supportedVersions = TRANSLUCENT_SORTING_VERSIONS
+				},
+			)
+		)
 	}
 
 	init {
@@ -154,6 +165,13 @@ open class OptimizationsMod : ConfigurableMod(), ModDescriptor by Companion {
 	val fastVisibilitySearchActive: Boolean
 		get() = enabled.value && fastVisibilitySearch.value && ArtemisClient.version in CHUNK_BUILDING_VERSIONS
 
+	/**
+	 * True while translucent quads should be ordered by `optimizations/sorting/QuadSorter`
+	 * instead of vanilla's comparison sort. Both give the same order; see `docs/OPTIMIZATIONS.md`.
+	 */
+	val fastTranslucentSortingActive: Boolean
+		get() = enabled.value && fastTranslucentSorting.value && ArtemisClient.version in TRANSLUCENT_SORTING_VERSIONS
+
 	/** Whole blocks traced from the camera; anything beyond is left to vanilla. Clamped at the boundary. */
 	val cullingDistanceBlocks: Int
 		get() =
@@ -179,6 +197,10 @@ open class OptimizationsMod : ConfigurableMod(), ModDescriptor by Companion {
 
 		/** Versions whose vanilla chunk dispatcher has a fixed pool and rebuilds nearby sections inline. */
 		val CHUNK_BUILDING_VERSIONS: List<GameVersion> = listOf(GameVersion.ONE_EIGHT_NINE)
+
+		/** Versions whose module routes vanilla's back-to-front quad sort through `QuadSorter`. */
+		val TRANSLUCENT_SORTING_VERSIONS: List<GameVersion> =
+			listOf(GameVersion.ONE_EIGHT_NINE, GameVersion.ONE_TWENTY_ONE_TEN)
 
 		const val VANILLA_CHUNK_BUILDER_THREADS = 2
 		const val AUTO_CHUNK_BUILDER_THREADS = 0

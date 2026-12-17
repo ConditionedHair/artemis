@@ -30,6 +30,7 @@ internal val injectors: List<Injector> by lazy {
 		LevelRendererInjector,
 		EntityRenderDispatcherInjector,
 		BlockEntityRenderDispatcherInjector,
+		VertexSortingInjector,
 	)
 }
 

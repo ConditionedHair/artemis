@@ -22,6 +22,7 @@ rename from `ChatOptimizationsMod`, so existing settings still load.
 | Entity Culling | Entity Culling, Block Entities, Tracing Distance (32-128, default 128), Nametags Through Walls | All four | All four |
 | Particles | Particle Culling | Yes | Not offered (vanilla already culls) |
 | Chunk Building | Builder Threads (Auto, 1-8; default Auto), Async Nearby Rebuilds (default on), Fast Visibility Search (default on) | All three | Not offered (vanilla has a worker pool, Video Settings > Chunk Builder and an off-thread section occlusion graph) |
+| Translucency | Fast Translucent Sorting (default on) | Yes | Yes |
 
 ## Entity Culling
 
@@ -276,3 +277,83 @@ Not offered. Vanilla 1.21.10 already compiles sections on a worker pool sized fr
 Video Settings > Chunk Builder (`prioritizeChunkUpdates`: Threaded, Semi Blocking, Fully Blocking).
 Its `SectionOcclusionGraph` searches sections off the render thread, so there is no per-frame search
 to replace.
+
+## Fast Translucent Sorting
+
+Orders translucent quads back to front faster, with vanilla's exact result. Setting
+`fastTranslucentSorting` (default on, under Translucency); gate `fastTranslucentSortingActive`;
+versions in `OptimizationsMod.TRANSLUCENT_SORTING_VERSIONS` (1.8.9 and 1.21.10). Written from
+vanilla's bytecode, not ported from another mod.
+
+### Contract (`mod/impl/optimizations/sorting/QuadSorter`)
+
+Both versions sort quad indices by one key per quad with the comparator
+`(a, b) -> Floats.compare(key[b], key[a])` and a stable sort (1.8.9: `Arrays.sort` on a boxed
+`Integer[]`, TimSort; 1.21.10: fastutil `IntArrays.mergeSort` on an `int[]`). So the order is:
+larger keys (further quads) first, equal keys in original index order. `Floats.compare` is
+`Float.compare`, a total order: `-0.0f` sorts below `0.0f`, and every NaN is equal to every other
+NaN and above positive infinity, so NaN keys come first on both versions. No parametrisation is
+needed.
+
+`QuadSorter.sortFurthestFirst(keys, count, order)` gives that permutation. Each quad becomes one
+`long`: the high half is the complement of the key's `floatToIntBits` pattern with the magnitude
+bits of negative patterns flipped (an int that sorts like `Float.compare`, reversed); the low half
+is the quad's index. Entries are therefore unique and ascending entry order is exactly vanilla's
+order, ties included, so the sort does not need to be stable to give a stable result. Up to 48
+quads use an insertion sort, under 256 the JDK's in-place primitive sort, and above that a
+four-pass, 8-bit least-significant-digit radix sort on the high half, skipping passes whose digit
+is the same for every quad. Buffers (two `long[]`, a 1,024-entry histogram and an `int[]` for the
+returning overload) are per thread and grow to the largest count seen on that thread; 1.8.9 sorts on
+chunk-builder workers.
+
+Measured offline (JDK 25, Apple silicon; `.cache/quad-sorter/sorter-check.log`), per sort, random
+distances: 64 quads 0.6 µs against 1.4 µs (1.8.9, including boxing) and 0.8 µs (1.21.10); 1,024
+quads 8 µs against 42 and 18 µs; 16,384 quads 0.13 ms against 2.3 and 1.3 ms; 65,536 quads 0.5 ms
+against 11 and 6.5 ms. Under about 50 quads all three take well under a microsecond.
+
+### 1.8.9
+
+`WorldRenderer.sortVertexData(FFF)` has one caller, `RenderChunk.postRenderBlocks` for the
+translucent layer, reached from `RenderChunk.rebuildChunk` and `resortTransparency`. Those run on
+chunk-builder workers, and on the render thread for vanilla's synchronous nearby rebuilds. It computes each quad's squared distance into a `float[]`,
+boxes an `Integer[]` of indices, sorts it with the anonymous comparator `WorldRenderer$1` and then
+permutes the quads in `rawIntBuffer` with a `BitSet`. `WorldRendererInjector` replaces only the
+single `Arrays.sort(Object[], Comparator)` call with a callback that is also handed the distance
+array: it `require`s exactly one such call, immediately preceded by the comparator's `<init>(…[F)V`
+whose argument is an `ALOAD` of a local, and skips a method it already patched.
+`Minecraft189TranslucentSorting` sorts with `QuadSorter` and rearranges the existing `Integer`
+objects in place by following the permutation's cycles, so vanilla's key computation, boxing and
+`BitSet` permutation loop are unchanged and the buffer bytes match. Building and sorting 16,384
+quads through the real patched method took 0.77 ms against vanilla's 2.9 ms offline.
+
+### 1.21.10
+
+`VertexSorting.byDistance(DistanceFunction)` returns the lambda `lambda$byDistance$2`, which fills a
+`float[]` of keys through the distance function and merge-sorts an identity `int[]`. Every
+distance sorter goes through it: `byDistance(x, y, z)` (section translucency, from
+`SectionRenderDispatcher$RenderSection.createVertexSorting`, used by the compile task and
+`ResortTransparencyTask`), `DISTANCE_TO_ORIGIN` (perspective projection) and `ORTHOGRAPHIC_Z`
+(`-z` keys, orthographic projection). `MeshData.sortQuads` and `MeshData$SortState.buildSortedIndexBuffer`
+are the only callers of `VertexSorting.sort`; immediate-mode buffers reach them from
+`MultiBufferSource$BufferSource` with `ProjectionType.vertexSorting()`. `VertexSortingInjector`
+replaces the single `IntArrays.mergeSort` call in that lambda with a callback that also receives the
+key array; it `require`s the comparator `invokedynamic` (`([F)IntComparator`) and an `ALOAD` before
+it. `Minecraft12110TranslucentSorting` writes `QuadSorter`'s order straight into vanilla's `int[]`.
+Sorting 16,384 quads took 0.16 ms against vanilla's 1.37 ms offline.
+
+### Fallback
+
+The mod or setting off, a missing `OptimizationsMod`, or a key array shorter than the index array
+runs vanilla's own sort with vanilla's comparator. Either path gives the same order, so toggling the
+setting never changes what is drawn.
+
+### Verification so far (offline only)
+
+`.cache/quad-sorter/`: `QuadSorter` matched both vanilla sorts on 7,225 seeded key arrays (sizes
+0–100,000; many ties, `±0.0`, infinities, NaN payloads, every bit pattern). The real
+`InjectionEngine` with each version's full injector list patches the obfuscated `WorldRenderer`
+(unsigned 1.8.9 client) and `VertexSorting` (1.21.10 client), re-patching is a no-op with and without
+the marker, ASM's verifier accepts both, and `:versions:1.21.10:patchedClient` passes its callback
+check. The patched 1.8.9 `sortVertexData` wrote vanilla's exact buffer bytes in 1,800 runs (three
+vertex formats, setting on and off), and the patched 1.21.10 sorters returned vanilla's exact order
+in 3,600 runs; both loaded under HotSpot's verifier. Not checked in-game.

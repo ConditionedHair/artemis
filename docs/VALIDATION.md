@@ -104,6 +104,20 @@ been checked in-game:
   from an unsigned client JAR, re-patching is a no-op (with and without the marker), and both ASM's
   verifier and HotSpot's stack-map verifier accept it (`.cache/visibility-search/`). The adapter has
   not run against the real game.
+- **Fast Translucent Sorting (1.8.9 and 1.21.10):** the quad order must equal vanilla's, so any
+  visible difference is a bug. With the setting on, look for wrong-order artefacts (far faces drawn
+  over near ones, flicker, faces popping as the camera crosses a block boundary) in water (an ocean
+  surface, a waterfall and a flooded cave seen from above, below and at the surface), stained glass
+  (stacked panes and blocks of several colours) and ice, from many angles while walking, flying and
+  turning, in first and third person. Cost: stand beside a large translucent area (a lake or a
+  stained-glass wall several chunks wide) at a high render distance and move steadily so sections
+  resort; compare frame-time spikes and chunk rebuild hitching with the setting on and off (1.8.9:
+  profiler `gameRenderer` > `level` > `terrain_setup` and `updatechunks`; 1.21.10: the F3 frame
+  graph). Toggle the setting and the mod while looking at the same scene: nothing should change on
+  screen. On 1.21.10 also check translucent entities and items (a stained-glass item, a slime, an
+  invisible player's armour), particles in water, the held item in third person, and any GUI that
+  uses orthographic sorting. Offline only so far: see
+  [OPTIMIZATIONS.md](OPTIMIZATIONS.md#verification-so-far-offline-only) and `.cache/quad-sorter/`.
 - **Nametags:** with the mod disabled, confirm vanilla labels, sneaking labels and scoreboard
   lines are unchanged. Enable it and check every control in [NAMETAGS.md](NAMETAGS.md): scale,
   vertical offset, shadow, custom colour (formatting kept), text opacity, background colour,

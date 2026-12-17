@@ -48,6 +48,7 @@ internal val injectors: List<Injector> by lazy {
 				EffectRendererInjector,
 				ChunkRenderDispatcherInjector,
 				AbstractResourcePackInjector,
+				WorldRendererInjector,
 			)
 		)
 	}
