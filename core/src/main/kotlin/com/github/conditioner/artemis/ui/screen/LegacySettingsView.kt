@@ -11,7 +11,6 @@ import com.github.conditioner.artemis.ui.settings.section.SettingsGroup
 import com.github.conditioner.artemis.ui.settings.section.SettingsSection
 import java.awt.Color
 
-/** Compatibility only: external declarations can migrate to createView at their own pace. */
 open class LegacySettingsView
 	private constructor(
 		private val mod: ConfigurableMod,

@@ -5,7 +5,6 @@ import com.github.conditioner.artemis.platform.minecraft189.injector.hookSymbols
 import com.github.conditioner.artemis.platform.minecraft189.injector.injectors
 import net.minecraft.launchwrapper.IClassTransformer
 
-/** Game-loader adapter. It never loads a Minecraft class to inspect or patch it. */
 class ArtemisClassTransformer : IClassTransformer {
 	private val engine = InjectionEngine(injectors, hookSymbols)
 

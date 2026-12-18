@@ -5,7 +5,6 @@ import com.github.conditioner.artemis.ui.screen.Screen
 import com.github.conditioner.artemis.util.ColorMath
 import java.awt.Color
 
-/** Local coordinates and colour compose with the parent's scaled coordinate space. */
 abstract class DrawableElement(
 	val localName: String,
 	x: Double,
@@ -18,7 +17,6 @@ abstract class DrawableElement(
 	open var name: String? = null
 		protected set
 
-	/** Changes ancestry only, without rebuilding names or group membership. */
 	open var parent: ElementGroup? = null
 	internal var isUpdated: Boolean = false
 		private set
@@ -54,7 +52,6 @@ abstract class DrawableElement(
 
 	abstract val height: Double
 
-	/** Applied adjustments are restored in their original order, including when drawing fails. */
 	fun render(vararg adjustments: RenderAdjustment) {
 		for (adjustment in adjustments) adjustment.apply()
 		try {
@@ -66,7 +63,6 @@ abstract class DrawableElement(
 
 	abstract fun render(left: Double, top: Double, xScale: Double, yScale: Double, color: Color)
 
-	/** A null parent uses screen coordinates; a null screen permits detached layouts. */
 	open fun update(screen: Screen?, parent: ElementGroup?, parentName: String?) {
 		this.screen = screen
 		this.parent = parent
@@ -74,7 +70,6 @@ abstract class DrawableElement(
 		isUpdated = true
 	}
 
-	/** Bounds exclude their edges. */
 	open fun isHovered(mouseX: Double, mouseY: Double): Boolean =
 		mouseX > left && mouseX < right && mouseY > top && mouseY < bottom
 

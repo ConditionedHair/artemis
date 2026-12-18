@@ -7,11 +7,6 @@ import com.github.conditioner.artemis.injection.Modify
 import org.objectweb.asm.Opcodes.*
 import org.objectweb.asm.tree.*
 
-/**
- * Chat lines and the queued-message indicator draw through GuiGraphics.drawString's implicit-shadow
- * overloads. Each becomes the explicit-shadow overload, with the flag read from Chat Optimizations.
- * Every method is scanned because the line text is drawn inside a render lambda.
- */
 @Hook("net/minecraft/client/gui/components/ChatComponent")
 internal object ChatComponentInjector : Injector() {
 	private val shadowed = setOf("(Lgda;Lbes;III)V", "(Lgda;Lxx;III)V")

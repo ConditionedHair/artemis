@@ -5,7 +5,6 @@ import net.minecraft.launchwrapper.ITweaker
 import net.minecraft.launchwrapper.Launch
 import net.minecraft.launchwrapper.LaunchClassLoader
 
-/** LaunchWrapper loads this package in the parent; only the game loader loads the client. */
 class ArtemisTweaker : ITweaker {
 	private var arguments = emptyArray<String>()
 

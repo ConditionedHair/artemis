@@ -7,7 +7,6 @@ import com.github.conditioner.artemis.injection.Modify
 import org.objectweb.asm.Opcodes.*
 import org.objectweb.asm.tree.*
 
-/** Vanilla builds this tick's Input record here; the sneak and sprint key states pass through Artemis first. */
 @Hook("net/minecraft/client/player/KeyboardInput")
 internal object KeyboardInputInjector : Injector() {
 	@Modify("tick", "()V")
@@ -21,11 +20,9 @@ internal object KeyboardInputInjector : Injector() {
 		}
 	}
 
-	/** After keyShift.isDown(). */
 	@JvmStatic
 	fun sneakKey(down: Boolean): Boolean = Minecraft12110Input.sneakKey(down)
 
-	/** After keySprint.isDown(). */
 	@JvmStatic
 	fun sprintKey(down: Boolean): Boolean = Minecraft12110Input.sprintKey(down)
 }

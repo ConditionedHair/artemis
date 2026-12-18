@@ -8,10 +8,6 @@ import net.minecraft.tileentity.TileEntity
 import org.objectweb.asm.Opcodes.*
 import org.objectweb.asm.tree.*
 
-/**
- * Block-entity culling returns before the world draw. Inventory and item rendering call
- * `renderTileEntityAt` directly and are never culled.
- */
 @Hook("net/minecraft/client/renderer/tileentity/TileEntityRendererDispatcher")
 internal object TileEntityRendererDispatcherInjector : Injector() {
 	@Modify(name = "renderTileEntity", desc = "(Lnet/minecraft/tileentity/TileEntity;FI)V")
@@ -28,7 +24,6 @@ internal object TileEntityRendererDispatcherInjector : Injector() {
 		})
 	}
 
-	/** renderTileEntity HEAD; true skips the draw. */
 	@JvmStatic
 	fun cullingBlockEntityCulled(blockEntity: Any): Boolean =
 		Minecraft189EntityCulling.blockEntityCulled(blockEntity as TileEntity)

@@ -8,7 +8,6 @@ import com.github.conditioner.artemis.ui.element.text.TextElement
 import com.github.conditioner.artemis.ui.screen.ScreenController
 import java.awt.Color
 
-/** Captures the next mapped key after a click and centres its label. */
 open class KeyBindingField(
 	name: String,
 	x: Double,
@@ -33,7 +32,6 @@ open class KeyBindingField(
 				?.let { child ->
 					val label = currentKey.displayName.substringAfter('_')
 					child.text = label
-					// Integer font-width division is intentional.
 					child.localX = width / 2.0 - ScreenController.renderer.getStringWidth(label) / 2
 				}
 		}

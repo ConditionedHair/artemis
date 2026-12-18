@@ -15,10 +15,6 @@ import com.mojang.blaze3d.platform.InputConstants
 import net.minecraft.client.Minecraft
 import org.lwjgl.glfw.GLFW
 
-/**
- * Shared binding codes use LWJGL2 numbering: keyboard keys positive, mouse buttons minus 100.
- * GLFW codes are converted at this boundary so labels and CPS histories match 1.8.9.
- */
 internal object Minecraft12110Input : GameInput {
 	private var yaw = 0.0
 	private var pitch = 0.0
@@ -73,23 +69,16 @@ internal object Minecraft12110Input : GameInput {
 		}
 	}
 
-	/** LWJGL2-style names (`W`, `LSHIFT`, `SPACE`), the same labels the 1.8.9 tiles show. */
 	override fun keyName(code: Int): String? = KeyMapping.getKeyMapping(code, LWJGL2)?.name?.removePrefix("KEY_")
 
-	/** KeyboardHandler.keyPress HEAD, for every key on the game window, in or out of screens. */
 	fun keyPressed(glfwKey: Int, action: Int) {
 		if (action != GLFW.GLFW_RELEASE) KeystrokesInput.press(keyCode(glfwKey), action == GLFW.GLFW_REPEAT)
 	}
 
-	/** MouseHandler.onButton HEAD. */
 	fun buttonPressed(button: Int, action: Int) {
 		if (action == GLFW.GLFW_PRESS && button in 0..7) KeystrokesInput.press(button - 100)
 	}
 
-	/**
-	 * MouseHandler.turnPlayer HEAD, the only place vanilla consumes accumulated cursor deltas. GLFW's
-	 * positive Y is down, which already matches Minecraft's positive (downward) pitch.
-	 */
 	fun recordMotion(deltaX: Double, deltaY: Double) {
 		yaw += deltaX
 		pitch += deltaY
@@ -108,16 +97,13 @@ internal object Minecraft12110Input : GameInput {
 		else MouseMotionSample(source, player.yRot.toDouble(), player.xRot.toDouble())
 	}
 
-	/** Read live in KeyboardInput.tick, so a release earlier in the same tick is already applied. */
 	override fun updateMovement(policy: MovementPolicy) {
 		movement = policy
 	}
 
-	/** Vanilla's "Sneak: Toggle" option already owns the key; the mod only adds to "Hold". */
 	fun sneakKey(down: Boolean): Boolean =
 		down || (movement?.sneak == true && !Minecraft.getInstance().options.toggleCrouch().get())
 
-	/** Vanilla's "Sprint: Toggle" option already owns the key; the mod only adds to "Hold". */
 	fun sprintKey(down: Boolean): Boolean =
 		down || (movement?.sprint == true && !Minecraft.getInstance().options.toggleSprint().get())
 

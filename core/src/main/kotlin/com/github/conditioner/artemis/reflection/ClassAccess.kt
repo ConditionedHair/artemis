@@ -1,8 +1,6 @@
 package com.github.conditioner.artemis.reflection
 
-/** Exact declared-member lookup. Missing classes or members are logged and return null. */
 open class ClassAccess private constructor(val type: Class<*>) {
-	/** Nullable arrays preserve Java reflection's zero-parameter lookup convention. */
 	@JvmOverloads
 	open fun getMethod(
 		methodName: String,

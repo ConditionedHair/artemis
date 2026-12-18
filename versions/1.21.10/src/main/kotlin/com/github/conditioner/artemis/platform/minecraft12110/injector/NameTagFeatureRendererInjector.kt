@@ -10,11 +10,6 @@ import com.github.conditioner.artemis.injection.Modify
 import org.objectweb.asm.Opcodes.*
 import org.objectweb.asm.tree.*
 
-/**
- * Artemis labels paint from the same collection, buffers and font. HEAD, not RETURN: vanilla's frame at
- * the final return declares every local dead. Order is moot, because while the module is enabled Artemis
- * takes every label and vanilla's lists stay empty, and while it is disabled Artemis has none.
- */
 @Hook("net/minecraft/client/renderer/feature/NameTagFeatureRenderer")
 internal object NameTagFeatureRendererInjector : Injector() {
 	@Modify(

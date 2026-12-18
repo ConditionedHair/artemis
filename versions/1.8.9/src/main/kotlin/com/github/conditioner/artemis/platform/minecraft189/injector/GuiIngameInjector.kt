@@ -10,7 +10,6 @@ import net.minecraft.client.Minecraft
 import net.minecraft.potion.Potion
 import net.minecraft.util.MovingObjectPosition.MovingObjectType
 
-/** Marks overlay timing and runs the legacy block-hit swing hook. */
 @Hook("net/minecraft/client/gui/GuiIngame")
 internal object GuiIngameInjector : Injector() {
 	@Inject(name = "renderGameOverlay", desc = "(F)V", at = At("HEAD"))
@@ -26,7 +25,6 @@ internal object GuiIngameInjector : Injector() {
 		FramePhaseHooks.overlayEnd()
 	}
 
-	/** Preserves the original option-only gate, independent of the mod's enabled setting. */
 	@JvmStatic
 	fun updateBlockHitSwing() {
 		val mod = LegacyAnimationsMod.instance ?: return

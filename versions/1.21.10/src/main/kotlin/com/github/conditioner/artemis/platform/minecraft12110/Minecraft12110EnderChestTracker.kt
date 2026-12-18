@@ -8,7 +8,6 @@ import net.minecraft.client.gui.screens.inventory.ContainerScreen
 import net.minecraft.network.chat.contents.TranslatableContents
 import net.minecraft.world.item.ItemStack
 
-/** Game-thread-only, session-local observations. No server inventory is queried or mutated. */
 internal object Minecraft12110EnderChestTracker {
 	private val state = EnderChestSession<ItemStack> { it.copy() }
 
@@ -18,14 +17,12 @@ internal object Minecraft12110EnderChestTracker {
 		state.tick((minecraft.screen as? ContainerScreen)?.let(::window))
 	}
 
-	/** AbstractContainerScreen.removed HEAD, so chests opened and closed between ticks are still seen. */
 	fun onClose(screen: Any) {
 		if (screen !is ContainerScreen) return
 		if (retainSession(Minecraft.getInstance())) state.close(window(screen))
 	}
 
 	fun contents(): List<GameItemStack?>? {
-		// Also invalidate on reads, so a render between disconnect and the next tick is safe.
 		retainSession(Minecraft.getInstance())
 		return state.contents?.map { it?.let(::Minecraft12110ItemStack) }
 	}
@@ -40,10 +37,6 @@ internal object Minecraft12110EnderChestTracker {
 		return world != null && player != null && connection != null
 	}
 
-	/**
-	 * Unlike 1.8.9, the open-screen packet keeps the title's translation key. Vanilla Ender Chests
-	 * send `container.enderchest`; renamed chests send their custom name, so the key alone is trusted.
-	 */
 	private fun window(screen: ContainerScreen): EnderChestWindow<ItemStack> {
 		val container = screen.menu.container
 		val enderTitle = (screen.title.contents as? TranslatableContents)?.key == "container.enderchest"

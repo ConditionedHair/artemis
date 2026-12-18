@@ -10,7 +10,6 @@ import com.github.conditioner.artemis.ui.settings.control.SettingsContent
 import com.github.conditioner.artemis.ui.settings.retainedView
 import java.awt.Color
 
-/** Vertical stack of version-supported controls. Integer layout rounding is intentional. */
 open class SettingsGroup(padding: Double, vararg controls: SettingsContent) : SettingsSection() {
 	open val controls: Array<SettingsContent> = arrayOf(*controls)
 		get() = field.clone()

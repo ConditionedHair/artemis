@@ -6,7 +6,6 @@ import com.github.conditioner.artemis.ui.retained.Box
 import com.github.conditioner.artemis.ui.retained.Element
 import com.github.conditioner.artemis.ui.settings.retainedView
 
-/** Shows a wrapped control only while [shownWhen] holds, for example `{ style.value == Style.CUSTOM }`. */
 open class ConditionalSettingControl(
 	private val control: SettingControl,
 	private val shownWhen: () -> Boolean,

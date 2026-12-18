@@ -16,17 +16,6 @@ import net.minecraft.client.renderer.culling.ICamera
 import net.minecraft.util.BlockPos
 import net.minecraft.util.EnumFacing
 
-/**
- * 1.8.9 side of [SectionVisibilitySearch]. `RenderGlobal.setupTerrain` hands over its seeded queue
- * just before its own search loop; when this drains the queue and fills `renderInfos`, vanilla's loop
- * finds the queue empty. Anything unexpected leaves both untouched, so vanilla searches that frame.
- * Render thread only.
- *
- * Vanilla allocates a `ContainerLocalRenderInformation` and a facing set for every section it
- * reaches. Here each grid slot keeps one entry for its `RenderChunk` and reuses it every frame. Its
- * facing, counter and facing set stay at their start values: only vanilla's search loop reads them,
- * and that loop does not run on frames this search handles.
- */
 internal object Minecraft189VisibilitySearch : SectionGraph {
 	private val search = SectionVisibilitySearch()
 	private val facings = EnumFacing.values()
@@ -36,7 +25,6 @@ internal object Minecraft189VisibilitySearch : SectionGraph {
 	private var columnX = IntArray(0)
 	private var rowZ = IntArray(0)
 
-	// The grid as last checked in full: positions only change together, in updateChunkPositions.
 	private var checkedChunks: Array<RenderChunk?>? = null
 	private var checkedColumns = IntArray(0)
 	private var checkedRows = IntArray(0)
@@ -58,10 +46,6 @@ internal object Minecraft189VisibilitySearch : SectionGraph {
 	private var facingsMatch: Boolean? = null
 	private var reported = false
 
-	/**
-	 * Before setupTerrain's queue loop, on both paths that reach it with a filled queue. Leaving
-	 * the queue as it is hands the frame to vanilla.
-	 */
 	fun searchVisibleSections(
 		renderGlobal: Any,
 		viewFrustum: Any?,
@@ -94,7 +78,6 @@ internal object Minecraft189VisibilitySearch : SectionGraph {
 		found.clear()
 	}
 
-	/** Fills [found] with vanilla's renderInfos for this frame, or returns false to leave it to vanilla. */
 	private fun search(
 		renderGlobal: RenderGlobal,
 		viewFrustum: ViewFrustum,
@@ -142,7 +125,6 @@ internal object Minecraft189VisibilitySearch : SectionGraph {
 			seedCount,
 			this,
 		)
-		// The queue's seeds come first, as vanilla polls them first; then the sections they reached.
 		found.ensureCapacity(count)
 		found.addAll(seedEntries)
 		val order = search.order
@@ -166,11 +148,6 @@ internal object Minecraft189VisibilitySearch : SectionGraph {
 		return bits
 	}
 
-	/**
-	 * Reads each column's X and each row's Z from the grid's first layer, and checks every slot
-	 * against them whenever they or the grid change. ViewFrustum gives a whole column one X, a whole
-	 * row one Z and each layer Y `16 * layer`, and stores each section in the slot its position wraps to.
-	 */
 	private fun readGrid(chunks: Array<RenderChunk?>, sizeX: Int, sizeY: Int, sizeZ: Int): Boolean {
 		if (columnX.size != sizeX) columnX = IntArray(sizeX)
 		if (rowZ.size != sizeZ) rowZ = IntArray(sizeZ)
@@ -203,7 +180,6 @@ internal object Minecraft189VisibilitySearch : SectionGraph {
 		return true
 	}
 
-	/** A new grid (render distance change, F3+A, new world) drops every cached entry and visibility. */
 	private fun adopt(renderGlobal: RenderGlobal, chunks: Array<RenderChunk?>) {
 		if (chunks === this.chunks && renderGlobal === owner) return
 		this.chunks = chunks
@@ -223,11 +199,6 @@ internal object Minecraft189VisibilitySearch : SectionGraph {
 		return entry
 	}
 
-	/**
-	 * `RenderGlobal$ContainerLocalRenderInformation`, found from a queued entry by its member types so
-	 * that no obfuscated name is needed: one RenderChunk field and a (RenderGlobal, RenderChunk,
-	 * EnumFacing, int) constructor.
-	 */
 	private fun entryChunk(entry: Any): RenderChunk? {
 		if (entry.javaClass !== entryType) {
 			val type = entry.javaClass
@@ -249,7 +220,6 @@ internal object Minecraft189VisibilitySearch : SectionGraph {
 		return entryChunk!!.get(entry) as? RenderChunk
 	}
 
-	/** The core search hard-codes Minecraft's facing order, opposites and offsets; check them once. */
 	private fun facingsMatchCore(): Boolean =
 		facingsMatch ?: (facings.size == SectionFacing.COUNT && facings.indices.all { i ->
 			val facing = facings[i]
@@ -266,6 +236,5 @@ internal object Minecraft189VisibilitySearch : SectionGraph {
 		System.err.println("[Artemis] Fast visibility search failed, using vanilla's search: $failure")
 	}
 
-	/** ViewFrustum.setCountChunksXYZ: always sixteen layers. */
 	private const val VANILLA_GRID_HEIGHT = 16
 }

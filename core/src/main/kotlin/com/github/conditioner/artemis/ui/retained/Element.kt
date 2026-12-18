@@ -18,7 +18,6 @@ internal data class Rect(val left: Double, val top: Double, val right: Double, v
 
 @DslMarker annotation class UiDsl
 
-/** Retained geometry. Zero width/height means intrinsic size; coordinates are parent-local. */
 @UiDsl
 open class Element {
 	var parent: Container? = null
@@ -52,11 +51,9 @@ open class Element {
 			scene?.validateInput()
 		}
 
-	/** Visual-only offset for motion; layout and siblings ignore it, hit-testing follows it. */
 	var offsetX = 0.0
 	var offsetY = 0.0
 
-	/** Multiplies this subtree's colours while painting. */
 	var opacity = 1.0
 		set(value) {
 			field = value.coerceIn(0.0, 1.0)
@@ -215,7 +212,6 @@ open class Element {
 	open fun focusChanged(focused: Boolean) {}
 }
 
-/** Nocturne design tokens shared by menus and editor chrome (see the Artemis UI redesign canvas). */
 object Theme {
 	const val PANEL_RADIUS = 10.0
 	const val CONTROL_RADIUS = 5.0
@@ -224,7 +220,6 @@ object Theme {
 	const val INSET = 20.0
 	const val GAP = 8.0
 
-	// Palette
 	val ink = Color(0x0e0e12)
 	val surface = Color(0x15151b)
 	val raised = Color(0x1c1c24)
@@ -235,7 +230,6 @@ object Theme {
 	val violet = Color(0x7b61ff)
 	val moon = Color(0xff7ac6)
 
-	// Roles
 	val background = Color(0x121217)
 	val control = raised
 	val hover = Color(0x24232e)

@@ -8,7 +8,6 @@ import net.minecraft.entity.Entity
 import org.objectweb.asm.Opcodes.*
 import org.objectweb.asm.tree.*
 
-/** Entity culling only ever narrows vanilla's answer: every return passes through the gate. */
 @Hook("net/minecraft/client/renderer/entity/RenderManager")
 internal object RenderManagerInjector : Injector() {
 	@Modify(
@@ -27,7 +26,6 @@ internal object RenderManagerInjector : Injector() {
 		}
 	}
 
-	/** Before each shouldRender return. */
 	@JvmStatic
 	fun cullingEntityVisible(vanilla: Boolean, entity: Any): Boolean =
 		Minecraft189EntityCulling.entityVisible(vanilla, entity as Entity)

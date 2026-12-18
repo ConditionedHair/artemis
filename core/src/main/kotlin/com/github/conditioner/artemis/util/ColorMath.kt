@@ -3,7 +3,6 @@ package com.github.conditioner.artemis.util
 import java.awt.Color
 
 object ColorMath {
-	/** Multiplies RGBA channels, rounding down. This is not an average. */
 	@JvmStatic
 	fun multiply(base: Color, tint: Color): Color =
 		Color(

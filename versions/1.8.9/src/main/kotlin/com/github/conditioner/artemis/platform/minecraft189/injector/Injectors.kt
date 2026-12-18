@@ -9,7 +9,6 @@ import org.objectweb.asm.Type
 import org.objectweb.asm.tree.MethodInsnNode
 import org.objectweb.asm.tree.MethodNode
 
-/** Optional client mappings from `-Dartemis.mappings=name`, read from `Artemis/mappings/name.txt`. */
 internal val clientMappings by lazy {
 	System.getProperty("artemis.mappings")?.let { name ->
 		require(name.matches(Regex("[A-Za-z0-9_.-]+"))) { "Invalid Artemis mapping name: $name" }
@@ -17,12 +16,10 @@ internal val clientMappings by lazy {
 	}
 }
 
-/** MCP names used by the injectors, resolved to the runtime names of the loaded client. */
 internal val hookSymbols by lazy {
 	RuntimeMappings.forHooks("/com/github/conditioner/artemis/mapping/obf-to-mcp.srg", clientMappings)
 }
 
-/** Every 1.8.9 injector, applied in this order. */
 internal val injectors: List<Injector> by lazy {
 	buildList {
 		add(MinecraftInjector)
@@ -44,6 +41,7 @@ internal val injectors: List<Injector> by lazy {
 				GuiNewChatInjector,
 				RenderGlobalInjector,
 				RenderGlobalTerrainInjector,
+				RenderGlobalCloudInjector,
 				RenderChunkInjector,
 				RenderManagerInjector,
 				TileEntityRendererDispatcherInjector,
@@ -56,11 +54,9 @@ internal val injectors: List<Injector> by lazy {
 	}
 }
 
-/** A call to one of this injector's own `@JvmStatic` callbacks. */
 internal fun Injector.callback(name: String, desc: String) =
 	MethodInsnNode(INVOKESTATIC, Type.getInternalName(javaClass), name, desc, false)
 
-/** True once [method] already calls this injector's [callback], so a repeated edit is skipped. */
 internal fun Injector.hasCallback(method: MethodNode, callback: String): Boolean {
 	val owner = Type.getInternalName(javaClass)
 	return method.instructions.any { it is MethodInsnNode && it.owner == owner && it.name == callback }

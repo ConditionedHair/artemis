@@ -3,7 +3,6 @@ package com.github.conditioner.artemis.ui.element
 import com.github.conditioner.artemis.ui.screen.ScreenController
 import java.awt.Color
 
-/** Filled sector whose drawing radius follows the horizontal scale. */
 open class ArcElement(
 	name: String,
 	x: Double,

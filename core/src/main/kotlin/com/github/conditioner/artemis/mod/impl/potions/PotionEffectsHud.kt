@@ -18,7 +18,6 @@ import com.github.conditioner.artemis.ui.settings.section.SettingsGroup
 import com.github.conditioner.artemis.ui.settings.section.SettingsSection
 import java.awt.Color
 
-/** EvergreenHUD-inspired core controls using Artemis's own renderer and settings. */
 open class PotionEffectsHud
 	internal constructor(
 		private val active: () -> List<PotionEntry>,
@@ -32,7 +31,6 @@ open class PotionEffectsHud
 				{ ArtemisClient.platform.font },
 			)
 
-		/** Bold, italic and underline toggles for one text part. */
 		inner class TextFormat(prefix: String) {
 			val bold = settings.booleanAsInt(prefix + "Bold", false)
 			val italic = settings.booleanAsInt(prefix + "Italic", false)

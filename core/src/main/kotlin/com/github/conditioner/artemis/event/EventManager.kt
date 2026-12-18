@@ -1,24 +1,20 @@
 package com.github.conditioner.artemis.event
 
-/** A single registration. Closing it repeatedly is harmless. */
 fun interface Subscription : AutoCloseable {
 	override fun close()
 }
 
-/** Synchronous, exact-type dispatch in registration order, without reflective discovery. */
 object EventManager {
 	private class Registration(val owner: Any?, val consumer: (Event) -> Unit)
 
 	private val lock = Any()
 	@Volatile private var listeners = emptyMap<Class<out Event>, List<Registration>>()
 
-	/** Each call adds an independent registration, optionally grouped by owner identity. */
 	inline fun <reified T : Event> register(
 		owner: Any? = null,
 		noinline consumer: (T) -> Unit,
 	): Subscription = register(T::class.java, owner, consumer)
 
-	/** Explicit event type overload, also usable by Java callers. */
 	fun <T : Event> register(
 		type: Class<T>,
 		owner: Any? = null,
@@ -31,7 +27,6 @@ object EventManager {
 		return Subscription { remove { it === registration } }
 	}
 
-	/** Removes every registration belonging to this exact owner, not an equal owner. */
 	fun unregister(owner: Any) {
 		remove { it.owner === owner }
 	}
@@ -45,11 +40,6 @@ object EventManager {
 		}
 	}
 
-	/**
-	 * Uses one immutable snapshot. Mutations affect subsequent calls, including nested calls, but
-	 * never change the current delivery. Callbacks run outside the registration lock. Ordinary
-	 * listener failures are reported and delivery continues. Fatal VM failures escape.
-	 */
 	fun call(event: Event) {
 		val snapshot = listeners[event.javaClass] ?: return
 		for (registration in snapshot) {

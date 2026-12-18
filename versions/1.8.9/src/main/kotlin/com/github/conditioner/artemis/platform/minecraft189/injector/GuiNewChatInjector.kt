@@ -8,7 +8,6 @@ import org.objectweb.asm.Opcodes.*
 import org.objectweb.asm.Type
 import org.objectweb.asm.tree.*
 
-/** Injects the chat background and text-shadow switches without changing chat layout. */
 @Hook("net/minecraft/client/gui/GuiNewChat")
 internal object GuiNewChatInjector : Injector() {
 	@JvmStatic
@@ -55,7 +54,6 @@ internal object GuiNewChatInjector : Injector() {
 		}
 	}
 
-	/** Zero suppresses the background alpha; one leaves vanilla alpha intact. */
 	@get:JvmStatic
 	val chatBackgroundScalar: Int
 		get() = OptimizationsMod.instance?.chatBackgroundScalar ?: 1

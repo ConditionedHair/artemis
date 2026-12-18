@@ -17,7 +17,6 @@ import com.github.conditioner.artemis.ui.screen.ScreenController
 import java.io.IOException
 import java.util.concurrent.atomic.AtomicBoolean
 
-/** Client lifecycle, defined in Minecraft's loader, with one feature registration location. */
 object ArtemisClient {
 	private val started = AtomicBoolean()
 	@Volatile
@@ -31,7 +30,6 @@ object ArtemisClient {
 	val platform: GamePlatform
 		get() = version.platform
 
-	/** Called on the game thread before native startup callbacks run. */
 	fun initialize(versionName: String, mappings: Mappings? = null) {
 		val selectedVersion = GameVersion.parse(versionName)
 		require(selectedVersion != GameVersion.UNKNOWN) {

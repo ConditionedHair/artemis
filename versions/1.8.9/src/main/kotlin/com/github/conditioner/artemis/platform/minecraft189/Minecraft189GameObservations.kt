@@ -13,7 +13,6 @@ import net.minecraft.util.MovingObjectPosition
 import net.minecraft.util.StatCollector
 import net.minecraft.util.Vec3
 
-/** Minecraft 1.8.9 observations. No live game object escapes except opaque targeting/session handles. */
 class Minecraft189GameObservations : GameObservations {
 	override fun effectIcon(index: Int): EffectIcon = EffectIcon(
 		"textures/gui/container/inventory.png",

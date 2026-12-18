@@ -1,6 +1,5 @@
 package com.github.conditioner.artemis.mod.impl.inventory
 
-/** Fixed slot identities, excluding the player's hotbar. All dimensions are unscaled GUI pixels. */
 internal object InventoryLayout {
 	const val SIZE = 27
 	const val WIDTH = 176.0

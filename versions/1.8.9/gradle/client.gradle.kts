@@ -1,9 +1,7 @@
 import groovy.json.JsonSlurper
 import java.util.UUID
 
-// Development only: these bootstrap dependencies are not packaged in Artemis.jar.
 val clientBootstrap = configurations.create("clientBootstrap")
-// Pylon runs as a Java agent in place of the game's LWJGL 2 jars and natives.
 val clientPylon = configurations.create("clientPylon")
 
 dependencies {
@@ -63,7 +61,6 @@ val prepareClientRuntime =
 	tasks.register<Exec>("prepareClientRuntime") {
 		group = "development"
 		description = "Download checksum-verified Minecraft 1.8.9 libraries, assets and natives."
-		// Always verify cached content; this does not require Java 8.
 		commandLine(
 			providers.gradleProperty("pythonExecutable").orElse("python3").get(),
 			rootProject.layout.projectDirectory.file("tools/prepare_client.py").asFile.absolutePath,
@@ -76,7 +73,6 @@ val prepareClientRuntime =
 		)
 	}
 
-// Serialise validation ahead of network preparation/build work when launching.
 val prepareClientLaunch =
 	tasks.register("prepareClientLaunch") {
 		group = "development"
@@ -106,7 +102,6 @@ val runClient =
 			@Suppress("UNCHECKED_CAST")
 			val runtime =
 				JsonSlurper().parse(clientCache.file("runtime.json").asFile) as Map<String, Any>
-			// Pylon supplies org.lwjgl.*; the vanilla LWJGL 2 jars would shadow it.
 			val jars =
 				(runtime.getValue("classpath") as List<*>)
 					.map { file(it as String) }
@@ -144,19 +139,14 @@ val runClient =
 					"com.github.conditioner.artemis.launch.ArtemisTweaker",
 				)
 			)
-			// LWJGL 3 extracts Pylon's bundled natives itself. Pointing it at the LWJGL 2
-			// natives directory would load the wrong liblwjgl.
 			jvmArgs(
 				"-javaagent:${pylon.absolutePath}",
 				"-Dpylon.fullscreen=borderless",
-				// Render at the display's full pixel density (Retina). -PclientHighDpi=false opts out.
 				"-Dpylon.highDpi=${providers.gradleProperty("clientHighDpi").orElse("true").get()}",
 				"-Dlog4j.configurationFile=${runtime.getValue("loggingConfig")}",
 				"-Dlog4j2.formatMsgNoLookups=true",
 			)
-			// Pylon dispatches SDL calls to the macOS main queue itself: no -XstartOnFirstThread.
 			logger.lifecycle("Launching standalone client in ${clientGameDir.asFile}")
 		}
 	}
 
-// CLI alternative: ./gradlew runClient --debug-jvm, then attach localhost:5005.

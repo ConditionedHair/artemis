@@ -8,7 +8,6 @@ import com.github.conditioner.artemis.ui.settings.control.SliderSettingControl
 import com.github.conditioner.artemis.ui.settings.section.SettingsGroup
 import com.github.conditioner.artemis.ui.settings.section.SettingsSection
 
-/** Configurable sprint field of view. */
 open class FieldOfViewMod : ConfigurableMod(), ModDescriptor by Companion {
 	val customFov = settings.booleanAsInt("customizableFov", false)
 	val sprintFov = settings.double("sprintFov", 1.1)
@@ -36,7 +35,6 @@ open class FieldOfViewMod : ConfigurableMod(), ModDescriptor by Companion {
 	val usesCustomFov: Boolean
 		get() = customFov.value && enabled.value
 
-	/** Uses primitive observations so smoothing is independent of a native renderer. */
 	fun calculateFov(
 		baseFov: Float,
 		previousMultiplier: Float,

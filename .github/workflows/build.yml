@@ -17,12 +17,10 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      # JDK 21 compiles core and 1.8.9 (with --release 8) and the 1.21.10 module (release 21).
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '21'
-      # tools/prepare_12110_inputs.py fetches the 1.21.10 client and mappings for compilation.
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'

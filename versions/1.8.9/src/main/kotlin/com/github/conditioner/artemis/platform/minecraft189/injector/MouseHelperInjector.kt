@@ -8,7 +8,6 @@ import org.objectweb.asm.Opcodes.*
 import org.objectweb.asm.Type
 import org.objectweb.asm.tree.*
 
-/** Capture exactly the physical deltas Minecraft read, before sensitivity or pitch clamping. */
 @Hook("net/minecraft/util/MouseHelper")
 internal object MouseHelperInjector : Injector() {
 	@JvmStatic

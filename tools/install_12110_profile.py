@@ -47,8 +47,6 @@ def load_descriptor(path):
             or not isinstance(client.get("sha1"), str) or not re.fullmatch(r"[0-9a-f]{40}", client["sha1"])):
         raise ValueError(f"Missing or invalid official client download metadata: {path}")
 
-    # With no parent or jar override the launcher uses <id>/<id>.jar. Do not
-    # advertise the vanilla client download, which could replace the patched JAR.
     descriptor["id"] = PROFILE_ID
     del downloads["client"]
     return json.dumps(descriptor, indent=2, ensure_ascii=False) + "\n", client
@@ -95,7 +93,6 @@ def install(minecraft_dir, version_json, patched_jar):
             with jar_file.open("xb") as output:
                 rollback.callback(jar_file.unlink, missing_ok=True)
                 shutil.copyfileobj(source, output)
-            # Expose the version to the launcher only after the JAR is complete.
             json_file = profile / f"{PROFILE_ID}.json"
             with json_file.open("x", encoding="utf-8", newline="\n") as output:
                 rollback.callback(json_file.unlink, missing_ok=True)

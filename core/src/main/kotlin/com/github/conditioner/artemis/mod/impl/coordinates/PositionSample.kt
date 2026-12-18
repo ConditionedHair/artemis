@@ -3,7 +3,6 @@ package com.github.conditioner.artemis.mod.impl.coordinates
 import java.util.Locale
 import kotlin.math.roundToInt
 
-/** A single tick's player coordinates and camera orientation, independent of the game classes. */
 data class PositionSample(
 	val x: Double = 0.0,
 	val y: Double = 0.0,

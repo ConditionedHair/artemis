@@ -22,6 +22,7 @@ rename from `ChatOptimizationsMod`, so existing settings still load.
 | Entity Culling | Entity Culling, Block Entities, Tracing Distance (32-128, default 128), Nametags Through Walls | All four | All four |
 | Particles | Particle Culling | Yes | Not offered (vanilla already culls) |
 | Chunk Building | Builder Threads (Auto, 1-8; default Auto), Async Nearby Rebuilds (default on), Fast Visibility Search (default on), Region Terrain Renderer (default off) | All four | Not offered (vanilla has a worker pool, Video Settings > Chunk Builder and an off-thread section occlusion graph) |
+| Clouds | Cached Fancy Clouds (default on) | Yes | Not offered (vanilla already keeps its cloud mesh in a buffer) |
 | Translucency | Fast Translucent Sorting (default on) | Yes | Yes |
 
 ## Entity Culling
@@ -616,3 +617,91 @@ the marker, ASM's verifier accepts both, and `:versions:1.21.10:patchedClient` p
 check. The patched 1.8.9 `sortVertexData` wrote vanilla's exact buffer bytes in 1,800 runs (three
 vertex formats, setting on and off), and the patched 1.21.10 sorters returned vanilla's exact order
 in 3,600 runs; both loaded under HotSpot's verifier. Not checked in-game.
+
+## Cached Fancy Clouds
+
+Setting `cachedClouds`, "Cached Fancy Clouds" (default **on**), gate `cachedCloudsActive` (mod on,
+setting on, version in `CLOUD_CACHE_VERSIONS` = 1.8.9). Shown under a Clouds heading on 1.8.9 only.
+
+### 1.8.9
+
+Vanilla's `RenderGlobal.renderCloudsFancy(partialTicks, pass)` (obf `bfr.c(FI)V`) rebuilds the
+whole 8×8-cell cloud mesh through the Tessellator twice a frame (a depth-only pass, then a colour
+pass), up to 64 cells × 136 vertices. In the world-load profile below it was 23% of the client
+thread. Reading the method shows the mesh depends on only three things:
+
+- the cloud cell, `floor` of the cloud offset (camera X plus drift, camera Z, both in 12-block
+  units), which sets the texture offset;
+- the cloud colours as the vertex format stores them: each shade (top 1.0, X sides 0.9, Z sides 0.8,
+  bottom 0.7) truncated to bytes, from `getCloudColour` (time of day, rain, thunder) and the anaglyph
+  pass;
+- which horizontal faces exist: with `layerY = cloudHeight - cameraY + 0.33`, bottoms while
+  `layerY > -5` and tops while `layerY <= 5`, so a camera above, inside or below the layer gives
+  three variants.
+
+Render distance does not enter vanilla 1.8.9's fancy clouds (the grid is fixed), and neither does
+Graphics: Fast/Fancy; Video Settings > Clouds alone picks the fast or fancy path. The sub-cell
+fraction and the layer's height relative to the camera are only a translation.
+
+`Minecraft189CloudCache` keeps one mesh per anaglyph pass, keyed on the values above plus
+`OpenGlHelper.useVbo()`. A mesh is written with vanilla's loops, vertex order, texture coordinates
+and colours, but positioned at the cell corner with the layer at Y 0, into a display list (Use VBOs
+off: `glNewList` around `Tessellator.draw`) or a `VertexBuffer` (Use VBOs on, drawn with the client
+state `WorldVertexBufferUploader` sets for `POSITION_TEX_COLOR_NORMAL`). Each frame it repeats
+vanilla's arithmetic in vanilla's types (including the float `cloudTickCounter + partialTicks`),
+binds the texture, sets blending, applies vanilla's `scale(12, 1, 12)`, then pushes one
+`translate(-fractionU, layerY, -fractionV)` and draws the mesh once per colour-mask pass. It leaves
+the GL state vanilla leaves: the scale on the caller's matrix, the last colour mask, colour
+`(1, 1, 1, 1)`, blend off and cull on (`resetColor` after each draw, since the colour array leaves the
+current colour undefined). Rebuilds happen when the camera or the drift crosses a 12-block cell
+(about every 20 s standing still), when the colour bytes change (dawn and dusk, weather), and when the
+camera crosses into or out of the layer band.
+
+Patches (`RenderGlobalCloudInjector`, idempotent, shape-asserted): `renderCloudsFancy` HEAD gets
+`if (renderCachedClouds(theWorld, locationCloudsPng, partialTicks, pass, cloudTickCounter)) return;`
+with an `F_SAME` resume frame (asserts an instance `(FI)V` method that does not start with a frame);
+`loadRenderers` and `setWorldAndLoadRenderers` HEAD free every mesh (resource reloads, graphics, VBO
+and render distance changes, world change and leaving a world). With the setting or mod off the
+callback frees any mesh and returns false, so vanilla's method runs unchanged.
+
+Verified natively (2026-12-18, `.cache/cloud-cache/`): no transformation, linkage or verify errors.
+On one paused frame (the Artemis screen pauses singleplayer, so drift and partial ticks are frozen),
+F2 screenshots with the setting on, off and on again differ only on cloud silhouettes: 3 of 1.6 M
+pixels below the layer, 3 inside it, 10 above it, and 22 above it with Use VBOs on. Those are
+rasterisation differences of one float ULP, from translating instead of subtracting the fraction
+per vertex; on/on screenshots are identical. Fast graphics and Clouds: Fast drew correctly. Not
+checked: anaglyph 3D, the Nether and End (vanilla draws no clouds there), and a dusk transition.
+
+## World-load profile: 1.8.9 vs 1.21.10 (2026-12-18)
+
+Not a feature: a measurement to guide the next one. Both `runClient` clients loaded their existing
+superflat "New World" with JFR (`settings=profile`, started with `jcmd` at the main menu) on an
+M1 Pro. 1.8.9: render distance 8, Use VBOs off, fancy graphics and clouds on, maxFps 260, vsync off,
+x86_64 Temurin 8 under Rosetta, `-Xmx2G`, Parallel GC. 1.21.10: render distance 12, maxFps 120, vsync
+on, arm64 Temurin 25, default heap, G1. Recordings and logs are in `.cache/load-profile/`.
+
+- **Server start to join**: about 2 s (1.8.9) and 1 s (1.21.10, which loads 49 chunks for the
+  player's spawn). Neither is the felt lag in an existing flat world.
+- **GC**: no pause over 23 ms in either. 1.8.9's `System.gc()` calls are already removed (MemoryFix).
+- **1.8.9 client thread after join** (585 samples): 37% `SDL_GL_SwapWindow`, **23%
+  `RenderGlobal.renderCloudsFancy`** (cloud geometry rebuilt in immediate mode every frame), 9% other
+  GL, 5% region terrain draw, 3% entities. It never idles. The chunk builder threads were nearly idle,
+  so terrain compiles are not the cost in a flat world.
+- **1.21.10 render thread after join** (663 samples): 42% idle in the FPS limiter's
+  `glfwWaitEventsTimeout`, 18% swap. It has headroom; its chunk work runs on `Worker-Main` threads.
+- **Clock caveat**: JFR's timestamps under Rosetta run about 2.5 times slow (94 s of recording carried
+  37 s of timestamps). Line samples up with the game log by ratio, not by wall time.
+
+Candidates, largest first: ~~cache fancy cloud geometry in a display list or VBO and rebuild it only
+when the cloud offset crosses a cell~~ (done: [Cached Fancy Clouds](#cached-fancy-clouds)); remove
+the Rosetta layer (arm64 Java 8 with arm64 natives); then frame-time logging to catch spikes, which a
+CPU profile cannot show. Not yet profiled: a world that needs generation, a normal (non-flat) world, and
+Use VBOs on.
+
+**Re-profile with Cached Fancy Clouds** (same machine, world and 1.8.9 settings; JFR started at the
+main menu after quitting the world, then the world reloaded; `.cache/cloud-cache/189-cached.jfr` and
+`profile-compare.txt`). Counting Client thread execution and native samples from the first
+`RenderGlobal` frame: `renderCloudsFancy`, including the cached callback, fell from 135 of 571
+samples (23.6%) to 2 of 546 (0.4%, one of them a mesh rebuild). `SDL_GL_SwapWindow` rose from 37.7%
+to 41.9%: the thread still never idles at maxFps 260, it now spends the time on more frames. Frame
+rate itself was not measured.

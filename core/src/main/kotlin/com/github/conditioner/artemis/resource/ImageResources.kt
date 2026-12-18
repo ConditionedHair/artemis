@@ -11,18 +11,15 @@ import java.util.concurrent.ConcurrentHashMap
 import java.util.function.BiFunction
 import javax.imageio.ImageIO
 
-/** Decodes resources at registration; uploads textures only on the game thread. */
 object ImageResources {
 	private val IMAGES = ConcurrentHashMap<String, BufferedImage>()
 	private val TEXTURES = ConcurrentHashMap<String, Any>()
-	// This monitor guards pending uploads and image replacement ordering.
 	private val PENDING_UPLOADS = linkedMapOf<String, BufferedImage>()
 
 	fun registerEvents() {
 		EventManager.register(this, this::createResources)
 	}
 
-	/** Takes stream ownership on every exit, including when the URL is invalid. */
 	@JvmStatic
 	fun addResourceToLoad(url: URL?, stream: InputStream?) {
 		requireNotNull(stream) { "Resource URL and stream are required" }
@@ -49,25 +46,20 @@ object ImageResources {
 		else path.substring(path.lastIndexOf('/') + 1)
 	}
 
-	/** Uploaded texture, or a game resource location until the upload is complete. */
 	@JvmStatic
 	fun getResource(name: String): Any =
 		TEXTURES[name] ?: ArtemisClient.platform.resourceLocation(name)
 
-	/** Returns the shared decoded image, or null if it is not registered. */
 	@JvmStatic fun getBufferedImage(name: String): BufferedImage? = IMAGES[name]
 
-	/** Failed uploads are retried without blocking other images. */
 	@JvmStatic
 	fun createResources(event: TickEvent) {
 		uploadPending { name, image -> ArtemisClient.platform.loadTexture(name, image) }
 	}
 
-	/** Internal upload seam, retaining the unmangled JVM name for existing callers. */
 	@JvmStatic
 	fun uploadPending(upload: BiFunction<String, BufferedImage, Any?>) {
 		synchronized(PENDING_UPLOADS) {
-			// Snapshot first: failed uploads stay pending for the next attempt.
 			PENDING_UPLOADS.entries.toList().forEach { (name, image) ->
 				try {
 					TEXTURES[name] = requireNotNull(upload.apply(name, image)) { name }

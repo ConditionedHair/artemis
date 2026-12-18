@@ -10,11 +10,6 @@ import net.minecraft.entity.Entity
 import org.objectweb.asm.Opcodes.*
 import org.objectweb.asm.tree.*
 
-/**
- * Particle frustum culling: each particle pass resets the frame's frustum at HEAD, and its one
- * `EntityFX.renderParticle` call is redirected through a gate that draws unless the particle is
- * off screen. The redirect keeps vanilla's crash-report try block around the draw.
- */
 @Hook("net/minecraft/client/particle/EffectRenderer")
 internal object EffectRendererInjector : Injector() {
 	private const val PARTICLE = "net/minecraft/client/particle/EntityFX"
@@ -40,21 +35,17 @@ internal object EffectRendererInjector : Injector() {
 		require(calls.size == 1) {
 			"Expected one EntityFX.renderParticle call in EffectRenderer.${method.name}${method.desc}, found ${calls.size}"
 		}
-		// The particle comes straight from the layer list, so the receiver is the drawn particle.
 		val cast = generateSequence(calls.single().previous) { it.previous }.firstOrNull { it.opcode == CHECKCAST }
 		require((cast as? TypeInsnNode)?.desc == owner) {
 			"EffectRenderer.${method.name} no longer casts the particle it draws to EntityFX"
 		}
-		// Same operand stack: the receiver becomes the first argument.
 		method.instructions.set(calls.single(), callback("particleCullingRender", RENDER_CALLBACK_DESC))
 		method.instructions.insert(callback("particleCullingBeginPass", "()V"))
 	}
 
-	/** renderParticles and renderLitParticles HEAD. */
 	@JvmStatic
 	fun particleCullingBeginPass() = Minecraft189ParticleCulling.beginPass()
 
-	/** In place of `EntityFX.renderParticle`; draws unless the particle is off screen. */
 	@JvmStatic
 	fun particleCullingRender(
 		particle: Any,

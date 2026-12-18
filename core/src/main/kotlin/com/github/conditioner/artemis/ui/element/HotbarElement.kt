@@ -3,7 +3,6 @@ package com.github.conditioner.artemis.ui.element
 import com.github.conditioner.artemis.ui.screen.ScreenController
 import java.awt.Color
 
-/** Resource-pack hotbar background with one to five 20-pixel slots and a one-pixel border. */
 open class HotbarElement(
 	name: String,
 	x: Double,

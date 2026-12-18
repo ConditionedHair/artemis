@@ -9,24 +9,15 @@ import kotlin.math.cos
 import kotlin.math.roundToInt
 import kotlin.math.sin
 
-/**
- * The Moonshot mark: a two-tone arrowhead that reads as an A, aimed at a pink moon, with an orbit
- * tracing the shot. Drawn from triangles and discs in a 48-unit box, so it scales without artwork.
- *
- * Timelines are in milliseconds since the intro started; [SETTLED] draws the finished pose.
- */
 object MoonshotMark {
 	const val SETTLED = Double.MAX_VALUE
 
-	/** Full launch lockup: mark, letters and the i's moon. */
 	const val INTRO_MILLIS = 1_670.0
 
-	/** Mark-only replay when a menu opens. */
 	const val MENU_MILLIS = 800.0
 
 	private const val MARK_MILLIS = 1_080.0
 
-	/** Speeds the mark timeline up so it settles within [MENU_MILLIS]. */
 	const val MENU_TIME_SCALE = MARK_MILLIS / MENU_MILLIS
 
 	private val apex = 24.0 to 4.0
@@ -47,7 +38,6 @@ object MoonshotMark {
 		val unit = size / 48.0
 		val t = if (elapsedMillis == SETTLED) SETTLED else elapsedMillis * timeScale
 		if (size < 20.0) {
-			// The 16 px variant: one solid arrowhead and a larger moon, readable at icon size.
 			renderer.drawTriangle(x + 24 * unit, y + 3 * unit, x + 44 * unit, y + 45 * unit, x + 24 * unit, y + 35 * unit, Theme.moonlight)
 			renderer.drawTriangle(x + 24 * unit, y + 3 * unit, x + 24 * unit, y + 35 * unit, x + 4 * unit, y + 45 * unit, Theme.moonlight)
 			renderer.drawDiscs(listOf(GuiRenderer.Disc(x + 41 * unit, y + 9 * unit, 7 * unit, moon)))
@@ -63,7 +53,6 @@ object MoonshotMark {
 		}
 	}
 
-	/** One facet springs in from its own side, turning 8 degrees about its centre. */
 	private fun facet(
 		renderer: GuiRenderer,
 		x: Double,
@@ -99,7 +88,6 @@ object MoonshotMark {
 		)
 	}
 
-	/** The shot's path, a cubic from the left facet to the moon, drawn up to [fraction]. */
 	private fun drawOrbit(
 		renderer: GuiRenderer,
 		x: Double,
@@ -122,10 +110,6 @@ object MoonshotMark {
 		renderer.drawDiscs(discs)
 	}
 
-	/**
-	 * "artemis" in the menu font, letters rising one after another, with the i dotted by the moon.
-	 * [scale] multiplies the 12-unit menu font. Returns the drawn width.
-	 */
 	fun drawWordmark(
 		renderer: GuiRenderer,
 		x: Double,
@@ -137,7 +121,6 @@ object MoonshotMark {
 	): Double {
 		val word = "artemis"
 		val bold = if (scale >= 1.6) 0.25 * scale else 0.0
-		// Only the bundled atlas has known glyph geometry; other fonts keep their own i.
 		val atlas = renderer.fontHeight == 12 && renderer.getStringWidth(word) == MenuFontMetrics.width(word)
 		word.forEachIndexed { index, letter ->
 			val rise = Motion.segment(elapsedMillis, 640.0 + index * 40.0, 420.0, Easings.standard)

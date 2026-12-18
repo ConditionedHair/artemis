@@ -46,13 +46,11 @@ open class ArmorHud(private val platform: () -> GamePlatform = { ArtemisClient.p
 		ITEM_COUNT("Item Count"),
 	}
 
-	/** Missing schema is filled with 0 by the settings store; see the migration below. */
 	val armorSchema = settings.int("armorSchema", 0)
 	val style = settings.choice("style", Style.CUSTOM)
 	val padding = settings.double("padding", 5.0)
 	val direction = settings.choice("direction", Direction.HORIZONTAL)
 	val reversed = settings.booleanAsInt("reversed", false)
-	/** Helmet, chestplate, leggings, boots, then main hand. */
 	val slotShown =
 		listOf("helmet", "chestplate", "leggings", "boots", "mainHand").map { settings.booleanAsInt(it, true) }
 	val decorations = settings.booleanAsInt("decorations", true)
@@ -105,7 +103,6 @@ open class ArmorHud(private val platform: () -> GamePlatform = { ArtemisClient.p
 		)
 
 	init {
-		// Files from before schema 1 are reset to defaults once, then persist schema 1.
 		settings.migrate { values ->
 			if (values[armorSchema.key] == 1) values
 			else SettingValues(settings.defaults()).also { it[armorSchema.key] = 1 }

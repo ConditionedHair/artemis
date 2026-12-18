@@ -21,7 +21,6 @@ import net.minecraft.client.renderer.texture.DynamicTexture
 import net.minecraft.util.ResourceLocation
 import org.lwjgl.input.Mouse
 
-/** Vanilla 1.8.9 adapter. Shared runtime code does not depend on Minecraft types. */
 class Minecraft189Platform : GamePlatform() {
 	override val observations = Minecraft189GameObservations()
 	override val window: GameWindow = Minecraft189Window()
@@ -41,7 +40,6 @@ class Minecraft189Platform : GamePlatform() {
 	override val enderChestContents: List<GameItemStack?>?
 		get() = enderChestTracker.contents()
 
-	// Texture allocation and replacement are game-thread-owned.
 	private val textureLocations = mutableMapOf<String, ResourceLocation>()
 
 	override val renderer: GuiRenderer by lazy(LazyThreadSafetyMode.NONE) { Minecraft189Renderer() }

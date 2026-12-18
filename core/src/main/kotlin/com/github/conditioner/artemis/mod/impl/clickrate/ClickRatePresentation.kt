@@ -8,7 +8,6 @@ internal data class ClickRateOptions(
 
 internal data class ClickRateDisplay(val text: String, val visible: Boolean)
 
-/** Monotonic inactivity policy and a 100 ms text refresh, independent of native input. */
 internal class ClickRatePresentation {
 	private var previous: ClickRateOptions? = null
 	private var refreshed: Long? = null

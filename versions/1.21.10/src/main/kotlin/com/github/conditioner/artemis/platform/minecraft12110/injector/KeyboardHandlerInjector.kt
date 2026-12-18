@@ -18,7 +18,6 @@ import org.objectweb.asm.tree.*
 internal object KeyboardHandlerInjector : Injector() {
 	@Modify("keyPress", "(JILnet/minecraft/client/input/KeyEvent;)V")
 	fun patchKeyPress(method: MethodNode) {
-		// At some returns vanilla has repurposed the argument slots.
 		method.instructions.insert(InsnList().apply {
 			add(VarInsnNode(LLOAD, 1))
 			add(VarInsnNode(ILOAD, 3))
@@ -33,7 +32,6 @@ internal object KeyboardHandlerInjector : Injector() {
 		if (window != game.window.handle()) return
 		val key = (event as KeyEvent).key
 		Minecraft12110Input.keyPressed(key, action)
-		// Like 1.8.9's dispatchKeypresses: in-world keys only; open screens get keys from vanilla.
 		if (game.player == null || game.screen != null || game.overlay != null) return
 		val mapping = InputCodes.KeyMapping.getKeyMapping(key, InputCodes.LwjglVersion.LWJGL3)
 		when (action) {

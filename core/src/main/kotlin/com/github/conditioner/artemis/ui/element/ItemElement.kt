@@ -3,7 +3,6 @@ package com.github.conditioner.artemis.ui.element
 import com.github.conditioner.artemis.ui.screen.ScreenController
 import java.awt.Color
 
-/** Draws a version-owned item stack in a scaled 16-by-16 slot. */
 open class ItemElement(
 	name: String,
 	x: Double,

@@ -8,7 +8,6 @@ class EnderChestWindow<T : Any>(
 	val slots: () -> List<T?>,
 )
 
-/** Pure identity/correlation policy; copies both on observation and when exposing a snapshot. */
 class EnderChestSession<T : Any>(private val copy: (T) -> T) {
 	private var world: Any? = null
 	private var player: Any? = null
@@ -35,14 +34,12 @@ class EnderChestSession<T : Any>(private val copy: (T) -> T) {
 		pendingTicks = if (enderChest) 20 else 0
 	}
 
-	/** Observe the current window once per game tick. */
 	fun tick(window: EnderChestWindow<T>?) {
 		if (world == null || player == null || connection == null) return
 		if (pendingTicks > 0) pendingTicks--
 		observeWindow(window)
 	}
 
-	/** Closing is an observation boundary, not another tick of candidate expiry. */
 	fun close(window: EnderChestWindow<T>) {
 		if (world == null || player == null || connection == null) return
 		observeWindow(window)
@@ -63,7 +60,6 @@ class EnderChestSession<T : Any>(private val copy: (T) -> T) {
 					(window.actualEnderInventory ||
 						(window.matchesEnderTitle && pendingTicks > 0))
 				) window.identity else null
-			// Any open container consumes the candidate, including rejected/renamed chests.
 			pendingTicks = 0
 		}
 		if (window.identity === trackedWindow && window.size == 27) {

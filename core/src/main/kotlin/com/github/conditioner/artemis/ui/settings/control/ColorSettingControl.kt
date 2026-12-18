@@ -22,7 +22,6 @@ import com.github.conditioner.artemis.ui.retained.Theme
 import com.github.conditioner.artemis.ui.retained.Toggle
 import java.awt.Color
 
-/** Expandable colour, opacity and chroma control for one [ColorStyle]. */
 open class ColorSettingControl(text: String, private val style: ColorStyle) :
 	SettingControl(text, COLLAPSED_HEIGHT, style.color, style.alpha, style.chroma) {
 	private var expanded = false
@@ -70,7 +69,6 @@ open class ColorSettingControl(text: String, private val style: ColorStyle) :
 				style.chroma.value = false
 			}
 				.apply { onUpdate = { value = style.color.value } }
-		// The chip shows the live colour (cycling for chroma) and opens the full editor.
 		val custom =
 			Button("") { details.visible = !details.visible }
 				.apply {
@@ -248,7 +246,6 @@ open class ColorSettingControl(text: String, private val style: ColorStyle) :
 	}
 
 	companion object {
-		/** White, Moonlight, Gold, Mint, Sky and Ink, as on the settings board. */
 		val PRESETS =
 			listOf(
 				Color(0xffffff),

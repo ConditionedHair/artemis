@@ -14,15 +14,12 @@ import net.minecraft.item.ItemStack
 import net.minecraft.util.ResourceLocation
 import org.lwjgl.opengl.GL11
 
-/** Minecraft 1.8.9 drawing and GUI-to-framebuffer clipping adapter. */
 class Minecraft189Renderer(private val font: FontRenderer = Minecraft189FontRenderer()) : GuiRenderer() {
 	override val menuRenderer: GuiRenderer by lazy {
 		if (font is Minecraft189MenuFont) this else Minecraft189Renderer(Minecraft189MenuFont())
 	}
 
 	override fun beginScreenLayer() {
-		// State restoration cannot undo depth written by raised vanilla GUI item geometry.
-		// Native changes are scoped without calling Minecraft's cached setters in between.
 		GL11.glPushAttrib(GL11.GL_DEPTH_BUFFER_BIT or GL11.GL_SCISSOR_BIT)
 		try {
 			GL11.glDepthMask(true)
@@ -227,7 +224,6 @@ class Minecraft189Renderer(private val font: FontRenderer = Minecraft189FontRend
 			Minecraft.getMinecraft()
 				.textureManager
 				.bindTexture(ResourceLocation("minecraft", "textures/gui/widgets.png"))
-			// Keep the left edge and whole slots, then splice in the vanilla right edge.
 			val stripWidth = slots * 20 + 1
 			Gui.drawModalRectWithCustomSizedTexture(
 				0,
@@ -275,7 +271,6 @@ class Minecraft189Renderer(private val font: FontRenderer = Minecraft189FontRend
 			for (disc in discs) {
 				val color = disc.color
 				if (color.alpha == 0 || disc.radius <= 0.0) continue
-				// Sixteen sides are sufficient for these small HUD indicators.
 				for (step in 0 until 16) {
 					val a = Math.PI * 2 * step / 16
 					val b = Math.PI * 2 * (step + 1) / 16

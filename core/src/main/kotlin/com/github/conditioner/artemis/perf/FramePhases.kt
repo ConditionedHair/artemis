@@ -1,16 +1,5 @@
 package com.github.conditioner.artemis.perf
 
-/**
- * Per-frame phase timings from the three marks in the vanilla render loop.
- *
- * Marks arrive in a fixed order once per frame: the head of `GuiIngame.renderGameOverlay`,
- * every return from it, then the return of `EntityRenderer.updateCameraAndRender`. The previous
- * frame end bounds the current frame, so [FramePhaseData.renderNanos] also contains the buffer
- * swap and any vsync wait that follows the camera update.
- *
- * Recording is unconditional. Three `System.nanoTime` calls and a few comparisons per frame are
- * cheaper than a settings lookup, and an always-on sampler cannot change the measured frame.
- */
 internal object FramePhases {
 	private const val CAPACITY = 120
 
@@ -33,7 +22,6 @@ internal object FramePhases {
 	var latest = FramePhaseData()
 		private set
 
-	/** Marks that arrived out of order, without their prerequisite, or across a skipped frame. */
 	var discarded = 0L
 		private set
 
@@ -62,7 +50,6 @@ internal object FramePhases {
 		stage = Stage.IDLE
 		val start = previousEnd
 		previousEnd = now
-		// The first completed frame has no preceding end mark, so it cannot be split.
 		if (start < 0L || now <= start) return
 		if (overlayStart < start) {
 			discarded++
@@ -104,7 +91,6 @@ internal object FramePhases {
 	}
 }
 
-/** Rolling means over the last [FramePhaseData.samples] split frames. */
 internal data class FramePhaseData(
 	val renderNanos: Long = 0L,
 	val overlayNanos: Long = 0L,
@@ -114,7 +100,6 @@ internal data class FramePhaseData(
 	val totalNanos: Long
 		get() = renderNanos + overlayNanos + clientNanos
 
-	/** Share of the sampled frame spent after the world render, including this client's GUI. */
 	val afterWorldShare: Double
 		get() = if (totalNanos <= 0L) 0.0 else (overlayNanos + clientNanos).toDouble() / totalNanos
 }

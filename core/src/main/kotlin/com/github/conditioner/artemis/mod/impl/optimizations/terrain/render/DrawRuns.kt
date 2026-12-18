@@ -1,25 +1,15 @@
 package com.github.conditioner.artemis.mod.impl.optimizations.terrain.render
 
-/**
- * One layer's draws, grouped into runs. A run is one page drawn with one translate to its region's
- * origin relative to the camera, as draws `start(run)` until `start(run) + length(run)` of
- * [firsts] and [counts] (in vertices). Runs and the draws inside them are in draw order. The arrays
- * grow as needed and are reused, so a layer of the same size or smaller allocates nothing.
- */
 class DrawRuns {
-	/** Number of runs. */
 	var size = 0
 		private set
 
-	/** Number of draws across every run. */
 	var draws = 0
 		private set
 
-	/** First vertex of each draw, indexed by `start(run) + i`. */
 	var firsts = IntArray(INITIAL_DRAWS)
 		private set
 
-	/** Vertex count of each draw, indexed like [firsts]. */
 	var counts = IntArray(INITIAL_DRAWS)
 		private set
 
@@ -35,13 +25,10 @@ class DrawRuns {
 
 	fun originZ(run: Int): Float = origins[run * 3 + 2]
 
-	/** Index of [run]'s first draw in [firsts] and [counts]. */
 	fun start(run: Int): Int = starts[run]
 
-	/** Number of draws in [run]. */
 	fun length(run: Int): Int = (if (run + 1 < size) starts[run + 1] else draws) - starts[run]
 
-	/** Total vertices across every draw. */
 	fun vertices(): Long {
 		var total = 0L
 		for (i in 0 until draws) total += counts[i]
@@ -68,10 +55,6 @@ class DrawRuns {
 		size++
 	}
 
-	/**
-	 * Adds a draw to the last run. A draw that starts where the run's previous draw ends extends it
-	 * instead, which draws the same vertices in the same order.
-	 */
 	internal fun addDraw(first: Int, count: Int) {
 		check(size > 0) { "A draw needs a run" }
 		if (draws > starts[size - 1] && firsts[draws - 1] + counts[draws - 1] == first) {

@@ -4,7 +4,6 @@ import com.github.conditioner.artemis.ui.motion.Motion
 import com.github.conditioner.artemis.ui.render.GuiRenderer
 import com.github.conditioner.artemis.ui.render.MoonshotMark
 
-/** Shared replay clock for the logo elements; settled until [replay] is called. */
 abstract class LogoElement : Element() {
 	private var startedAt: Long? = null
 
@@ -16,7 +15,6 @@ abstract class LogoElement : Element() {
 	}
 }
 
-/** The Moonshot mark. [timeScale] above 1 plays the shorter menu-open variant. */
 class ArtemisMark(var size: Double = 16.0, var timeScale: Double = 1.0) : LogoElement() {
 	override fun intrinsicSize(renderer: GuiRenderer) = size to size
 
@@ -26,7 +24,6 @@ class ArtemisMark(var size: Double = 16.0, var timeScale: Double = 1.0) : LogoEl
 	}
 }
 
-/** "artemis" with letters rising in turn and the moon dropping onto the i. */
 class Wordmark(var scale: Double = 1.0) : LogoElement() {
 	var color = Theme.text
 

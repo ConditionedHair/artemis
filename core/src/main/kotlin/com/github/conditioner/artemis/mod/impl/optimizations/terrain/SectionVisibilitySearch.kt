@@ -2,25 +2,12 @@ package com.github.conditioner.artemis.mod.impl.optimizations.terrain
 
 import kotlin.math.abs
 
-/**
- * What a [SectionVisibilitySearch] asks of the game about one grid slot. Slots are indexed as
- * `(z * sizeY + y) * sizeX + x`, which is 1.8.9's `ViewFrustum.renderChunks` layout.
- */
 interface SectionGraph {
-	/**
-	 * Whether the frame's frustum contains the section in [section]. Called once per section and
-	 * search, for exactly the sections vanilla tests and in the same order.
-	 */
 	fun inFrustum(section: Int): Boolean
 
-	/**
-	 * Bit `from * 6 + to` is set when sight can enter the section through face `from` and leave it
-	 * through face `to` (faces in [SectionFacing] order).
-	 */
 	fun visibility(section: Int): Long
 }
 
-/** Minecraft's facing order. The opposite of a face is `face xor 1`. */
 object SectionFacing {
 	const val DOWN = 0
 	const val UP = 1
@@ -32,55 +19,25 @@ object SectionFacing {
 
 	internal const val NONE = 7
 
-	/** Section steps per face, matching `EnumFacing.getFrontOffsetX/Y/Z`. */
 	val offsetX = intArrayOf(0, 0, 0, 0, -1, 1)
 	val offsetY = intArrayOf(-1, 1, 0, 0, 0, 0)
 	val offsetZ = intArrayOf(0, 0, -1, 1, 0, 0)
 
-	/** Every face to every face, as a fully open section reports. */
 	const val ALL_VISIBLE: Long = (1L shl (COUNT * COUNT)) - 1
 }
 
-/**
- * The breadth-first chunk-section search of 1.8.9's `RenderGlobal.setupTerrain`, over plain arrays.
- * One instance keeps its buffers between searches, so a search allocates nothing once they have
- * grown to the grid. Not thread-safe.
- *
- * The result is exactly vanilla's `renderInfos` order: the seeds as given, then sections in the order
- * vanilla's queue reaches them. A neighbour is skipped, in vanilla's order, when
- * 1. [followVisibility] (`renderChunksMany`) is on and the path so far already stepped the opposite way;
- * 2. [followVisibility] is on and the section was entered through a face that cannot see the
- *    neighbour's face;
- * 3. it is out of range: more than [renderDistance] sections from the camera on X or Z, or outside
- *    section Y 0-15 (blocks 0-255) or the grid's height;
- * 4. it was already reached this search (vanilla's `setFrameIndex`; seeds count as reached);
- * 5. [SectionGraph.inFrustum] rejects it. A rejected section stays reached.
- *
- * Like vanilla's `getRenderChunkOffset`, the range check uses each slot's stored position and the
- * neighbour is whichever section occupies the slot that position wraps to, even when the stored
- * positions lag the camera.
- */
 class SectionVisibilitySearch {
 	private var stamps = IntArray(0)
 	private var epoch = 0
 	private var sections = IntArray(0)
 	private var paths = IntArray(0)
 
-	/** The last search's result, in its first [count] entries. Overwritten by the next search. */
 	val order: IntArray
 		get() = sections
 
 	var count = 0
 		private set
 
-	/**
-	 * @param columnX section X coordinate stored in each grid column (the same for every slot of a column)
-	 * @param rowZ section Z coordinate stored in each grid row
-	 * @param cameraX section X coordinate of the camera
-	 * @param cameraZ section Z coordinate of the camera
-	 * @param seeds grid slots already queued and marked reached, entered from no face
-	 * @return [count]
-	 */
 	fun search(
 		sizeX: Int,
 		sizeY: Int,
@@ -148,7 +105,6 @@ class SectionVisibilitySearch {
 		return tail
 	}
 
-	/** Each section is queued at most once, after the seeds, so the queue doubles as the result. */
 	private fun prepare(total: Int, seedCount: Int) {
 		if (stamps.size < total) {
 			stamps = IntArray(total)
@@ -170,7 +126,6 @@ class SectionVisibilitySearch {
 	}
 
 	private companion object {
-		/** Vanilla rejects neighbours below block Y 0 or at 256 and above. */
 		const val MAX_SECTION_Y = 16
 		const val FACE_MASK = 7
 		const val PATH_SHIFT = 3

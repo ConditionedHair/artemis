@@ -3,7 +3,6 @@ package com.github.conditioner.artemis.ui.retained
 import com.github.conditioner.artemis.ui.render.GuiRenderer
 import com.github.conditioner.artemis.ui.render.UiIcon
 
-/** Decorative image; the scene bubbles input through it to its owning control. */
 class Icon(val icon: UiIcon) : Element() {
 	override fun intrinsicSize(renderer: GuiRenderer) = 18.0 to 18.0
 
@@ -13,7 +12,6 @@ class Icon(val icon: UiIcon) : Element() {
 	}
 }
 
-/** Separate settings action, with a visible label on hover and keyboard focus. */
 class IconButton(val icon: UiIcon, val tooltip: String, onClick: () -> Unit = {}) :
 	Button(onClick = onClick) {
 	init {
@@ -33,7 +31,6 @@ class IconButton(val icon: UiIcon, val tooltip: String, onClick: () -> Unit = {}
 			size * worldScaleY,
 		)
 		if ((hovered || focused) && tooltip.isNotEmpty()) {
-			// Catalogue reserves space between the cog and toggle for this label.
 			renderer.drawString(
 				tooltip,
 				right + 2.0 * worldScaleX,

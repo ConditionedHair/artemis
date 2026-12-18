@@ -12,7 +12,6 @@ import org.objectweb.asm.tree.InsnList
 import org.objectweb.asm.tree.MethodNode
 import org.objectweb.asm.tree.VarInsnNode
 
-/** Minecraft 1.8.9 hook, installed by the native platform rather than shared HUD construction. */
 @Hook("net/minecraft/entity/Entity")
 internal object EntityInjector : Injector() {
 	@JvmStatic
@@ -31,7 +30,6 @@ internal object EntityInjector : Injector() {
 
 	@JvmStatic
 	fun onHitByEntity(victim: Any?, attacker: Any?) {
-		// Keep the latest attack available when the registered HUD is toggled back on.
 		if (ModRegistry.findMods(ReachDistanceHud::class.java).isNotEmpty()) {
 			PlayerAttackEvent(victim, attacker).call()
 		}

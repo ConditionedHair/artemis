@@ -8,7 +8,6 @@ import com.github.conditioner.artemis.ui.element.text.TextElement
 import com.github.conditioner.artemis.ui.screen.ScreenController
 import java.awt.Color
 
-/** Editable text with a placeholder and a left-trimmed visible suffix. */
 open class TextField(
 	name: String,
 	x: Double,

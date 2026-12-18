@@ -23,7 +23,6 @@ import com.github.conditioner.artemis.ui.settings.section.SettingsGroup
 import com.github.conditioner.artemis.ui.settings.section.SettingsSection
 import java.awt.Color
 
-/** Player storage or a session-only snapshot of the last opened Ender Chest. */
 class InventoryHud(private val platform: () -> GamePlatform = { ArtemisClient.platform }) :
 	HudMod({ ScreenPosition(0.0, 0.5, ScreenPosition.Anchor.TOP_LEFT) }), ModDescriptor by Companion {
 	enum class Source(override val label: String) : Labeled {
@@ -90,7 +89,6 @@ class InventoryHud(private val platform: () -> GamePlatform = { ArtemisClient.pl
 	internal fun slots(): List<GameItemStack?> {
 		val source = if (enderChest) platform().enderChestContents
 		else platform().player?.inventory?.storageSlots
-		// Only editor previews use examples. A known-empty chest stays empty during normal play.
 		val selected = if (showPreview && source.orEmpty().all { it == null }) examples else source.orEmpty()
 		return List(InventoryLayout.SIZE) { selected.getOrNull(it) }
 	}

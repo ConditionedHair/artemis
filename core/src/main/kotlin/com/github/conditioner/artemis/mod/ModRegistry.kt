@@ -20,11 +20,9 @@ import com.github.conditioner.artemis.mod.impl.reach.ReachDistanceHud
 import com.github.conditioner.artemis.mod.impl.resourcepack.ResourcePackHud
 import com.github.conditioner.artemis.mod.settings.ModSettingsStore
 
-/** Startup-thread registry. Queries return snapshots in registration order. */
 object ModRegistry {
 	private val mods = mutableListOf<Mod>()
 
-	/** Registers supported mods in display order without constructing unsupported ones. */
 	fun registerMods(version: String) {
 		fun register(descriptor: ModDescriptor, create: () -> Mod) {
 			if (version in descriptor.supportedVersions) mods.add(create())

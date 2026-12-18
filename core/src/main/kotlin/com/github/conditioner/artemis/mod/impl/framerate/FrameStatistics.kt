@@ -3,7 +3,6 @@ package com.github.conditioner.artemis.mod.impl.framerate
 import java.util.ArrayDeque
 import kotlin.math.ceil
 
-/** Render-thread sampler. Windows are duration-based, not tick- or FPS-counter-based. */
 internal class FrameStatistics {
 	private class Window(private val duration: Long) {
 		private data class Sample(val completed: Long, val nanos: Long)
@@ -65,7 +64,6 @@ internal class FrameStatistics {
 			val upper = (lower + 1).coerceAtMost(sorted.lastIndex)
 			return sorted[lower].toDouble() + (sorted[upper] - sorted[lower]) * (index - lower)
 		}
-		// Match Evergreen's consistency metric (not standard deviation).
 		val consistency = (sorted.last() - sorted.first()).toDouble() / sorted.size / recent.sum
 		latest =
 			FrameData(

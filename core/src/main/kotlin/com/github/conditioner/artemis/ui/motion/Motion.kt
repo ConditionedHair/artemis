@@ -4,25 +4,19 @@ import java.awt.Color
 import kotlin.math.abs
 import kotlin.math.roundToInt
 
-/** Maps linear progress in 0..1 to eased progress, which may overshoot. */
 fun interface Easing {
 	fun ease(progress: Double): Double
 }
 
-/** CSS-compatible curves; control points match the Motion board. */
 object Easings {
 	val linear = Easing { it }
 
-	/** Hover, press and colour changes. */
 	val quick = cubicBezier(0.2, 0.0, 0.0, 1.0)
 
-	/** Screen pushes, settling rows and entrances. */
 	val standard = cubicBezier(0.2, 0.8, 0.2, 1.0)
 
-	/** Snapping controls: overshoots by about 10% before settling. */
 	val spring = cubicBezier(0.34, 1.56, 0.64, 1.0)
 
-	/** Accelerating exits, so the game returns quickly. */
 	val exit = cubicBezier(0.4, 0.0, 1.0, 1.0)
 
 	fun cubicBezier(x1: Double, y1: Double, x2: Double, y2: Double): Easing {
@@ -40,7 +34,6 @@ object Easings {
 				progress <= 0.0 -> 0.0
 				progress >= 1.0 -> 1.0
 				else -> {
-					// Newton's method on x(t), falling back to bisection where the slope flattens.
 					var t = progress
 					repeat(8) {
 						val error = sample(x1, x2, t) - progress
@@ -63,7 +56,6 @@ object Easings {
 	}
 }
 
-/** The Motion board's timing tokens. Nothing but the logo runs longer than 340 ms. */
 enum class MotionToken(val millis: Long, val easing: Easing) {
 	QUICK(140, Easings.quick),
 	STANDARD(220, Easings.standard),
@@ -72,23 +64,18 @@ enum class MotionToken(val millis: Long, val easing: Easing) {
 	EXIT(160, Easings.exit),
 }
 
-/** Global motion policy and clock. Read and written on the game thread. */
 object Motion {
 	const val STAGGER_MILLIS = 24L
 	const val STAGGER_CAP = 12
 
-	/** Mirrors the client "Reduce motion" preference: movement jumps, colour fades remain. */
 	@Volatile var reduced = false
 
-	/** Monotonic nanoseconds; replaceable in tests. */
 	var clock: () -> Long = System::nanoTime
 
 	fun now(): Long = clock()
 
-	/** Entrance delay for the [index]th item of a list, capped so long lists do not drag. */
 	fun stagger(index: Int): Long = minOf(index.coerceAtLeast(0), STAGGER_CAP) * STAGGER_MILLIS
 
-	/** Eased progress of a fixed timeline segment; 1 once motion is reduced. */
 	fun segment(
 		elapsedMillis: Double,
 		startMillis: Double,
@@ -116,12 +103,6 @@ object Motion {
 	}
 }
 
-/**
- * A frame-rate independent value. [animateTo] interrupts any running transition and eases from the
- * value shown right now, so reversing mid-flight never jumps or queues.
- *
- * [essential] values (colour fades) keep animating when motion is reduced; others snap.
- */
 class Animated(
 	initial: Double,
 	var token: MotionToken = MotionToken.STANDARD,
@@ -160,7 +141,6 @@ class Animated(
 		durationNanos = with.millis * 1_000_000L
 	}
 
-	/** Replays from [start] to [end], for entrances. */
 	fun play(start: Double, end: Double, with: MotionToken = token, delayMillis: Long = 0L) {
 		snapTo(start)
 		animateTo(end, with, delayMillis)

@@ -26,10 +26,6 @@ import com.github.conditioner.artemis.ui.settings.section.SettingsGroup
 import com.github.conditioner.artemis.ui.settings.section.SettingsSection
 import java.awt.Color
 
-/**
- * Pushes declared settings into a legacy control's ordered values on first load, then writes the
- * control's values back. Only external declarations using the compatibility bridge need this.
- */
 internal fun applySettingValues(
 	mod: ConfigurableMod,
 	controls: Iterable<SettingControl>,
@@ -45,10 +41,6 @@ internal fun applySettingValues(
 	}
 }
 
-/**
- * Settings views are created once; built-in controls write settings directly on change. HUD
- * modules get a live preview pane beside their rows.
- */
 open class ModSettingsScreen(
 	private val mod: ConfigurableMod,
 	skipAnimation: Boolean,
@@ -58,11 +50,9 @@ open class ModSettingsScreen(
 
 	private val sections =
 		buildList {
-			// Every HUD shares the lock toggle, so it is added here rather than per mod.
 			if (mod is HudMod) add(SettingsGroup(8.0, BooleanSettingControl("Locked", mod.locked)))
 			addAll(mod.settingsSections)
 		}
-	// Only legacy external sections use first-load array synchronisation.
 	private var firstLoad = true
 	private val rows = mutableListOf<Pair<Element, Animated>>()
 	private var started = false
@@ -174,7 +164,6 @@ open class ModSettingsScreen(
 				cornerRadius = Theme.PANEL_RADIUS
 			}
 		)
-		// Square the pane's top-left and left edge against the divider.
 		panel.add(
 			Box().apply {
 				x = paneX
@@ -218,7 +207,6 @@ open class ModSettingsScreen(
 		)
 	}
 
-	/** Restores declared defaults, keeping whether the module is on and its HUD placement. */
 	private fun reset() {
 		val kept = setOf("enabled", "position", "scale", "locked")
 		for ((key, value) in mod.settings.defaults()) {
@@ -249,7 +237,6 @@ open class ModSettingsScreen(
 		firstLoad = false
 	}
 
-	/** The old ordered-value contract is isolated to external declarations using the bridge. */
 	private fun synchroniseControls(section: SettingsSection) {
 		if (section !is SettingsGroup) return
 		applySettingValues(mod, section.controls.filterIsInstance<SettingControl>(), firstLoad)
@@ -259,7 +246,6 @@ open class ModSettingsScreen(
 		ModSettingsStore.save(mod)
 	}
 
-	/** Back arrow plus label. */
 	private class BackButton(label: String, onClick: () -> Unit) : Button(label, onClick) {
 		override fun draw(renderer: GuiRenderer) {
 			super.draw(renderer)
@@ -269,10 +255,6 @@ open class ModSettingsScreen(
 		override fun caption() = "   $text"
 	}
 
-	/**
-	 * The module's own HUD content over a sky-and-grass backdrop, rebuilt each frame from its live
-	 * settings, scaled to fit.
-	 */
 	private class HudPreview(private val hud: HudMod) : Element() {
 		private val legacy =
 			object : Screen(false) {

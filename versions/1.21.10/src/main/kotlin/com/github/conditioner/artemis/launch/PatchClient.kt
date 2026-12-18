@@ -20,7 +20,6 @@ import java.util.jar.JarOutputStream
 import java.util.jar.Manifest
 import kotlin.io.path.Path
 
-/** Build-time entry point only. The launcher still runs Mojang's main class. */
 internal object PatchClient {
 	@JvmStatic
 	fun main(args: Array<String>) {
@@ -39,12 +38,10 @@ internal object PatchClient {
 
 	private fun assemble(vanilla: Path, runtime: Path, output: Path) {
 		val engine = InjectionEngine(injectors, hookSymbols)
-		// Target class entry -> each injector for it, with the callbacks it must leave behind.
 		val expected = injectors.groupBy { hookSymbols[it.javaClass.getAnnotation(Hook::class.java).value] + ".class" }
 		val patched = mutableSetOf<String>()
 		val written = mutableSetOf(JarFile.MANIFEST_NAME)
 		JarFile(vanilla.toFile()).use { game ->
-			// Modifying classes invalidates Mojang's signatures. Preserve only main manifest attributes.
 			val manifest = Manifest().apply { mainAttributes.putAll(requireNotNull(game.manifest).mainAttributes) }
 			JarOutputStream(Files.newOutputStream(output), manifest).use { destination ->
 				fun copy(source: JarFile, patch: Boolean) {
@@ -74,7 +71,6 @@ internal object PatchClient {
 		}
 	}
 
-	/** Every public static method of an injector that is not a @Modify edit is a callback it inserts. */
 	private fun checkCallbacks(target: String, bytes: ByteArray, injector: Injector) {
 		val callbacks = injector.javaClass.declaredMethods
 			.filter { Modifier.isStatic(it.modifiers) && Modifier.isPublic(it.modifiers) && !it.isSynthetic && !it.isAnnotationPresent(Modify::class.java) }

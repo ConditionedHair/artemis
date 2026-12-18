@@ -2,7 +2,6 @@ package com.github.conditioner.artemis.mod.impl.potions
 
 import java.util.Locale
 
-/** Immutable game-independent inputs. No dummy effect is ever added to the player. */
 data class PotionEntry(
 	val id: Int,
 	val name: String,
@@ -46,7 +45,6 @@ internal object PotionLayout {
 
 	data class Layout(val rows: List<Row>, val width: Double, val height: Double)
 
-	/** Select before filtering: hiding all real effects must not unexpectedly show fake ones. */
 	fun select(active: List<PotionEntry>, preview: Boolean, dummy: () -> List<PotionEntry>) =
 		if (preview && active.isEmpty()) dummy() else active
 
@@ -114,7 +112,6 @@ internal object PotionLayout {
 		}
 	}
 
-	/** Blinking only changes visibility, never measurement, sorting or editor hit boxes. */
 	fun blinkHidden(
 		effect: PotionEntry,
 		thresholdSeconds: Double,

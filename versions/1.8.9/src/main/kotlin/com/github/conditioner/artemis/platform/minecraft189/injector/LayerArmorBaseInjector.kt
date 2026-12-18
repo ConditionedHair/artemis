@@ -8,7 +8,6 @@ import org.objectweb.asm.Opcodes.*
 import org.objectweb.asm.Type
 import org.objectweb.asm.tree.*
 
-/** Controls whether armour shares the entity's red damage-tint pass. */
 @Hook("net/minecraft/client/renderer/entity/layers/LayerArmorBase")
 internal object LayerArmorBaseInjector : Injector() {
 	@JvmStatic
@@ -24,7 +23,6 @@ internal object LayerArmorBaseInjector : Injector() {
 		)
 	}
 
-	/** True only while the mod and its red-armour option are both enabled. */
 	@JvmStatic
 	fun shouldCombineTextures(): Boolean =
 		LegacyAnimationsMod.instance?.shouldCombineTextures ?: false

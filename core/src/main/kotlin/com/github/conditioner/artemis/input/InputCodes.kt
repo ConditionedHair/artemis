@@ -2,7 +2,6 @@ package com.github.conditioner.artemis.input
 
 import com.github.conditioner.artemis.platform.PlatformInput
 
-/** Translates LWJGL key/button codes; unknown codes return null. Polling uses the selected platform. */
 object InputCodes {
 	interface InputMapping {
 		val isDown: Boolean

@@ -4,7 +4,6 @@ import com.github.conditioner.artemis.resource.ImageResources
 import com.github.conditioner.artemis.ui.screen.ScreenController
 import java.awt.Color
 
-/** Draws a texture region at scaled dimensions, without tinting. */
 open class ImageElement(
 	name: String,
 	private val resourceLocation: String,

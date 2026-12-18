@@ -10,7 +10,6 @@ import com.github.conditioner.artemis.ui.retained.Row
 import com.github.conditioner.artemis.ui.retained.Toggle
 import com.github.conditioner.artemis.ui.settings.control.SettingControl
 
-/** Stable slots avoid rebuilding focused controls when rows move. */
 internal class KeystrokesRowsControl(
 	private val order: Setting<List<KeystrokesLayout.Row>>,
 	private val shown: Map<KeystrokesLayout.Row, Setting<Boolean>>,
@@ -66,7 +65,6 @@ internal class KeystrokesRowsControl(
 		mod: ConfigurableMod,
 		firstLoad: Boolean,
 	) {
-		// Built-in settings use the retained view exclusively.
 	}
 
 	override var values: Array<Any?> = emptyArray()

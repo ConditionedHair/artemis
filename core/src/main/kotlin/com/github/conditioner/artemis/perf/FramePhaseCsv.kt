@@ -8,12 +8,6 @@ import java.nio.file.Paths
 import java.nio.file.StandardOpenOption
 import java.util.Locale
 
-/**
- * Appends one row per second so a baseline run can be compared numerically rather than by eye.
- *
- * The destination is `-Dartemis.perf.dir`, defaulting to `.cache/perf` in the working directory.
- * Capture is opt-in through the FPS HUD and stops permanently after the first write failure.
- */
 internal object FramePhaseCsv {
 	private const val INTERVAL = 1_000_000_000L
 	private const val HEADER =
@@ -24,7 +18,6 @@ internal object FramePhaseCsv {
 	private var failed = false
 	private var sequence = 0
 
-	/** Destination of the current capture, or null when no capture has started. */
 	var file: Path? = null
 		private set
 
@@ -78,7 +71,6 @@ internal object FramePhaseCsv {
 		try {
 			val directory = Paths.get(System.getProperty("artemis.perf.dir", ".cache/perf"))
 			Files.createDirectories(directory)
-			// The sequence keeps two captures opened in the same millisecond apart.
 			val name = "frame-phases-${System.currentTimeMillis()}-${sequence++}.csv"
 			val destination = directory.resolve(name)
 			val out =

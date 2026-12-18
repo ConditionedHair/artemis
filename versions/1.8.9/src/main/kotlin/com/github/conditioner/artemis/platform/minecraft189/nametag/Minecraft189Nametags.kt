@@ -18,7 +18,6 @@ import net.minecraft.entity.item.EntityArmorStand
 import net.minecraft.entity.player.EntityPlayer
 import org.lwjgl.opengl.GL11
 
-/** Nametag behaviour behind the 1.8.9 injectors' callbacks. Called only on the game/render thread. */
 internal object Minecraft189Nametags {
 	private var inventoryDepth = 0
 
@@ -32,11 +31,9 @@ internal object Minecraft189Nametags {
 		NametagsMod.currentStyle(), category(entity), Minecraft.getMinecraft().gameSettings.hideGUI,
 	)
 
-	/** Replaces only the F1 operand of vanilla's final conjunction, not the conjunction. */
 	fun guiEnabled(vanilla: Boolean, entity: Entity): Boolean =
 		if (NametagsMod.currentStyle() == null) vanilla else visible(entity)
 
-	/** Replaces only the camera-identity comparison. Invisibility/riders still run. */
 	fun isCameraEntity(entity: Entity, camera: Entity?): Boolean {
 		if (entity !== camera) return false
 		val client = Minecraft.getMinecraft()
@@ -45,7 +42,6 @@ internal object Minecraft189Nametags {
 		)
 	}
 
-	/** Run after canRenderName succeeds. Sneaking never gains a through-wall pass. */
 	fun renderSneaking(renderer: Render<*>, entity: EntityLivingBase, x: Double, y: Double, z: Double): Boolean {
 		val style = NametagsMod.currentStyle() ?: return false
 		if (!visible(entity)) return true
@@ -56,7 +52,6 @@ internal object Minecraft189Nametags {
 		return true
 	}
 
-	/** All normal labels, including vanilla scoreboard lines, arrive with their original text. */
 	fun renderLabel(renderer: Render<*>, entity: Entity, text: String, x: Double, y: Double, z: Double): Boolean {
 		val style = NametagsMod.currentStyle() ?: return false
 		if (!visible(entity)) return true
@@ -64,7 +59,6 @@ internal object Minecraft189Nametags {
 		return true
 	}
 
-	/** Bracket the actual native inventory preview call, including exceptional exits. */
 	fun renderInventoryEntity(manager: RenderManager, entity: Entity, x: Double, y: Double, z: Double, yaw: Float, partialTicks: Float): Boolean {
 		inventoryDepth++
 		try {
@@ -74,10 +68,8 @@ internal object Minecraft189Nametags {
 		}
 	}
 
-	// Keep bold/italic/reset codes, but discard embedded RGB codes for an explicit override.
 	private val colorCodes = Regex("(?i)§[0-9a-f]")
 
-	/** Independent fixed-function label painter. Retains vanilla depth behaviour and billboard axes. */
 	private fun draw(renderer: Render<*>, entity: Entity, label: String, x: Double, y: Double, z: Double, style: NametagStyle, sneaking: Boolean) {
 		val manager = renderer.renderManager
 		val font = renderer.fontRendererFromRenderManager
@@ -96,7 +88,6 @@ internal object Minecraft189Nametags {
 			GlStateManager.disableCull()
 			GlStateManager.enableBlend()
 			GlStateManager.tryBlendFuncSeparate(770, 771, 1, 0)
-			// Low user-selected alpha must not be discarded by vanilla's 0.1 alpha test.
 			GlStateManager.enableAlpha()
 			GlStateManager.alphaFunc(GL11.GL_GREATER, 0f)
 			GlStateManager.depthMask(false)
@@ -111,7 +102,6 @@ internal object Minecraft189Nametags {
 			val rgb = if (style.customTextColor) style.textColor.rgb else 0xffffff
 			fun textPass(opacity: Double) {
 				if (opacity <= 0.0) return
-				// The 1.8.9 FontRenderer promotes alpha 0..3 to opaque.
 				val alpha = (opacity.coerceIn(0.0, 1.0) * 255.0).roundToInt().coerceIn(4, 255)
 				val argb = (rgb and 0xffffff) or (alpha shl 24)
 				font.drawString(text, -halfWidth.toFloat(), baseline.toFloat(), argb, style.textShadow)

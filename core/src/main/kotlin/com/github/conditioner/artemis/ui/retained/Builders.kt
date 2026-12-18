@@ -6,7 +6,6 @@ import java.awt.Color
 fun Container.text(text: String = "", configure: Text.() -> Unit = {}): Text =
 	add(Text(text).apply(configure))
 
-/** A trailing lambda is always the action, never a build-time configuration block. */
 fun Container.button(
 	text: String = "",
 	configure: Button.() -> Unit = {},

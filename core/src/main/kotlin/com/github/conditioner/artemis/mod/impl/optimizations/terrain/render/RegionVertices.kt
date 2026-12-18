@@ -2,17 +2,7 @@ package com.github.conditioner.artemis.mod.impl.optimizations.terrain.render
 
 import java.nio.ByteBuffer
 
-/** Vertex rewrites applied while a section mesh is copied into its region. */
 object RegionVertices {
-	/**
-	 * Copies [source] (position to limit, whole vertices of [stride] bytes) into [target] from
-	 * index 0, adding ([offsetX], [offsetY], [offsetZ]) to each vertex's position: three floats at
-	 * byte 0 of the vertex, read and written in [target]'s byte order. Every other byte is copied
-	 * unchanged. Leaves [source] unchanged and [target] flipped, ready to read.
-	 *
-	 * With a section's offset in its region ([RegionStore.sectionOffsetX] and its peers), this turns
-	 * vanilla's section-local `BLOCK` positions into region-relative ones.
-	 */
 	fun copyRegionRelative(
 		source: ByteBuffer,
 		target: ByteBuffer,

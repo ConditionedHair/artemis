@@ -12,10 +12,6 @@ import com.github.conditioner.artemis.injection.Modify
 import org.objectweb.asm.Opcodes.*
 import org.objectweb.asm.tree.*
 
-/**
- * The single funnel for name and scoreboard labels. Artemis replaces the attachment argument with null
- * for labels it paints itself, so vanilla's own null-attachment return skips them without a new branch.
- */
 @Hook("net/minecraft/client/renderer/feature/NameTagFeatureRenderer\$Storage")
 internal object NameTagStorageInjector : Injector() {
 	@Modify(
@@ -49,7 +45,6 @@ internal object NameTagStorageInjector : Injector() {
 		})
 	}
 
-	/** add HEAD; the result replaces the attachment argument. */
 	@JvmStatic
 	fun nametagSubmit(
 		storage: Any,
@@ -66,7 +61,6 @@ internal object NameTagStorageInjector : Injector() {
 		text as Component, seeThrough, light, distance, camera as CameraRenderState,
 	)
 
-	/** clear HEAD. */
 	@JvmStatic
 	fun nametagsCleared(storage: Any) = Minecraft12110Nametags.clear(storage as NameTagFeatureRenderer.Storage)
 }

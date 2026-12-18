@@ -27,7 +27,6 @@ configurations.compileOnly { extendsFrom(gameLibraries) }
 dependencies {
 	implementation(project(":core"))
 	compileOnly(files(namedGame))
-	// Connection extends Netty's handler; Netty is not obfuscated, so the remapper does not need it.
 	compileOnly("io.netty:netty-transport:4.1.118.Final")
 	remapper("net.neoforged:AutoRenamingTool:2.0.18:all")
 	gameLibraries("com.mojang:brigadier:1.3.10")

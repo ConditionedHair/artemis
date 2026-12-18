@@ -9,7 +9,6 @@ import com.github.conditioner.artemis.injection.Modify
 import org.objectweb.asm.Opcodes.*
 import org.objectweb.asm.tree.*
 
-/** Brackets the preview's render-state extraction, the 1.21.10 counterpart of 1.8.9's inventory draw. */
 @Hook("net/minecraft/client/gui/screens/inventory/InventoryScreen")
 internal object InventoryScreenInjector : Injector() {
 	@Modify(
@@ -23,7 +22,6 @@ internal object InventoryScreenInjector : Injector() {
 		method.instructions.set(create, callback("inventoryRenderState", "(Ljava/lang/Object;Ljava/lang/Object;F)Ljava/lang/Object;"))
 	}
 
-	/** In place of EntityRenderer.createRenderState. */
 	@JvmStatic
 	fun inventoryRenderState(renderer: Any, entity: Any, partialTick: Float): Any =
 		Minecraft12110Nametags.inventoryRenderState(renderer as EntityRenderer<*, *>, entity as Entity, partialTick)

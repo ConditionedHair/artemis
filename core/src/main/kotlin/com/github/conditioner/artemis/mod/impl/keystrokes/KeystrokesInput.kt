@@ -7,7 +7,6 @@ import com.github.conditioner.artemis.mod.impl.keystrokes.KeyBindingAccess.Keybi
 import com.github.conditioner.artemis.platform.PlatformInput
 import java.util.ArrayDeque
 
-/** Game-thread-owned input history, shared by all keystrokes HUD instances. */
 object KeystrokesInput {
 	private val state = KeystrokesInputState(KeyBindingAccess::code)
 	private var registered = false
@@ -23,30 +22,23 @@ object KeystrokesInput {
 		EventManager.register<CloseGameEvent>(this) { reset() }
 	}
 
-	/** Wrap each event-queue advance once, in gameplay and GuiScreen input loops. */
 	@JvmStatic
 	fun nextMouseEvent(): Boolean = PlatformInput.current.nextMouseEvent()
 
-	/** Vanilla may dispatch the same key event twice when it opens a screen mid-event. */
 	@JvmStatic
 	fun nextKeyboardEvent(): Boolean = PlatformInput.current.nextKeyboardEvent()
 
-	/** Called by the native queue observer, once per physical press. */
 	fun press(inputCode: Int, repeat: Boolean = false) {
 		state.press(inputCode, repeat)
 	}
 
-	/** Raw press count for the currently bound ATTACK or USE action over the last second. */
 	fun cps(key: Keybind): Int = state.cps(key)
 
-	/** Most recent press survives CPS expiry, but not a reset or binding change. */
 	fun lastPress(key: Keybind): Long? = state.lastPress(key)
 
-	/** A held jump tile lights for 150 ms after an actual local-player jump. */
 	fun jumpShown(held: Boolean, now: Long = System.nanoTime()): Boolean =
 		state.jumpShown(held, now)
 
-	/** Clears history, not subscriptions. Safe to use when restarting a HUD/session. */
 	fun reset() {
 		state.reset()
 		KeyBindingAccess.reset()
@@ -67,7 +59,6 @@ object KeystrokesInput {
 	}
 }
 
-/** The timing policy is independent of Minecraft and native input for deterministic tests. */
 internal class KeystrokesInputState(
 	private val code: (Keybind) -> Int,
 	private val clock: () -> Long = System::nanoTime,

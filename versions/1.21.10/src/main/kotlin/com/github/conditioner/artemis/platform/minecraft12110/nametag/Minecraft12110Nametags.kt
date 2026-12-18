@@ -27,18 +27,9 @@ import net.minecraft.world.entity.player.Player
 import net.minecraft.world.phys.Vec3
 import org.joml.Matrix4f
 
-/**
- * Native nametag side for 1.21.10. Visibility policy stays in [NametagVisibility]; this object only
- * maps it onto vanilla's extract/submit/feature pipeline. Game and render thread only.
- *
- * While the module is enabled, Artemis takes every label at NameTagFeatureRenderer.Storage.add, after
- * vanilla's eligibility (team, invisibility, distance, sneaking) has run, and paints it itself when
- * NameTagFeatureRenderer.render starts. Disabled, vanilla's own submissions are untouched.
- */
 internal object Minecraft12110Nametags {
 	private const val NAMETAG_SCALE = 0.025f
 
-	// Vanilla 1.21.10 draws faint passes at 0x80 alpha and the text background 0.01 behind the glyphs.
 	private const val FAINT = 0x80 / 255.0
 	private const val BACKGROUND_DEPTH = -0.01f
 	private var inventoryDepth = 0
@@ -66,11 +57,9 @@ internal object Minecraft12110Nametags {
 	private fun visible(entity: Entity, style: NametagStyle) =
 		NametagVisibility.visible(style, category(entity), Minecraft.getInstance().options.hideGui)
 
-	/** LivingEntityRenderer.shouldShowName: replaces only the Minecraft.renderNames() operand. */
 	fun guiEnabled(vanilla: Boolean, entity: Entity): Boolean =
 		NametagsMod.currentStyle()?.let { visible(entity, it) } ?: vanilla
 
-	/** LivingEntityRenderer.shouldShowName: replaces only the camera-identity comparison. */
 	fun isCameraEntity(entity: Entity, camera: Entity?): Boolean {
 		if (entity !== camera) return false
 		val client = Minecraft.getInstance()
@@ -79,14 +68,9 @@ internal object Minecraft12110Nametags {
 		)
 	}
 
-	/**
-	 * EntityRenderer.extractRenderState, after shouldShowName. Renderers that bypass
-	 * LivingEntityRenderer.shouldShowName (armour stands, non-living entities) still obey Hide All and F1.
-	 */
 	fun nameVisible(vanilla: Boolean, entity: Entity): Boolean =
 		vanilla && NametagsMod.currentStyle()?.let { visible(entity, it) } != false
 
-	/** InventoryScreen.renderEntityInInventory: the preview's render state is extracted here, synchronously. */
 	fun inventoryRenderState(renderer: EntityRenderer<*, *>, entity: Entity, partialTick: Float): EntityRenderState {
 		inventoryDepth++
 		try {
@@ -97,10 +81,6 @@ internal object Minecraft12110Nametags {
 		}
 	}
 
-	/**
-	 * Storage.add HEAD. Returns the attachment for vanilla to submit, or null so vanilla's own null-attachment
-	 * exit skips a label Artemis has taken. Name and scoreboard lines both arrive here.
-	 */
 	fun submit(
 		storage: NameTagFeatureRenderer.Storage,
 		poseStack: PoseStack,
@@ -131,7 +111,6 @@ internal object Minecraft12110Nametags {
 		return null
 	}
 
-	/** NameTagFeatureRenderer.render HEAD, in vanilla's order: see-through passes far to near, then normal. */
 	fun render(storage: NameTagFeatureRenderer.Storage, buffers: MultiBufferSource, font: Font) {
 		val labels = pending[storage] ?: return
 		for (label in labels.filter { it.seeThrough }.sortedByDescending { it.distance }) {
@@ -143,32 +122,27 @@ internal object Minecraft12110Nametags {
 				val light = LightTexture.lightCoordsWithEmission(label.light, 2)
 				text(label, buffers, font, label.style.textAlpha, Font.DisplayMode.NORMAL, light)
 			} else {
-				// Sneaking: one faint, depth-tested pass, so no through-wall label.
 				background(label, buffers, false, label.light)
 				text(label, buffers, font, label.style.textAlpha * FAINT, Font.DisplayMode.NORMAL, label.light)
 			}
 		}
 	}
 
-	/** Storage.clear HEAD, once the frame's labels have been painted. */
 	fun clear(storage: NameTagFeatureRenderer.Storage) {
 		pending.remove(storage)
 	}
 
-	/** Keep bold/italic/obfuscation, drop every colour so the custom colour applies. */
 	private fun uncolored(text: FormattedCharSequence) = FormattedCharSequence { sink ->
 		text.accept { index, style, codePoint -> sink.accept(index, style.withColor(null as TextColor?), codePoint) }
 	}
 
 	private fun text(label: Label, buffers: MultiBufferSource, font: Font, opacity: Double, mode: Font.DisplayMode, light: Int) {
 		if (opacity <= 0.0) return
-		// Font promotes alpha 0..3 to opaque, as 1.8.9 did.
 		val alpha = (opacity.coerceIn(0.0, 1.0) * 255.0).roundToInt().coerceIn(4, 255)
 		val rgb = if (label.style.customTextColor) label.style.textColor.rgb and 0xffffff else 0xffffff
 		font.drawInBatch(label.text, label.x, label.y, (alpha shl 24) or rgb, label.style.textShadow, label.pose, buffers, mode, 0, light)
 	}
 
-	/** A rounded rectangle fanned from its centre. Padding 1 and radius 0 match vanilla's box. */
 	private fun background(label: Label, buffers: MultiBufferSource, seeThrough: Boolean, light: Int) {
 		val style = label.style
 		if (!style.background || style.backgroundAlpha <= 0.0) return
@@ -196,8 +170,6 @@ internal object Minecraft12110Nametags {
 		fun vertex(point: Pair<Float, Float>) {
 			consumer.addVertex(label.pose, point.first, point.second, BACKGROUND_DEPTH).setColor(color).setLight(light)
 		}
-		// In text space the outline winds opposite to Font's glyph quads, so each wedge is reversed.
-		// Quads mode: each wedge is a quad with a repeated last vertex.
 		for (index in outline.indices) {
 			val from = outline[index]
 			val to = outline[(index + 1) % outline.size]

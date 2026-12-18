@@ -101,7 +101,6 @@ class Grid(val columns: Int = 2) : Container() {
 	}
 }
 
-/** A clipped vertical viewport. Put a Column inside for flowing content. */
 class Scroll : Container() {
 	var offset = 0.0
 	var scrollStep = 24.0

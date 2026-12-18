@@ -5,13 +5,11 @@ import com.github.conditioner.artemis.mod.ModCategory
 import com.github.conditioner.artemis.mod.ModDescriptor
 import com.github.conditioner.artemis.ui.render.ModelTransform
 
-/** Makes dropped items lie flat and rotate in flight when enabled. */
 open class ItemPhysicsMod : ConfigurableMod(), ModDescriptor by Companion {
 	init {
 		instance = this
 	}
 
-	/** Returns false without drawing when the caller should retain its vanilla transform. */
 	fun render(transform: ModelTransform, input: ItemPhysicsInput): Boolean {
 		if (!enabled.value) return false
 		transform.translate(input.x, input.y + 0.01F * input.groundScaleY, input.z)

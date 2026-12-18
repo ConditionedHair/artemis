@@ -2,7 +2,6 @@ package com.github.conditioner.artemis.ui.element
 
 import java.awt.Color
 
-/** Rectangular border assembled from four solid edges. */
 open class HollowRectangleElement(
 	name: String,
 	x: Double,

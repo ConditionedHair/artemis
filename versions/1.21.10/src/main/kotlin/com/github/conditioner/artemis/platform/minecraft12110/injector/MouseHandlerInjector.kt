@@ -21,7 +21,6 @@ internal object MouseHandlerInjector : Injector() {
 		})
 	}
 
-	/** Reads the deltas vanilla is about to consume. Field names are the runtime (obfuscated) ones. */
 	@Modify("turnPlayer", "(D)V")
 	fun patchTurnPlayer(method: MethodNode) {
 		method.instructions.insert(InsnList().apply {
@@ -33,7 +32,6 @@ internal object MouseHandlerInjector : Injector() {
 		})
 	}
 
-	/** onButton HEAD, in and out of screens, like the 1.8.9 queue observer. */
 	@JvmStatic
 	fun mouseButton(window: Long, info: Any, action: Int) {
 		if (window == Minecraft.getInstance().window.handle()) {

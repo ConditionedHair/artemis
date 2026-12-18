@@ -3,7 +3,6 @@ package com.github.conditioner.artemis.ui.element
 import com.github.conditioner.artemis.ui.screen.ScreenController
 import java.awt.Color
 
-/** Outline sector whose radius and thickness follow horizontal scale. */
 open class HollowArcElement(
 	name: String,
 	x: Double,

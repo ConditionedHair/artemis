@@ -13,7 +13,6 @@ import org.lwjgl.opengl.GL14
 import org.lwjgl.opengl.GL20
 import org.lwjgl.opengl.GLContext
 
-/** The splash's private atlas, never a desktop font or a resource-pack font. */
 internal class Minecraft189MenuFont : FontRenderer() {
 	private val fallback = Minecraft189FontRenderer()
 
@@ -32,8 +31,6 @@ internal class Minecraft189MenuFont : FontRenderer() {
 		if (text.isEmpty() || scaleX == 0.0 || scaleY == 0.0) return
 		val minecraft = Minecraft.getMinecraft()
 		val location = ImageResources.getResource("menu-font.png") as ResourceLocation
-		// getTexture does not load a missing resource. Do not bind the fallback resource-pack
-		// location before ImageResources has uploaded our private DynamicTexture.
 		val texture = minecraft.textureManager.getTexture(location) as? DynamicTexture
 		if (texture == null) {
 			fallback.drawString(text, x, y, scaleX, scaleY, color)
@@ -42,8 +39,6 @@ internal class Minecraft189MenuFont : FontRenderer() {
 		Minecraft189RenderState().use {
 			val shaders = GLContext.getCapabilities().OpenGL20
 			val program = if (shaders) GL11.glGetInteger(GL20.GL_CURRENT_PROGRAM) else 0
-			// Only native setters inside this scope: Minecraft's caches remain untouched.
-			// Texture attributes include active units, bindings and texture environment.
 			GL11.glPushAttrib(GL11.GL_ALL_ATTRIB_BITS)
 			try {
 				if (shaders) GL20.glUseProgram(0)
@@ -52,7 +47,6 @@ internal class Minecraft189MenuFont : FontRenderer() {
 				GL13.glActiveTexture(GL13.GL_TEXTURE0)
 				GL11.glEnable(GL11.GL_TEXTURE_2D)
 				GL11.glBindTexture(GL11.GL_TEXTURE_2D, texture.glTextureId)
-				// This texture belongs only to the bundled menu font, not the game's atlas.
 				GL11.glTexParameteri(GL11.GL_TEXTURE_2D, GL11.GL_TEXTURE_MIN_FILTER, GL11.GL_LINEAR)
 				GL11.glTexParameteri(GL11.GL_TEXTURE_2D, GL11.GL_TEXTURE_MAG_FILTER, GL11.GL_LINEAR)
 				GL11.glTexEnvi(GL11.GL_TEXTURE_ENV, GL11.GL_TEXTURE_ENV_MODE, GL11.GL_MODULATE)

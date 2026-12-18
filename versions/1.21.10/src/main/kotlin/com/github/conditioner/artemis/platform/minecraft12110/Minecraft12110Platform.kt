@@ -30,7 +30,6 @@ import net.minecraft.world.level.Level
 import net.minecraft.world.phys.HitResult
 import net.minecraft.world.phys.Vec3
 
-/** Native adapter for the vanilla 1.21.10 client. */
 class Minecraft12110Platform : GamePlatform() {
 	init {
 		PlatformInput.current = Minecraft12110Input
@@ -127,7 +126,6 @@ class Minecraft12110Platform : GamePlatform() {
 	}
 
 	override fun displayScreen(screen: Any?) {
-		// If vanilla replaced the host, do not close the replacement during shared stack cleanup.
 		if (screen != null || minecraft.screen is ArtemisScreen) minecraft.setScreen(screen as Screen?)
 	}
 
@@ -167,6 +165,5 @@ class Minecraft12110Platform : GamePlatform() {
 		return id
 	}
 
-	/** Render listeners submit into vanilla's current GUI frame. Do not store [graphics]. */
 	fun render(graphics: GuiGraphics, action: () -> Unit) = nativeRenderer.render(graphics, action)
 }

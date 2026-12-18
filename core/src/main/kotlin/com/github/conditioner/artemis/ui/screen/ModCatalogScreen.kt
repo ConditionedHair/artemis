@@ -28,10 +28,6 @@ import com.github.conditioner.artemis.ui.retained.Theme
 import com.github.conditioner.artemis.ui.retained.Toggle
 import com.github.conditioner.artemis.ui.retained.Wordmark
 
-/**
- * The module browser: a category rail, live search and one card per module. Filtering keeps every
- * card, control and search state; visible cards re-enter with the staggered entrance.
- */
 open class ModCatalogScreen(
 	private val mods: List<ConfigurableMod>,
 	skipAnimation: Boolean,
@@ -171,7 +167,6 @@ open class ModCatalogScreen(
 				cornerRadius = Theme.PANEL_RADIUS
 			}
 		)
-		// Square the rail's right corners where it meets the content area.
 		panel.add(
 			Box().apply {
 				x = RAIL_WIDTH - 12.0
@@ -354,7 +349,6 @@ open class ModCatalogScreen(
 	}
 
 	override fun updateMenu() {
-		// The first show builds lazily, after init; start the entrance on that first frame.
 		if (!started) {
 			started = true
 			mark.replay()
@@ -368,7 +362,6 @@ open class ModCatalogScreen(
 		mods.forEach(ModSettingsStore::save)
 	}
 
-	/** A rail category: label, count and a selected tint. */
 	private class RailItem(label: String, private val count: () -> Int, onClick: () -> Unit) :
 		Button(label, onClick) {
 		var selected = false
@@ -395,7 +388,6 @@ open class ModCatalogScreen(
 		}
 	}
 
-	/** Text action with a leading glyph, brightening on hover. */
 	private class LinkButton(label: String, onClick: () -> Unit) : Button(label, onClick) {
 		private val glow = Animated(0.0, MotionToken.QUICK, essential = true)
 

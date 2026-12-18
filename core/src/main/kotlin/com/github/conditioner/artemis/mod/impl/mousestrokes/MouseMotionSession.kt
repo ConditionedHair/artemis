@@ -2,7 +2,6 @@ package com.github.conditioner.artemis.mod.impl.mousestrokes
 
 data class MouseMotionSample(val source: Any, val yaw: Double, val pitch: Double)
 
-/** Identity, not equality, defines a continuous stream of motion. */
 class MouseMotionSession {
 	private var world: Any? = null
 	private var player: Any? = null

@@ -21,7 +21,6 @@ version = "1.0.0"
 repositories {
 	mavenCentral()
 	maven("https://libraries.minecraft.net")
-	// Pylon: LWJGL 3 + SDL 3 behind the LWJGL 2 API (LGPL-3.0, used unmodified as a separate jar).
 	maven("https://maven.cloverclient.com/releases") { content { includeGroup("pl.tomgirl") } }
 }
 
@@ -32,7 +31,6 @@ val originalClient = gameCache.file("client-1.8.9.jar").asFile
 val namedClient = gameCache.file("client-1.8.9-mcp.jar").asFile
 val mappingFile = gameCache.file("obf-to-mcp.srg").asFile
 
-// Development inputs only. Mojang classes and game libraries are never packaged.
 dependencies {
 	implementation(project(":core"))
 	implementation("org.ow2.asm:asm:9.11.1")
@@ -43,10 +41,8 @@ dependencies {
 	compileOnly("com.google.code.gson:gson:2.15.0")
 	compileOnly("com.google.guava:guava:33.8.0-jre")
 	compileOnly("net.minecraft:launchwrapper:1.12") { isTransitive = false }
-	// These versions are the game's native/authentication ABI, not bundled client libraries.
 	compileOnly("com.mojang:authlib:1.5.21")
 	compileOnly("io.netty:netty-all:4.0.23.Final")
-	// Pylon replaces the game's LWJGL 2.9.3 at runtime and keeps its org.lwjgl.* API.
 	compileOnly("pl.tomgirl:pylon:0.3.3") { isTransitive = false }
 	remapper("net.md-5:SpecialSource:1.11.6")
 	decompiler("org.vineflower:vineflower:1.11.2")
@@ -61,7 +57,6 @@ kotlin {
 	compilerOptions {
 		jvmTarget = JvmTarget.JVM_1_8
 		jvmDefault = JvmDefaultMode.ENABLE
-		// Also restrict JDK API usage, not just the generated class-file version.
 		freeCompilerArgs.add("-Xjdk-release=8")
 	}
 }
@@ -174,7 +169,6 @@ val prepareMinecraft =
 		args("-i", originalClient, "-o", namedClient, "-m", mappingFile, "--stable")
 	}
 
-// Optional IDE/reference sources only. Never commit or package decompiled game code.
 tasks.register<JavaExec>("minecraftSources") {
 	group = "development"
 	description = "Decompile the MCP-named client for local source browsing (not needed to build)."
@@ -193,7 +187,6 @@ tasks.named("compileKotlin") { dependsOn(prepareMinecraft) }
 
 tasks.named("compileJava") { dependsOn(prepareMinecraft) }
 
-// Bundle only generated mapping data, never the compile-only Minecraft classes.
 tasks.processResources {
 	dependsOn(prepareMappings)
 	from(mappingFile) { into("com/github/conditioner/artemis/mapping") }
@@ -214,7 +207,6 @@ val shadowJar =
 		}
 		relocate("org.objectweb.asm", "com.github.conditioner.artemis.internal.asm")
 		relocate("com.cedarsoftware", "com.github.conditioner.artemis.internal.jsonio")
-		// Isolate the client's Kotlin runtime from any Kotlin bundled by a game/mod loader.
 		relocate("kotlin", "com.github.conditioner.artemis.internal.kotlin")
 		exclude(
 			"META-INF/*.SF",
@@ -226,7 +218,6 @@ val shadowJar =
 		manifest {
 			attributes("Implementation-Version" to project.version)
 		}
-		// json-io resolves factories/writers from text registries as well as bytecode.
 		doLast {
 			val artifact = archiveFile.get().asFile
 			val staged = File(temporaryDir, "relocated-metadata.jar")

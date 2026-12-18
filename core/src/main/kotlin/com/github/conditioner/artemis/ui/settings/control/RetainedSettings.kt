@@ -7,7 +7,6 @@ import com.github.conditioner.artemis.ui.retained.Text
 import com.github.conditioner.artemis.ui.retained.Theme
 import com.github.conditioner.artemis.ui.retained.Toggle
 
-/** Shared layout only; retained controls own their typed state and callbacks. */
 internal fun settingRow(text: String, width: Double, control: Element): Row =
 	Row().apply {
 		this.width = width
@@ -24,7 +23,6 @@ internal fun settingRow(text: String, width: Double, control: Element): Row =
 		)
 		when {
 			control is Toggle -> control.width = 26.0
-			// Segmented controls and swatch rows size to their content.
 			control is Segmented<*> || control.width > 0.0 -> Unit
 			else -> control.width = minOf(130.0, width * 0.45)
 		}
