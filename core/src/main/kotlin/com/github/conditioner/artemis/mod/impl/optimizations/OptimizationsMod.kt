@@ -43,6 +43,8 @@ open class OptimizationsMod : ConfigurableMod(), ModDescriptor by Companion {
 
 	val fastTranslucentSorting = settings.boolean("fastTranslucentSorting", true)
 
+	val cachedClouds = settings.boolean("cachedClouds", true)
+
 	override val settingsSections: List<SettingsSection> = buildList {
 		add(SettingsHeading("Chat"))
 		add(
@@ -112,6 +114,18 @@ open class OptimizationsMod : ConfigurableMod(), ModDescriptor by Companion {
 					},
 					object : BooleanSettingControl("Region Terrain Renderer", terrainRenderer) {
 						override val supportedVersions = TERRAIN_RENDERER_VERSIONS
+					},
+				)
+			)
+		}
+		// 1.21.10 already keeps its cloud mesh in a buffer and rebuilds it only when it changes.
+		if (ArtemisClient.version in CLOUD_CACHE_VERSIONS) {
+			add(SettingsHeading("Clouds"))
+			add(
+				SettingsGroup(
+					8.0,
+					object : BooleanSettingControl("Cached Fancy Clouds", cachedClouds) {
+						override val supportedVersions = CLOUD_CACHE_VERSIONS
 					},
 				)
 			)
@@ -188,6 +202,13 @@ open class OptimizationsMod : ConfigurableMod(), ModDescriptor by Companion {
 	val fastTranslucentSortingActive: Boolean
 		get() = enabled.value && fastTranslucentSorting.value && ArtemisClient.version in TRANSLUCENT_SORTING_VERSIONS
 
+	/**
+	 * True while fancy clouds should be drawn from a cached mesh, rebuilt only when it changes,
+	 * instead of vanilla's per-frame immediate rebuild. Both draw the same clouds.
+	 */
+	val cachedCloudsActive: Boolean
+		get() = enabled.value && cachedClouds.value && ArtemisClient.version in CLOUD_CACHE_VERSIONS
+
 	/** Whole blocks traced from the camera; anything beyond is left to vanilla. Clamped at the boundary. */
 	val cullingDistanceBlocks: Int
 		get() =
@@ -222,6 +243,9 @@ open class OptimizationsMod : ConfigurableMod(), ModDescriptor by Companion {
 		/** Versions whose module routes vanilla's back-to-front quad sort through `QuadSorter`. */
 		val TRANSLUCENT_SORTING_VERSIONS: List<GameVersion> =
 			listOf(GameVersion.ONE_EIGHT_NINE, GameVersion.ONE_TWENTY_ONE_TEN)
+
+		/** Versions whose vanilla fancy clouds rebuild their whole mesh every frame. */
+		val CLOUD_CACHE_VERSIONS: List<GameVersion> = listOf(GameVersion.ONE_EIGHT_NINE)
 
 		const val VANILLA_CHUNK_BUILDER_THREADS = 2
 		const val AUTO_CHUNK_BUILDER_THREADS = 0

@@ -197,6 +197,22 @@ On 1.21.10, triangles use the rectangle-scan fallback and images draw opaque at
 alpha ≥ 0.5, so the mark and glyphs are slightly stepped and fades on images
 are abrupt.
 
+## Check Cached Fancy Clouds (1.8.9)
+
+Optimizations > Clouds > Cached Fancy Clouds (default on). Verified natively on 2026-12-18; evidence
+and screenshots are in `.cache/cloud-cache/` and the method is in [OPTIMIZATIONS.md](OPTIMIZATIONS.md#cached-fancy-clouds).
+
+- With Clouds: Fancy, open the Artemis screen (Right Shift), which pauses singleplayer, then go to
+  Optimizations and press F2 with the setting on, off and on again. The world behind the panel must
+  match between the three captures apart from cloud-edge pixels (a handful in 1.6 M) and the toggle.
+- Repeat below the layer (ground), inside it (`/gamemode 3`, `/tp @p ~ 128.5 ~`) and above it
+  (`/tp @p ~ 140 ~ 0 40`), then with Use VBOs on. Restore game mode, position and video settings.
+- Graphics: Fast still draws fancy clouds through the cache; Clouds: Fast and Off use vanilla's code.
+- Leave and rejoin the world, change render distance and reload resources (F3+T): clouds keep
+  drawing and the log shows no GL or transformation errors.
+- With the setting or the mod off, `renderCloudsFancy` runs unchanged.
+- Not yet checked: 3D anaglyph, a dusk or rain colour transition while watching the clouds.
+
 ## Known limitations
 
 - Earlier offline sessions hit a null-pointer exception in `NetworkLatencyAccess.getClientPing` when player or network data was unavailable. The Ping HUD now reads null-safe connection context and explicit single-player values directly from `GameObservations`. Include offline play when verifying latency behaviour.

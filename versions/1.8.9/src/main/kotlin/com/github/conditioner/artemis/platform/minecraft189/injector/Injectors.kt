@@ -44,6 +44,7 @@ internal val injectors: List<Injector> by lazy {
 				GuiNewChatInjector,
 				RenderGlobalInjector,
 				RenderGlobalTerrainInjector,
+				RenderGlobalCloudInjector,
 				RenderChunkInjector,
 				RenderManagerInjector,
 				TileEntityRendererDispatcherInjector,
