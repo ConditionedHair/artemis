@@ -13,7 +13,6 @@ import com.github.conditioner.artemis.ui.settings.control.BooleanSettingControl
 import com.github.conditioner.artemis.ui.settings.section.SettingsGroup
 import com.github.conditioner.artemis.ui.settings.section.SettingsSection
 
-/** Short key taps toggle movement; holds of at least 500 ms leave toggle state unchanged. */
 open class ToggleMovementMod(private val clock: () -> Long = System::currentTimeMillis) :
 	ConfigurableMod(), ModDescriptor by Companion {
 	val toggleSprint = settings.booleanAsInt("toggleSprint", false)

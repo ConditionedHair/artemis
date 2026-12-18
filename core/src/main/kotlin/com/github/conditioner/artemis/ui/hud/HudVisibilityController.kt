@@ -6,7 +6,6 @@ import com.github.conditioner.artemis.event.impl.TickEvent
 import com.github.conditioner.artemis.ui.screen.ClientScreenBridge
 import com.github.conditioner.artemis.ui.screen.ScreenController
 
-/** Keeps the HUD visible during gameplay and client-owned screens, not native menus. */
 object HudVisibilityController {
 	private var showing = false
 

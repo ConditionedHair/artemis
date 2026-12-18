@@ -2,7 +2,6 @@ package com.github.conditioner.artemis.mod.impl.latency
 
 import java.awt.Color
 
-/** Client-thread owner of the request lifecycle and per-connection statistics. */
 internal class LatencyState(private val request: (String) -> PingRequest) {
 	private var session: Any? = null
 	private var address: String? = null

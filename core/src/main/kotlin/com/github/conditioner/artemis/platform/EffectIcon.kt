@@ -1,6 +1,5 @@
 package com.github.conditioner.artemis.platform
 
-/** Version-supplied image region; shared HUDs do not know native potion atlas layouts. */
 data class EffectIcon(
 	val texture: String,
 	val x: Double,

@@ -4,7 +4,6 @@ import com.github.conditioner.artemis.input.InputCodes.KeyMapping
 import com.github.conditioner.artemis.ui.render.FadedRenderer
 import com.github.conditioner.artemis.ui.render.GuiRenderer
 
-/** Owns layout, clipping, focus and a single primary-pointer capture. */
 class Scene(val root: Container) {
 	var focused: Element? = null
 		private set
@@ -13,7 +12,6 @@ class Scene(val root: Container) {
 	private var inputGeneration = 0L
 	private var hovered = emptyList<Element>()
 
-	/** Hover follows the frontmost hit path, including ancestors of composed content. */
 	fun pointerMove(x: Double, y: Double) {
 		val path = mutableListOf<Element>()
 		var target = hit(root, x, y, null)
@@ -213,7 +211,6 @@ class Scene(val root: Container) {
 		return true
 	}
 
-	/** Positive delta scrolls upward. Normalize raw wheel ticks in the platform adapter. */
 	fun scroll(delta: Double, x: Double, y: Double): Boolean {
 		validateInput()
 		var target = hit(root, x, y, null)

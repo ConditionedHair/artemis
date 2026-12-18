@@ -11,11 +11,6 @@ import net.minecraft.entity.Entity
 import org.objectweb.asm.Opcodes.*
 import org.objectweb.asm.tree.*
 
-/**
- * Entity culling collects its candidates once per entity pass, before any entity is drawn;
- * setupTerrain can queue the camera's own section instead of rebuilding it inline, and can hand its
- * section visibility search to the allocation-free one in core.
- */
 @Hook("net/minecraft/client/renderer/RenderGlobal")
 internal object RenderGlobalInjector : Injector() {
 	private const val RENDER_GLOBAL = "net/minecraft/client/renderer/RenderGlobal"
@@ -33,7 +28,6 @@ internal object RenderGlobalInjector : Injector() {
 	private const val SEARCH_DESC =
 		"(Ljava/lang/Object;Ljava/lang/Object;ILjava/util/List;Ljava/util/Queue;ZLjava/lang/Object;Ljava/lang/Object;)V"
 
-	/** setupTerrain's ICamera parameter: this, Entity, double (two slots), ICamera. */
 	private const val CAMERA_VAR = 4
 
 	@Modify(
@@ -49,12 +43,6 @@ internal object RenderGlobalInjector : Injector() {
 		})
 	}
 
-	/**
-	 * Async nearby rebuilds: vanilla rebuilds a dirty section that contains the camera on the render
-	 * thread (`updateChunkNow` under "build near") and queues every other one in `chunksToUpdate`. The
-	 * `isPositionInRenderChunk` result is filtered so that, while active, those sections take the
-	 * queued path too.
-	 */
 	@Modify(
 		name = "setupTerrain",
 		desc = "(Lnet/minecraft/entity/Entity;DLnet/minecraft/client/renderer/culling/ICamera;IZ)V",
@@ -77,7 +65,6 @@ internal object RenderGlobalInjector : Injector() {
 		require(branch is JumpInsnNode && branch.opcode == IFEQ) {
 			"RenderGlobal.setupTerrain no longer branches on isPositionInRenderChunk"
 		}
-		// Taken branch: chunksToUpdate.add. Fall-through, before that target: updateChunkNow.
 		val inline = generateSequence(branch.next) { it.next }.takeWhile { it !== branch.label }.toList()
 		require(inline.any { it is MethodInsnNode && it.owner == dispatcher && it.name == updateNow }) {
 			"RenderGlobal.setupTerrain no longer rebuilds the camera's section with updateChunkNow"
@@ -90,15 +77,6 @@ internal object RenderGlobalInjector : Injector() {
 		method.instructions.insert(test, callback("rebuildNearbyNow", "(Z)Z"))
 	}
 
-	/**
-	 * Fast visibility search. setupTerrain seeds a queue (the camera's section, or with the camera
-	 * above or below the world a whole layer of sections) and jumps forward to its loop, which polls
-	 * the queue into `renderInfos` and queues each section's visible, in-frustum neighbours. Before
-	 * both forward jumps, the seeded queue, `renderChunksMany`, the camera and its chunk position are
-	 * offered to [Minecraft189VisibilitySearch]. When it drains the queue, vanilla's loop runs zero
-	 * times; otherwise the loop runs unchanged. The path that adds the start section straight to
-	 * `renderInfos` falls into the loop with an empty queue and is left alone.
-	 */
 	@Modify(name = "setupTerrain", desc = SETUP_TERRAIN_DESC)
 	fun visibilitySearch(method: MethodNode) {
 		if (hasCallback(method, "searchVisibleSections")) return
@@ -109,7 +87,6 @@ internal object RenderGlobalInjector : Injector() {
 			it is MethodInsnNode && it.opcode == INVOKEINTERFACE && it.owner == QUEUE && it.name == name
 		}
 
-		// while (!queue.isEmpty()) { info = queue.poll(); ... }
 		val isEmpty = queueCall("isEmpty").singleOrNull()
 		val poll = queueCall("poll").singleOrNull()
 		require(isEmpty != null && poll != null) { "RenderGlobal.setupTerrain no longer has one queue loop" }
@@ -130,7 +107,6 @@ internal object RenderGlobalInjector : Injector() {
 		}
 		val loopEnd = index(backward.single())
 
-		// queue = Lists.newLinkedList(); renderInfos = Lists.newArrayList(); many = mc.renderChunksMany
 		val queueStores = insns.filter { it is VarInsnNode && it.opcode == ASTORE && it.`var` == queueVar && index(it) < index(head) }
 		require(queueStores.size == 1 && queueStores.single().previousReal().let { it is MethodInsnNode && it.name == "newLinkedList" }) {
 			"setupTerrain no longer creates its queue with Lists.newLinkedList"
@@ -147,7 +123,6 @@ internal object RenderGlobalInjector : Injector() {
 		require(manyStore is VarInsnNode && manyStore.opcode == ISTORE) { "setupTerrain no longer keeps renderChunksMany in a local" }
 		val manyVar = manyStore.`var`
 
-		// getRenderChunkOffset(cameraChunk, renderChunk, facing), called only inside the loop.
 		val offsetName = hookSymbols.method(RENDER_GLOBAL, "getRenderChunkOffset", OFFSET_DESC)
 		val offsets = insns.filter {
 			it is MethodInsnNode && it.owner == renderGlobal && it.name == offsetName && it.desc == hookSymbols.descriptor(OFFSET_DESC)
@@ -161,7 +136,6 @@ internal object RenderGlobalInjector : Injector() {
 		}
 		val chunkVar = chunkLoad.`var`
 
-		// Everything the callback reads must be final before the first jump and stay so through the loop.
 		val first = forward.minOf { index(it) }
 		val last = forward.maxOf { index(it) }
 		require(index(queueStores.single()) < first && index(infoStores.single()) < first && index(manyStore) < first) {
@@ -200,7 +174,6 @@ internal object RenderGlobalInjector : Injector() {
 		}
 	}
 
-	/** Before setupTerrain's queue loop; draining the queue replaces vanilla's search for the frame. */
 	@JvmStatic
 	fun searchVisibleSections(
 		renderGlobal: Any?,
@@ -230,11 +203,9 @@ internal object RenderGlobalInjector : Injector() {
 	private fun AbstractInsnNode.previousReal(): AbstractInsnNode? =
 		generateSequence(previous) { it.previous }.firstOrNull { it.opcode >= 0 }
 
-	/** After `isPositionInRenderChunk` in setupTerrain; false sends the section to `chunksToUpdate`. */
 	@JvmStatic
 	fun rebuildNearbyNow(containsCamera: Boolean): Boolean = Minecraft189ChunkBuilding.rebuildNearbyNow(containsCamera)
 
-	/** renderEntities HEAD. */
 	@JvmStatic
 	fun cullingBeforeEntities(viewer: Any, partialTicks: Float) =
 		Minecraft189EntityCulling.beforeEntities(viewer as Entity, partialTicks)

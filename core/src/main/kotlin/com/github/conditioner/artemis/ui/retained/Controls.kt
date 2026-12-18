@@ -53,7 +53,6 @@ open class Button(var text: String = "", var onClick: () -> Unit = {}) : Contain
 
 	protected open fun caption() = text
 
-	/** Filled Moonlight call to action with ink text. */
 	var primary = false
 
 	private val hoverFade = Animated(0.0, MotionToken.QUICK, essential = true)
@@ -187,7 +186,6 @@ class Slider(
 		cornerRadius = Theme.CONTROL_RADIUS
 	}
 
-	/** Value caption drawn right of the track. */
 	var format: (Double) -> String = { "%.2f".format(Locale.ROOT, it) }
 
 	private val grip = Animated(0.0, MotionToken.QUICK)
@@ -260,10 +258,6 @@ class Slider(
 	}
 }
 
-/**
- * Mutually exclusive options with a sliding indicator. Replaces the old cycle button wherever the
- * options fit side by side.
- */
 class Segmented<T>(
 	val options: List<T>,
 	value: T,
@@ -284,14 +278,12 @@ class Segmented<T>(
 		focusable = true
 	}
 
-	/** Each segment fits its widest label at 0.8 scale. */
 	override fun intrinsicSize(renderer: GuiRenderer) =
 		options.size * segmentWidth(renderer) + PAD * 2 to 20.0
 
 	private fun segmentWidth(renderer: GuiRenderer) =
 		maxOf(30.0, (options.maxOf { renderer.getStringWidth(label(it)) }) * SCALE + 12.0)
 
-	/** Whether [count] labels fit in [width]; otherwise callers keep the cycle button. */
 	fun fits(renderer: GuiRenderer, width: Double) = intrinsicSize(renderer).first <= width
 
 	override fun draw(renderer: GuiRenderer) {
@@ -364,7 +356,6 @@ class Segmented<T>(
 	}
 }
 
-/** Preset colours with an animated selection ring; [onCustom] opens the full editor. */
 class Swatches(
 	val colors: List<Color>,
 	var value: Color,
@@ -458,7 +449,6 @@ class TextField(
 	var maxLength = 256
 	var onSubmit: () -> Unit = {}
 
-	/** Space before the text, for a leading glyph drawn over the field. */
 	var leadingInset = 6.0
 
 	init {
@@ -549,7 +539,6 @@ class KeyField(
 	}
 }
 
-/** Four compact RGBA channel tracks. Drag horizontally in a track to edit that channel. */
 class ColorField(var value: Color = Color.WHITE, var onValueChange: (Color) -> Unit = {}) :
 	Element() {
 	private var channel = 0

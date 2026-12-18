@@ -6,13 +6,6 @@ import net.minecraft.client.Minecraft
 import org.lwjgl.opengl.Display
 import org.lwjgl.opengl.DisplayMode
 
-/**
- * Pylon runs Minecraft's fullscreen as a borderless desktop window (`-Dpylon.fullscreen=borderless`),
- * so entering borderless needs no native work. Leaving it only restores the saved windowed bounds.
- *
- * With `-Dpylon.highDpi=true`, `Display.getWidth` reports framebuffer pixels while
- * `Display.setDisplayMode` takes window points, so saved bounds are kept in points.
- */
 class Minecraft189Window : GameWindow {
 	override val isFullscreen: Boolean
 		get() = Minecraft.getMinecraft().isFullScreen
@@ -34,7 +27,6 @@ class Minecraft189Window : GameWindow {
 	}
 
 	private companion object {
-		/** Pylon's `DisplaySdl` behind the LWJGL 2 facade; absent with real LWJGL 2. */
 		private val pylonDisplay: Any? by lazy {
 			runCatching {
 				Display::class.java.getDeclaredField("SDL").apply { isAccessible = true }.get(null)

@@ -21,7 +21,6 @@ internal object EntityRendererInjector : Injector() {
 	@JvmStatic
 	fun callRenderGuiEvent() {
 		RenderGuiEvent().call()
-		// Sampled after client GUI listeners so their cost lands in the client phase.
 		FramePhaseHooks.frameEnd()
 	}
 
@@ -75,9 +74,6 @@ internal object EntityRendererInjector : Injector() {
 		)
 	}
 
-	/**
-	 * Uses the custom sprint multiplier when enabled, otherwise vanilla frame interpolation.
-	 */
 	@JvmStatic
 	fun calculateFov(
 		baseFov: Float,

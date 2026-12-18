@@ -8,10 +8,6 @@ import com.github.conditioner.artemis.ui.retained.Element
 import com.github.conditioner.artemis.ui.retained.TextField
 import java.awt.Color
 
-/**
- * Retained text editor; the legacy path is a read-only label. [parse] returns null for input that
- * must not be committed yet.
- */
 abstract class ParsedTextSettingControl<T>(text: String, private val setting: Setting<T>) :
 	SettingControl(text, 15.0, setting) {
 	private var value: Any? = ""
@@ -46,7 +42,6 @@ open class TextSettingControl(text: String, setting: Setting<String>) :
 	override fun parse(text: String): String = text
 }
 
-/** Invalid intermediate input is left editable without committing an invalid configuration. */
 class IntegerSettingControl(text: String, setting: Setting<Int>, private val range: IntRange) :
 	ParsedTextSettingControl<Int>(text, setting) {
 	override fun parse(text: String): Int? = text.toIntOrNull()?.coerceIn(range)

@@ -12,7 +12,6 @@ import net.minecraft.network.protocol.status.ClientStatusPacketListener
 import net.minecraft.network.protocol.status.ClientboundStatusResponsePacket
 import net.minecraft.network.protocol.status.ServerboundStatusRequestPacket
 
-/** A single status exchange. The caller owns the deadline and calls [tick] on the client thread. */
 internal class Minecraft12110StatusPing(address: String) : PingRequest {
 	private val stateLock = Any()
 
@@ -38,7 +37,6 @@ internal class Minecraft12110StatusPing(address: String) : PingRequest {
 		var opened: Connection? = null
 		try {
 			if (complete) return
-			// SRV lookup and ordinary DNS resolution can block.
 			val server = ServerAddress.parseString(address)
 			val resolved = ServerNameResolver.DEFAULT.resolveAddress(server).orElse(null) ?: return finish(null)
 			if (complete) return
@@ -55,7 +53,6 @@ internal class Minecraft12110StatusPing(address: String) : PingRequest {
 			connected.send(ServerboundStatusRequestPacket.INSTANCE)
 		} catch (_: Exception) {
 			finish(null)
-			// A failure before publication still leaves the worker responsible for cleanup.
 			opened?.let(::closeConnection)
 		}
 	}
@@ -84,7 +81,6 @@ internal class Minecraft12110StatusPing(address: String) : PingRequest {
 			complete = true
 			connection.also { connection = null }
 		}
-		// Closing waits for Netty: never hold stateLock across this call.
 		active?.let(::closeConnection)
 	}
 
@@ -92,12 +88,10 @@ internal class Minecraft12110StatusPing(address: String) : PingRequest {
 		try {
 			active.disconnect(Component.literal("Status ping finished"))
 		} catch (_: Exception) {
-			// Cleanup must not replace a completed result or escape from close().
 		}
 	}
 
 	private inner class StatusListener(private val active: Connection) : ClientStatusPacketListener {
-		// Status callbacks run serially on the connection's event loop, not in tick().
 		private var sentAt: Long? = null
 
 		override fun handleStatusResponse(packet: ClientboundStatusResponsePacket) {

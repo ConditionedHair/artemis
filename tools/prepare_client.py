@@ -100,10 +100,6 @@ def atomic_writer(path):
 
 
 def download(url, path, sha1, size=None):
-    """Reuse only verified files; never publish a partial or mismatched download.
-
-    sha1=None is reserved for the HTTPS manifest bootstrap.
-    """
     require_https(url)
     if sha1 is not None:
         sha1 = checked_sha1(sha1)
@@ -113,7 +109,6 @@ def download(url, path, sha1, size=None):
         try:
             return fetch_once(url, path, sha1, size)
         except (urllib.error.URLError, OSError) as error:
-            # HTTP errors are definitive; transient DNS and socket failures are retried.
             if isinstance(error, urllib.error.HTTPError) or attempt + 1 == DOWNLOAD_ATTEMPTS:
                 raise
             delay = 2 ** attempt
@@ -161,7 +156,6 @@ def host_os():
 
 
 def rules_allow(rules, target_os, arch, os_version=None):
-    """Last matching rule wins. All launcher feature flags are false."""
     if rules is None:
         return True
     if os_version is None:
@@ -185,7 +179,6 @@ def rules_allow(rules, target_os, arch, os_version=None):
 
 
 def library_downloads(library, target_os, arch):
-    """Return (ordinary artifact or None, selected native classifier or None)."""
     if not rules_allow(library.get("rules"), target_os, arch):
         return None, None
     downloads = library.get("downloads", {})
@@ -202,7 +195,6 @@ def library_downloads(library, target_os, arch):
 
 
 def safe_path(root, name):
-    """Reject ZIP/metadata traversal, Windows paths, and escaping local symlinks."""
     if (not name or "\\" in name or "\x00" in name or ":" in name
             or PurePosixPath(name).is_absolute() or PureWindowsPath(name).drive
             or ".." in name.split("/")):
@@ -252,7 +244,6 @@ def prepare_assets(cache, descriptor):
         relative = sha1[:2] + "/" + sha1
         download(ASSET_URL + "/" + relative, assets / "objects" / relative, sha1, size)
 
-    # Fetch each content hash once, with bounded concurrency for the many small files.
     with ThreadPoolExecutor(max_workers=8) as pool:
         for count, _ in enumerate(pool.map(fetch_asset, objects.items()), 1):
             if len(objects) > 100 and (count % 100 == 0 or count == len(objects)):
@@ -300,7 +291,6 @@ def prepare(cache, target_os, arch):
     logging_config = fetch_descriptor(logging, safe_path(cache / "logging", logging["id"]))
     natives = cache / "natives" / target_os
     natives.parent.mkdir(parents=True, exist_ok=True)
-    # Rebuild only after all downloads succeed, removing stale natives when arch changes.
     with tempfile.TemporaryDirectory(prefix=".extract-", dir=natives.parent) as temporary:
         stage = Path(temporary)
         for jar, exclusions in native_jars:

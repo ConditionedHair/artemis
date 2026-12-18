@@ -14,7 +14,6 @@ import net.minecraft.network.status.server.S01PacketPong
 import net.minecraft.util.ChatComponentText
 import net.minecraft.util.IChatComponent
 
-/** A single status exchange. The caller owns the deadline and calls [tick] on the client thread. */
 internal class Minecraft189StatusPing(address: String) : PingRequest {
 	private val stateLock = Any()
 
@@ -40,7 +39,6 @@ internal class Minecraft189StatusPing(address: String) : PingRequest {
 		var manager: NetworkManager? = null
 		try {
 			if (complete) return
-			// Both SRV lookup and ordinary DNS resolution can block.
 			val server = ServerAddress.fromString(address)
 			val host = server.ip
 			val resolved = InetAddress.getByName(host)
@@ -64,7 +62,6 @@ internal class Minecraft189StatusPing(address: String) : PingRequest {
 			connected.sendPacket(C00PacketServerQuery())
 		} catch (_: Exception) {
 			finish(null)
-			// A failure before publication still leaves the worker responsible for cleanup.
 			manager?.let(::closeConnection)
 		}
 	}
@@ -94,7 +91,6 @@ internal class Minecraft189StatusPing(address: String) : PingRequest {
 				complete = true
 				connection.also { connection = null }
 			}
-		// closeChannel waits for Netty: never hold stateLock across this call.
 		manager?.let(::closeConnection)
 	}
 
@@ -102,12 +98,10 @@ internal class Minecraft189StatusPing(address: String) : PingRequest {
 		try {
 			manager.closeChannel(ChatComponentText("Status ping finished"))
 		} catch (_: Exception) {
-			// Cleanup must not replace a completed result or escape from close().
 		}
 	}
 
 	private inner class StatusHandler(private val manager: NetworkManager) : INetHandlerStatusClient {
-		// Status callbacks run serially on the connection's Netty event loop, not in tick().
 		private var sentAt: Long? = null
 
 		override fun handleServerInfo(packet: S00PacketServerInfo) {

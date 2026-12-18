@@ -2,7 +2,6 @@ package com.github.conditioner.artemis.mod.impl.keystrokes
 
 import com.github.conditioner.artemis.platform.PlatformInput
 
-/** Minecraft binding codes: positive keyboard keys, mouse button minus 100, or unbound zero. */
 object KeyBindingAccess {
 	enum class Keybind {
 		FORWARD,
@@ -33,7 +32,6 @@ object KeyBindingAccess {
 		}
 	}
 
-	/** Raw hardware state, intentionally unaffected by Minecraft screens or binding suppression. */
 	fun held(key: Keybind, perTick: Boolean): Boolean {
 		val code = code(key)
 		if (code == 0) return false

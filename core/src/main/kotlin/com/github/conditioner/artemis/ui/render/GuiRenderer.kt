@@ -2,13 +2,10 @@ package com.github.conditioner.artemis.ui.render
 
 import java.awt.Color
 
-/** GUI-space drawing seam; version adapters own game objects, font access and GL state. */
 abstract class GuiRenderer {
-	/** Built-in menu typography; HUD and external legacy drawing keep this renderer. */
 	open val menuRenderer: GuiRenderer
 		get() = this
 
-	/** Starts a foreground screen without inheriting depth written by earlier screens. */
 	open fun beginScreenLayer() {}
 
 	abstract fun drawString(
@@ -24,14 +21,12 @@ abstract class GuiRenderer {
 
 	abstract val fontHeight: Int
 
-	/** Replaces the current clip, without maintaining a nested clip stack. */
 	abstract fun enableScissor(x: Double, y: Double, width: Double, height: Double)
 
 	abstract fun disableScissor()
 
 	abstract fun drawRectangle(x: Double, y: Double, width: Double, height: Double, color: Color)
 
-	/** Filled rounded surface with non-overlapping regions, including translucent colours. */
 	fun drawRoundedRectangle(
 		x: Double,
 		y: Double,
@@ -80,7 +75,6 @@ abstract class GuiRenderer {
 		textureHeight: Double,
 	)
 
-	/** [drawImage] multiplied by [alpha]; adapters without a tinted path draw opaque above half. */
 	open fun drawImage(
 		image: Any?,
 		x: Double,
@@ -100,10 +94,6 @@ abstract class GuiRenderer {
 		}
 	}
 
-	/**
-	 * Filled triangle in GUI coordinates. The fallback scans half-unit strips; adapters should draw
-	 * one native triangle instead.
-	 */
 	open fun drawTriangle(
 		x1: Double,
 		y1: Double,
@@ -138,9 +128,6 @@ abstract class GuiRenderer {
 
 	abstract fun drawItem(item: Any?, x: Double, y: Double, scaleX: Double, scaleY: Double)
 
-	/**
-	 * Optional vanilla stack count and durability overlays; legacy adapters still draw the icon.
-	 */
 	open fun drawItem(
 		item: Any?,
 		x: Double,
@@ -153,7 +140,6 @@ abstract class GuiRenderer {
 		drawItem(item, x, y, scaleX, scaleY)
 	}
 
-	/** A resource-pack hotbar strip, 20 * slots + 2 by 22 pixels, rotated when vertical. */
 	open fun drawHotbar(
 		x: Double,
 		y: Double,
@@ -165,7 +151,6 @@ abstract class GuiRenderer {
 
 	data class Disc(val x: Double, val y: Double, val radius: Double, val color: Color)
 
-	/** Ordered filled circles; adapters can batch a whole trail under one graphics-state scope. */
 	open fun drawDiscs(discs: List<Disc>) {
 		for ((x, y, radius, color) in discs) {
 			if (color.alpha > 0 && radius > 0.0) {

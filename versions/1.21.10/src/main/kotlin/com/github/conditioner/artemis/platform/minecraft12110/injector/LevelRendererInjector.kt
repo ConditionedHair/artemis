@@ -8,10 +8,6 @@ import net.minecraft.client.Camera
 import org.objectweb.asm.Opcodes.*
 import org.objectweb.asm.tree.*
 
-/**
- * Entity culling's per-frame window: a snapshot opens before vanilla extracts entities and is
- * submitted once block entities are extracted, so it holds every candidate vanilla visited.
- */
 @Hook("net/minecraft/client/renderer/LevelRenderer")
 internal object LevelRendererInjector : Injector() {
 	@Modify(
@@ -37,11 +33,9 @@ internal object LevelRendererInjector : Injector() {
 		for (exit in returns) method.instructions.insertBefore(exit, callback("cullingEndFrame", "()V"))
 	}
 
-	/** extractVisibleEntities HEAD. */
 	@JvmStatic
 	fun cullingBeginFrame(camera: Any) = Minecraft12110EntityCulling.beginFrame(camera as Camera)
 
-	/** extractVisibleBlockEntities RETURN. */
 	@JvmStatic
 	fun cullingEndFrame() = Minecraft12110EntityCulling.endFrame()
 }

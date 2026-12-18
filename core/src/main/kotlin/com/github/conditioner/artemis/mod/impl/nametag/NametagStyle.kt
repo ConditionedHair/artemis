@@ -2,7 +2,6 @@ package com.github.conditioner.artemis.mod.impl.nametag
 
 import java.awt.Color
 
-/** Render-time snapshot. Alpha is normalised, offsets are blocks, padding/radius are font pixels. */
 data class NametagStyle(
 	val scale: Double = 1.0,
 	val verticalOffset: Double = 0.0,

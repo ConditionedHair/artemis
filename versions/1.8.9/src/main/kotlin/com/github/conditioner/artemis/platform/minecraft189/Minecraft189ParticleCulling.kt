@@ -11,24 +11,17 @@ import net.minecraft.client.renderer.culling.ClippingHelperImpl
 import net.minecraft.client.renderer.culling.Frustum
 import net.minecraft.entity.Entity
 
-/**
- * Frustum culling for `EffectRenderer.renderParticles` and `renderLitParticles`, which in vanilla
- * draw every particle. Render thread only. Any doubt draws the particle.
- */
 internal object Minecraft189ParticleCulling {
-	/** Particles draw up to about 0.7 blocks from their position and move during the frame. */
 	private const val MARGIN = 1.0
 
 	private var frustum: Frustum? = null
 	private var frustumFailed = false
 
-	/** Particle-pass HEAD: the frustum is built lazily, so an empty pass reads no GL state. */
 	fun beginPass() {
 		frustum = null
 		frustumFailed = false
 	}
 
-	/** Replaces vanilla's `renderParticle` call: draws unless the particle is surely off screen. */
 	fun render(
 		particle: EntityFX,
 		renderer: WorldRenderer,
@@ -61,11 +54,6 @@ internal object Minecraft189ParticleCulling {
 		return !view.isBoxInFrustum(minX, minY, minZ, maxX, maxY, maxZ)
 	}
 
-	/**
-	 * Built from the GL matrices the particles are about to be drawn with, positioned where vanilla
-	 * offsets them from: `EntityFX.interpPos`, which `renderParticles` sets before its loop and
-	 * `renderLitParticles` reuses.
-	 */
 	private fun currentFrustum(): Frustum? {
 		frustum?.let { return it }
 		if (frustumFailed) return null
@@ -76,10 +64,6 @@ internal object Minecraft189ParticleCulling {
 		}.onFailure { frustumFailed = true }.getOrNull().also { frustum = it }
 	}
 
-	/**
-	 * Pickups fly towards the collector, mob appearances draw at the camera, and explosion and
-	 * firework flashes draw quads wider than the margin.
-	 */
 	private fun drawnAwayFromBox(particle: EntityFX): Boolean =
 		particle is EntityPickupFX ||
 			particle is MobAppearance ||

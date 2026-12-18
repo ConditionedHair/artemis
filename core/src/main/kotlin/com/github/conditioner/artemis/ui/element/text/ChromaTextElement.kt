@@ -4,7 +4,6 @@ import com.github.conditioner.artemis.ui.element.ElementGroup
 import com.github.conditioner.artemis.ui.screen.ScreenController
 import java.awt.Color
 
-/** Rebuilds glyph elements with a position-dependent colour cycle. */
 open class ChromaTextElement(
 	name: String,
 	override val text: String,
@@ -32,7 +31,6 @@ open class ChromaTextElement(
 		while (index < text.length) {
 			if (text[index] == '§' && index + 1 < text.length) {
 				val code = text[index + 1].lowercaseChar()
-				// Colour codes reset formatting, but chroma still owns the glyph colour.
 				if (code in "0123456789abcdefr") formatting = ""
 				else if (code in "klmno") formatting += "§$code"
 				index += 2

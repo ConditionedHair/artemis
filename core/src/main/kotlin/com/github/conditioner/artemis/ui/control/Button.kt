@@ -4,7 +4,6 @@ import com.github.conditioner.artemis.ui.element.DrawableElement
 import com.github.conditioner.artemis.ui.element.ElementGroup
 import java.awt.Color
 
-/** Notifies the owning screen when any button clicks inside this group. */
 open class Button(
 	name: String,
 	x: Double,

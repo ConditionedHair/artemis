@@ -4,7 +4,6 @@ import com.github.conditioner.artemis.ui.screen.ScreenController
 import com.github.conditioner.artemis.util.ColorMath
 import java.awt.Color
 
-/** Vertical gradient tinted by the composed element colour. */
 open class GradientRectangleElement(
 	name: String,
 	x: Double,

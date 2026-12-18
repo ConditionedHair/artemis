@@ -6,7 +6,6 @@ import com.github.conditioner.artemis.ui.element.StatefulElement
 import com.github.conditioner.artemis.util.TextFilters
 import java.awt.Color
 
-/** Digits in child names select slides; other children always draw. */
 open class CycleButton(
 	name: String,
 	x: Double,

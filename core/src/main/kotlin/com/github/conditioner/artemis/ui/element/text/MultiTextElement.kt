@@ -5,7 +5,6 @@ import com.github.conditioner.artemis.ui.element.ElementGroup
 import com.github.conditioner.artemis.ui.screen.ScreenController
 import java.awt.Color
 
-/** Places runs side by side using their unscaled font widths. */
 open class MultiTextElement(
 	name: String,
 	x: Double,

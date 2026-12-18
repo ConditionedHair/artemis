@@ -14,22 +14,6 @@ import net.minecraft.util.MathHelper
 import net.minecraft.util.ResourceLocation
 import org.lwjgl.opengl.GL11
 
-/**
- * Cached fancy clouds for `RenderGlobal.renderCloudsFancy(partialTicks, pass)`. Vanilla rebuilds
- * the whole 8×8-cell cloud mesh through the Tessellator twice every frame (a depth pass, then a
- * colour pass). The mesh itself only changes with:
- *
- * - the cloud cell under the camera (`floor` of the cloud offset), which sets the texture offset;
- * - the cloud colours as the vertex format stores them (bytes), from time of day, weather and the
- *   anaglyph pass;
- * - which horizontal faces are drawn: bottoms while the layer's base is above `-5`, tops while it
- *   is at or below `5`, relative to the camera.
- *
- * Everything else, the sub-cell drift and the camera's height, is a translation. So each pass keeps
- * one mesh, in a display list, or in a VBO while vanilla's Use VBOs is on, built once with vanilla's
- * vertex order and data but positioned at the cell corner, and drawn with one translate. Render
- * thread only.
- */
 internal object Minecraft189CloudCache {
 	private const val CELL_SCALE = 12.0F
 	private const val TEXEL = 0.00390625F
@@ -38,7 +22,6 @@ internal object Minecraft189CloudCache {
 	private const val ALPHA = 0.8F
 	private val format = DefaultVertexFormats.POSITION_TEX_COLOR_NORMAL
 
-	/** Everything a mesh depends on. Colours are packed exactly as `WorldRenderer.color` stores them. */
 	private data class MeshKey(
 		val cellU: Int,
 		val cellV: Int,
@@ -58,13 +41,8 @@ internal object Minecraft189CloudCache {
 		}
 	}
 
-	/** One per anaglyph pass: 0 and 1 are the two eyes, 2 is normal rendering. */
 	private val meshes = arrayOfNulls<Mesh>(3)
 
-	/**
-	 * At `renderCloudsFancy` HEAD. Returns false, after releasing any cached mesh, when vanilla
-	 * should draw; true once the clouds are drawn with the GL state vanilla's path leaves.
-	 */
 	fun render(world: WorldClient?, cloudTexture: ResourceLocation?, partialTicks: Float, pass: Int, cloudTicks: Int): Boolean {
 		if (OptimizationsMod.instance?.cachedCloudsActive != true) {
 			release()
@@ -74,10 +52,8 @@ internal object Minecraft189CloudCache {
 		val viewer = mc.renderViewEntity
 		if (world == null || cloudTexture == null || viewer == null || pass !in meshes.indices) return false
 
-		// Vanilla's own arithmetic, in its own types, so every value matches bit for bit.
 		GlStateManager.disableCull()
 		val cameraY = (viewer.lastTickPosY + (viewer.posY - viewer.lastTickPosY) * partialTicks).toFloat()
-		// An int plus a float is a float sum in vanilla too, widened afterwards.
 		val drift = (cloudTicks + partialTicks).toDouble()
 		var offsetU = (viewer.prevPosX + (viewer.posX - viewer.prevPosX) * partialTicks + drift * 0.03F) / 12.0
 		var offsetV = (viewer.prevPosZ + (viewer.posZ - viewer.prevPosZ) * partialTicks) / 12.0 + 0.33F
@@ -142,7 +118,6 @@ internal object Minecraft189CloudCache {
 		return true
 	}
 
-	/** Frees every cached mesh: world change or unload, renderer reload, or the setting turned off. */
 	fun release() {
 		for (index in meshes.indices) {
 			meshes[index]?.delete()
@@ -150,7 +125,6 @@ internal object Minecraft189CloudCache {
 		}
 	}
 
-	/** `WorldRenderer.color(float, ...)` truncates each channel to a byte; so does this key. */
 	private fun packed(red: Float, green: Float, blue: Float, shade: Float): Int {
 		val r = (red * shade * 255.0F).toInt() and 0xFF
 		val g = (green * shade * 255.0F).toInt() and 0xFF
@@ -184,11 +158,9 @@ internal object Minecraft189CloudCache {
 		} else {
 			drawBuffer(buffer)
 		}
-		// The colour array leaves the current GL colour undefined, as vanilla's uploader assumes.
 		GlStateManager.resetColor()
 	}
 
-	/** The client state `WorldVertexBufferUploader` sets for this format, read from a VBO. */
 	private fun drawBuffer(buffer: VertexBuffer) {
 		val stride = format.nextOffset
 		buffer.bindBuffer()
@@ -209,11 +181,6 @@ internal object Minecraft189CloudCache {
 		GL11.glDisableClientState(GL11.GL_NORMAL_ARRAY)
 	}
 
-	/**
-	 * Vanilla's cells, faces and vertices in vanilla's order. Positions drop vanilla's per-frame
-	 * `- fraction` in X and Z and its layer height in Y, which the draw translates by instead;
-	 * texture coordinates and colours are vanilla's exact floats.
-	 */
 	private fun writeCells(renderer: WorldRenderer, key: MeshKey, red: Float, green: Float, blue: Float) {
 		val offsetU = key.cellU * TEXEL
 		val offsetV = key.cellV * TEXEL

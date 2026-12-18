@@ -8,10 +8,6 @@ import net.minecraft.world.entity.Entity
 import org.objectweb.asm.Opcodes.*
 import org.objectweb.asm.tree.*
 
-/**
- * Entity culling only ever narrows vanilla's answer: every return passes through the gate. A culled
- * entity is never extracted, so it leaves no render state or nametag behind.
- */
 @Hook("net/minecraft/client/renderer/entity/EntityRenderDispatcher")
 internal object EntityRenderDispatcherInjector : Injector() {
 	@Modify(
@@ -30,7 +26,6 @@ internal object EntityRenderDispatcherInjector : Injector() {
 		}
 	}
 
-	/** Before each shouldRender return. */
 	@JvmStatic
 	fun cullingEntityVisible(vanilla: Boolean, entity: Any): Boolean =
 		Minecraft12110EntityCulling.entityVisible(vanilla, entity as Entity)

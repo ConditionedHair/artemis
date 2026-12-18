@@ -4,7 +4,6 @@ import com.github.conditioner.artemis.ui.render.RenderAdjustment
 import com.github.conditioner.artemis.ui.screen.Screen
 import java.awt.Color
 
-/** An ordered, acyclic hierarchy with bounds extending to its furthest child. */
 open class ElementGroup(
 	localName: String,
 	x: Double,
@@ -25,7 +24,6 @@ open class ElementGroup(
 		children.forEach(::addChild)
 	}
 
-	/** Adds a child, preserving an existing binding, then refreshes the descendant cache. */
 	open fun addChild(child: DrawableElement?): MutableList<DrawableElement> {
 		if (child == null) throw NullPointerException("child")
 		directChildren.add(child)
@@ -39,7 +37,6 @@ open class ElementGroup(
 		return addedElements
 	}
 
-	/** Removes only the first matching direct child; does not refresh the cache. */
 	open fun removeChild(child: DrawableElement) {
 		directChildren.remove(child)
 	}
@@ -65,7 +62,6 @@ open class ElementGroup(
 		for (child in directChildren) child.render()
 	}
 
-	/** Matches a fragment of bound qualified names, rather than exact names. */
 	open fun renderWith(nameFragment: String, vararg adjustments: RenderAdjustment) {
 		renderFiltered(nameFragment, true, *adjustments)
 	}
@@ -81,7 +77,6 @@ open class ElementGroup(
 	) {
 		for (adjustment in adjustments) adjustment.apply()
 		try {
-			// Per-frame render path: keep the allocation-free loop.
 			for (child in directChildren) {
 				if (child.name.orEmpty().contains(nameFragment) == includeMatches) child.render()
 			}
@@ -90,14 +85,12 @@ open class ElementGroup(
 		}
 	}
 
-	/** Searches the current cache by relative qualified name. */
 	open fun getElement(relativeName: String): DrawableElement? =
 		allChildren.firstOrNull { element ->
 			val qualified = element.name ?: return@firstOrNull false
 			qualified == relativeName || qualified.removePrefix("$name.") == relativeName
 		}
 
-	/** Returns the live cache in descendant-before-group order without refreshing ancestors. */
 	open fun updateAllChildren(): MutableList<DrawableElement> {
 		allChildren.clear()
 		for (child in directChildren) {

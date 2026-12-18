@@ -12,7 +12,6 @@ import com.github.conditioner.artemis.ui.element.text.TextContent
 import com.github.conditioner.artemis.ui.element.text.TextElement
 import java.awt.Color
 
-/** Builds HUD backgrounds and styled text from the HUDs' typed style settings. */
 object HudElements {
 	private const val CHROMA_CYCLE_MILLIS = ColorStyle.CHROMA_CYCLE_MILLIS
 
@@ -27,7 +26,6 @@ object HudElements {
 		)
 	}
 
-	/** Text drawn in [style]; chroma text cycles per glyph rather than by HUD position. */
 	@JvmStatic
 	fun text(style: ColorStyle, id: String, text: String, x: Double, y: Double): TextContent {
 		val alpha = style.alpha.value
@@ -37,7 +35,6 @@ object HudElements {
 		return TextElement(id, text, x, y, 1.0, 1.0, withAlpha(style.color.value, alpha))
 	}
 
-	/** Evergreen's TextHud uses four GUI pixels of padding on each edge. */
 	const val TEXT_PADDING = 4.0
 
 	fun textWidth(text: String): Double =
@@ -49,7 +46,6 @@ object HudElements {
 	fun valueText(tagFirst: Boolean, value: String, prefix: String, suffix: String): String =
 		if (tagFirst) "$prefix$value" else "$value$suffix"
 
-	/** Renders either "Tag: value" or "value unit", with independently styled segments. */
 	@JvmStatic
 	fun addCenteredValue(
 		hud: HudMod,

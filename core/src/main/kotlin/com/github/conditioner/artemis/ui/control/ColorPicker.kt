@@ -9,7 +9,6 @@ import com.github.conditioner.artemis.ui.element.StatefulElement
 import com.github.conditioner.artemis.util.Maths
 import java.awt.Color
 
-/** Retains the bundled palette's original sampling geometry. */
 open class ColorPicker(
 	name: String,
 	x: Double,
@@ -72,7 +71,6 @@ open class ColorPicker(
 
 	private fun updateColorFromPointer() {
 		if (isSelected) {
-			// Sampling follows the live pointer, not the event's coordinates.
 			val sampleX = Maths.clamp(InputState.mouseX, left, left + 49.0) - left
 			val sampleY = Maths.clamp(InputState.mouseY, top, top + 49.0) - top
 			value =

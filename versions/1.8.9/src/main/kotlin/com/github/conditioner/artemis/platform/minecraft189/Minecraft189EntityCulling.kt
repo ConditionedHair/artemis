@@ -15,10 +15,6 @@ import net.minecraft.tileentity.TileEntity
 import net.minecraft.tileentity.TileEntityBeacon
 import net.minecraft.world.chunk.Chunk
 
-/**
- * 1.8.9 side of [CullingEngine]: collects candidates at `RenderGlobal.renderEntities` HEAD and
- * answers the render gates. Render thread only, except [Blocks], which the culling thread reads.
- */
 internal object Minecraft189EntityCulling {
 	fun beforeEntities(viewer: Entity, partialTicks: Float) {
 		val mod = OptimizationsMod.instance
@@ -46,11 +42,9 @@ internal object Minecraft189EntityCulling {
 		if (mod.blockEntityCullingActive) {
 			val dispatcher = TileEntityRendererDispatcher.instance
 			for (blockEntity in world.loadedTileEntityList) {
-				// A beacon's beam reaches far beyond its block.
 				if (blockEntity is TileEntityBeacon) continue
 				if (dispatcher.getSpecialRenderer<TileEntity>(blockEntity) == null) continue
 				val pos = blockEntity.pos
-				// One block of margin covers double chests, banners and moving pistons.
 				snapshot.add(
 					blockEntity,
 					pos.x - 1.0,
@@ -65,15 +59,12 @@ internal object Minecraft189EntityCulling {
 		CullingEngine.submit(snapshot)
 	}
 
-	/** `RenderManager.shouldRender`, after vanilla's frustum and distance checks. */
 	fun entityVisible(vanilla: Boolean, entity: Entity): Boolean =
 		vanilla && (OptimizationsMod.instance?.entityCullingActive != true || !CullingEngine.isCulled(entity))
 
-	/** `TileEntityRendererDispatcher.renderTileEntity` HEAD; true skips the draw. */
 	fun blockEntityCulled(blockEntity: TileEntity): Boolean =
 		OptimizationsMod.instance?.blockEntityCullingActive == true && CullingEngine.isCulled(blockEntity)
 
-	/** The camera, what it rides, labels that show through walls, and anything drawn beyond its box. */
 	private fun alwaysDrawn(entity: Entity, viewer: Entity, labels: Boolean): Boolean =
 		entity === viewer ||
 			entity === viewer.ridingEntity ||
@@ -81,7 +72,6 @@ internal object Minecraft189EntityCulling {
 			entity.ignoreFrustumCheck ||
 			labels && (entity is EntityPlayer || entity.hasCustomName() && entity.alwaysRenderNameTagForRender)
 
-	/** Read on the culling thread. Racy by design: a torn read only shows something it could have hidden. */
 	private class Blocks(private val world: WorldClient) : CullingWorld {
 		private var chunk: Chunk? = null
 		private var chunkX = 0

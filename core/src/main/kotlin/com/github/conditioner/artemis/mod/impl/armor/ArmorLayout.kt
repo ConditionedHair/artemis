@@ -1,6 +1,5 @@
 package com.github.conditioner.artemis.mod.impl.armor
 
-/** Measures every label before placing icons, so HUD bounds also enclose long item names. */
 internal object ArmorLayout {
 	data class Placement(val iconX: Double, val iconY: Double, val textX: Double, val textY: Double)
 
@@ -24,8 +23,6 @@ internal object ArmorLayout {
 		val first = position == 0 || position == 2
 		val stacked = position >= 2
 		if (vanilla) {
-			// Match Evergreen: labels stay outside the unbroken strip. Left/Above select
-			// its leading side, Right/Below its trailing side. Long adjacent names may overlap.
 			val length = labels.size * 20.0 + 2.0
 			val labelled = labels.any { it > 0.0 }
 			val gap = if (labelled) 2.0 else 0.0

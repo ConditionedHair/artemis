@@ -23,7 +23,6 @@ internal object GuiInventoryInjector : Injector() {
 		method.instructions.set(call, callback("inventoryEntity", "(Ljava/lang/Object;Ljava/lang/Object;DDDFF)Z"))
 	}
 
-	/** In place of RenderManager.renderEntityWithPosYaw, bracketing the inventory preview. */
 	@JvmStatic
 	fun inventoryEntity(manager: Any, entity: Any, x: Double, y: Double, z: Double, yaw: Float, partialTicks: Float): Boolean =
 		Minecraft189Nametags.renderInventoryEntity(manager as RenderManager, entity as Entity, x, y, z, yaw, partialTicks)

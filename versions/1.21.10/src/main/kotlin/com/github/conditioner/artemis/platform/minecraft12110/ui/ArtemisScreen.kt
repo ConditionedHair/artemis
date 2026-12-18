@@ -11,7 +11,6 @@ import net.minecraft.client.input.KeyEvent
 import net.minecraft.client.input.MouseButtonEvent
 import net.minecraft.network.chat.Component
 
-/** The shared screen stack draws in the GUI render hook; this host captures vanilla input. */
 internal class ArtemisScreen : Screen(Component.literal("Artemis")), ClientScreenBridge {
 	private var wheel = 0.0
 	private val pressedKeys = mutableSetOf<Int>()
@@ -67,7 +66,6 @@ internal class ArtemisScreen : Screen(Component.literal("Artemis")), ClientScree
 	}
 
 	override fun removed() {
-		// A disconnect or another vanilla screen can replace the native host mid-interaction.
 		ScreenController.activeScreens.asReversed().filter { it.capturesGameInput }.forEach(ScreenController::close)
 	}
 }

@@ -11,11 +11,6 @@ import net.minecraft.util.EnumWorldBlockLayer
 import org.objectweb.asm.Opcodes.*
 import org.objectweb.asm.tree.*
 
-/**
- * The region terrain renderer's seams in `RenderGlobal` (`docs/RENDERER.md`, section 5): the mode
- * latch in `loadRenderers` and before `setupTerrain`, and the layer walk and draw in
- * `renderBlockLayer`. Kept apart from [RenderGlobalInjector]; both hook the same class.
- */
 @Hook("net/minecraft/client/renderer/RenderGlobal")
 internal object RenderGlobalTerrainInjector : Injector() {
 	private const val RENDER_GLOBAL = "net/minecraft/client/renderer/RenderGlobal"
@@ -25,19 +20,12 @@ internal object RenderGlobalTerrainInjector : Injector() {
 	private const val CONTAINER_DESC = "Lnet/minecraft/client/renderer/ChunkRenderContainer;"
 	private const val INITIALIZE_DESC = "(DDD)V"
 
-	/** Latch the mode for the frustum being built, and empty every region. */
 	@Modify(name = "loadRenderers", desc = "()V")
 	fun loadRenderers(method: MethodNode) {
 		if (hasCallback(method, "beforeLoadRenderers")) return
 		method.instructions.insert(callback("beforeLoadRenderers", "()V"))
 	}
 
-	/**
-	 * Reload once the gate leaves the latched mode, before this frame's terrain is set up. Also
-	 * routes `renderContainer.initialize(x, y, z)` through a callback (same stack effect) that
-	 * records the camera position vanilla gives the container, so region origins are relative to
-	 * exactly the position vanilla's per-section translate would use.
-	 */
 	@Modify(
 		name = "setupTerrain",
 		desc = "(Lnet/minecraft/entity/Entity;DLnet/minecraft/client/renderer/culling/ICamera;IZ)V",
@@ -63,14 +51,6 @@ internal object RenderGlobalTerrainInjector : Injector() {
 		}
 	}
 
-	/**
-	 * `renderBlockLayer(layer, partialTicks, pass, entity)` walks `renderInfos` (backwards for
-	 * TRANSLUCENT), adds each section with a non-empty layer to `renderContainer`, then calls the
-	 * private `renderBlockLayer(layer)` to draw them. The add becomes a callback with the same stack
-	 * effect, and the private draw is skipped when the callback before it drew the region list. The
-	 * walk, its empty-layer filter, translucent resorting, profiler sections and the returned count
-	 * are untouched.
-	 */
 	@Modify(
 		name = "renderBlockLayer",
 		desc = "(Lnet/minecraft/util/EnumWorldBlockLayer;DILnet/minecraft/entity/Entity;)I",
@@ -104,8 +84,6 @@ internal object RenderGlobalTerrainInjector : Injector() {
 		require(insns.indexOf(adds.single()) < insns.indexOf(thisLoad)) {
 			"renderBlockLayer no longer adds its sections before drawing them"
 		}
-		// The skip target gets an F_SAME frame: valid only if no local changes type between the
-		// previous frame and the draw, so locals there are exactly the previous frame's.
 		val previousFrame = generateSequence(thisLoad.previous) { it.previous }.firstOrNull { it is FrameNode }
 		require(previousFrame != null) { "renderBlockLayer has no stack map frame before its draw" }
 		val between = generateSequence(previousFrame.next) { it.next }.takeWhile { it !== draw }.toList()
@@ -129,7 +107,6 @@ internal object RenderGlobalTerrainInjector : Injector() {
 			add(skip)
 			add(FrameNode(F_SAME, 0, null, 0, null))
 		})
-		// Same stack effect: container, section and layer in; nothing out.
 		method.instructions.set(
 			adds.single(),
 			callback("addRenderChunk", "(Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;)V"),
@@ -139,25 +116,20 @@ internal object RenderGlobalTerrainInjector : Injector() {
 	private fun AbstractInsnNode.previousReal(): AbstractInsnNode? =
 		generateSequence(previous) { it.previous }.firstOrNull { it.opcode >= 0 }
 
-	/** loadRenderers HEAD, even when there is no world. */
 	@JvmStatic
 	fun beforeLoadRenderers() = Minecraft189RegionRenderer.beforeLoadRenderers()
 
-	/** setupTerrain HEAD. */
 	@JvmStatic
 	fun beforeSetupTerrain(renderGlobal: Any) = Minecraft189RegionRenderer.beforeSetupTerrain(renderGlobal as RenderGlobal)
 
-	/** Replaces `renderContainer.initialize(x, y, z)` in setupTerrain. */
 	@JvmStatic
 	fun initializeContainer(container: Any, x: Double, y: Double, z: Double) =
 		Minecraft189RegionRenderer.initializeContainer(container as ChunkRenderContainer, x, y, z)
 
-	/** Replaces `renderContainer.addRenderChunk(section, layer)`. */
 	@JvmStatic
 	fun addRenderChunk(container: Any, chunk: Any, layer: Any) =
 		Minecraft189RegionRenderer.addRenderChunk(container as ChunkRenderContainer, chunk as RenderChunk, layer as EnumWorldBlockLayer)
 
-	/** Before the private `renderBlockLayer(layer)`; true skips it. */
 	@JvmStatic
 	fun drawRegionLayer(container: Any, layer: Any): Boolean =
 		Minecraft189RegionRenderer.drawLayer(container as ChunkRenderContainer, layer as EnumWorldBlockLayer)

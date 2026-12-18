@@ -2,7 +2,6 @@ package com.github.conditioner.artemis.reflection
 
 import java.lang.reflect.Field
 
-/** Accessible declared field; access failures are logged rather than propagated. */
 open class FieldAccess(private val field: Field) {
 	init {
 		field.isAccessible = true

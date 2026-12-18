@@ -8,10 +8,6 @@ import java.awt.image.BufferedImage
 import org.objectweb.asm.Opcodes.ARETURN
 import org.objectweb.asm.tree.MethodNode
 
-/**
- * Permanent MemoryFix port: resource pack icons larger than [ICON_SIZE] are scaled down as they
- * are read, so the pack screen does not keep full-size textures for every listed pack.
- */
 @Hook("net/minecraft/client/resources/AbstractResourcePack")
 internal object AbstractResourcePackInjector : Injector() {
 	private const val ICON_SIZE = 64
@@ -21,7 +17,6 @@ internal object AbstractResourcePackInjector : Injector() {
 	@JvmStatic
 	fun patchGetPackImage(method: MethodNode) {
 		if (hasCallback(method, SCALE)) return
-		// Image in, image out: the stack and frames at each return are unchanged.
 		method.instructions
 			.filter { it.opcode == ARETURN }
 			.forEach {

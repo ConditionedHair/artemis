@@ -6,7 +6,6 @@ import org.lwjgl.opengl.GL11
 import org.lwjgl.opengl.GL13
 import org.lwjgl.opengl.GL14
 
-/** Restores GUI draw state through Minecraft's cache-aware setters, even on failure. */
 internal class Minecraft189RenderState : AutoCloseable {
 	private val blend = GL11.glIsEnabled(GL11.GL_BLEND)
 	private val texture = GL11.glIsEnabled(GL11.GL_TEXTURE_2D)

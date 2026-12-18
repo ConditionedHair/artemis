@@ -17,7 +17,6 @@ internal object AbstractContainerScreenInjector : Injector() {
 		})
 	}
 
-	/** HEAD: the screen still owns its final menu. */
 	@JvmStatic
 	fun containerClosed(screen: Any) = Minecraft12110EnderChestTracker.onClose(screen)
 }

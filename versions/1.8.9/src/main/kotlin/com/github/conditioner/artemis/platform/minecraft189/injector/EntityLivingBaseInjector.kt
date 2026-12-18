@@ -9,11 +9,6 @@ import org.objectweb.asm.Opcodes.*
 import org.objectweb.asm.Type
 import org.objectweb.asm.tree.*
 
-/**
- * Permanent 1.8.9 mouse-delay correction: local targeting uses Entity's camera yaw,
- * not EntityLivingBase's tick-updated head yaw. Preserve partial-tick interpolation
- * and the vanilla head-based look calculation for every other living entity.
- */
 @Hook("net/minecraft/entity/EntityLivingBase")
 internal object EntityLivingBaseInjector : Injector() {
 	@JvmStatic

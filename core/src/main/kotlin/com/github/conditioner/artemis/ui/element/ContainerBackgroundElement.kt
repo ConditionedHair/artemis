@@ -3,7 +3,6 @@ package com.github.conditioner.artemis.ui.element
 import com.github.conditioner.artemis.ui.screen.ScreenController
 import java.awt.Color
 
-/** Three-row chest background, using the active resource pack without the lower player inventory. */
 class ContainerBackgroundElement(private val texture: Any, private val titled: Boolean) :
 	DrawableElement("container", 0.0, 0.0, 1.0, 1.0, Color.WHITE) {
 	private val header = if (titled) 17.0 else 7.0

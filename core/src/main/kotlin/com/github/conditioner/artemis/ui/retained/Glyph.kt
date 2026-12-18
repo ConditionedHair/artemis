@@ -6,7 +6,6 @@ import kotlin.math.cos
 import kotlin.math.hypot
 import kotlin.math.sin
 
-/** Stroked chrome icons drawn from triangles, so they stay crisp at every GUI scale. */
 enum class GlyphShape {
 	CLOSE,
 	BACK,
@@ -19,7 +18,6 @@ enum class GlyphShape {
 }
 
 object Glyphs {
-	/** A stroke of [thickness] between two points, as one quad. */
 	fun line(
 		renderer: GuiRenderer,
 		x1: Double,
@@ -55,7 +53,6 @@ object Glyphs {
 		}
 	}
 
-	/** Draws [shape] in a [size]-square box designed on a 16-unit grid. */
 	fun draw(renderer: GuiRenderer, shape: GlyphShape, x: Double, y: Double, size: Double, color: Color) {
 		val u = size / 16.0
 		val stroke = maxOf(1.4 * u, 0.5)
@@ -104,7 +101,6 @@ object Glyphs {
 	}
 }
 
-/** A decorative glyph; input bubbles to the owning control. */
 class Glyph(var shape: GlyphShape, var size: Double = 10.0) : Element() {
 	var color = Theme.text
 
@@ -115,7 +111,6 @@ class Glyph(var shape: GlyphShape, var size: Double = 10.0) : Element() {
 	}
 }
 
-/** Word-wrapped text at [scale], limited to [maxLines] with an ellipsis. */
 class Paragraph(text: String = "", var scale: Double = 0.75, var maxLines: Int = 2) : Element() {
 	var text = text
 	var color = Theme.muted

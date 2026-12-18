@@ -3,7 +3,6 @@ package com.github.conditioner.artemis.ui.element
 import com.github.conditioner.artemis.ui.screen.ScreenController
 import java.awt.Color
 
-/** Solid rectangle whose dimensions compose with inherited scale. */
 open class RectangleElement(
 	name: String,
 	x: Double,

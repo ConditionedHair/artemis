@@ -1,25 +1,14 @@
-// Ported from LogisticsCraft/OcclusionCulling at b3b6fdd73e05b179b8579b0a6205463c26f4285c (MIT).
-// License: META-INF/licenses/OcclusionCulling-LICENSE.txt
 package com.github.conditioner.artemis.mod.impl.optimizations.culling.occlusion
 
 import java.util.BitSet
 import kotlin.math.abs
 
-/**
- * Voxel ray tracer: a box is visible when a ray from the viewer reaches one of its outward faces
- * without entering an opaque full block. Results are cached per block until [resetCache].
- *
- * The arithmetic matches the original exactly, including its float rounding of the first step
- * distance, because a different rounding changes which blocks a grazing ray visits.
- * `OcclusionCullingInstanceTest` checks this against results recorded from the original.
- */
 internal class OcclusionCullingInstance(
 	private val reach: Int,
 	private val provider: DataProvider,
 	private val cache: OcclusionCache = ArrayOcclusionCache(reach),
 	private val aabbExpansion: Double = 0.5,
 ) {
-	// Reused between calls. The skip list grows for unusually large boxes.
 	private val skipList = BitSet()
 	private val targetPoints = Array(OFFSET_X.size + 1) { Vec3d(0.0, 0.0, 0.0) }
 	private val targetPos = Vec3d(0.0, 0.0, 0.0)
@@ -29,7 +18,6 @@ internal class OcclusionCullingInstance(
 	private val lastHitBlock = IntArray(3)
 	private var allowWallClipping = false
 
-	/** True when any part of the box can be seen. Any failure answers true. */
 	fun isAABBVisible(aabbMin: Vec3d, aabbMax: Vec3d, viewerPosition: Vec3d): Boolean =
 		try {
 			traceAABB(aabbMin, aabbMax, viewerPosition)
@@ -55,11 +43,9 @@ internal class OcclusionCullingInstance(
 		val relX = Relative.from(minX, maxX, cameraPos[0])
 		val relY = Relative.from(minY, maxY, cameraPos[1])
 		val relZ = Relative.from(minZ, maxZ, cameraPos[2])
-		// The viewer is inside the box.
 		if (relX == Relative.INSIDE && relY == Relative.INSIDE && relZ == Relative.INSIDE) return true
 
 		skipList.clear()
-		// Cached answers first: one visible block decides; occluding ones are skipped below.
 		var id = 0
 		for (x in minX..maxX) {
 			for (y in minY..maxY) {
@@ -72,7 +58,6 @@ internal class OcclusionCullingInstance(
 			}
 		}
 
-		// The cache only becomes valid after the first wall is hit.
 		allowRayChecks = false
 		id = 0
 		for (x in minX..maxX) {
@@ -97,7 +82,6 @@ internal class OcclusionCullingInstance(
 					if (z == minZ && relZ == Relative.POSITIVE) visibleFace = visibleFace or ON_MIN_Z
 					if (z == maxZ && relZ == Relative.NEGATIVE) visibleFace = visibleFace or ON_MAX_Z
 					if (skipList.get(id)) {
-						// Already traced, and hidden.
 						id++
 						continue
 					}
@@ -112,12 +96,7 @@ internal class OcclusionCullingInstance(
 		return false
 	}
 
-	/**
-	 * Traces to the sample points of [position]'s faces in [visibleOnFace]. Corners are added when
-	 * [faceData] says the block lies on more than that one face of the box.
-	 */
 	private fun isVoxelVisible(viewerPosition: Vec3d, position: Vec3d, faceData: Int, visibleOnFace: Int): Boolean {
-		// One bit per sample point. Each face adds its own points, and corners when the block lies on another face too.
 		var dots = 0
 		if (visibleOnFace and ON_MIN_X != 0) {
 			dots = dots or MIN_X_DOTS
@@ -143,7 +122,6 @@ internal class OcclusionCullingInstance(
 			dots = dots or MAX_Z_DOTS
 			if (faceData and ON_MAX_Z.inv() != 0) dots = dots or MAX_Z_EDGE_DOTS
 		}
-		// Lowest index first, as in the original: the first point's block is the one cached.
 		var targetSize = 0
 		var remaining = dots
 		while (remaining != 0) {
@@ -154,7 +132,6 @@ internal class OcclusionCullingInstance(
 		return isVisible(viewerPosition, targetPoints, targetSize)
 	}
 
-	/** True when the ray from [rayOrigin] along [rayDir] crosses block [b] before reaching the origin. */
 	private fun rayIntersection(b: IntArray, rayOrigin: Vec3d, rayDir: Vec3d): Boolean {
 		val inverseX = 1.0 / rayDir.x
 		val inverseY = 1.0 / rayDir.y
@@ -178,9 +155,7 @@ internal class OcclusionCullingInstance(
 			)
 		)
 
-		// The ray's line crosses the block, but behind the origin.
 		if (tMax > 0) return false
-		// The ray misses the block.
 		if (tMin > tMax) return false
 		return true
 	}
@@ -196,7 +171,6 @@ internal class OcclusionCullingInstance(
 			val relativeY = start.y - target.y
 			val relativeZ = start.z - target.z
 
-			// A ray towards the block that stopped the previous ray would stop there too.
 			if (allowRayChecks && rayIntersection(lastHitBlock, start, rayDirection.set(relativeX, relativeY, relativeZ).normalize())) {
 				continue
 			}
@@ -205,7 +179,6 @@ internal class OcclusionCullingInstance(
 			val dimensionY = abs(relativeY)
 			val dimensionZ = abs(relativeZ)
 
-			// Ray length between cell borders, as a fraction of the whole ray.
 			val dimFracX = 1.0 / dimensionX
 			val dimFracY = 1.0 / dimensionY
 			val dimFracZ = 1.0 / dimensionZ
@@ -218,7 +191,6 @@ internal class OcclusionCullingInstance(
 			val tNextY: Double
 			val tNextZ: Double
 
-			// The first border distance is rounded through float, as the original does.
 			if (dimensionX == 0.0) {
 				xInc = 0
 				tNextX = dimFracX
@@ -270,7 +242,6 @@ internal class OcclusionCullingInstance(
 		return false
 	}
 
-	/** Steps through [cells] - 1 cells (not the target's own); false when an opaque block stops the ray. */
 	private fun stepRay(
 		startX: Int,
 		startY: Int,
@@ -292,7 +263,6 @@ internal class OcclusionCullingInstance(
 		var tNextX = firstNextX
 		var tNextY = firstNextY
 		var tNextZ = firstNextZ
-		// Rays may pass through the walls around the viewer until they first reach open air.
 		allowWallClipping = true
 		var remaining = cells
 		while (remaining > 1) {
@@ -335,7 +305,6 @@ internal class OcclusionCullingInstance(
 		return true
 	}
 
-	/** -1 outside the cache, 0 unchecked, 1 visible, 2 occluding. */
 	private fun cacheValue(x: Int, y: Int, z: Int): Int {
 		val relativeX = x - cameraPos[0]
 		val relativeY = y - cameraPos[1]
@@ -376,12 +345,10 @@ internal class OcclusionCullingInstance(
 		const val ON_MIN_Z = 0x10
 		const val ON_MAX_Z = 0x20
 
-		// Sample points inside a unit block: eight corners (0-7), then six face middles (8-13).
 		val OFFSET_X = doubleArrayOf(0.05, 0.05, 0.05, 0.05, 0.95, 0.95, 0.95, 0.95, 0.05, 0.5, 0.5, 0.95, 0.5, 0.5)
 		val OFFSET_Y = doubleArrayOf(0.05, 0.95, 0.95, 0.05, 0.05, 0.95, 0.95, 0.05, 0.5, 0.05, 0.5, 0.5, 0.95, 0.5)
 		val OFFSET_Z = doubleArrayOf(0.05, 0.05, 0.95, 0.95, 0.05, 0.05, 0.95, 0.95, 0.5, 0.5, 0.05, 0.5, 0.5, 0.95)
 
-		// The original's choice of points per face, kept as-is (minimum Z reuses minimum X's corners).
 		const val MIN_X_DOTS = 1 shl 0 or (1 shl 8)
 		const val MIN_X_EDGE_DOTS = 1 shl 1 or (1 shl 4) or (1 shl 5)
 		const val MIN_Y_DOTS = 1 shl 0 or (1 shl 9)

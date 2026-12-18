@@ -13,7 +13,6 @@ import org.objectweb.asm.Opcodes.*
 import org.objectweb.asm.Type
 import org.objectweb.asm.tree.*
 
-/** Replaces the dropped-item translation and rotation, leaving model rendering intact. */
 @Hook("net/minecraft/client/renderer/entity/RenderEntityItem")
 internal object RenderEntityItemInjector : Injector() {
 	private val transform = object : ModelTransform {
@@ -64,10 +63,6 @@ internal object RenderEntityItemInjector : Injector() {
 		})
 	}
 
-	/**
-	 * Applies custom physics or the original bobbing transform within the caller's matrix
-	 * scope.
-	 */
 	@JvmStatic
 	fun applyItemTransform(
 		itemEntity: Any?,

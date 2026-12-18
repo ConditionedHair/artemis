@@ -7,12 +7,6 @@ import com.github.conditioner.artemis.platform.minecraft12110.Minecraft12110Tran
 import org.objectweb.asm.Opcodes.*
 import org.objectweb.asm.tree.*
 
-/**
- * Fast translucent sorting: every `VertexSorting.byDistance` sorter, including `DISTANCE_TO_ORIGIN`
- * and `ORTHOGRAPHIC_Z`, is one lambda that computes a key per quad into a `float[]` and merge-sorts
- * an identity `int[]` with a comparator over it. Only the `IntArrays.mergeSort` call changes: it
- * becomes a callback that is also handed the key array, so vanilla's keys are kept.
- */
 @Hook("com/mojang/blaze3d/vertex/VertexSorting")
 internal object VertexSortingInjector : Injector() {
 	private const val SORT_OWNER = "it/unimi/dsi/fastutil/ints/IntArrays"
@@ -31,7 +25,6 @@ internal object VertexSortingInjector : Injector() {
 		}
 		require(sorts.size == 1) { "Expected one IntArrays.mergeSort call in VertexSorting.byDistance, found ${sorts.size}" }
 		val sort = sorts.single()
-		// The comparator is a lambda capturing only the key array: (a, b) -> Floats.compare(keys[b], keys[a]).
 		val build = sort.previous as? InvokeDynamicInsnNode
 		require(build?.desc == COMPARATOR_DESC) { "VertexSorting.byDistance no longer builds its comparator from the key array" }
 		val keys = build.previous as? VarInsnNode
@@ -40,7 +33,6 @@ internal object VertexSortingInjector : Injector() {
 		method.instructions.set(sort, callback("translucentSortQuads", SORT_CALLBACK_DESC))
 	}
 
-	/** In place of `IntArrays.mergeSort(order, comparator)`; [keys] holds each quad's sort key. */
 	@JvmStatic
 	fun translucentSortQuads(order: IntArray, comparator: Any, keys: FloatArray) =
 		Minecraft12110TranslucentSorting.sort(order, comparator, keys)

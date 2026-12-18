@@ -8,7 +8,6 @@ import com.github.conditioner.artemis.injection.Modify
 import org.objectweb.asm.Opcodes.*
 import org.objectweb.asm.tree.*
 
-/** Direct port of 1.8.9's canRenderName patch: only the F1 operand and the camera comparison change. */
 @Hook("net/minecraft/client/renderer/entity/LivingEntityRenderer")
 internal object LivingEntityRendererInjector : Injector() {
 	@Modify("shouldShowName", "(Lnet/minecraft/world/entity/LivingEntity;D)Z")
@@ -22,16 +21,13 @@ internal object LivingEntityRendererInjector : Injector() {
 			add(VarInsnNode(ALOAD, 1))
 			add(callback("nametagGuiEnabled", "(ZLjava/lang/Object;)Z"))
 		})
-		// Stack is [entity, camera]; the callback's true takes vanilla's "same entity" exit.
 		method.instructions.insert(camera, callback("nametagIsCamera", "(Ljava/lang/Object;Ljava/lang/Object;)Z"))
 		comparison.opcode = IFNE
 	}
 
-	/** After Minecraft.renderNames(). */
 	@JvmStatic
 	fun nametagGuiEnabled(vanilla: Boolean, entity: Any): Boolean = Minecraft12110Nametags.guiEnabled(vanilla, entity as Entity)
 
-	/** In place of `entity == getCameraEntity()`. */
 	@JvmStatic
 	fun nametagIsCamera(entity: Any, camera: Any?): Boolean = Minecraft12110Nametags.isCameraEntity(entity as Entity, camera as Entity?)
 }

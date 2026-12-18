@@ -12,7 +12,6 @@ import org.objectweb.asm.tree.*
 @Retention(AnnotationRetention.BINARY)
 private annotation class InjectionApplied
 
-/** Applies an ordered list of injectors before the caller defines the class. */
 class InjectionEngine(injectors: List<Injector>, private val symbols: RuntimeMappings) {
 	private val targets = injectors.groupBy { injector ->
 		val hook = requireNotNull(injector.javaClass.getDeclaredAnnotation(Hook::class.java)) {
@@ -34,7 +33,6 @@ class InjectionEngine(injectors: List<Injector>, private val symbols: RuntimeMap
 				throw IllegalStateException("Could not apply ${injector.javaClass.name} to $className", failure)
 			}
 		}
-		// One adapter applies the complete, ordered plan. Do not re-run raw edits on its output.
 		node.visitAnnotation(marker, false).visitEnd()
 		return ClassWriter(reader, ClassWriter.COMPUTE_MAXS).also(node::accept).toByteArray()
 	}
@@ -119,7 +117,6 @@ class InjectionEngine(injectors: List<Injector>, private val symbols: RuntimeMap
 		return if (at.ordinal == -1) matches else listOfNotNull(matches.getOrNull(at.ordinal))
 	}
 
-	/** Keep injector state on the target, so neither the target nor its injector leaks into a cache. */
 	private fun receiverAccessor(node: ClassNode, injector: String): String {
 		val name = "artemis\$injector\$" + injector.replace('/', '$')
 		val descriptor = "L$injector;"

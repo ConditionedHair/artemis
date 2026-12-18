@@ -2,14 +2,6 @@ package com.github.conditioner.artemis.mapping
 
 import java.io.InputStream
 
-/**
- * Readable MCP symbols resolved against the bundled obfuscated-to-MCP SRG, without loading game
- * classes. Owners, names and descriptors supplied by callers are always readable, even when this
- * resolver produces obfuscated or explicitly configured runtime names.
- *
- * SRG has no hierarchy. Members must use their declaring readable owner unless SRG explicitly lists
- * them on the subclass too. We deliberately do not guess from unrelated classes with matching names.
- */
 class RuntimeMappings private constructor(
 	private val symbols: Symbols,
 	private val obfuscate: Boolean,
@@ -27,14 +19,12 @@ class RuntimeMappings private constructor(
 		return owner
 	}
 
-	/** Remaps every reference type, including arrays, arguments and return types. */
 	fun descriptor(readableDescriptor: String): String =
 		referenceType.replace(readableDescriptor) { match -> "L${get(match.groupValues[1])};" }
 
 	fun method(owner: String, name: String, descriptor: String): String {
 		val readableOwner = owner.asInternalName()
 		get(readableOwner)
-		// Validate descriptor classes in either namespace, not just when emitting obfuscated names.
 		this.descriptor(descriptor)
 		if (readableOwner !in symbols.classes || name == "<init>" || name == "<clinit>") return name
 		val mapped = symbols.methods[Method(readableOwner, name, descriptor)]
@@ -84,20 +74,16 @@ class RuntimeMappings private constructor(
 		val obfuscated: RuntimeMappings by lazy { RuntimeMappings(bundled, true) }
 		val named: RuntimeMappings by lazy { RuntimeMappings(bundled, false) }
 
-		/** Resolve readable symbols through the client's explicit obfuscated-to-runtime mapping. */
 		fun configured(mappings: Mappings?): RuntimeMappings =
 			if (mappings == null) obfuscated else RuntimeMappings(bundled, true, mappings)
 
-		/** Unknown external owners use readable symbols. */
 		fun forClass(internalName: String): RuntimeMappings {
 			val owner = internalName.asInternalName()
 			if (owner in bundled.obfuscatedOwners) return obfuscated
-			// Also rejects misspelled/unsupported vanilla owners instead of silently assuming MCP.
 			named[owner]
 			return named
 		}
 
-		/** Partial mappings can rename an owner without renaming its members. */
 		fun matchesField(owner: String, name: String, actualName: String): Boolean =
 			actualName == named.field(owner, name) || actualName == obfuscated.field(owner, name)
 
@@ -105,14 +91,12 @@ class RuntimeMappings private constructor(
 			actualName == named.method(owner, name, descriptor) ||
 				actualName == obfuscated.method(owner, name, descriptor)
 
-		/** Select member spelling from an observed field, independently of its owner's spelling. */
 		fun forField(owner: String, name: String, actualName: String): RuntimeMappings = when (actualName) {
 			obfuscated.field(owner, name) -> obfuscated
 			named.field(owner, name) -> named
 			else -> throw IllegalArgumentException("Unknown field spelling: $owner/$actualName (expected $name)")
 		}
 
-		/** The version adapter supplies its own SRG and optional runtime namespace. */
 		fun forHooks(resource: String?, mappings: Mappings? = null): RuntimeMappings {
 			val symbols = if (resource == null) bundled else {
 				val stream = checkNotNull(RuntimeMappings::class.java.getResourceAsStream(resource)) {
@@ -126,7 +110,6 @@ class RuntimeMappings private constructor(
 		internal fun fromSrg(text: String, obfuscated: Boolean): RuntimeMappings =
 			RuntimeMappings(parse(text), obfuscated)
 
-		/** Takes ownership of the stream. */
 		internal fun fromSrg(stream: InputStream, obfuscated: Boolean): RuntimeMappings =
 			stream.bufferedReader(Charsets.UTF_8).use { fromSrg(it.readText(), obfuscated) }
 
@@ -169,5 +152,4 @@ class RuntimeMappings private constructor(
 	}
 }
 
-/** Callers may pass readable dotted names or internal names; SRG keys are internal. */
 private fun String.asInternalName(): String = replace('.', '/')

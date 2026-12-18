@@ -12,15 +12,6 @@ import net.minecraft.util.EnumWorldBlockLayer
 import org.objectweb.asm.Opcodes.*
 import org.objectweb.asm.tree.*
 
-/**
- * Builder threads: vanilla's dispatcher starts two section compile workers and keeps five region
- * buffers in a queue of capacity five. Each hard-coded count becomes a callback that takes the
- * dispatcher, so the buffer queue, its fill loop and `stopChunkUpdates` all agree on one count.
- *
- * Region terrain renderer: on the render thread, `uploadChunk` first offers each mesh to
- * [Minecraft189RegionRenderer], which skips vanilla's vertex buffer or display list upload when it
- * takes the mesh.
- */
 @Hook("net/minecraft/client/renderer/chunk/ChunkRenderDispatcher")
 internal object ChunkRenderDispatcherInjector : Injector() {
 	private const val DISPATCHER = "net/minecraft/client/renderer/chunk/ChunkRenderDispatcher"
@@ -46,19 +37,16 @@ internal object ChunkRenderDispatcherInjector : Injector() {
 		val worker = hookSymbols[WORKER]
 		val insns = method.instructions.toArray().asList()
 
-		// Queues.newArrayBlockingQueue(5) stored into queueFreeRenderBuilders; the other is the task queue.
 		val capacity = insns.filter {
 			it.opcode == ICONST_5 &&
 				it.nextReal().let { call -> call is MethodInsnNode && call.owner == QUEUES && call.name == "newArrayBlockingQueue" } &&
 				it.nextReal()?.nextReal().let { put -> put is FieldInsnNode && put.opcode == PUTFIELD && put.owner == owner && put.name == buffersField }
 		}
-		// for (i = 0; i < 2; ++i) { new ChunkRenderWorker(this) ... }
 		val threads = insns.filter {
 			it.opcode == ICONST_2 &&
 				it.nextReal()?.opcode == IF_ICMPGE &&
 				it.nextReal()?.nextReal().let { new -> new is TypeInsnNode && new.opcode == NEW && new.desc == worker }
 		}
-		// for (i = 0; i < 5; ++i) { queueFreeRenderBuilders.add(new RegionRenderCacheBuilder()) }
 		val buffers = insns.filter {
 			it.opcode == ICONST_5 &&
 				it.nextReal()?.opcode == IF_ICMPGE &&
@@ -68,7 +56,6 @@ internal object ChunkRenderDispatcherInjector : Injector() {
 		require(capacity.size == 1 && threads.size == 1 && buffers.size == 1) {
 			"Unexpected ChunkRenderDispatcher.<init>: ${capacity.size} buffer queues, ${threads.size} worker loops, ${buffers.size} buffer loops"
 		}
-		// The queue must exist before the buffer loop fills it, and the workers start before it is filled.
 		require(insns.indexOf(capacity.single()) < insns.indexOf(threads.single()) &&
 			insns.indexOf(threads.single()) < insns.indexOf(buffers.single())) {
 			"ChunkRenderDispatcher.<init> no longer creates the buffer queue, then workers, then buffers"
@@ -78,7 +65,6 @@ internal object ChunkRenderDispatcherInjector : Injector() {
 		replaceWithCount(method, buffers.single(), "chunkBuilderBuffers")
 	}
 
-	/** Takes back every buffer before returning them; it must wait for as many as the dispatcher holds. */
 	@Modify(name = "stopChunkUpdates", desc = "()V")
 	fun stopChunkUpdates(method: MethodNode) {
 		if (hasCallback(method, "chunkBuilderBuffers")) return
@@ -93,13 +79,6 @@ internal object ChunkRenderDispatcherInjector : Injector() {
 		replaceWithCount(method, counts.single(), "chunkBuilderBuffers")
 	}
 
-	/**
-	 * `uploadChunk(layer, worldRenderer, renderChunk, compiledChunk)` uploads at once on the render
-	 * thread (`uploadVertexBuffer` or `uploadDisplayList`, then `setTranslation(0, 0, 0)` and an
-	 * immediate future) and otherwise queues a task that calls it again there. At the start of the
-	 * render-thread branch the mesh is offered to the region renderer; when it takes it, both vanilla
-	 * uploads are skipped by jumping to their shared join, which already has a stack map frame.
-	 */
 	@Modify(name = "uploadChunk", desc = UPLOAD_DESC)
 	fun uploadChunk(method: MethodNode) {
 		if (hasCallback(method, "uploadToRegions")) return
@@ -128,7 +107,6 @@ internal object ChunkRenderDispatcherInjector : Injector() {
 			"uploadChunk no longer calls its own private uploads"
 		}
 		val translation = translations.single()
-		// worldRenderer.setTranslation(0.0, 0.0, 0.0), led by the join label both uploads reach.
 		val zeros = generateSequence(translation.previousReal()) { it.previousReal() }.take(3).toList()
 		val rendererLoad = zeros.lastOrNull()?.previousReal()
 		require(zeros.size == 3 && zeros.all { it.opcode == DCONST_0 } &&
@@ -163,7 +141,6 @@ internal object ChunkRenderDispatcherInjector : Injector() {
 		})
 	}
 
-	/** Same stack effect as the constant it replaces: push `this`, call, leave one int. */
 	private fun replaceWithCount(method: MethodNode, constant: AbstractInsnNode, callback: String) {
 		method.instructions.insertBefore(constant, VarInsnNode(ALOAD, 0))
 		method.instructions.set(constant, callback(callback, COUNT_DESC))
@@ -175,11 +152,9 @@ internal object ChunkRenderDispatcherInjector : Injector() {
 	private fun AbstractInsnNode.previousReal(): AbstractInsnNode? =
 		generateSequence(previous) { it.previous }.firstOrNull { it.opcode >= 0 }
 
-	/** Worker threads for this dispatcher, fixed when it is built. */
 	@JvmStatic
 	fun chunkBuilderThreads(dispatcher: Any): Int = Minecraft189ChunkBuilding.threads(dispatcher)
 
-	/** Render-thread `uploadChunk`; true skips vanilla's upload. */
 	@JvmStatic
 	fun uploadToRegions(layer: Any, renderer: Any, chunk: Any, compiled: Any): Boolean =
 		Minecraft189RegionRenderer.upload(
@@ -189,7 +164,6 @@ internal object ChunkRenderDispatcherInjector : Injector() {
 			compiled as CompiledChunk,
 		)
 
-	/** Region buffers (and the free-buffer queue capacity) for this dispatcher. */
 	@JvmStatic
 	fun chunkBuilderBuffers(dispatcher: Any): Int = Minecraft189ChunkBuilding.buffers(dispatcher)
 }

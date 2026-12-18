@@ -9,7 +9,6 @@ import com.github.conditioner.artemis.mod.ModDescriptor
 import com.github.conditioner.artemis.platform.GameWindow
 import com.github.conditioner.artemis.platform.WindowBounds
 
-/** Converts Minecraft fullscreen transitions to a borderless desktop window. */
 open class BorderlessWindowMod(
 	private val window: () -> GameWindow = { ArtemisClient.platform.window }
 ) : Mod(), ModDescriptor by Companion {
@@ -25,7 +24,6 @@ open class BorderlessWindowMod(
 		val fullscreen = window.isFullscreen
 		if (fullscreen != lastFullscreen) {
 			if (fullscreen) {
-				// Also handle enabling the mod while Minecraft is already fullscreen.
 				if (windowedBounds == null) windowedBounds = window.bounds
 				window.enterBorderless()
 			} else {

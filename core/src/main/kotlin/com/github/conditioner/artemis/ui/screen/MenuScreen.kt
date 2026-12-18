@@ -12,19 +12,13 @@ import com.github.conditioner.artemis.ui.retained.GlyphShape
 import com.github.conditioner.artemis.ui.retained.Theme
 import java.awt.Color
 
-/**
- * Shared branded menu frame. The panel scales to fit the viewport; drawing and input use the same
- * transform. Entrances and the exit follow the Motion tokens and jump when motion is reduced.
- */
 abstract class MenuScreen(private var entrance: Entrance) : RetainedScreen() {
-	/** How the panel arrives: opening fades and scales in, navigation slides. */
 	enum class Entrance {
 		OPEN,
 		PUSH,
 		POP,
 	}
 
-	/** `skipAnimation` screens arrive by navigation, sliding in rather than opening. */
 	constructor(skipAnimation: Boolean) : this(if (skipAnimation) Entrance.PUSH else Entrance.OPEN)
 
 	protected val panel =
@@ -42,14 +36,12 @@ abstract class MenuScreen(private var entrance: Entrance) : RetainedScreen() {
 
 	protected open fun closeMenu() = animateClose {}
 
-	/** Plays the exit, then closes and runs [then]. Repeated requests are ignored. */
 	protected fun animateClose(then: () -> Unit) {
 		if (afterClose != null) return
 		afterClose = then
 		leave.animateTo(1.0)
 	}
 
-	/** Replays an entrance the next time this already-built screen is shown. */
 	fun arriveBy(next: Entrance) {
 		entrance = next
 	}
@@ -61,7 +53,6 @@ abstract class MenuScreen(private var entrance: Entrance) : RetainedScreen() {
 		onEntrance()
 	}
 
-	/** Restart child entrances, such as staggered cards. */
 	protected open fun onEntrance() {}
 
 	final override fun buildContent() {
@@ -108,7 +99,6 @@ abstract class MenuScreen(private var entrance: Entrance) : RetainedScreen() {
 		if (!scene.keyTyped(key, character, repeatEvent) && key == KeyMapping.KEY_ESCAPE) closeMenu()
 	}
 
-	/** A square icon button with a vector glyph. */
 	protected fun Container.glyphButton(shape: GlyphShape, size: Double = 22.0, onClick: () -> Unit): Button =
 		add(
 			Button(onClick = onClick).apply {

@@ -14,7 +14,6 @@ import net.minecraft.client.renderer.RenderPipelines
 import net.minecraft.resources.ResourceLocation
 import net.minecraft.world.item.ItemStack
 
-/** Submits into the active GuiGraphics batch. No separate GL state or flush. */
 internal class Minecraft12110Renderer private constructor(
 	private val frame: Frame,
 	private val useMenuFont: Boolean,
@@ -141,7 +140,6 @@ internal class Minecraft12110Renderer private constructor(
 		textureHeight: Double,
 	) {
 		if (image is GuiSprite) {
-			// Atlas sprites are drawn whole; callers describe them as a full-texture region.
 			if (width != 0.0 && height != 0.0) {
 				withPose(x, y, width, height) { graphics.blitSprite(RenderPipelines.GUI_TEXTURED, image.location, 0, 0, 1, 1) }
 			}
@@ -190,7 +188,6 @@ internal class Minecraft12110Renderer private constructor(
 		if (scaleX == 0.0 || scaleY == 0.0) return
 		withPose(x, y, scaleX, scaleY) {
 			if (vertical) graphics.pose().translate(22f, 0f).rotate((Math.PI / 2).toFloat())
-			// Keep the left edge and whole slots, then splice in the sprite's right edge.
 			val stripWidth = slots * 20 + 1
 			graphics.blitSprite(RenderPipelines.GUI_TEXTURED, hotbarSprite, 182, 22, 0, 0, 0, 0, stripWidth, 22)
 			graphics.blitSprite(RenderPipelines.GUI_TEXTURED, hotbarSprite, 182, 22, 181, 0, stripWidth, 0, 1, 22)
@@ -212,7 +209,6 @@ internal class Minecraft12110Renderer private constructor(
 		if (thickness > 0.0) drawSector(x, y, radius, (radius - thickness).coerceAtLeast(0.0), start, end, color)
 	}
 
-	/** Rasterize into non-overlapping row spans for correct alpha blending in the GUI batch. */
 	private fun drawSector(
 		x: Double,
 		y: Double,

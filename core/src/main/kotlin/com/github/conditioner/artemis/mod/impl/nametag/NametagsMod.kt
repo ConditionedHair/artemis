@@ -13,7 +13,6 @@ import com.github.conditioner.artemis.ui.settings.section.SettingsHeading
 import com.github.conditioner.artemis.ui.settings.section.SettingsSection
 import java.awt.Color
 
-/** Independent native nametag customisation, with no Fabric or OneConfig dependency. */
 class NametagsMod : ConfigurableMod(), ModDescriptor by Companion {
 	val scale = settings.double("scale", 1.0)
 	val verticalOffset = settings.double("verticalOffset", 0.0)
@@ -70,7 +69,6 @@ class NametagsMod : ConfigurableMod(), ModDescriptor by Companion {
 		instance = this
 	}
 
-	/** Clamps persisted settings at the rendering boundary, including finite out-of-range values. */
 	fun style(): NametagStyle =
 		NametagStyle(
 			scale = scale.clamped(0.25, 1.0, 1.0),
@@ -95,7 +93,6 @@ class NametagsMod : ConfigurableMod(), ModDescriptor by Companion {
 	private fun Setting<Double>.clamped(min: Double, max: Double, fallback: Double): Double =
 		value.let { if (it.isFinite()) it.coerceIn(min, max) else fallback }
 
-	/** Opacity is reported separately, so the colour itself is opaque. */
 	private fun opaque(style: ColorStyle): Color =
 		if (style.chroma.value)
 			Color(Color.HSBtoRGB((System.currentTimeMillis() % 4000) / 4000f, 0.8f, 0.8f))

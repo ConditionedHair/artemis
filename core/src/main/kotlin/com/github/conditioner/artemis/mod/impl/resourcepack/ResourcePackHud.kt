@@ -17,7 +17,6 @@ import com.github.conditioner.artemis.ui.settings.section.SettingsGroup
 import com.github.conditioner.artemis.ui.settings.section.SettingsSection
 import java.awt.Color
 
-/** EvergreenHUD's resource-pack card adapted to Artemis's native HUD and settings. */
 class ResourcePackHud : HudMod(), ModDescriptor by Companion {
 	val ignoreOverlay = settings.boolean("ignoreOverlay", true)
 	val text = settings.colorStyle("text", Color.WHITE)

@@ -1,6 +1,5 @@
 package com.github.conditioner.artemis.mod.impl.resourcepack
 
-/** Word wrapping preserves Minecraft formatting, paragraphs and indivisible Unicode/code tokens. */
 internal fun wrapPackDescription(text: String, maxWidth: Double, measure: (String) -> Double): List<String> {
 	require(maxWidth > 0)
 	val lines = mutableListOf<String>()
@@ -42,7 +41,6 @@ internal fun wrapPackDescription(text: String, maxWidth: Double, measure: (Strin
 	return lines
 }
 
-/** Colours reset style flags, and reset restores the HUD's configured base colour. */
 private fun activePackFormatting(text: String): String {
 	var color = ""
 	val styles = linkedSetOf<Char>()

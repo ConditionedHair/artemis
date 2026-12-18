@@ -14,7 +14,6 @@ import net.minecraft.client.resources.data.PackMetadataSection
 import net.minecraft.client.resources.ResourcePackRepository
 import net.minecraft.util.ResourceLocation
 
-/** Game-thread-owned snapshots. Never opens or closes a repository-owned pack's ZIP. */
 internal object Minecraft189ResourcePacks {
 	private const val POLL_NANOS = 1_000_000_000L
 	private val unknownIcon = ResourceLocation("textures/misc/unknown_pack.png")
@@ -48,8 +47,6 @@ internal object Minecraft189ResourcePacks {
 	private var selected: Candidate? = null
 	private var snapshot: ResourcePackInfo = ResourcePackInfo.DEFAULT.copy(icon = unknownIcon)
 
-	// Match by type, not a field-name string: the distribution pipeline remaps class references
-	// but cannot remap reflection strings. Vanilla AbstractResourcePack has one File field.
 	private val packFileField by lazy {
 		AbstractResourcePack::class.java.declaredFields.single { it.type == File::class.java }
 			.apply { isAccessible = true }
@@ -67,11 +64,9 @@ internal object Minecraft189ResourcePacks {
 				entries = active
 				server = serverPack
 				val available = active.mapNotNull { candidate(it.resourcePack, it, repository) }.toMutableList()
-				// Minecraft appends its downloaded server pack after the user's ordered packs.
 				if (serverPack != null) candidate(serverPack, null, repository)?.let(available::add)
 				candidates = available.filter { candidate ->
 					if (candidate.file.isDirectory) {
-						// Nested directory edits need not change the pack root's mtime.
 						resourcePackContainsTextures(candidate.file)
 					} else {
 						inspections.getOrPut(candidate.stamp) { resourcePackContainsTextures(candidate.file) }
@@ -86,8 +81,6 @@ internal object Minecraft189ResourcePacks {
 			}
 			snapshot
 		} catch (_: Exception) {
-			// A missing repository, disappearing pack, malformed metadata or failed GL upload
-			// must not break HUD rendering. Retry on the next bounded poll.
 			selected = null
 			snapshot = defaultPack
 			snapshot
@@ -110,8 +103,6 @@ internal object Minecraft189ResourcePacks {
 		val title = candidate.entry?.resourcePackName ?: candidate.pack.packName
 		val description = candidate.entry?.texturePackDescription ?: serverDescription(candidate.file)
 		val icon = try {
-			// Read independently: getPackImage() on a native FileResourcePack would leave its
-			// lazy ZIP open. loadTexture replaces/deletes the previous texture under this key.
 			val image = if (candidate.file.isDirectory) {
 				ImageIO.read(File(candidate.file, "pack.png"))
 			} else {
@@ -128,7 +119,6 @@ internal object Minecraft189ResourcePacks {
 
 	private fun serverDescription(file: File): String =
 		try {
-			// This temporary pack is ours, not the repository's; close its lazy ZIP.
 			FileResourcePack(file).use { pack ->
 				pack.getPackMetadata<PackMetadataSection>(Minecraft.getMinecraft().resourcePackRepository.rprMetadataSerializer, "pack")
 					?.packDescription?.formattedText ?: "Server resource pack"
@@ -140,10 +130,8 @@ internal object Minecraft189ResourcePacks {
 	private fun stamp(file: File) = Stamp(file.absolutePath, file.lastModified(), file.length())
 }
 
-/** Root asset used by Minecraft's DefaultResourcePack, not the grey unknown-pack fallback. */
 internal const val DEFAULT_PACK_ICON_RESOURCE = "/pack.png"
 
-/** Independent handles only; ZIPs may have no explicit directory entries. */
 internal fun resourcePackContainsTextures(file: File): Boolean =
 	try {
 		if (file.isDirectory) {

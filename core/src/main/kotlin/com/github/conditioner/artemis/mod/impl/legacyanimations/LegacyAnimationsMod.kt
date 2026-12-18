@@ -8,7 +8,6 @@ import com.github.conditioner.artemis.ui.settings.control.BooleanSettingControl
 import com.github.conditioner.artemis.ui.settings.section.SettingsGroup
 import com.github.conditioner.artemis.ui.settings.section.SettingsSection
 
-/** Restores selected legacy first-person and armour animation effects. */
 open class LegacyAnimationsMod : ConfigurableMod(), ModDescriptor by Companion {
 	val oldBlockHit = settings.booleanAsInt("oldBlockHit", false)
 	val redArmor = settings.booleanAsInt("redArmor", false)
@@ -29,7 +28,6 @@ open class LegacyAnimationsMod : ConfigurableMod(), ModDescriptor by Companion {
 	val shouldCombineTextures: Boolean
 		get() = redArmor.value && enabled.value
 
-	/** The HUD swing intentionally depends on the option only, not the mod's enabled flag. */
 	fun shouldSwingWhileUsing(
 		hasHeldItem: Boolean,
 		isUsingItem: Boolean,
@@ -54,7 +52,6 @@ open class LegacyAnimationsMod : ConfigurableMod(), ModDescriptor by Companion {
 		return !isSwingInProgress || swingProgress >= duration / 2 || swingProgress < 0
 	}
 
-	/** Vanilla suppresses swing in these use-item transforms unless legacy block hitting is on. */
 	fun applyFirstPersonTransform(
 		renderer: FirstPersonItemRenderer,
 		equipProgress: Float,

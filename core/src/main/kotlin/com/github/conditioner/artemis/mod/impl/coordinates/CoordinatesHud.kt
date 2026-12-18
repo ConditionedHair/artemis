@@ -26,7 +26,6 @@ open class CoordinatesHud : HudMod(), ModDescriptor by Companion {
 		HORIZONTAL("Horizontal"),
 	}
 
-	/** Which dimension's coordinate scale to show. */
 	enum class Dimension(override val label: String) : Labeled {
 		OVERWORLD("Overworld"),
 		NETHER("Nether"),
@@ -48,7 +47,6 @@ open class CoordinatesHud : HudMod(), ModDescriptor by Companion {
 	val tag = settings.colorStyle("tag", Color.WHITE)
 	val gps = settings.colorStyle("gps", Color.WHITE)
 
-	/** Label styles used when [perAxisColors] is on, keyed by axis name. */
 	val axisStyles: Map<String, ColorStyle> =
 		axisColors.mapValuesTo(LinkedHashMap()) { (axis, color) ->
 			settings.colorStyle(axis.lowercase(Locale.ROOT), color)

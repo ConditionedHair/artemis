@@ -1,6 +1,5 @@
 package com.github.conditioner.artemis.mod.impl.nametag
 
-/** Presentation gates only. Entity/team/range eligibility remains in Minecraft. */
 object NametagVisibility {
 	enum class Category { PLAYER, ARMOR_STAND, OTHER }
 

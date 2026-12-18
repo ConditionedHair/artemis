@@ -44,8 +44,6 @@ internal object RendererLivingEntityInjector : Injector() {
 		val branch = sneak.next as JumpInsnNode
 		require(branch.opcode == IFEQ)
 		val skip = generateSequence(branch.next) { it.next }.takeWhile { it !== branch.label }.filterIsInstance<JumpInsnNode>().last { it.opcode == GOTO }
-		// Paint only after vanilla eligibility AND strict range gates. Reuse the native
-		// sneak-branch exit, retaining vanilla's range checks.
 		method.instructions.insert(branch, InsnList().apply {
 			add(VarInsnNode(ALOAD, 0))
 			add(VarInsnNode(ALOAD, 1))
@@ -57,15 +55,12 @@ internal object RendererLivingEntityInjector : Injector() {
 		})
 	}
 
-	/** canRenderName, after Minecraft.isGuiEnabled(). */
 	@JvmStatic
 	fun nametagGuiEnabled(vanilla: Boolean, entity: Any): Boolean = Minecraft189Nametags.guiEnabled(vanilla, entity as Entity)
 
-	/** canRenderName, in place of `entity == renderManager.livingPlayer`. */
 	@JvmStatic
 	fun nametagIsCamera(entity: Any, camera: Any?): Boolean = Minecraft189Nametags.isCameraEntity(entity as Entity, camera as Entity?)
 
-	/** renderName's sneaking branch; true takes vanilla's exit. */
 	@JvmStatic
 	fun nametagSneaking(renderer: Any, entity: Any, x: Double, y: Double, z: Double): Boolean =
 		Minecraft189Nametags.renderSneaking(renderer as Render<*>, entity as EntityLivingBase, x, y, z)

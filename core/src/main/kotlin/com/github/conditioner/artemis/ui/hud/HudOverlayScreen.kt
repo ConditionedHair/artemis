@@ -8,13 +8,11 @@ import com.github.conditioner.artemis.ui.screen.Screen
 import com.github.conditioner.artemis.ui.screen.ScreenController
 import java.awt.Color
 
-/** Renders enabled HUD modules, using preview content while the position editor is open. */
 open class HudOverlayScreen : Screen(false) {
 	override fun renderScreen() {
 		val editingLayout = ScreenController.isScreenOpen(HudEditorScreen::class.java)
 		ModRegistry.findMods(HudMod::class.java).forEach { mod ->
 			if (firstRender) mod.beginRender()
-			// Preview must be selected before dimensions are queried, including empty HUDs.
 			mod.showPreview = editingLayout
 			if (mod.enabled.value) addHudModule(mod)
 		}
@@ -23,7 +21,6 @@ open class HudOverlayScreen : Screen(false) {
 	}
 
 	private fun addHudModule(mod: HudMod) {
-		// Configurable HUDs may have no visible content (for example, all keystrokes rows off).
 		if (mod.width <= 0.0 || mod.height <= 0.0) return
 		val scale = mod.scale.value
 		val scaleX = scale * (mod.realWidth / mod.width)

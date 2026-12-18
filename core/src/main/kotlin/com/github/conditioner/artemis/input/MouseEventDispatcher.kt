@@ -5,7 +5,6 @@ import com.github.conditioner.artemis.event.impl.MouseClickEvent
 import com.github.conditioner.artemis.event.impl.MouseDragEvent
 import com.github.conditioner.artemis.event.impl.MouseReleaseEvent
 
-/** Game-thread event dispatch with a single held button. Adapters supply button changes and movement. */
 object MouseEventDispatcher {
 	private var heldButton: Int? = null
 

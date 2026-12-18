@@ -5,7 +5,6 @@ import com.github.conditioner.artemis.ui.element.ElementGroup
 import com.github.conditioner.artemis.ui.element.StatefulElement
 import java.awt.Color
 
-/** Children named with "slider" follow the selected horizontal value. */
 open class HorizontalSlider(
 	name: String,
 	x: Double,

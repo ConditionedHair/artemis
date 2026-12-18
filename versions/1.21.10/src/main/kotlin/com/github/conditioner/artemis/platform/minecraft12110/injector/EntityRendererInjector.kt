@@ -10,10 +10,6 @@ import com.github.conditioner.artemis.injection.Modify
 import org.objectweb.asm.Opcodes.*
 import org.objectweb.asm.tree.*
 
-/**
- * Every renderer's name decision is stored here, including those that bypass LivingEntityRenderer.
- * Entity culling also records its candidates here, with each renderer's own culling box.
- */
 @Hook("net/minecraft/client/renderer/entity/EntityRenderer")
 internal object EntityRendererInjector : Injector() {
 	@Modify("extractRenderState", "(Lnet/minecraft/world/entity/Entity;Lnet/minecraft/client/renderer/entity/state/EntityRenderState;F)V")
@@ -26,11 +22,6 @@ internal object EntityRendererInjector : Injector() {
 		})
 	}
 
-	/**
-	 * After the entity's own getBoundingBoxForCulling and before vanilla inflates it for the frustum.
-	 * The leash holder's box, read later in the method, is left alone. Entities that return earlier
-	 * (out of range, or not affected by culling) are never candidates.
-	 */
 	@Modify("shouldRender", "(Lnet/minecraft/world/entity/Entity;Lnet/minecraft/client/renderer/culling/Frustum;DDD)Z")
 	fun patchShouldRender(method: MethodNode) {
 		if (hasCallback(method, "cullingCandidate")) return
@@ -53,11 +44,9 @@ internal object EntityRendererInjector : Injector() {
 		})
 	}
 
-	/** shouldRender, with the entity's culling box. */
 	@JvmStatic
 	fun cullingCandidate(entity: Any, box: Any) = Minecraft12110EntityCulling.entityCandidate(entity as Entity, box as AABB)
 
-	/** After shouldShowName. */
 	@JvmStatic
 	fun nametagVisible(vanilla: Boolean, entity: Any): Boolean = Minecraft12110Nametags.nameVisible(vanilla, entity as Entity)
 }

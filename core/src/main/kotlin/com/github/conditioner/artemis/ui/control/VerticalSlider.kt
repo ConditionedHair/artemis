@@ -5,7 +5,6 @@ import com.github.conditioner.artemis.ui.element.ElementGroup
 import com.github.conditioner.artemis.ui.element.StatefulElement
 import java.awt.Color
 
-/** Children named with "slider" follow the selected vertical value. */
 open class VerticalSlider(
 	name: String,
 	x: Double,

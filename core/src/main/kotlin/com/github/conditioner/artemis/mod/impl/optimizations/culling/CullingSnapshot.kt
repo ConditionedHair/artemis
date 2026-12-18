@@ -1,16 +1,10 @@
 package com.github.conditioner.artemis.mod.impl.optimizations.culling
 
-/**
- * One frame's culling candidates, collected on the render thread and handed whole to the culling
- * thread. Handles are opaque game objects compared by identity. Anything a version must always
- * draw is simply left out.
- */
 class CullingSnapshot(
 	val world: CullingWorld,
 	val cameraX: Double,
 	val cameraY: Double,
 	val cameraZ: Double,
-	/** Whole blocks traced from the camera; candidates beyond it are never culled. */
 	val distance: Int,
 	expectedSize: Int = 64,
 ) {

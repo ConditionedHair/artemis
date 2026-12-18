@@ -9,20 +9,11 @@ import net.minecraft.util.ResourceLocation
 import org.objectweb.asm.Opcodes.*
 import org.objectweb.asm.tree.*
 
-/**
- * Cached fancy clouds (`docs/OPTIMIZATIONS.md`): `renderCloudsFancy` can return at its head once
- * [Minecraft189CloudCache] has drawn the clouds, and the cache is freed whenever vanilla reloads
- * its renderers or changes world. Kept apart from [RenderGlobalInjector]; both hook the same class.
- */
 @Hook("net/minecraft/client/renderer/RenderGlobal")
 internal object RenderGlobalCloudInjector : Injector() {
 	private const val RENDER_GLOBAL = "net/minecraft/client/renderer/RenderGlobal"
 	private const val RENDER_DESC = "(Ljava/lang/Object;Ljava/lang/Object;FII)Z"
 
-	/**
-	 * `if (renderCachedClouds(theWorld, locationCloudsPng, partialTicks, pass, cloudTickCounter)) return;`
-	 * at HEAD. Locals there are exactly the parameters, so the resume label takes an `F_SAME` frame.
-	 */
 	@Modify(name = "renderCloudsFancy", desc = "(FI)V")
 	fun renderCloudsFancy(method: MethodNode) {
 		if (hasCallback(method, "renderCachedClouds")) return
@@ -52,21 +43,18 @@ internal object RenderGlobalCloudInjector : Injector() {
 		})
 	}
 
-	/** loadRenderers HEAD: resource reloads, graphics and VBO changes, render distance changes. */
 	@Modify(name = "loadRenderers", desc = "()V")
 	fun loadRenderers(method: MethodNode) {
 		if (hasCallback(method, "releaseCachedClouds")) return
 		method.instructions.insert(callback("releaseCachedClouds", "()V"))
 	}
 
-	/** setWorldAndLoadRenderers HEAD: every world change, and the null world on leaving one. */
 	@Modify(name = "setWorldAndLoadRenderers", desc = "(Lnet/minecraft/client/multiplayer/WorldClient;)V")
 	fun setWorldAndLoadRenderers(method: MethodNode) {
 		if (hasCallback(method, "releaseCachedClouds")) return
 		method.instructions.insert(callback("releaseCachedClouds", "()V"))
 	}
 
-	/** renderCloudsFancy HEAD; true skips vanilla's immediate rebuild for this pass. */
 	@JvmStatic
 	fun renderCachedClouds(world: Any?, texture: Any?, partialTicks: Float, pass: Int, cloudTicks: Int): Boolean =
 		Minecraft189CloudCache.render(world as WorldClient?, texture as ResourceLocation?, partialTicks, pass, cloudTicks)

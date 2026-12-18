@@ -1,8 +1,5 @@
-// Ported from LogisticsCraft/OcclusionCulling at b3b6fdd73e05b179b8579b0a6205463c26f4285c (MIT).
-// License: META-INF/licenses/OcclusionCulling-LICENSE.txt
 package com.github.conditioner.artemis.mod.impl.optimizations.culling.occlusion
 
-/** Per-block trace results relative to the camera block: 0 unchecked, 1 visible, 2 occluding. */
 internal interface OcclusionCache {
 	fun resetCache()
 
@@ -12,14 +9,11 @@ internal interface OcclusionCache {
 
 	fun getState(x: Int, y: Int, z: Int): Int
 
-	/** Marks the block last passed to [getState]. */
 	fun setLastHidden()
 
-	/** Marks the block last passed to [getState]. */
 	fun setLastVisible()
 }
 
-/** Two bits per block in a cube `2 * reach` wide: `(2 * reach)^3 / 4` bytes. */
 internal class ArrayOcclusionCache(reach: Int) : OcclusionCache {
 	private val reachX2 = reach * 2
 	private val cache = ByteArray(reachX2 * reachX2 * reachX2 / 4)
@@ -69,7 +63,6 @@ internal class ArrayOcclusionCache(reach: Int) : OcclusionCache {
 		cache[entry] = (cache[entry].toInt() or bit).toByte()
 	}
 
-	/** Remembers the current entry for the next reset if it is still zero. */
 	private fun rememberDirty() {
 		if (cache[entry].toInt() != 0 || dirtyOverflow) return
 		if (dirtyCount == MAX_DIRTY) {
@@ -80,7 +73,6 @@ internal class ArrayOcclusionCache(reach: Int) : OcclusionCache {
 	}
 
 	private companion object {
-		/** Past this many touched entries a reset clears the whole array instead. */
 		const val MAX_DIRTY = 8192
 	}
 }

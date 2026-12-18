@@ -20,25 +20,15 @@ import net.minecraft.world.level.chunk.LevelChunk
 import net.minecraft.world.level.chunk.status.ChunkStatus
 import net.minecraft.world.phys.AABB
 
-/**
- * 1.21.10 side of [CullingEngine]. A snapshot is open from `LevelRenderer.extractVisibleEntities`
- * HEAD to `extractVisibleBlockEntities` RETURN. Candidates are recorded while vanilla visits them,
- * so entity boxes are each renderer's own `getBoundingBoxForCulling` (protected, overridden by
- * living, minecart, sniffer and happy ghast renderers) and only objects vanilla would draw are
- * traced. Render thread only, except [Blocks], which the culling thread reads.
- */
 internal object Minecraft12110EntityCulling {
-	/** The snapshot being filled this frame, or null when no pass is wanted. */
 	private var open: CullingSnapshot? = null
 
-	/** This frame draws everything: culling is off, or the player is a spectator who sees through blocks. */
 	private var bypass = true
 
 	private var blockEntities = false
 	private var labels = false
 	private var cameraEntity: Entity? = null
 
-	/** `LevelRenderer.extractVisibleEntities` HEAD. */
 	fun beginFrame(camera: Camera) {
 		open = null
 		cameraEntity = null
@@ -65,7 +55,6 @@ internal object Minecraft12110EntityCulling {
 		)
 	}
 
-	/** `LevelRenderer.extractVisibleBlockEntities` RETURN: hands the frame's candidates to the worker. */
 	fun endFrame() {
 		val snapshot = open ?: return
 		open = null
@@ -73,30 +62,22 @@ internal object Minecraft12110EntityCulling {
 		CullingEngine.submit(snapshot)
 	}
 
-	/** `EntityRenderer.shouldRender`, with vanilla's culling box before its frustum inflation. */
 	fun entityCandidate(entity: Entity, box: AABB) {
 		val snapshot = open ?: return
 		if (alwaysDrawn(entity)) return
 		snapshot.add(entity, box.minX, box.minY, box.minZ, box.maxX, box.maxY, box.maxZ)
 	}
 
-	/** `EntityRenderDispatcher.shouldRender`, before every return. */
 	fun entityVisible(vanilla: Boolean, entity: Entity): Boolean =
 		vanilla && (bypass || OptimizationsMod.instance?.entityCullingActive != true || !CullingEngine.isCulled(entity))
 
-	/**
-	 * `BlockEntityRenderDispatcher.tryExtractRenderState` HEAD; true skips extraction, so nothing is
-	 * submitted. Records the candidate first while a snapshot is open.
-	 */
 	fun blockEntityCulled(blockEntity: BlockEntity): Boolean {
 		if (bypass || OptimizationsMod.instance?.blockEntityCullingActive != true) return false
 		open?.takeIf { blockEntities }?.let { snapshot ->
 			val renderer = Minecraft.getInstance().blockEntityRenderDispatcher
 				.getRenderer<BlockEntity, BlockEntityRenderState>(blockEntity)
-			// Beacons, end gateways and structure blocks draw far beyond their block.
 			if (renderer != null && !renderer.shouldRenderOffScreen()) {
 				val pos = blockEntity.blockPos
-				// One block of margin covers double chests, banners, beds and moving pistons.
 				snapshot.add(
 					blockEntity,
 					pos.x - 1.0,
@@ -111,10 +92,6 @@ internal object Minecraft12110EntityCulling {
 		return CullingEngine.isCulled(blockEntity)
 	}
 
-	/**
-	 * The camera, what it rides or carries, glowing outlines, beams and leashes that reach beyond the
-	 * box, and labels that show through walls.
-	 */
 	private fun alwaysDrawn(entity: Entity): Boolean {
 		val camera = cameraEntity
 		return camera != null && (entity === camera || entity.hasIndirectPassenger(camera) || camera.hasIndirectPassenger(entity)) ||
@@ -125,7 +102,6 @@ internal object Minecraft12110EntityCulling {
 			labels && (entity is Player || entity.shouldShowName())
 	}
 
-	/** Read on the culling thread. Racy by design: a torn read only shows something it could have hidden. */
 	private class Blocks(
 		private val chunks: ClientChunkCache,
 		private val minY: Int,
@@ -148,7 +124,6 @@ internal object Minecraft12110EntityCulling {
 
 		override fun isOpaqueFullCube(x: Int, y: Int, z: Int): Boolean {
 			if (y !in minY..maxY) return false
-			// isSolidRender: canOcclude and a full-block occlusion shape, as 1.8.9's isOpaqueCube && isFullCube.
 			return chunk?.getBlockState(pos.set(x, y, z))?.isSolidRender ?: false
 		}
 	}

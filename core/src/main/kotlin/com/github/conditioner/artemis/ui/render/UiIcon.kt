@@ -2,7 +2,6 @@ package com.github.conditioner.artemis.ui.render
 
 import com.github.conditioner.artemis.resource.ImageResources
 
-/** White SVG artwork rasterised at 4x; order matches the files in design/icons/module, built by design/icons/rasterize.sh. */
 enum class UiIcon {
 	MODULES_GRID,
 	ARTEMIS_BOW,
@@ -45,7 +44,6 @@ enum class UiIcon {
 		const val RESOURCE = "module-icons.png"
 		const val CELL_SIZE = 96.0
 
-		/** Stable registration IDs, not translated names. Unmapped IDs get a generic glyph. */
 		fun forModule(id: String): UiIcon =
 			when (id) {
 				"ArmorDisplay" -> ARMOR

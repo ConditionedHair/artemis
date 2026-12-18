@@ -4,7 +4,6 @@ import java.util.ArrayDeque
 import kotlin.math.abs
 import kotlin.math.exp
 
-/** Game-free motion history. Coordinates are normalised to the HUD's usable area. */
 internal class MouseStrokesState {
 	data class Point(val x: Double, val y: Double, val time: Long)
 

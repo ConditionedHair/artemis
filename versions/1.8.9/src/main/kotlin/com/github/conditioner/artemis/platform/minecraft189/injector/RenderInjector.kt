@@ -16,7 +16,6 @@ internal object RenderInjector : Injector() {
 		if (hasCallback(method, "nametagLabel")) return
 		val range = method.instructions.filterIsInstance<JumpInsnNode>().first()
 		require(range.opcode == IFGT || range.opcode == IFLE)
-		// Retain the exact vanilla range comparison.
 		val paint = InsnList().apply {
 			add(VarInsnNode(ALOAD, 0))
 			add(VarInsnNode(ALOAD, 1))
@@ -40,7 +39,6 @@ internal object RenderInjector : Injector() {
 		}
 	}
 
-	/** After the range check; true skips vanilla's label. */
 	@JvmStatic
 	fun nametagLabel(renderer: Any, entity: Any, text: String, x: Double, y: Double, z: Double): Boolean =
 		Minecraft189Nametags.renderLabel(renderer as Render<*>, entity as Entity, text, x, y, z)

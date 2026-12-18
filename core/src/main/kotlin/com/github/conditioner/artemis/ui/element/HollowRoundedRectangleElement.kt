@@ -2,7 +2,6 @@ package com.github.conditioner.artemis.ui.element
 
 import java.awt.Color
 
-/** Rounded border assembled from straight edges and hollow quarter-circle corners. */
 open class HollowRoundedRectangleElement(
 	name: String,
 	x: Double,

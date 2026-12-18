@@ -4,10 +4,6 @@ import com.github.conditioner.artemis.mod.settings.Setting
 import com.github.conditioner.artemis.platform.GameVersion
 import com.github.conditioner.artemis.ui.element.ElementGroup
 
-/**
- * A settings row bound to declared settings. [settingKeys] and [values] are only the legacy
- * ordered-array bridge for declarations that build with `buildContent`.
- */
 abstract class SettingControl : SettingsContent {
 	private val settings: Array<String>
 	private val versions: Array<GameVersion>
@@ -23,7 +19,6 @@ abstract class SettingControl : SettingsContent {
 		this.settings = arrayOf(*settings)
 	}
 
-	/** Legacy declarations that address settings by key. Prefer the typed constructor. */
 	constructor(
 		text: String,
 		height: Double,

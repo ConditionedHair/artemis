@@ -1,10 +1,5 @@
 #!/bin/sh
-# Rebuilds the icon PNGs in core/src/main/resources from the SVG sources here.
-# Sheets are 96px cells appended left to right in filename order, which must
-# match the UiIcon enum and the HudEditorScreen action order.
-# Requires rsvg-convert and magick. Usage: rasterize.sh [output-dir]
 set -eu
-# Fix glob collation so cell order is byte order, whatever the caller's locale.
 export LC_ALL=C
 here=$(cd "$(dirname "$0")" && pwd)
 out=${1:-"$here/../../core/src/main/resources"}

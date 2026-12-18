@@ -14,7 +14,6 @@ import org.lwjgl.input.Keyboard
 import org.lwjgl.input.Mouse
 import org.lwjgl.opengl.Display
 
-/** Minecraft/LWJGL access is lazy so installing this adapter does not initialise the client. */
 object Minecraft189Input : GameInput {
 	private val motion = MouseMotionTracker()
 	private val motionSession = MouseMotionSession()

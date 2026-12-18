@@ -6,7 +6,6 @@ import com.github.conditioner.artemis.input.InputState
 import com.github.conditioner.artemis.ui.retained.Box
 import com.github.conditioner.artemis.ui.retained.Scene
 
-/** Builds once; subsequent frames update, lay out and draw the same elements. */
 abstract class RetainedScreen(capturesGameInput: Boolean = true) : Screen(capturesGameInput) {
 	protected val root = Box()
 	protected val scene = Scene(root)

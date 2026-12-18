@@ -19,7 +19,6 @@ import java.awt.Color
 import kotlin.math.ceil
 import kotlin.math.hypot
 
-/** Original Artemis implementation of the Mouse Strokes HUD concept popularised by EvergreenHUD. */
 class MouseStrokesHud : HudMod(), ModDescriptor by Companion {
 	enum class Style(override val label: String) : Labeled {
 		DOT("Dot"),

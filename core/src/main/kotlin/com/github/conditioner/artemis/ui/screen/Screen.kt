@@ -7,7 +7,6 @@ import com.github.conditioner.artemis.ui.element.ElementGroup
 import com.github.conditioner.artemis.ui.element.StatefulElement
 import java.awt.Color
 
-/** Rebuilt each frame, restoring transient widget state by qualified element name. */
 abstract class Screen protected constructor(open val capturesGameInput: Boolean) :
 	ElementGroup("screen", 0.0, 0.0, 1.0, 1.0, Color.WHITE) {
 		private var childrenCache: List<DrawableElement> = emptyList()

@@ -170,7 +170,6 @@ open class FrameRateHud : HudMod(), ModDescriptor by Companion {
 		else fps = currentFps
 	}
 
-	/** One sample per rendered frame, including when this HUD is disabled or hidden. */
 	fun sampleFrame(event: RenderGuiEvent) {
 		val now = System.nanoTime()
 		val options = options()

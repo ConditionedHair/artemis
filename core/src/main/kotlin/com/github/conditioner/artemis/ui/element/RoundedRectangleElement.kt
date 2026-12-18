@@ -2,7 +2,6 @@ package com.github.conditioner.artemis.ui.element
 
 import java.awt.Color
 
-/** Filled rectangle assembled from straight regions and quarter-circle corners. */
 open class RoundedRectangleElement(
 	name: String,
 	x: Double,

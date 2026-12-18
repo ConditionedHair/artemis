@@ -24,13 +24,11 @@ internal data class FrameRateDisplay(
 	val color: Color? = null,
 )
 
-/** Phase and draw-call values behind the diagnostic tokens. */
 internal data class FrameDiagnostics(
 	val phases: FramePhaseData = FramePhaseData(),
 	val calls: Long = 0L,
 ) {
 	companion object {
-		/** Representative values for the position-editor preview. */
 		val PREVIEW =
 			FrameDiagnostics(FramePhaseData(8_000_000, 400_000, 600_000, 120), 214)
 	}
@@ -88,7 +86,6 @@ internal class FrameRateCache {
 	}
 }
 
-/** Pure formatting/visibility policy, independent of Minecraft and the settings UI. */
 internal object FrameRatePresentation {
 	private val tokens =
 		Regex("#(?:low01|low1|fps|avg|med|p50|p95|p99|cst|render|overlay|gui|calls)")
@@ -107,7 +104,6 @@ internal object FrameRatePresentation {
 			"0${if (digits > 0) "." + (if (trailingZeros) "0" else "#").repeat(digits) else ""}"
 		val formatter = DecimalFormat(pattern, DecimalFormatSymbols(Locale.ROOT))
 		return tokens.replace(template) { match ->
-			// A draw-call count is not a measurement, so the accuracy setting does not apply.
 			if (match.value == "#calls") return@replace diagnostics.calls.toString()
 			val value =
 				when (match.value) {

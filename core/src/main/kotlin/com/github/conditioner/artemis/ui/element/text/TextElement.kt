@@ -4,7 +4,6 @@ import com.github.conditioner.artemis.ui.element.DrawableElement
 import com.github.conditioner.artemis.ui.screen.ScreenController
 import java.awt.Color
 
-/** A text run measured and drawn by the installed GUI renderer. */
 open class TextElement(
 	name: String,
 	override var text: String,

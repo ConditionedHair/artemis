@@ -9,7 +9,6 @@ import org.objectweb.asm.Opcodes.*
 import org.objectweb.asm.Type
 import org.objectweb.asm.tree.*
 
-/** Redirects the first four first-person item transforms to the legacy swing policy. */
 @Hook("net/minecraft/client/renderer/ItemRenderer")
 internal object ItemRendererInjector : Injector() {
 	@JvmStatic
@@ -46,10 +45,6 @@ internal object ItemRendererInjector : Injector() {
 			}
 	}
 
-	/**
-	 * Calls the vanilla transform, retaining swing progress only for enabled legacy block
-	 * hitting.
-	 */
 	@JvmStatic
 	fun applyFirstPersonTransform(renderer: Any?, equipProgress: Float, swingProgress: Float) {
 		if (renderer == null) return

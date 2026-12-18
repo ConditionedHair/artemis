@@ -2,7 +2,6 @@ package com.github.conditioner.artemis.mod
 
 import com.github.conditioner.artemis.client.ArtemisClient
 
-/** Mutable screen fractions and an attachment anchor; positions are not clamped. */
 class ScreenPosition(
 	var x: Double,
 	var y: Double,
@@ -22,7 +21,6 @@ class ScreenPosition(
 		y * ArtemisClient.platform.scaledHeight -
 			requiredAnchor.yOffset * mod.realHeight * mod.scale.value
 
-	/** Moves by scaled-screen deltas; screen dimensions must be nonzero. */
 	fun adjust(deltaX: Double, deltaY: Double): ScreenPosition {
 		val platform = ArtemisClient.platform
 		x += deltaX / platform.scaledWidth
@@ -30,7 +28,6 @@ class ScreenPosition(
 		return this
 	}
 
-	/** Changes attachment while preserving the absolute top-left corner. */
 	fun updateAnchor(anchor: Anchor, mod: HudMod): ScreenPosition {
 		val scale = mod.scale.value
 		x +=
@@ -43,7 +40,6 @@ class ScreenPosition(
 		return this
 	}
 
-	/** Fraction of the mod's dimensions subtracted from its attachment point. */
 	enum class Anchor(val xOffset: Double, val yOffset: Double) {
 		TOP_LEFT(0.0, 0.0),
 		LEFT_CENTER(0.0, 0.5),

@@ -3,7 +3,6 @@ package com.github.conditioner.artemis.ui.chrome
 import java.awt.Color
 import kotlin.math.ceil
 
-/** Pure metrics stay stable even before the game-thread texture upload. */
 object MenuFontMetrics {
 	const val SCALE = 10.0 / 52.0
 	private val widths =
@@ -12,7 +11,6 @@ object MenuFontMetrics {
 			.use { it.readText().trim().split(Regex("\\s+")).map(String::toInt).toIntArray() }
 			.also { check(it.size == 95 && it.all { width -> width in 0..60 }) }
 
-	/** Native localised captions fall back as a whole, keeping matching draw/measure metrics. */
 	fun supports(text: String): Boolean {
 		var position = 0
 		while (position < text.length) {
@@ -28,7 +26,6 @@ object MenuFontMetrics {
 
 	fun advance(index: Int): Double = widths[index] * SCALE
 
-	/** Never sample the unused part of a cell, which may contain neighbouring marks. */
 	fun cellWidth(index: Int): Int = widths[index] + 4
 
 	fun width(text: String): Int {
@@ -37,7 +34,6 @@ object MenuFontMetrics {
 		return ceil(width).toInt()
 	}
 
-	/** Vanilla colour/reset codes survive; decorative styles have no atlas variants. */
 	fun glyphs(text: String, draw: (index: Int, formatting: Int) -> Unit) {
 		var formatting = -1
 		var position = 0

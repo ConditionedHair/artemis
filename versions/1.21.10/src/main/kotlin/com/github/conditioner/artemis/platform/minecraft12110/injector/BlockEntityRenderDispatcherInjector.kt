@@ -8,10 +8,6 @@ import net.minecraft.world.level.block.entity.BlockEntity
 import org.objectweb.asm.Opcodes.*
 import org.objectweb.asm.tree.*
 
-/**
- * Block-entity culling returns vanilla's own "nothing to draw" (null) before extraction, so no render
- * state is submitted. Item and GUI block-entity models do not pass through this method.
- */
 @Hook("net/minecraft/client/renderer/blockentity/BlockEntityRenderDispatcher")
 internal object BlockEntityRenderDispatcherInjector : Injector() {
 	@Modify(
@@ -32,7 +28,6 @@ internal object BlockEntityRenderDispatcherInjector : Injector() {
 		})
 	}
 
-	/** tryExtractRenderState HEAD; true skips extraction. */
 	@JvmStatic
 	fun cullingBlockEntityCulled(blockEntity: Any): Boolean =
 		Minecraft12110EntityCulling.blockEntityCulled(blockEntity as BlockEntity)

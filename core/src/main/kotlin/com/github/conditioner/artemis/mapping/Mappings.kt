@@ -8,7 +8,6 @@ import java.net.URL
 import java.util.Scanner
 import java.util.regex.Pattern
 
-/** Reader for Artemis's class headers and indented member mappings (not SRG or ProGuard). */
 open class Mappings {
 	private val byObfuscated = linkedMapOf<String, ClassMapping>()
 	private val byDeobfuscated = linkedMapOf<String, ClassMapping>()
@@ -19,7 +18,6 @@ open class Mappings {
 
 	constructor(stream: InputStream) : this(Scanner(stream, "UTF-8"))
 
-	/** Takes ownership of the scanner, including its underlying stream. */
 	constructor(scanner: Scanner) {
 		val parents = linkedMapOf<ClassMapping, List<String>>()
 		var current: ClassMapping? = null
@@ -32,7 +30,6 @@ open class Mappings {
 				val colon = line.indexOf(':')
 				if (colon >= 0) {
 					val obfuscated = line.substring(0, colon).trim()
-					// Java's semicolon split discards trailing empty tokens.
 					val names = semicolon.split(line.substring(colon + 1).trim())
 					if (obfuscated.isEmpty() || names[0].isEmpty()) throw invalid(lineNumber, line)
 					val mapping = ClassMapping(names[0], mutableListOf(), mutableListOf())

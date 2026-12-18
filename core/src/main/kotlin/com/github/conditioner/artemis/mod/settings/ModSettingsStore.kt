@@ -22,9 +22,7 @@ import java.nio.file.StandardCopyOption
 import java.util.HashMap
 import java.util.Locale
 
-/** Owns the legacy json-io settings format, validation and file resources. */
 object ModSettingsStore {
-	/** Uses Color's public contract, never reflective JDK implementation fields. */
 	private object ColorJsonAdapter : ClassFactory, JsonClassWriter<Color> {
 		override fun newInstance(type: Class<*>, obj: JsonObject, resolver: Resolver): Any =
 			Color((obj["value"] as Number).toInt(), true)
@@ -44,13 +42,11 @@ object ModSettingsStore {
 		override fun toData(color: Color): Any = mapOf("value" to color.rgb)
 	}
 
-	// json-io defaults to its headless DTO; this client deliberately requires AWT Color.
 	private val READ_OPTIONS =
 		ReadOptionsBuilder()
 			.classLoader(ModSettingsStore::class.java.classLoader)
 			.allowNanAndInfinity(true)
 			.coerceClass("java.awt.Color", Color::class.java)
-			// Existing configs retain JVM type names from before the package rename.
 			.aliasTypeName(ScreenPosition::class.java, "me.danterus.artemis.mod.ScreenPosition")
 			.aliasTypeName(
 				ScreenPosition.Anchor::class.java,
@@ -74,12 +70,6 @@ object ModSettingsStore {
 			.addCustomWrittenClass(Color::class.java, ColorJsonAdapter)
 			.build()
 
-	/**
-	 * Migrates unambiguous legacy lowercase/uppercase keys to declared names, preferring canonical keys.
-	 * Fills missing/invalid known values from the mod's declared defaults, preserving unknown keys. Corrupt files are
-	 * logged and treated as empty. Values are shallow-copied, including mutable positions. Files
-	 * use trusted json-io type metadata and must not come from untrusted sources.
-	 */
 	@JvmStatic
 	fun load(mod: ConfigurableMod): SettingValues =
 		load(Paths.get("Artemis", "settings"), mod)
@@ -93,10 +83,8 @@ object ModSettingsStore {
 				Files.createDirectories(directory)
 				if (Files.exists(file)) readSettings(file) else HashMap()
 			} ?: HashMap()
-		// Defaults define the spelling. Never guess word boundaries or rename unknown extension keys.
 		for ((lowercase, names) in defaults.keys.groupBy { it.lowercase(Locale.ROOT) }) {
 			val key = names.singleOrNull() ?: continue
-			// Keystroke row toggles historically used uppercase enum names.
 			for (legacy in listOf(lowercase, key.uppercase(Locale.ROOT)).distinct()) {
 				if (key == legacy || !settings.containsKey(legacy)) continue
 				if (!settings.containsKey(key)) settings[key] = settings[legacy]
@@ -110,10 +98,6 @@ object ModSettingsStore {
 		return SettingValues(settings)
 	}
 
-	/**
-	 * Serializes before touching the destination, then replaces via a temporary file, atomically
-	 * where supported. Failures are logged. Call on the game thread without concurrent mutation.
-	 */
 	@JvmStatic
 	fun save(mod: ConfigurableMod) {
 		save(Paths.get("Artemis", "settings"), mod)
@@ -130,7 +114,6 @@ object ModSettingsStore {
 				val json = JsonIo.toJson(snapshot, WRITE_OPTIONS)
 				val pending = Files.createTempFile(directory, ".artemis-settings-", ".tmp")
 				temporary = pending
-				// Preserve the platform encoding of the original Scanner/FileWriter pair.
 				Files.newBufferedWriter(pending, Charset.defaultCharset()).use { it.write(json) }
 				try {
 					Files.move(
@@ -189,7 +172,6 @@ object ModSettingsStore {
 		System.err.println("[Artemis] Cannot $operation: $failure")
 	}
 
-	/** Settings I/O failures are logged and reported as absence. */
 	private inline fun <T> guarded(operation: String, block: () -> T): T? =
 		try {
 			block()

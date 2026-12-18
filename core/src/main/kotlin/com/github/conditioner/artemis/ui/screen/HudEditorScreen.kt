@@ -30,10 +30,6 @@ import kotlin.math.abs
 import kotlin.math.hypot
 import kotlin.math.roundToInt
 
-/**
- * Drag-and-resize editor for enabled HUD modules. Moves snap to module edges, the screen centre and,
- * when shown, an 8-pixel grid; Shift places freely and the arrow keys nudge the selection.
- */
 open class HudEditorScreen(draggableMods: List<HudMod>) : Screen(true) {
 	private enum class DragHandle {
 		NONE,
@@ -81,7 +77,6 @@ open class HudEditorScreen(draggableMods: List<HudMod>) : Screen(true) {
 		val enabled = mods.filter { it.enabled.value }
 		enabled.forEach(::addModuleOverlay)
 		if (mouseDown && draggedMod != null) updateDraggedModule()
-		// Controls sit above all module bodies and do not scale with HUD content.
 		selected?.let {
 			addLabelChip(it)
 			addModuleActions(it, 0)
@@ -90,17 +85,12 @@ open class HudEditorScreen(draggableMods: List<HudMod>) : Screen(true) {
 		render()
 	}
 
-	/**
-	 * Grid cells are fixed GUI units, so with Auto GUI scale they keep the same physical size on
-	 * standard and high-density displays alike.
-	 */
 	private val gridStep: Double
 		get() = GRID_UNITS
 
 	private val gridSnapping: Boolean
 		get() = ClientPreferences.hudGrid.value && !freePlacement
 
-	/** Snaps whichever edge of a span lies nearer a grid line, so right- and bottom-aligned modules stay aligned. */
 	private fun snapSpanToGrid(start: Double, size: Double): Double {
 		val step = gridStep
 		val leading = Math.round(start / step) * step - start
@@ -129,7 +119,6 @@ open class HudEditorScreen(draggableMods: List<HudMod>) : Screen(true) {
 		}
 	}
 
-	/** Name and top-left position above the selection, flipping below near the top edge. */
 	private fun addLabelChip(mod: HudMod) {
 		if (!hasContent(mod)) return
 		val renderer = ScreenController.renderer
@@ -225,7 +214,6 @@ open class HudEditorScreen(draggableMods: List<HudMod>) : Screen(true) {
 		}
 	}
 
-	/** SETTINGS and REMOVE index [ACTION_RESOURCE] by ordinal; LOCK uses its two padlock cells. */
 	private fun actionIcon(cell: Int, offset: Double, size: Double) =
 		ImageElement("icon", ACTION_RESOURCE, offset, offset, size, size,
 			cell * UiIcon.CELL_SIZE, 0.0, UiIcon.CELL_SIZE, UiIcon.CELL_SIZE,
@@ -326,7 +314,6 @@ open class HudEditorScreen(draggableMods: List<HudMod>) : Screen(true) {
 			else -> false
 		}
 
-	/** A vector glyph inside the legacy element tree. */
 	private class GlyphElement(name: String, private val shape: GlyphShape, x: Double, y: Double, private val size: Double, color: Color) :
 		DrawableElement(name, x, y, 1.0, 1.0, color) {
 		override val width: Double
@@ -356,7 +343,6 @@ open class HudEditorScreen(draggableMods: List<HudMod>) : Screen(true) {
 				savedPosition.getAbsoluteY(mod) / platform.scaledHeight,
 				ScreenPosition.Anchor.TOP_LEFT,
 			)
-		// With the grid on, the grid is the only snap target so positions always land on its lines.
 		val snapping = ClientPreferences.hudSnap.value && !freePlacement && !gridSnapping
 		val xSnaps = if (snapping) collectSnapEdges(true) else emptyList()
 		val ySnaps = if (snapping) collectSnapEdges(false) else emptyList()
@@ -444,9 +430,7 @@ open class HudEditorScreen(draggableMods: List<HudMod>) : Screen(true) {
 		val x = position.getAbsoluteX(mod)
 		val y = position.getAbsoluteY(mod)
 
-		// Resize about the opposite corner. Horizontal snapping precedes vertical snapping.
 		if (gridSnapping) {
-			// Scale is uniform, so only the dragged horizontal edge lands on a grid line.
 			val right = x + width * oldScale
 			val moving = if (dragHandle.isLeft) right - width * scale else x + width * scale
 			val line = Math.round(moving / gridStep) * gridStep
@@ -539,7 +523,6 @@ open class HudEditorScreen(draggableMods: List<HudMod>) : Screen(true) {
 		}
 	}
 
-	/** Moves the selection by whole GUI units, kept on screen; locked modules stay put. */
 	private fun nudge(deltaX: Double, deltaY: Double) {
 		val mod = selected ?: return
 		if (mouseDown || mod.locked.value || !hasContent(mod)) return
@@ -550,7 +533,6 @@ open class HudEditorScreen(draggableMods: List<HudMod>) : Screen(true) {
 		saveAnchoredPosition(mod, ScreenPosition(x / platform.scaledWidth, y / platform.scaledHeight, ScreenPosition.Anchor.TOP_LEFT))
 	}
 
-	/** Restores every module's default position and size; enabled and locked states stay. */
 	private fun resetLayout() {
 		for (mod in mods) {
 			if (mod.locked.value) continue
@@ -578,11 +560,10 @@ open class HudEditorScreen(draggableMods: List<HudMod>) : Screen(true) {
 				}
 				DockAction.RESET -> resetLayout()
 				DockAction.DONE -> ScreenController.close(this)
-				null -> Unit // Dock padding must not start a drag underneath.
+				null -> Unit
 			}
 			return
 		}
-		// Match paint order: the selection's toolbar first, then the frontmost module body.
 		selected?.let { mod ->
 			val bar = moduleActions(mod)
 			when (bar.hit(mouseX, mouseY)) {
@@ -597,7 +578,6 @@ open class HudEditorScreen(draggableMods: List<HudMod>) : Screen(true) {
 					return
 				}
 				ModuleAction.SETTINGS -> {
-					// Keep this editor underneath; closing settings reveals it without rebuilding.
 					ScreenController.show(ModSettingsScreen(mod, true) {})
 					return
 				}
@@ -605,7 +585,6 @@ open class HudEditorScreen(draggableMods: List<HudMod>) : Screen(true) {
 			}
 		}
 		selected = null
-		// Branding is decorative: modules beneath it must remain draggable.
 		for (mod in mods.asReversed()) {
 			if (!mod.enabled.value || !hasContent(mod)) continue
 			val position = mod.position.value
@@ -623,7 +602,6 @@ open class HudEditorScreen(draggableMods: List<HudMod>) : Screen(true) {
 				)
 			if (handle != DragHandle.NONE) {
 				selected = mod
-				// A locked module still absorbs the click so modules beneath it do not move.
 				if (mod.locked.value) return
 				dragHandle = handle
 				dragStartScale = scale
@@ -639,7 +617,6 @@ open class HudEditorScreen(draggableMods: List<HudMod>) : Screen(true) {
 	}
 
 	override fun mouseDragged(button: Int, mouseX: Double, mouseY: Double) {
-		// Drag position is sampled once per rendered frame.
 	}
 
 	override fun mouseReleased(button: Int, mouseX: Double, mouseY: Double) {
@@ -668,7 +645,6 @@ open class HudEditorScreen(draggableMods: List<HudMod>) : Screen(true) {
 		RESET("Reset", GlyphShape.RESET, 50.0),
 		DONE("Done", null, 48.0);
 
-		/** Left edge inside the dock, in unscaled dock units. */
 		val offset: Double
 			get() = DOCK_PADDING + entries.take(ordinal).sumOf { it.width + DOCK_GAP }
 	}
@@ -704,10 +680,6 @@ open class HudEditorScreen(draggableMods: List<HudMod>) : Screen(true) {
 		private val DONE_HOVER = Color(0xcfc3ff)
 		private val DOCK_SHADOW = Color(0, 0, 0, 90)
 
-		/**
-		 * Uniformly fit complete chrome, including labels and padding, inside tiny viewports. [rise]
-		 * runs 0 to 1 (overshooting with the spring) as the dock slides up from below the screen.
-		 */
 		internal fun chromeLayout(screenWidth: Double, screenHeight: Double, rise: Double = 1.0): ChromeLayout {
 			val width = screenWidth.coerceAtLeast(0.0)
 			val height = screenHeight.coerceAtLeast(0.0)
@@ -730,7 +702,6 @@ open class HudEditorScreen(draggableMods: List<HudMod>) : Screen(true) {
 		private const val ACTION_SIZE = 12.0
 		private const val ACTION_GAP = 2.0
 		private const val ACTION_PADDING = 2.0
-		/** Cells of [ACTION_RESOURCE]; sources are design/icons/hud-editor-actions, rebuilt by design/icons/rasterize.sh. */
 		private const val ACTION_SPRITE_CELLS = 4
 		private const val UNLOCKED_CELL = 2
 		private const val LOCKED_CELL = 3
@@ -739,7 +710,6 @@ open class HudEditorScreen(draggableMods: List<HudMod>) : Screen(true) {
 		private val ACTION_WIDTH = ACTION_SIZE * ACTION_COUNT + ACTION_GAP * (ACTION_COUNT - 1) + ACTION_PADDING * 2
 		private const val ACTION_HEIGHT = ACTION_SIZE + ACTION_PADDING * 2
 
-		/** Centre below the module, flipping above only when the toolbar would leave the screen. */
 		internal fun actionBar(x: Double, y: Double, width: Double, height: Double, screenWidth: Double, screenHeight: Double): ActionBar {
 			val scale = minOf(1.0, screenWidth.coerceAtLeast(0.0) / ACTION_WIDTH, screenHeight.coerceAtLeast(0.0) / ACTION_HEIGHT)
 			val below = y + height + 4.0
@@ -770,7 +740,6 @@ open class HudEditorScreen(draggableMods: List<HudMod>) : Screen(true) {
 
 		@JvmStatic
 		fun nearestSnap(edges: List<Double>, coordinate: Double): Double {
-			// Keep the existing tie ordering while selecting only nearby edges.
 			val distances = HashMap<Double, Double>()
 			for (edge in edges) {
 				val distance = abs(edge - coordinate)

@@ -3,10 +3,6 @@ package com.github.conditioner.artemis.ui.render
 import java.awt.Color
 import kotlin.math.roundToInt
 
-/**
- * Multiplies every colour by [alpha] before delegating, so retained scenes can fade whole subtrees
- * without each element knowing. Items are opaque game models and only draw once mostly visible.
- */
 class FadedRenderer(val base: GuiRenderer) : GuiRenderer() {
 	var alpha = 1.0
 		set(value) {
@@ -30,7 +26,6 @@ class FadedRenderer(val base: GuiRenderer) : GuiRenderer() {
 		scaleY: Double,
 		color: Color,
 	) {
-		// Fully transparent text would make some adapters fall back to opaque white.
 		if (alpha > 0.02) base.drawString(text, x, y, scaleX, scaleY, fade(color))
 	}
 

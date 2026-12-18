@@ -10,11 +10,6 @@ import com.github.conditioner.artemis.event.impl.MouseReleaseEvent
 import com.github.conditioner.artemis.input.InputState
 import com.github.conditioner.artemis.ui.render.GuiRenderer
 
-/**
- * Game-thread-owned screen lifecycle, input routing and renderer access. Use show/close rather than
- * mutating the active-screen snapshot. Interactive screens capture game input through the selected
- * platform; HUD overlays do not.
- */
 object ScreenController {
 	private val screens = mutableListOf<Screen>()
 	private var inputScreenOpen = false
@@ -30,7 +25,6 @@ object ScreenController {
 		EventManager.register(this, this::keyPressed)
 	}
 
-	/** Installs a platform renderer, or a recording renderer in tests, before building screens. */
 	@get:JvmStatic
 	@set:JvmStatic
 	var renderer: GuiRenderer
@@ -41,7 +35,6 @@ object ScreenController {
 			installedRenderer = value
 		}
 
-	/** Embedded legacy controls retain the font their original geometry was measured with. */
 	internal fun <T> withBaseRenderer(action: () -> T): T {
 		val previous = renderingRenderer
 		try {
@@ -52,17 +45,14 @@ object ScreenController {
 		}
 	}
 
-	/** Returns an immutable snapshot in rendering order. */
 	@get:JvmStatic
 	val activeScreens: List<Screen>
 		get() = screens.toList()
 
-	/** Only the frontmost input-capturing screen receives game input. */
 	@get:JvmStatic
 	val inputScreen: Screen?
 		get() = screens.lastOrNull { it.capturesGameInput }
 
-	/** Opens a screen and invokes its initialisation callback. */
 	@JvmStatic
 	fun show(screen: Screen) {
 		if (screen.capturesGameInput) (inputScreen as? RetainedScreen)?.cancelInteraction()
@@ -71,7 +61,6 @@ object ScreenController {
 		inputScreenNeedsUpdate = true
 	}
 
-	/** Closes an active screen. Closing an absent screen has no effect. */
 	@JvmStatic
 	fun close(screen: Screen?) {
 		if (screen != null && screens.remove(screen)) {

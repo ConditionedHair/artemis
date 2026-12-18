@@ -6,7 +6,6 @@ import com.github.conditioner.artemis.util.ListOperations
 import com.github.conditioner.artemis.util.Maths
 import java.awt.Color
 
-/** Two-state switch animating children named with "slide" horizontally. */
 open class ToggleSwitch(
 	name: String,
 	x: Double,

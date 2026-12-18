@@ -5,7 +5,6 @@ import com.github.conditioner.artemis.mapping.RuntimeMappings
 import com.github.conditioner.artemis.reflection.ClassAccess
 import com.github.conditioner.artemis.ui.render.FirstPersonItemRenderer
 
-/** Keeps reflective vanilla item-renderer invocation in the native adapter. */
 internal class Minecraft189FirstPersonItemRenderer(private val renderer: Any) : FirstPersonItemRenderer {
 	override fun transform(equipProgress: Float, swingProgress: Float) {
 		val mappings = RuntimeMappings.configured(ArtemisClient.mappings)

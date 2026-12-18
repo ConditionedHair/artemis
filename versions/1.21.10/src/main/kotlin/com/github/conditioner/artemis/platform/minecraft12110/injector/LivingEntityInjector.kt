@@ -17,7 +17,6 @@ internal object LivingEntityInjector : Injector() {
 		})
 	}
 
-	/** jumpFromGround HEAD; KeystrokesInput ignores every entity but the local player. */
 	@JvmStatic
 	fun jump(entity: Any) = KeystrokesInput.onJump(entity)
 }
