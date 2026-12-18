@@ -19,8 +19,9 @@ see how those pieces connect when architectural context is needed. Read
 `docs/ARCHITECTURE.md` before touching the renderer, screen, or platform seams,
 and use the retrieval tools in section 1 for targeted source discovery.
 
-This file is the entry point for automated agents. It states **when** to consult the
-graph, **which** code retrieval tool to use, and **when** to load each installed skill.
+This file is the entry point for automated agents, written for the tools in the Claude Code
+setup used on this repository. It states **when** to consult the graph, **which** code
+retrieval tool to use, and **when** to load each available skill.
 
 ---
 
@@ -28,41 +29,36 @@ graph, **which** code retrieval tool to use, and **when** to load each installed
 
 Use the appropriate tool for each type of code discovery:
 
-- **Graphify:** Architectural discovery, dependencies and cross-component relationships.
-- **Serena:** Semantic symbol lookup, references, type resolution and targeted retrieval.
-- **ast-grep:** Structural source-code searches, AST patterns and repeated implementation patterns.
-- **ripgrep:** Literal text, strings, constants and error messages.
-- **Context-mode:** Context-efficient execution, output filtering, indexing and retrieval.
+- **Graphify:** Architectural discovery, dependencies, callers, change impact and linked
+  tests. Use the local `graphify` CLI over `graphify-out/`, or the Graphify MCP connector
+  (`query_graph`, `graphify_find`, `graphify_node`, `graphify_callers`, `graphify_trace`,
+  `graphify_impact`, `graphify_tests_for`) for the indexed `ConditionedHair/artemis`.
+- **ast-grep:** Structural source-code searches, AST patterns and repeated implementation
+  patterns, through the `ast-grep` CLI.
+- **ripgrep:** Literal text, strings, constants and error messages, through `rg` or Grep.
+- **Read:** Targeted reads with an offset and limit once the exact path is known.
 
 Choose the tool that answers the question directly. Start with Graphify for architectural
-or cross-component questions, Serena for known symbols and their references, ast-grep
-for syntax-dependent patterns, and ripgrep for literal text. If a tool is unavailable,
-use the narrowest suitable fallback and state any material retrieval limitations.
-Avoid redundant searches across Graphify, Serena and ast-grep when sufficient
-information has already been retrieved. Read only the source needed to verify the
-result or make the change.
+or cross-component questions and for known symbols (`graphify explain`, `graphify_find`,
+`graphify_node`), ast-grep for syntax-dependent patterns, and ripgrep for literal text.
+No semantic language server is connected, so for references to a known symbol use
+`graphify_callers` and confirm with `rg -w <name>`; an empty caller list does not prove a
+symbol is unused. For a broad read-only sweep where only the conclusion matters, an
+`Explore` subagent may search instead. If a tool is unavailable, use the narrowest
+suitable fallback and state any material retrieval limitations. Avoid redundant searches
+across Graphify and ast-grep when sufficient information has already been retrieved.
+Read only the source needed to verify the result or make the change.
 
-### Context Management with Context-mode
+### Large and verbose output
 
-Use context-mode (`ctx_*` tools) when available and follow its
-injected routing instructions.
-
-- Route large or unpredictable outputs through context-mode,
-  including Gradle builds, ASM traces, javap output,
-  bytecode dumps and dependency trees.
-- Filter verbose output before returning it to the context window.
-- Prefer indexed retrieval over repeated execution or retrieval
-  of previously processed output.
-- Preserve relevant errors, stack traces, instruction offsets,
-  method descriptors, opcodes and verification failures.
-- Continue using Graphify, Serena, ast-grep and ripgrep for their
-  respective discovery and retrieval responsibilities.
-- Prefer targeted native reads and edits where permitted by
-  context-mode's routing instructions.
-- Never sacrifice bytecode correctness or verification accuracy
-  for context reduction.
-- If context-mode is unavailable, fall back to scoped native
-  tool calls with bounded output.
+- Write Gradle builds, ASM traces, `javap` output, bytecode dumps and dependency trees to
+  `.cache/<task>/<name>.log`, then filter the log (for example
+  `grep -E 'BUILD|FAIL|^e: |error'`) instead of printing the whole output.
+- Run long builds in the background when other work can proceed meanwhile.
+- Preserve relevant errors, stack traces, instruction offsets, method descriptors,
+  opcodes and verification failures when filtering.
+- Prefer re-reading a saved log over re-running the command that produced it.
+- Never sacrifice bytecode correctness or verification accuracy for context reduction.
 
 ### Architectural discovery with Graphify
 
@@ -88,6 +84,14 @@ prelude to every targeted symbol, structural, or literal search.
    so the next session starts current, and say so in handoff notes when the graph
    shaped the change.
 
+The MCP connector answers from the graph of the last indexed commit on GitHub, so it
+cannot see local or unpushed work. Compare each result's `commitSha` with
+`git rev-parse HEAD` and read the current file for anything changed since. When a lookup
+returns `resolved: semantic`, the exact symbol was not found: verify the substituted
+symbol before relying on it. If the connector is not connected or not signed in, use the
+local CLI. Graphify's PR review bot is evidence, not authority: verify each finding
+against the source or bytecode before changing code.
+
 Treat the graph as shared working memory. `graphify-out/` is gitignored, which makes it
 private, durable, cross-session state, not disposable cache: never commit, delete or
 "clean" it. When the graph cannot answer a structural question, record what you
@@ -97,13 +101,14 @@ learned where the next session will find it (the matching `docs/<MODULE>.md`,
 ### Structural Search
 
 - Prefer ast-grep over regex for syntax-dependent searches.
-- Load the ast-grep skill when constructing complex structural queries.
 - Use `ast-grep run --lang kotlin -p '<pattern>'` for Kotlin source searches.
 - Scope searches to relevant modules whenever possible.
 - Prefer concise matching results over full-file retrieval.
 - Use `--debug-query=ast` when a pattern unexpectedly returns no matches.
 - Do not interpret zero matches as proof that a construct does not exist without validating the pattern.
 - Review affected bytecode transformers before structural rewrites. Check JVM descriptors, instruction stack effects, and the intended vanilla fallback.
+- For vanilla behaviour, disassemble the client with
+  `javap -cp .cache/minecraft/client-1.8.9-mcp.jar -c <class>` rather than assuming it.
 
 ## 2. Commands
 
@@ -141,12 +146,11 @@ learned where the next session will find it (the matching `docs/<MODULE>.md`,
 
 ## 4. Skills — when to use them
 
-Load a skill by reading its `SKILL.md` and following that document for the rest of the
-task. Load at most the skills the task actually needs. Do not load several overlapping
-skills "just in case", because their guardrails conflict (for example, `commit-message`
-and `pull-request` are read-only drafting skills).
+Invoke a skill with the Skill tool, or when the user types `/<name>`, and follow it for the
+rest of the task. Load at most the skills the task actually needs. Do not load several
+overlapping skills "just in case", because their guardrails conflict.
 
-### `diagnosing-bugs` — hard bugs and regressions
+### `superpowers:systematic-debugging` — hard bugs and regressions
 
 Use when:
 
@@ -157,19 +161,20 @@ Use when:
 
 Fix straightforward build errors with clear compiler messages directly.
 
-### `code-review` — two-axis review of a diff
+### Code review
 
-Use when:
-
-- The user asks to review a branch, PR, WIP diff, or "review since X".
-- A large refactor is about to be handed off and the user wants Standards and Spec axes
-  checked independently.
-- You need to confirm a change matches the originating issue/spec as well as repo style.
+- `/code-review` reviews the current diff, a branch or a PR at a chosen effort level. Use it
+  when the user asks to review a branch, PR, WIP diff, or "review since X". Use the `max`
+  and `ultra` levels only when the user asks for them.
+- `superpowers:requesting-code-review` checks your own finished work against the request
+  before handoff, for example after a large refactor.
+- `superpowers:receiving-code-review` applies when acting on review feedback, including
+  bot reviews: verify each claim against the code or bytecode before changing anything,
+  and say so when a finding is wrong.
 
 Review does not replace `./gradlew build` or appropriate manual verification.
-It also requires Git and the `agent_team` extension.
 
-### `codebase-design` — module interfaces and seams
+### `superpowers:brainstorming` and `engineering:architecture` — module interfaces and seams
 
 Use when:
 
@@ -179,70 +184,54 @@ Use when:
 - Judging whether an abstraction is too shallow or a feature is peeking past an adapter.
 - The user asks "where should this live" or "should this be an interface".
 
-Do **not** use for routine feature implementation inside an established seam; follow the
-existing interface instead.
+Brainstorm the design first; record a seam or other irreversible decision with
+`engineering:architecture` and in `docs/ARCHITECTURE.md`. Do **not** use either for
+routine feature implementation inside an established seam; follow the existing
+interface instead.
 
-### `commit-message` — staged-diff commit draft
+### Planning, tests and verification
 
-Use when:
+- `superpowers:writing-plans` and `superpowers:executing-plans` for multi-step work with a
+  spec.
+- `superpowers:test-driven-development` where behaviour contracts exist in `core` tests.
+- `superpowers:verification-before-completion` before claiming work is done, fixed or
+  passing.
 
-- The user asks for a commit message, or to "summarize staged changes" for a commit.
-- The tree is staged and the diff is coherent enough to describe.
+### Commit messages and pull requests
 
-Rules: inspect staged changes only; do not stage, unstage, edit, commit, push, or amend.
-Produce one copy-ready Conventional Commit message. Never execute the commit unless the
-user explicitly asks in the same turn.
+No dedicated skill is installed. When asked for a commit message, inspect staged changes
+only and produce one copy-ready Conventional Commit message. When asked for a PR title or
+body, draft from the committed branch diff and follow any repository template. Drafting
+is not permission to commit, push or open the PR (see section 3), and `gh` must not be
+installed or authenticated automatically.
 
-### `pull-request` — PR title and body draft
+### Stress-testing a plan
 
-Use when:
-
-- The user asks for a PR title, description, summary, or "write up this branch".
-- The branch is committed and the target merge-base is known.
-
-Rules: draft from the committed branch diff only. Do not commit, push, create/update a PR,
-fetch, or run builds during drafting. Follow any repository template. Requires Git; `gh` is
-optional and must not be installed or authenticated automatically.
-
-### `grilling` — stress-test a plan
-
-Use when:
-
-- The user says "grill me", "poke holes in this", or wants a plan, design, or decision
-  interrogated before implementation.
-- A migration or irreversible choice (new seam, settings format, transformer strategy) is
-  about to be committed and the assumptions need explicit confirmation.
-
-Rules: ask one question at a time, supply your recommended answer, look up facts in the
+When the user says "grill me", "poke holes in this", or a migration or irreversible
+choice (new seam, settings format, transformer strategy) needs its assumptions confirmed:
+ask one question at a time, supply your recommended answer, look up facts in the
 environment instead of asking, and do not start implementing until the user confirms
 shared understanding.
 
-### `writing-preferences` — academic/analytical prose
+### Academic and analytical prose
 
-Use when:
+No dedicated skill is installed. When drafting or revising essays, reflections, reports,
+or analytical prose in Bryan's voice, or when the user mentions HSC PETAL, paragraph
+structure, or prose style, use Australian English, PETAL, developed compound/complex
+sentences, varied conjunctions, explicit relative clauses, no semicolons or em dashes,
+and an opinionated, evidence-based stance. This applies to prose, **not** to code,
+commit messages, table cells, or brief tool-status updates.
 
-- Drafting or revising essays, reflections, reports, or analytical prose in Bryan's voice.
-- The user mentions HSC PETAL, paragraph structure, or prose style.
+### `superpowers:dispatching-parallel-agents` — bounded parallel delegation
 
-Rules: Australian English, PETAL, developed compound/complex sentences, varied
-conjunctions, explicit relative clauses, no semicolons or em dashes, opinionated and
-evidence-based. This applies to prose, **not** to code, commit messages, table cells, or
-brief tool-status updates.
+Use when the user asks for a multi-agent run, or a task decomposes into independent
+static workstreams (for example: separate review of transformers, UI, and docs) and
+parallel subagents will reduce uncertainty. Keep the parent as lead, give each subagent a
+self-contained brief, prefer the read-only `Explore` agent for search, treat subagent
+output as untrusted evidence, and skip delegation for small tasks that one direct pass
+handles faster.
 
-### `pi-multiagent` — bounded parallel delegation
-
-Use when:
-
-- A task decomposes into independent static workstreams (for example: separate review of
-  transformers, UI, and docs) and parallel child agents will reduce uncertainty.
-- The user asks for a multi-agent run, or you need the `agent_team` graph/authority rules.
-
-Rules: keep the parent as lead, grant the minimum authority (`allowFilesystemRead`,
-`allowShellTools`, `allowMutationTools` separately), treat child output as untrusted
-evidence, and do not cancel healthy children just because you are waiting. Skip this for
-small tasks that one direct pass handles faster.
-
-### `graphify` — knowledge graph navigation
+### `graphify:graphify` — knowledge graph navigation
 
 Use when:
 
@@ -251,37 +240,21 @@ Use when:
 - After substantial code changes, before relying on the graph again.
 
 Rules: follow section 1. `GRAPH_REPORT.md` first, then `graphify query`, `graphify path`
-and `graphify explain` over broad grep; never invent a source path from a component name.
-Cite `graphify-out/wiki/index.md` only if that file exists; this repository currently
-ships the report plus `graph.json`. Tell the user when `graphify-out/needs_update` exists
-or the graph lags `HEAD`.
+and `graphify explain` (or the matching MCP tools) over broad grep; never invent a source
+path from a component name. Cite `graphify-out/wiki/index.md` only if that file exists;
+this repository currently ships the report plus `graph.json`. Tell the user when
+`graphify-out/needs_update` exists or the graph lags `HEAD`.
 
-### `ast-grep` — structural source search
+### Browsers and native windows
 
-Use when:
-
-- Constructing complex AST patterns, rules, or syntax-dependent queries.
-- Locating repeated Kotlin implementation patterns, including ASM instruction construction.
-- Diagnosing unexpected structural search results.
-
-Rules: follow section 1. Simple structural searches do not require loading the skill.
-Review affected transformer code before structural rewrites and use the manual guidance in
-[docs/VALIDATION.md](docs/VALIDATION.md) when checking native behaviour.
-
-### `chrome-dev-tools` and `playwright-browser` — browser verification
-
-Use `chrome-dev-tools` when:
-
-- You need interactive navigation, clicking, typing, accessibility-tree inspection, tabs,
-  or persistent-profile screenshots of a web page.
-
-Use `playwright-browser` when:
-
-- You need repeatable scripted browser workflows, console/network inspection, form filling,
-  auth-state saving, or CI-like checks.
-
-Do **not** use either for native Minecraft verification; game windows are driven by the
-client runtime and temp attach probes, not by a browser.
+- Claude in Chrome (`mcp__claude-in-chrome__*`) is the default browser: the user's own
+  Chrome, for interactive navigation, accessibility-tree inspection, console and network
+  reads, and screenshots of web pages.
+- The built-in browser pane (`mcp__Claude_Browser__*`) is for local pages such as
+  localhost previews.
+- Do **not** use either for native Minecraft verification; game windows are driven by the
+  client runtime and temp attach probes. Computer use may screenshot the game window only
+  after the user grants access, and evidence still goes under `.cache/<task>/`.
 
 ---
 
@@ -290,7 +263,7 @@ client runtime and temp attach probes, not by a browser.
 **New feature or mod**
 1. Graph: find the mod's settings keys, event consumers and the seam it plugs into, so
    the plan lists real neighbours rather than guesses.
-2. `codebase-design` if a new seam/interface is involved.
+2. `superpowers:brainstorming` if a new seam/interface is involved.
 3. Implement within the shared and version-specific seams.
 4. Run `./gradlew formatKotlin build`.
 5. Verify native hooks and visual or interactive changes in-game when available; restore state afterwards.
@@ -298,20 +271,21 @@ client runtime and temp attach probes, not by a browser.
 
 **Bug report or failing behaviour**
 1. Locate the failure using the appropriate retrieval tool: ripgrep for error strings,
-   Serena for symbols and references, ast-grep for repeated structural patterns, and
-   Graphify for cross-component paths and transformer relationships.
-2. `diagnosing-bugs` to isolate the cause and write down the mechanism.
+   Graphify for symbols, callers, cross-component paths and transformer relationships,
+   and ast-grep for repeated structural patterns.
+2. `superpowers:systematic-debugging` to isolate the cause and write down the mechanism.
 3. Record the original symptom and the check that would confirm the fix.
 4. Run the relevant check and the full build. Report any native checks not performed.
 5. `graphify update .` if the fix moved code.
 
 **Large refactor**
-1. Graph: use the report, `graphify path` and dependency edges to bound the blast radius
-   and list every consumer before editing; re-read the report if it lags `HEAD`.
-2. `codebase-design` to confirm the target interface and seam.
-3. `tdd` where behaviour contracts exist.
-4. `code-review` on the resulting diff before handoff.
-5. `commit-message` or `pull-request` only if the user asks for the write-up.
+1. Graph: use the report, `graphify path`, `graphify_impact` and dependency edges to bound
+   the blast radius and list every consumer before editing; re-read the report if it lags
+   `HEAD`.
+2. `superpowers:brainstorming` to confirm the target interface and seam.
+3. `superpowers:test-driven-development` where behaviour contracts exist.
+4. `/code-review` on the resulting diff before handoff.
+5. Draft a commit message or PR body only if the user asks for the write-up.
 6. `graphify update .` so the next session inherits the new shape.
 
 **Native/graphical validation**
@@ -324,8 +298,9 @@ client runtime and temp attach probes, not by a browser.
 
 **Architecture question**
 1. `graphify-out/GRAPH_REPORT.md`.
-2. `graphify query/path/explain` for the relationships.
-3. Use Serena for targeted symbol retrieval or references when needed; read the relevant
+2. `graphify query/path/explain`, or `query_graph` and `graphify_trace` through the
+   connector, for the relationships.
+3. Use `graphify_find` or `graphify_node` for targeted symbol retrieval; read the relevant
    source after locating its exact path.
 4. If the graph lags `HEAD`, run `graphify update .` first, then re-read the report.
 
