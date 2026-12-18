@@ -1,6 +1,7 @@
 package com.github.conditioner.artemis.platform.minecraft189
 
 import com.github.conditioner.artemis.input.InputCodes
+import com.github.conditioner.artemis.input.InputGeneration
 import com.github.conditioner.artemis.mod.impl.keystrokes.KeyBindingAccess.Keybind
 import com.github.conditioner.artemis.mod.impl.keystrokes.KeystrokesInput
 import com.github.conditioner.artemis.mod.impl.mousestrokes.MouseMotionSample
@@ -64,6 +65,7 @@ object Minecraft189Input : GameInput {
 
 	override fun nextMouseEvent(): Boolean {
 		val next = Mouse.next()
+		if (next && Mouse.getEventButton() >= 0) InputGeneration.bump()
 		if (next && Mouse.getEventButtonState()) {
 			val button = Mouse.getEventButton()
 			if (button >= 0) KeystrokesInput.press(button - 100)
@@ -73,6 +75,7 @@ object Minecraft189Input : GameInput {
 
 	override fun nextKeyboardEvent(): Boolean {
 		val next = Keyboard.next()
+		if (next && Keyboard.getEventKey() != Keyboard.KEY_NONE && !Keyboard.isRepeatEvent()) InputGeneration.bump()
 		if (next && Keyboard.getEventKeyState()) {
 			KeystrokesInput.press(Keyboard.getEventKey(), Keyboard.isRepeatEvent())
 		}

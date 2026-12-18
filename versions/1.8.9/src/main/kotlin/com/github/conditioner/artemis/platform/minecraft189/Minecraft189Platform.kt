@@ -72,10 +72,10 @@ class Minecraft189Platform : GamePlatform() {
 		get() = Minecraft.getMinecraft().displayHeight
 
 	override val mouseX: Double
-		get() = Mouse.getX() * scaledWidth / displayWidth.coerceAtLeast(1)
+		get() = guiMouseX(Mouse.getX())
 
 	override val mouseY: Double
-		get() = scaledHeight - Mouse.getY() * scaledHeight / displayHeight.coerceAtLeast(1)
+		get() = guiMouseY(Mouse.getY())
 
 	override fun pollMouseWheel(): Int = Mouse.getDWheel()
 
@@ -99,4 +99,15 @@ class Minecraft189Platform : GamePlatform() {
 		if (previous != null) Minecraft.getMinecraft().textureManager.deleteTexture(previous)
 		return location
 	}
+}
+
+internal fun guiMouseX(rawX: Int): Double {
+	val client = Minecraft.getMinecraft()
+	return rawX * ScaledResolution(client).scaledWidth_double / client.displayWidth.coerceAtLeast(1)
+}
+
+internal fun guiMouseY(rawY: Int): Double {
+	val client = Minecraft.getMinecraft()
+	val scaledHeight = ScaledResolution(client).scaledHeight_double
+	return scaledHeight - rawY * scaledHeight / client.displayHeight.coerceAtLeast(1)
 }

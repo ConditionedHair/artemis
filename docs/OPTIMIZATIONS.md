@@ -23,6 +23,7 @@ rename from `ChatOptimizationsMod`, so existing settings still load.
 | Particles | Particle Culling | Yes | Not offered (vanilla already culls) |
 | Chunk Building | Builder Threads (Auto, 1-8; default Auto), Async Nearby Rebuilds (default on), Fast Visibility Search (default on), Region Terrain Renderer (default off) | All four | Not offered (vanilla has a worker pool, Video Settings > Chunk Builder and an off-thread section occlusion graph) |
 | Clouds | Cached Fancy Clouds (default on) | Yes | Not offered (vanilla already keeps its cloud mesh in a buffer) |
+| HUD & Text | Text Mesh Cache (default off), HUD Caching (default off), Refresh Rate (20-120, default 60) | All three | Not offered (vanilla batches text and GUI geometry) |
 | Translucency | Fast Translucent Sorting (default on) | Yes | Yes |
 
 ## Entity Culling
@@ -671,6 +672,97 @@ pixels below the layer, 3 inside it, 10 above it, and 22 above it with Use VBOs 
 rasterisation differences of one float ULP, from translating instead of subtracting the fraction
 per vertex; on/on screenshots are identical. Fast graphics and Clouds: Fast drew correctly. Not
 checked: anaglyph 3D, the Nether and End (vanilla draws no clouds there), and a dusk transition.
+
+## HUD & Text
+
+Two 1.8.9-only settings under a "HUD & Text" heading (gate `version in HUD_CACHE_VERSIONS`), both
+default **off** until the native check in [VALIDATION.md](VALIDATION.md#check-hud-and-text-caching-189)
+passes. Design: `docs/superpowers/specs/2026-12-18-hud-and-text-caching-design.md`. The two ideas
+were surveyed in another client's 1.8.9 build and reimplemented from scratch; no code was copied.
+
+| Key | Control | Gate |
+| --- | --- | --- |
+| `textMeshCache` | Text Mesh Cache (default off) | `textMeshCacheActive` (mod on, setting on, `TEXT_MESH_CACHE_VERSIONS` = 1.8.9) |
+| `hudCaching` | HUD Caching (default off) | `hudCachingActive` (mod on, setting on, `HUD_CACHE_VERSIONS` = 1.8.9) |
+| `hudCacheRate` | Refresh Rate, 20-120 per second (default 60), shown only with HUD Caching on | `hudCacheRatePerSecond` (non-finite falls back to 60, then clamped) |
+
+### Text mesh cache
+
+Vanilla `FontRenderer.renderStringAtPos` draws every glyph with its own `glBegin`/`glEnd`.
+`FontRendererInjector` (idempotent, shape-asserted: instance `(Ljava/lang/String;Z)V`, only plain
+`RETURN` exits, no leading frame) puts a call to `beginCachedText(this, text, shadow, posX, posY,
+red, blue-field, green-field, alpha)` at HEAD. The MCP `blue` and `green` fields hold green and
+blue (vanilla's own swap), so they are passed in that order and the cache sees true RGB.
+
+- Result `>= 0` is a hit: the advance is added to `posX` and the method returns. `-1` runs vanilla
+  unchanged. `-2` (record) zeroes `posX`/`posY` and runs vanilla inside `GL_COMPILE`. `F_SAME1` and
+  `F_SAME` resume frames are inserted because the engine writes with `COMPUTE_MAXS` only.
+- Every `RETURN` gets a no-arg `finishCachedText()`. Vanilla's final `RETURN` carries a full frame
+  with no locals, so `this` cannot be loaded there: the finish path reads and restores `posX`/`posY`
+  through reflected fields instead of bytecode.
+- `Minecraft189TextMeshCache` keeps one `TextMeshCacheIndex<Int>` (core) per `FontRenderer`
+  instance, because the key (text, shadow, colour, unicode, bidi) does not name the renderer and the
+  standard and galactic fonts would collide. Admission on the second sighting within 10 s, idle
+  eviction after 10 s checked at most once a second, 4096-entry LRU cap, text containing `§k`/`§K`
+  never cached. Cleared on `onResourceManagerReload` RETURN and when the setting turns off.
+- Recording only starts when no display list is open (`GL_LIST_INDEX` is 0) and every glyph
+  texture the string needs is already loaded: the font sheet for characters in vanilla's ASCII table
+  (when not in unicode mode), otherwise `unicode_page_xx` for glyphs with a non-zero width. A texture
+  upload issued inside `GL_COMPILE` would be recorded rather than executed.
+- GL state: before `glNewList`, `GlStateSync.forgetTexture()` (sets `GlStateManager`'s cached
+  binding for the active unit to -1 by reflection) and `forgetColour()` (`resetColor`) make sure the
+  first bind and the base `GlStateManager.color` are recorded into the list instead of being skipped
+  as redundant. `GL_COMPILE` does not execute, so the new list is replayed at once. After every
+  replay both caches are forgotten again, so the next vanilla bind or colour call is issued. The
+  list ends with the colour vanilla's loop leaves set.
+- A recording left open by an exception is closed and deleted at the next `begin`.
+
+### HUD caching
+
+`LayerCache` (core, `ui/render/cache`) is the seam: `frame(layer)`, `draw(layer, decision, render)`
+and `release()`; `GuiRenderer.layerCache` is `null` by default and `Minecraft189LayerCache` on 1.8.9.
+`HudCachePolicy` (core, unit-tested) decides `LIVE`, `REFRESH` or `REUSE` per `HudLayer` (`VANILLA`,
+`ARTEMIS`), shared as `HudCaching.policy`. A layer refreshes when the interval `1 / rate` has
+elapsed, the display size or GUI scale changed, `InputGeneration` moved (bumped on every key or
+mouse-button press and release in `Minecraft189Input`, not on key repeat, wheel or motion), the
+current screen's identity changed, or the layer was invalidated. The HUD editor forces `LIVE`. A
+settings change made through a menu refreshes on close (the screen changes); others show within one
+interval.
+
+- **Artemis layer:** `ScreenController.renderHud` draws `HudOverlayScreen` in two passes. The
+  `CACHED` pass (every enabled `HudMod` with `drawsLive == false`) goes through `layerCache.draw`;
+  the `LIVE` pass (`drawsLive == true`, so far only Mouse Strokes) is drawn on top every frame.
+  When caching turns off, `release()` runs once and the policy is invalidated.
+- **Vanilla layer:** `GuiIngameInjector` patches `renderGameOverlay`. HEAD (after the existing
+  `onOverlayStart`) calls `beginOverlay(this, partialTicks)` and returns early when it answers true;
+  every `RETURN` (before the existing `onOverlayEnd`) calls `endOverlay()`. The four live call sites
+  (vignette, pumpkin, portal, and the crosshair's `drawTexturedModalRect` after `showCrosshair`) are
+  asserted once each and in that order, then redirected to static callbacks that run them only while
+  live passes are allowed. On `REFRESH` the cached passes run into the framebuffer with live passes
+  suppressed; `endOverlay` closes the capture, draws vignette, pumpkin, portal and crosshair to the
+  screen (`LiveOverlayPasses`, same conditions as vanilla) and composites the image on top. On
+  `REUSE`, `beginOverlay` calls `setupOverlayRendering`, draws the live passes, composites and
+  returns true. Both end with vanilla's closing state (white colour, lighting off, alpha on). The
+  existing HEAD hook and the FPS/CPS `RenderGuiEvent` sampling still run every frame.
+- **Framebuffer contract:** one `Framebuffer(displayWidth, displayHeight, depth)` per layer,
+  recreated on resize, nearest filtering. Capture binds it, clears colour to transparent black and
+  depth to 1.0 with raw GL under `glPushAttrib` (scissor off, all masks on), then saves
+  `GlStateManager`'s cached blend factors and applies `src, dst, ONE, ONE_MINUS_SRC_ALPHA`.
+  `GlStateManagerInjector` forces the alpha factors of `tryBlendFuncSeparate` to `ONE,
+  ONE_MINUS_SRC_ALPHA` while capturing and turns `blendFunc(s, d)` into `tryBlendFuncSeparate(s, d,
+  ONE, ONE_MINUS_SRC_ALPHA)`, so the image holds premultiplied alpha and translucent backgrounds do
+  not punch holes. Capture ends by restoring the saved blend factors and rebinding Minecraft's
+  framebuffer (which resets the viewport). The composite is one textured quad over the scaled
+  screen (V flipped) with `ONE, ONE_MINUS_SRC_ALPHA`, alpha test, depth test, lighting and fog off,
+  inside `glPushAttrib(ENABLE | COLOR_BUFFER | DEPTH_BUFFER | TEXTURE | CURRENT)` with raw GL, so the
+  previous state comes back exactly and `GlStateManager`'s cache stays valid.
+- **Fallback:** with `OpenGlHelper.isFramebufferEnabled()` false or framebuffer creation failing,
+  every decision draws live and one warning is logged. A `REUSE` without an image draws live.
+
+Static checks (2026-12-18): a scratch harness applied the injection engine to the obfuscated
+`avn` (FontRenderer), `bfl` (GlStateManager) and `avo` (GuiIngame), confirmed a second pass is a
+no-op, ran ASM's `CheckClassAdapter` and loaded each class with the version bumped to 51 so the
+JVM checks every StackMapTable frame strictly. All passed. Native results are in VALIDATION.md.
 
 ## World-load profile: 1.8.9 vs 1.21.10 (2026-12-18)
 

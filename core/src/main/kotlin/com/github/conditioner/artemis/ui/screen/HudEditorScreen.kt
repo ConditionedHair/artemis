@@ -93,8 +93,8 @@ open class HudEditorScreen(draggableMods: List<HudMod>) : Screen(true) {
 
 	private fun snapSpanToGrid(start: Double, size: Double): Double {
 		val step = gridStep
-		val leading = Math.round(start / step) * step - start
-		val trailing = Math.round((start + size) / step) * step - (start + size)
+		val leading = (start / step).roundToInt() * step - start
+		val trailing = ((start + size) / step).roundToInt() * step - (start + size)
 		return start + if (abs(leading) <= abs(trailing)) leading else trailing
 	}
 
@@ -433,7 +433,7 @@ open class HudEditorScreen(draggableMods: List<HudMod>) : Screen(true) {
 		if (gridSnapping) {
 			val right = x + width * oldScale
 			val moving = if (dragHandle.isLeft) right - width * scale else x + width * scale
-			val line = Math.round(moving / gridStep) * gridStep
+			val line = (moving / gridStep).roundToInt() * gridStep
 			val snapped = Maths.clamp((if (dragHandle.isLeft) right - line else line - x) / width, 0.5, 2.0)
 			if (snapped * width > 0.0) scale = snapped
 		}

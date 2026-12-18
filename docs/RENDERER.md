@@ -6,9 +6,43 @@ terrain, which Artemis patches already sit on that path, what OpenGL the game ge
 and the design and milestones for replacing the per-section terrain draw with region buffers and
 multi-draw. Each milestone ships behind one `OptimizationsMod` setting that falls back to vanilla.
 
-Vanilla 1.21.10 already has a region-style renderer, so this is a 1.8.9 project. Shared
-algorithms (mesh encoding, region allocation, draw-list building, face-culling decisions) live in
-`core` so they are testable without Minecraft or LWJGL.
+This is a 1.8.9 project because the 1.8.9 integration (`GL_QUADS`, the fixed-function matrix
+stack, `VboRenderList`'s pointers, LWJGL 2 capabilities) has no counterpart in 1.21.10's
+Blaze3D pipeline, not because 1.21.10 already draws terrain by region. Shared algorithms (mesh
+encoding, region allocation, draw-list building, face-culling decisions) live in `core` so they
+are testable without Minecraft or LWJGL, and a 1.21.10 integration could reuse them.
+
+Vanilla 1.21.10 still draws terrain one section at a time. Read from
+`versions/1.21.10/build/minecraft/client-named.jar` with `javap -c -p` (dumps under
+`.cache/terrain-1.21.10/`): every `SectionBuffers` owns its own vertex `GpuBuffer`, and
+`ChunkSectionsToRender.renderGroup` hands each layer's per-section `RenderPass.Draw` list to
+`drawMultipleIndexed`. Despite the name, `GlCommandEncoder.executeDrawMultiple` is a Java loop:
+per draw it sets the index and vertex buffer, runs the draw's uniform uploader (the section's
+dynamic-transform slice), then `drawFromBuffers` binds the vertex array and issues one
+`glDrawElementsInstancedBaseVertex` (or `glDrawElementsInstanced`). There is no
+`glMultiDrawElements*`, no shared region buffer, no compact vertex format and no per-facing
+culling. What 1.21.10 does already have is section compilation on a worker pool and an
+off-thread section occlusion graph, which is why the other Chunk Building settings are not
+offered there.
+
+Measured once natively on 2026-12-18 (Apple M1 Pro, macOS OpenGL 4.1 over Metal, 1708 x 960,
+render distance 12, Fancy, VSync off, no frame cap, Artemis Optimizations disabled, creative
+world at noon, camera still, 187 sections drawn). Evidence: `.cache/terrain-1.21.10/` (F3+L
+profile zip, `terrain.jfr`, restored `backup/`).
+
+- F3+L, 10 s: 3,028 frames, mean 3.29 ms (about 300 FPS), median 2.86, p95 5.16, p99 6.40 ms.
+  `level > executeFrameGraph > main > terrain` is 18.2% of render-thread time, about 0.6 ms a
+  frame. `blit` (43.8%) and `updateDisplay` (18.7%) dominate, and mean GPU use is 51%.
+- JFR on the render thread (obfuscated frames mapped with `client.txt`): of the samples inside
+  `ChunkSectionsToRender.renderGroup`, 86% sit in the driver under `glDrawElements` called from
+  `executeDrawMultiple`, and the rest in buffer, VAO and uniform binding and Java iteration. The
+  per-section draw call itself is the cost, which is what region buffers and multi-draw remove.
+
+So on this scene a region renderer could save at most the 0.6 ms terrain slice, about 15 to 20% of
+frame time, and less if Apple's driver loops `glMultiDrawElements` internally. The share should
+grow with more visible sections (higher render distance, open terrain). One scene on one
+machine: repeat at render distance 32 and on Windows or Linux drivers before deciding on a
+1.21.10 port.
 
 Sodium (CaffeineMC/sodium, PolyForm Shield) and Carbon-Mod (ChlorineMC/Carbon-Mod, LGPL-3.0) are
 design references only. No code is copied or translated from either.
@@ -553,3 +587,13 @@ off (display lists) on Apple's Metal-backed GL. The checks below would settle it
    region boundary (X or Z a multiple of 128).
 5. Restore options and `Artemis/settings/Optimizations.config` afterwards.
 
+## 10. Related: HUD and text caching (1.8.9)
+
+Two other 1.8.9 rendering paths, separate from the terrain renderer, change GL state behind
+`GlStateManager`'s cache and must keep it in step. The text mesh cache records `FontRenderer` glyphs
+into display lists: it forgets the cached texture binding and colour before `glNewList` (so the first
+bind and the base colour are recorded) and after every replay (so the next vanilla call is issued),
+and never records while a list is open or while a needed glyph texture is unloaded. HUD caching
+renders the vanilla overlay and the Artemis HUD into framebuffers with premultiplied alpha and
+composites them inside `glPushAttrib`/`glPopAttrib` with raw GL, so the state before the composite
+returns exactly. The full contract is in [OPTIMIZATIONS.md](OPTIMIZATIONS.md#hud--text).

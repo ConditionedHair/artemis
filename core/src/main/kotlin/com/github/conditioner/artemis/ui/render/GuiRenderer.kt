@@ -1,5 +1,6 @@
 package com.github.conditioner.artemis.ui.render
 
+import com.github.conditioner.artemis.ui.render.cache.LayerCache
 import java.awt.Color
 
 abstract class GuiRenderer {
@@ -7,6 +8,9 @@ abstract class GuiRenderer {
 		get() = this
 
 	open fun beginScreenLayer() {}
+
+	open val layerCache: LayerCache?
+		get() = null
 
 	abstract fun drawString(
 		text: String,

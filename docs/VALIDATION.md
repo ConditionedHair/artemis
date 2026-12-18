@@ -193,6 +193,16 @@ scale keeps menus the same physical size, that clicks land where the pointer is
 (menus, HUD drag, native buttons), and that leaving Windowed Fullscreen (F11)
 restores the original window size, not double. Not yet verified natively.
 
+Screen input latency (1.8.9): in vanilla menus (Singleplayer, Options, world list, chat,
+inventories) and Artemis menus, buttons should react on the frame of the press, matching 1.21.10,
+with no one-tick lag. Check that a very fast tap still registers, drags and sliders track the
+pointer, typing appears without delay, double-click shift-transfer in containers still works, and
+starting a singleplayer world and joining a server from the menu still load normally. Screen
+input is drained once per frame in `runGameLoop`. A run on 2026-12-18 loaded that hook without
+errors and still started a singleplayer world, but menus still felt slow. That traced to vanilla's
+30 FPS menu cap, now raised to the frame limit capped at 60. The menu cap change is
+build-verified only: menu animations and the title panorama should look visibly smoother.
+
 On 1.21.10, triangles use the rectangle-scan fallback and images draw opaque at
 alpha ≥ 0.5, so the mark and glyphs are slightly stepped and fades on images
 are abrupt.

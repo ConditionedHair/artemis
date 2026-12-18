@@ -2,7 +2,9 @@ package com.github.conditioner.artemis.platform.minecraft189
 
 import com.github.conditioner.artemis.perf.GuiDrawCalls
 import com.github.conditioner.artemis.ui.render.FontRenderer
+import com.github.conditioner.artemis.platform.minecraft189.hud.Minecraft189LayerCache
 import com.github.conditioner.artemis.ui.render.GuiRenderer
+import com.github.conditioner.artemis.ui.render.cache.LayerCache
 import java.awt.Color
 import net.minecraft.client.Minecraft
 import net.minecraft.client.gui.Gui
@@ -18,6 +20,9 @@ class Minecraft189Renderer(private val font: FontRenderer = Minecraft189FontRend
 	override val menuRenderer: GuiRenderer by lazy {
 		if (font is Minecraft189MenuFont) this else Minecraft189Renderer(Minecraft189MenuFont())
 	}
+
+	override val layerCache: LayerCache
+		get() = Minecraft189LayerCache
 
 	override fun beginScreenLayer() {
 		GL11.glPushAttrib(GL11.GL_DEPTH_BUFFER_BIT or GL11.GL_SCISSOR_BIT)

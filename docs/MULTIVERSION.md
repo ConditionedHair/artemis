@@ -123,8 +123,20 @@ at the end-of-tick event. This preserves same-tick key release and settings beha
 
 - All 18 built-in mod definitions, metadata, settings and shared behaviour belong in core.
 - Shared HUD layout, history/statistics, input timing and presentation also belong in core.
-  This includes mouse click/drag event dispatch, nametag visibility, and Ender Chest snapshot
-  correlation. Native input polling, entity classification and inventory reads supply observations.
+  This includes nametag visibility and Ender Chest snapshot correlation. Native input polling,
+  entity classification and inventory reads supply observations.
+- Each version's native client screen delivers mouse press, release and drag straight to
+  `ScreenController.inputScreen`, with the cursor position carried by the native event. On 1.21.10
+  that is `ArtemisScreen`'s GLFW callbacks. On 1.8.9, `ClientGuiScreen.handleMouseInput` reads the
+  LWJGL event queue. The former end-of-tick `Mouse.isButtonDown` poll added up to 50 ms of click
+  latency and dropped a press and release that fell inside one tick, so it was removed.
+- Vanilla 1.8.9 calls `currentScreen.handleInput()` only from `runTick` (20 Hz), so every screen,
+  vanilla menus included, answered clicks and keys up to a tick late. `MinecraftInjector` also
+  calls it once per frame in `runGameLoop`, after the tick loop and before
+  `checkGLError("Pre render")`. That point is outside the frame's matrix push and framebuffer
+  bind, so a button that starts a world load runs its loading screens exactly as it would from
+  `runTick`. Failures use vanilla's `Updating screen events` crash report. The `runTick` call
+  stays and finds an empty queue.
 - `core.ui.chrome` owns the bundled font metrics for Artemis menus; the version adapter draws
   the font atlas. Artemis does not replace Minecraft's startup screens, menus or controls.
 - Position/FPS, potion metadata/icons, latency transport, target measurement and input polling

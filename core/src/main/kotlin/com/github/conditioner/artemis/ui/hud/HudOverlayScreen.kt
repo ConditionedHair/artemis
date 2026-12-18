@@ -8,13 +8,28 @@ import com.github.conditioner.artemis.ui.screen.Screen
 import com.github.conditioner.artemis.ui.screen.ScreenController
 import java.awt.Color
 
+enum class HudPass {
+	ALL,
+	CACHED,
+	LIVE,
+}
+
+fun HudMod.inPass(pass: HudPass): Boolean =
+	when (pass) {
+		HudPass.ALL -> true
+		HudPass.CACHED -> !drawsLive
+		HudPass.LIVE -> drawsLive
+	}
+
 open class HudOverlayScreen : Screen(false) {
+	var pass: HudPass = HudPass.ALL
+
 	override fun renderScreen() {
 		val editingLayout = ScreenController.isScreenOpen(HudEditorScreen::class.java)
 		ModRegistry.findMods(HudMod::class.java).forEach { mod ->
 			if (firstRender) mod.beginRender()
 			mod.showPreview = editingLayout
-			if (mod.enabled.value) addHudModule(mod)
+			if (mod.enabled.value && mod.inPass(pass)) addHudModule(mod)
 		}
 		firstRender = false
 		render()

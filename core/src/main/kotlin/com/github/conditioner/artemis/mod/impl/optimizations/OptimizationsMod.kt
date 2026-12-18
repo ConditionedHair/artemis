@@ -38,6 +38,10 @@ open class OptimizationsMod : ConfigurableMod(), ModDescriptor by Companion {
 
 	val cachedClouds = settings.boolean("cachedClouds", true)
 
+	val textMeshCache = settings.boolean("textMeshCache", false)
+	val hudCaching = settings.boolean("hudCaching", false)
+	val hudCacheRate = settings.double("hudCacheRate", DEFAULT_HUD_CACHE_RATE)
+
 	override val settingsSections: List<SettingsSection> = buildList {
 		add(SettingsHeading("Chat"))
 		add(
@@ -117,6 +121,32 @@ open class OptimizationsMod : ConfigurableMod(), ModDescriptor by Companion {
 				)
 			)
 		}
+		if (ArtemisClient.version in HUD_CACHE_VERSIONS) {
+			add(SettingsHeading("HUD & Text"))
+			add(
+				SettingsGroup(
+					8.0,
+					object : BooleanSettingControl("Text Mesh Cache", textMeshCache) {
+						override val supportedVersions = TEXT_MESH_CACHE_VERSIONS
+					},
+					object : BooleanSettingControl("HUD Caching", hudCaching) {
+						override val supportedVersions = HUD_CACHE_VERSIONS
+					},
+					ConditionalSettingControl(
+						object : SliderSettingControl(
+							"Refresh Rate",
+							hudCacheRate,
+							MIN_HUD_CACHE_RATE,
+							MAX_HUD_CACHE_RATE,
+						) {
+							override val supportedVersions = HUD_CACHE_VERSIONS
+						}
+					) {
+						hudCaching.value
+					},
+				)
+			)
+		}
 		add(SettingsHeading("Translucency"))
 		add(
 			SettingsGroup(
@@ -169,6 +199,18 @@ open class OptimizationsMod : ConfigurableMod(), ModDescriptor by Companion {
 	val cachedCloudsActive: Boolean
 		get() = enabled.value && cachedClouds.value && ArtemisClient.version in CLOUD_CACHE_VERSIONS
 
+	val textMeshCacheActive: Boolean
+		get() = enabled.value && textMeshCache.value && ArtemisClient.version in TEXT_MESH_CACHE_VERSIONS
+
+	val hudCachingActive: Boolean
+		get() = enabled.value && hudCaching.value && ArtemisClient.version in HUD_CACHE_VERSIONS
+
+	val hudCacheRatePerSecond: Double
+		get() =
+			hudCacheRate.value
+				.let { if (it.isFinite()) it else DEFAULT_HUD_CACHE_RATE }
+				.coerceIn(MIN_HUD_CACHE_RATE, MAX_HUD_CACHE_RATE)
+
 	val cullingDistanceBlocks: Int
 		get() =
 			cullingDistance.value
@@ -198,6 +240,14 @@ open class OptimizationsMod : ConfigurableMod(), ModDescriptor by Companion {
 			listOf(GameVersion.ONE_EIGHT_NINE, GameVersion.ONE_TWENTY_ONE_TEN)
 
 		val CLOUD_CACHE_VERSIONS: List<GameVersion> = listOf(GameVersion.ONE_EIGHT_NINE)
+
+		val TEXT_MESH_CACHE_VERSIONS: List<GameVersion> = listOf(GameVersion.ONE_EIGHT_NINE)
+
+		val HUD_CACHE_VERSIONS: List<GameVersion> = listOf(GameVersion.ONE_EIGHT_NINE)
+
+		const val MIN_HUD_CACHE_RATE = 20.0
+		const val MAX_HUD_CACHE_RATE = 120.0
+		const val DEFAULT_HUD_CACHE_RATE = 60.0
 
 		const val VANILLA_CHUNK_BUILDER_THREADS = 2
 		const val AUTO_CHUNK_BUILDER_THREADS = 0

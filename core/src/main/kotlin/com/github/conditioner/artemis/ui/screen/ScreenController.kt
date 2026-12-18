@@ -4,11 +4,12 @@ import com.github.conditioner.artemis.client.ArtemisClient
 import com.github.conditioner.artemis.event.EventManager
 import com.github.conditioner.artemis.event.impl.RenderGuiEvent
 import com.github.conditioner.artemis.event.impl.KeyPressEvent
-import com.github.conditioner.artemis.event.impl.MouseClickEvent
-import com.github.conditioner.artemis.event.impl.MouseDragEvent
-import com.github.conditioner.artemis.event.impl.MouseReleaseEvent
-import com.github.conditioner.artemis.input.InputState
+import com.github.conditioner.artemis.mod.impl.optimizations.OptimizationsMod
+import com.github.conditioner.artemis.ui.hud.HudOverlayScreen
+import com.github.conditioner.artemis.ui.hud.HudPass
 import com.github.conditioner.artemis.ui.render.GuiRenderer
+import com.github.conditioner.artemis.ui.render.cache.HudCaching
+import com.github.conditioner.artemis.ui.render.cache.HudLayer
 
 object ScreenController {
 	private val screens = mutableListOf<Screen>()
@@ -16,12 +17,10 @@ object ScreenController {
 	private var inputScreenNeedsUpdate = false
 	private var installedRenderer: GuiRenderer? = null
 	private var renderingRenderer: GuiRenderer? = null
+	private var hudCacheInUse = false
 
 	fun registerEvents() {
 		EventManager.register(this, this::render)
-		EventManager.register(this, this::mouseClicked)
-		EventManager.register(this, this::mouseDragged)
-		EventManager.register(this, this::mouseReleased)
 		EventManager.register(this, this::keyPressed)
 	}
 
@@ -95,27 +94,46 @@ object ScreenController {
 					if (screen is MenuScreen || screen is HudEditorScreen) installed.menuRenderer
 					else installed
 				renderer.beginScreenLayer()
-				screen.preRender()
-				screen.renderScreen()
+				if (screen is HudOverlayScreen) renderHud(screen) else renderPass(screen)
 			} finally {
 				renderingRenderer = previous
 			}
 		}
 	}
 
-	@JvmStatic
-	fun mouseClicked(event: MouseClickEvent) {
-		inputScreen?.mouseClicked(event.button, InputState.mouseX, InputState.mouseY)
+	private fun renderPass(screen: Screen) {
+		screen.preRender()
+		screen.renderScreen()
 	}
 
-	@JvmStatic
-	fun mouseDragged(event: MouseDragEvent) {
-		inputScreen?.mouseDragged(event.button, InputState.mouseX, InputState.mouseY)
+	private fun renderHud(screen: HudOverlayScreen) {
+		val cache = renderer.layerCache?.takeIf { OptimizationsMod.instance?.hudCachingActive == true }
+		if (cache == null) {
+			releaseHudCache()
+			screen.pass = HudPass.ALL
+			renderPass(screen)
+			return
+		}
+		hudCacheInUse = true
+		val frame = cache.frame(HudLayer.ARTEMIS).copy(forceLive = isScreenOpen(HudEditorScreen::class.java))
+		val decision = HudCaching.policy.decide(HudLayer.ARTEMIS, frame)
+		try {
+			cache.draw(HudLayer.ARTEMIS, decision) {
+				screen.pass = HudPass.CACHED
+				renderPass(screen)
+			}
+			screen.pass = HudPass.LIVE
+			renderPass(screen)
+		} finally {
+			screen.pass = HudPass.ALL
+		}
 	}
 
-	@JvmStatic
-	fun mouseReleased(event: MouseReleaseEvent) {
-		inputScreen?.mouseReleased(event.button, InputState.mouseX, InputState.mouseY)
+	private fun releaseHudCache() {
+		if (!hudCacheInUse) return
+		hudCacheInUse = false
+		renderer.layerCache?.release()
+		HudCaching.policy.invalidateAll()
 	}
 
 	@JvmStatic
