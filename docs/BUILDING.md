@@ -54,6 +54,35 @@ but does not require Java 8. `runClient` launches vanilla 1.8.9 through LaunchWr
 with `ArtemisTweaker` as its only tweaker. OptiFine is not supported.
 See the [README](../README.md#intellij-standalone-rundebug) for launching.
 
+### Choosing the client Java
+
+`runClient` launches the game with the Java 8 that `clientJavaHome` names, looked up in this
+order: the `clientJavaHome` Gradle property, the `JAVA8_HOME` environment variable, then the
+`java8Home` Gradle property. Without any of them, macOS uses `.cache/jdk8-arm64/Contents/Home`
+when the Gradle JVM is arm64 and that Java exists, otherwise `.cache/jdk8-x64/Contents/Home`.
+A Gradle JVM running under Rosetta reports x86_64 and so keeps the x64 default. Linux and
+Windows use `.cache/jdk8`. An explicit setting always wins. Give the Java *home*, not `bin/java`, either in
+`~/.gradle/gradle.properties` or for one run:
+
+```sh
+./gradlew :versions:1.8.9:runClient -PclientJavaHome=/absolute/path/to/zulu8/Contents/Home
+```
+
+`validateClientRuntime` requires Java 8 and checks its `os.arch`. It accepts x86_64 (`amd64`)
+on every OS, and arm64 (`aarch64`) on macOS. On Apple Silicon a native arm64 Java 8, such as
+Azul Zulu 8, avoids Rosetta and loads worlds several times faster than an x86_64 Java under
+translation. Pylon 0.3.3 bundles LWJGL 3, OpenGL, OpenAL and SDL 3 natives for macOS arm64
+and x64, and LWJGL extracts the set matching the running JVM. Mojang publishes only Intel
+natives for 1.8.9, so `prepareClientRuntime` extracts those for either macOS architecture. It
+passes the client Java's architecture to `tools/prepare_client.py` (x86_64 when no Java 8 is
+found), and `runClient` never puts that natives directory on `java.library.path`. Pylon also
+ships Windows arm64 natives, but arm64 Java 8 on Windows and Linux stays rejected because it
+has not been tried.
+
+The 1.21.10 client runs on the Gradle JVM, so an arm64 JDK 21+ launches it natively on Apple
+Silicon. `prepare_12110_runtime.py` picks Mojang's `natives-macos-arm64` libraries for an
+`aarch64` JVM, and `natives-macos` plus `natives-macos-patch` (FreeType) for x86_64.
+
 ## What belongs on GitHub
 
 Commit `core/`, `versions/`, `gradle/` (including the wrapper JAR), `tools/`, `.run/`,

@@ -1,15 +1,18 @@
 #!/usr/bin/env python3
 """Prepare the official Minecraft 1.8.9 runtime without an installed launcher.
 
-Usage: python3 tools/prepare_client.py --cache PATH --os osx --arch x86_64
+Usage: python3 tools/prepare_client.py --cache PATH --os osx --arch aarch64
 Prints the absolute runtime.json path. Its classpath contains ordinary library
 jars and the original client jar, never native classifier jars. Pass natives as
 -Djava.library.path, assets as --assetsDir, and assetIndex as --assetIndex.
 Pass loggingConfig as -Dlog4j.configurationFile to apply Mojang's mitigation
 for the bundled legacy Log4j version. Preparation alone does not apply it.
 
-Requires a separately installed Java 8 (x86_64 on macOS, including under Rosetta
-on Apple Silicon). Does not install Java, authenticate or launch.
+Requires a separately installed Java 8: arm64 (aarch64) or x86_64 on macOS,
+x86_64 elsewhere. Mojang publishes only Intel natives for 1.8.9, so the natives
+directory holds the same files for either macOS architecture. The development
+launch does not load them, because Pylon supplies LWJGL 3 natives for the running
+JVM. Does not install Java, authenticate or launch.
 Uses Mojang's original libraries, not security-patched launcher replacements.
 All downloads require HTTPS. Mojang SHA-1 values verify every payload except
 the manifest, whose trust root is HTTPS and whose local checksum detects cache
@@ -44,6 +47,7 @@ VERSION = "1.8.9"
 MANIFEST_URL = "https://piston-meta.mojang.com/mc/game/version_manifest_v2.json"
 ASSET_URL = "https://resources.download.minecraft.net"
 DOWNLOAD_ATTEMPTS = 5
+ARCHITECTURES = ("x86_64", "x86", "aarch64")
 
 
 def require_https(url):
@@ -185,7 +189,7 @@ def library_downloads(library, target_os, arch):
     native = None
     classifier = library.get("natives", {}).get(target_os)
     if classifier is not None:
-        classifier = classifier.replace("${arch}", "64" if arch == "x86_64" else "32")
+        classifier = classifier.replace("${arch}", "32" if arch == "x86" else "64")
         try:
             native = downloads["classifiers"][classifier]
         except KeyError:
@@ -261,10 +265,12 @@ def prepare_assets(cache, descriptor):
 
 
 def prepare(cache, target_os, arch):
-    if target_os not in ("osx", "linux", "windows") or arch not in ("x86_64", "x86"):
+    if target_os not in ("osx", "linux", "windows") or arch not in ARCHITECTURES:
         raise ValueError("Unsupported OS or architecture")
-    if target_os == "osx" and arch != "x86_64":
-        raise ValueError("macOS requires x86_64 Java 8, not x86 or ARM Java")
+    if target_os == "osx" and arch == "x86":
+        raise ValueError("macOS requires an arm64 or x86_64 Java 8, not x86 Java")
+    if target_os != "osx" and arch == "aarch64":
+        raise ValueError("arm64 Java 8 is supported only on macOS")
     cache = Path(cache).expanduser().resolve()
     versions = manifest(cache)["versions"]
     version = next((entry for entry in versions if entry["id"] == VERSION), None)
@@ -311,8 +317,8 @@ def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--cache", type=Path, required=True)
     parser.add_argument("--os", choices=("osx", "linux", "windows"), required=True)
-    parser.add_argument("--arch", choices=("x86_64", "x86"), required=True,
-                        help="Java architecture, not host hardware (macOS requires x86_64)")
+    parser.add_argument("--arch", choices=ARCHITECTURES, required=True,
+                        help="Java architecture, not host hardware (aarch64 only on macOS)")
     args = parser.parse_args(argv)
     try:
         output_path = prepare(args.cache, args.os, args.arch)

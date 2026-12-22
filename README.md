@@ -4,7 +4,7 @@ A source-built **Kotlin/JVM Minecraft client mod**.
 
 | Target | Loader | Java (game) | Status |
 | --- | --- | --- | --- |
-| **Minecraft 1.8.9** | LaunchWrapper (vanilla, no OptiFine) | Java 8 (x64) | Supported |
+| **Minecraft 1.8.9** | LaunchWrapper (vanilla, no OptiFine) | Java 8 (x64, or arm64 on macOS) | Supported |
 | **Minecraft 1.21.10** | Locally patched vanilla client (no Fabric) | Java 21+ | Experimental |
 
 Original client credit: **Danterus** ([upstream publisher](https://github.com/LynithDev)).
@@ -31,7 +31,7 @@ flowchart TD
     q1 -->|Play on 1.8.9| a1["./gradlew :versions:1.8.9:clientJar<br/>then add Artemis.jar to a LaunchWrapper profile"]
     q1 -->|Play on 1.21.10| a2["./gradlew :versions:1.21.10:installClientProfile<br/>-PminecraftDir=..."]
     q1 -->|Develop| q2{Which version?}
-    q2 -->|1.8.9| d1["IntelliJ: Run Minecraft 1.8.9<br/>(needs x64 Java 8)"]
+    q2 -->|1.8.9| d1["IntelliJ: Run Minecraft 1.8.9<br/>(needs Java 8)"]
     q2 -->|1.21.10| d2["IntelliJ: Run Minecraft 1.21.10<br/>(needs JDK 21+)"]
     a1 --> see1[See Install on 1.8.9]
     a2 --> see2[See Install on 1.21.10]
@@ -44,7 +44,7 @@ flowchart TD
 | Tool | Needed for | Notes |
 | --- | --- | --- |
 | **JDK 21+** | Full Gradle build, 1.21.10 | Gradle **9.9.4** via the bundled wrapper. The 1.8.9 module alone builds on JDK 17+. |
-| **x64 Java 8** | Running 1.8.9 | The runtime uses x86_64 natives, so Apple Silicon needs Rosetta. ARM Java 8 is rejected. |
+| **Java 8** | Running 1.8.9 | x86_64 on every OS. On Apple Silicon, prefer a native arm64 Java 8 (for example Azul Zulu 8): Pylon ships macOS arm64 natives, and it loads a world several times faster than x86_64 Java under Rosetta. arm64 Java 8 is rejected on Linux and Windows. |
 | **Python 3** (3.10+ for 1.8.9 runtime prep) | Runtime preparation, 1.21.10 install | Not needed for a plain build. |
 | **Pylon 0.3.3** | Running 1.8.9 | LWJGL 3 + SDL 3 behind the LWJGL 2 API. `runClient` fetches it for you; Launcher installs must add it themselves. |
 
@@ -149,13 +149,13 @@ The Minecraft Launcher is **not** needed for development. Shared IntelliJ run co
 
 ### 1.8.9 one-time setup
 
-1. **Point Gradle at x64 Java 8.** In `~/.gradle/gradle.properties`, set the Java *home* (not `bin/java`):
+1. **Point Gradle at Java 8.** In `~/.gradle/gradle.properties`, set the Java *home* (not `bin/java`):
 
    ```properties
-   clientJavaHome=/absolute/path/to/x64-java8/Contents/Home
+   clientJavaHome=/absolute/path/to/java8/Contents/Home
    ```
 
-   Lookup order is `clientJavaHome`, then `JAVA8_HOME`, then `java8Home`. The default is `.cache/jdk8-x64/Contents/Home` on macOS and `.cache/jdk8` on Linux and Windows. Java is never installed automatically.
+   Lookup order is `clientJavaHome`, then `JAVA8_HOME`, then `java8Home`. Without any of them, macOS uses `.cache/jdk8-arm64/Contents/Home` when Gradle runs on an arm64 JVM and that Java exists, otherwise `.cache/jdk8-x64/Contents/Home`. Linux and Windows use `.cache/jdk8`. Java is never installed automatically. For a single run, pass `-PclientJavaHome=/absolute/path/to/java8/Contents/Home` instead. On Apple Silicon, an arm64 Java 8 runs natively; an x86_64 one needs Rosetta.
 
 2. **Run.** Reload the Gradle project in IntelliJ, pick **Run Minecraft 1.8.9** and click **Run** or **Debug**. Debug targets the game JVM, not the Gradle daemon, so set breakpoints before launching. Do not add JDWP arguments by hand.
 
@@ -164,7 +164,7 @@ sequenceDiagram
     participant IDE as IntelliJ / Gradle
     participant Cache as .cache/minecraft
     participant Game as Java 8 game JVM
-    IDE->>IDE: validateClientRuntime (Java 8, x64)
+    IDE->>IDE: validateClientRuntime (Java 8, x64 or macOS arm64)
     IDE->>Cache: prepareClientRuntime (download + verify)
     IDE->>IDE: clientJar → build/libs/Artemis.jar
     IDE->>Game: runClient (Pylon agent + LaunchWrapper + Artemis)

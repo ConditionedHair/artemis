@@ -149,7 +149,7 @@ Restore the world, settings and HUD positions afterwards and record the evidence
 
 ## Launch the packaged client
 
-Follow the [standalone runtime instructions](../README.md). Supply x64 Java 8 and run:
+Follow the [standalone runtime instructions](../README.md). Supply Java 8 (x64, or arm64 on macOS) and run:
 
 - `./gradlew :versions:1.8.9:runClient`, which launches vanilla 1.8.9 with `ArtemisTweaker` as its only tweaker. OptiFine is not supported.
 
@@ -223,10 +223,29 @@ and screenshots are in `.cache/cloud-cache/` and the method is in [OPTIMIZATIONS
 - With the setting or the mod off, `renderCloudsFancy` runs unchanged.
 - Not yet checked: 3D anaglyph, a dusk or rain colour transition while watching the clouds.
 
+## Check native arm64 Java on Apple Silicon
+
+Verified on 2026-12-22 on an M1 Pro (macOS 27.2). Evidence is in `.cache/arm64-support/`.
+
+- 1.8.9: `./gradlew :versions:1.8.9:runClient -PclientJavaHome=<repo>/.cache/jdk8-arm64/Contents/Home`
+  (Azul Zulu 8, `1.8.0_514`, `os.arch = aarch64`). `validateClientRuntime` accepted it,
+  `prepareClientRuntime` ran with `--arch aarch64`, and the game reached the main menu: one
+  `GuiMainMenu` instance, the client thread in `runGameLoop`, and 1,693 Artemis classes loaded.
+  LWJGL extracted and mapped Pylon's arm64 `liblwjgl`, `liblwjgl_opengl`, `libSDL3` and `libopenal`.
+  The log's only error, `Couldn't initialize twitch stream`, also appears on x86_64 runs.
+- 1.8.9 default: with no Java configured, an arm64 Gradle JVM picks `.cache/jdk8-arm64`.
+- 1.8.9 x86_64: `validateClientRuntime` still accepts `.cache/jdk8-x64` Temurin 8 (`-PclientJavaHome`),
+  and it rejects a Java 25. An x86_64 game launch was not repeated.
+- 1.21.10: `./gradlew :versions:1.21.10:runClient` on arm64 Temurin 25 reached the title screen
+  with the `natives-macos-arm64` LWJGL, GLFW and jemalloc libraries loaded. It already
+  supported arm64.
+- Not verified: joining a world on arm64 1.8.9 through `runClient` (the probe harness in
+  `.cache/world-load/` did), input and F11, and an x86_64 macOS run of 1.21.10, whose
+  `natives-macos-patch` FreeType selection is build-only.
+
 ## Known limitations
 
 - Earlier offline sessions hit a null-pointer exception in `NetworkLatencyAccess.getClientPing` when player or network data was unavailable. The Ping HUD now reads null-safe connection context and explicit single-player values directly from `GameObservations`. Include offline play when verifying latency behaviour.
 - The former agent path had an intermittent cold-start ASM class-loading/retransformation deadlock. The new path does not retransform loaded classes, but native cold-start behaviour still needs verification.
-- Apple Silicon requires Rosetta and x64 Java 8 for the bundled legacy Intel natives.
 - `runClient` loads Pylon 0.3.3 as a Java agent (`-javaagent`), drops Mojang's `org.lwjgl.lwjgl` jars from the classpath and no longer passes `java.library.path` or `org.lwjgl.librarypath`: LWJGL 3 extracts Pylon's bundled natives. Not yet verified natively: F11 borderless entry and exit with Windowed Fullscreen enabled, and input. Installs through the Minecraft Launcher also need Pylon on the client (agent or in place of LWJGL 2).
 - Runtime preparation uses Mojang's legacy libraries rather than a modern launcher's patched replacements. The launch task applies Mojang's Log4j configuration and mitigation property. The offline development identity does not establish authenticated multiplayer compatibility.

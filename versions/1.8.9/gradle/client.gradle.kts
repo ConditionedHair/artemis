@@ -21,39 +21,65 @@ val clientOs =
 	}
 val clientCache = rootProject.layout.projectDirectory.dir(".cache/minecraft")
 val clientGameDir = rootProject.layout.projectDirectory.dir(".cache/client")
+fun defaultClientJavaHome(): String {
+	if (clientOs != "osx") return ".cache/jdk8"
+	val arm64Home = ".cache/jdk8-arm64/Contents/Home"
+	val hostIsArm64 = System.getProperty("os.arch") in setOf("aarch64", "arm64")
+	return if (hostIsArm64 && rootProject.file("$arm64Home/bin/java").isFile) arm64Home
+	else ".cache/jdk8-x64/Contents/Home"
+}
+
 val clientJavaHome =
 	providers
 		.gradleProperty("clientJavaHome")
 		.orElse(providers.environmentVariable("JAVA8_HOME"))
 		.orElse(providers.gradleProperty("java8Home"))
-		.orElse(if (clientOs == "osx") ".cache/jdk8-x64/Contents/Home" else ".cache/jdk8")
+		.orElse(defaultClientJavaHome())
+val clientJava =
+	clientJavaHome.map {
+		rootProject.file(it).resolve(if (clientOs == "windows") "bin/java.exe" else "bin/java")
+	}
+val supportedClientArchitectures =
+	if (clientOs == "osx") setOf("x86_64", "aarch64") else setOf("x86_64")
+
+fun javaProperties(java: File): String =
+	providers
+		.exec { commandLine(java.absolutePath, "-XshowSettings:properties", "-version") }
+		.standardError
+		.asText
+		.get()
+
+fun javaArchitecture(properties: String): String? =
+	Regex("os.arch = (\\S+)").find(properties)?.groupValues?.get(1)?.let {
+		when (it) {
+			"amd64",
+			"x86_64" -> "x86_64"
+			"aarch64",
+			"arm64" -> "aarch64"
+			else -> it
+		}
+	}
+
 val validateClientRuntime =
 	tasks.register("validateClientRuntime") {
 		group = "development"
-		description = "Check that the client Java is an x86_64 Java 8."
+		description = "Check that the client Java is a Java 8 whose architecture Pylon supports."
 		doLast {
-			val home = rootProject.file(clientJavaHome.get())
-			val java = home.resolve(if (clientOs == "windows") "bin/java.exe" else "bin/java")
+			val java = clientJava.get()
 			check(java.isFile) {
 				"Java 8 not found at $java. Set clientJavaHome in ~/.gradle/gradle.properties " +
-					"(or JAVA8_HOME). macOS requires an Intel/x86_64 Java 8 and Rosetta on Apple Silicon."
+					"(or JAVA8_HOME). macOS accepts an arm64 or x86_64 Java 8; other systems need x86_64."
 			}
-			val probe =
-				providers
-					.exec {
-						commandLine(java.absolutePath, "-XshowSettings:properties", "-version")
-					}
-					.standardError
-					.asText
-					.get()
+			val probe = javaProperties(java)
 			check(Regex("java.version = 1\\.8\\.").containsMatchIn(probe)) {
 				"Minecraft 1.8.9 requires Java 8: $java\n$probe"
 			}
-			check(Regex("os.arch = (amd64|x86_64)(\\s|$)").containsMatchIn(probe)) {
-				"The development runtime uses x86_64 natives. Select an Intel/x64 Java 8, " +
-					"not ARM Java. On Apple Silicon, install Rosetta as well.\n$probe"
+			val architecture = javaArchitecture(probe)
+			check(architecture in supportedClientArchitectures) {
+				"Java 8 at $java is $architecture. The $clientOs development runtime supports " +
+					"${supportedClientArchitectures.joinToString(" or ")} Java 8.\n$probe"
 			}
-			logger.lifecycle("Client Java: ${java.absolutePath} (Java 8, x86_64)")
+			logger.lifecycle("Client Java: ${java.absolutePath} (Java 8, $architecture)")
 		}
 	}
 
@@ -61,16 +87,24 @@ val prepareClientRuntime =
 	tasks.register<Exec>("prepareClientRuntime") {
 		group = "development"
 		description = "Download checksum-verified Minecraft 1.8.9 libraries, assets and natives."
-		commandLine(
-			providers.gradleProperty("pythonExecutable").orElse("python3").get(),
-			rootProject.layout.projectDirectory.file("tools/prepare_client.py").asFile.absolutePath,
-			"--cache",
-			clientCache.asFile.absolutePath,
-			"--os",
-			clientOs,
-			"--arch",
-			"x86_64",
-		)
+		doFirst {
+			val java = clientJava.get()
+			val architecture =
+				java
+					.takeIf { it.isFile }
+					?.let { javaArchitecture(javaProperties(it)) }
+					?.takeIf { it in supportedClientArchitectures } ?: "x86_64"
+			commandLine(
+				providers.gradleProperty("pythonExecutable").orElse("python3").get(),
+				rootProject.layout.projectDirectory.file("tools/prepare_client.py").asFile.absolutePath,
+				"--cache",
+				clientCache.asFile.absolutePath,
+				"--os",
+				clientOs,
+				"--arch",
+				architecture,
+			)
+		}
 	}
 
 val prepareClientLaunch =
@@ -93,11 +127,7 @@ val runClient =
 		maxHeapSize = "2G"
 		debugOptions { host = "127.0.0.1" }
 		workingDir(clientGameDir)
-		setExecutable(
-			rootProject.file(clientJavaHome.get())
-				.resolve(if (clientOs == "windows") "bin/java.exe" else "bin/java")
-				.absolutePath
-		)
+		setExecutable(clientJava.get().absolutePath)
 		doFirst {
 			@Suppress("UNCHECKED_CAST")
 			val runtime =

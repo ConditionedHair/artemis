@@ -7,24 +7,24 @@ from pathlib import Path
 from prepare_client import atomic_writer, fetch_descriptor, host_os, prepare_assets, read_json, rules_allow, safe_path
 
 NATIVES = {
-    ("osx", "aarch64"): "natives-macos-arm64",
-    ("osx", "x86_64"): "natives-macos",
-    ("linux", "x86_64"): "natives-linux",
-    ("windows", "x86_64"): "natives-windows",
-    ("windows", "aarch64"): "natives-windows-arm64",
+    ("osx", "aarch64"): ("natives-macos-arm64",),
+    ("osx", "x86_64"): ("natives-macos", "natives-macos-patch"),
+    ("linux", "x86_64"): ("natives-linux",),
+    ("windows", "x86_64"): ("natives-windows",),
+    ("windows", "aarch64"): ("natives-windows-arm64",),
 }
 
 
 def prepare(cache, descriptor, target_os, arch):
-    classifier = NATIVES.get((target_os, arch))
-    if classifier is None:
+    classifiers = NATIVES.get((target_os, arch))
+    if classifiers is None:
         raise ValueError(f"Minecraft 1.21.10 dev launch does not support {target_os}/{arch}")
     artifacts = []
     for library in descriptor["libraries"]:
         if not rules_allow(library.get("rules"), target_os, arch):
             continue
         coordinate = library["name"].split(":")
-        if len(coordinate) == 4 and coordinate[-1].startswith("natives-") and coordinate[-1] != classifier:
+        if len(coordinate) == 4 and coordinate[-1].startswith("natives-") and coordinate[-1] not in classifiers:
             continue
         artifacts.append(library["downloads"]["artifact"])
 
