@@ -14,6 +14,7 @@ internal object Minecraft189Splash {
 	private const val FRAME_NANOS = 16_000_000L
 	private const val GL_FRAMEBUFFER_BINDING = 36006
 
+	private val viewport = BufferUtils.createIntBuffer(16)
 	private val counts = IntArray(LoadingStage.entries.size)
 	private val renderer by lazy { Minecraft189Renderer().menuRenderer }
 	private var animation: SplashAnimation? = null
@@ -89,7 +90,7 @@ internal object Minecraft189Splash {
 
 	private inline fun preservingState(action: () -> Unit) {
 		val matrixMode = GL11.glGetInteger(GL11.GL_MATRIX_MODE)
-		val viewport = BufferUtils.createIntBuffer(16).also { GL11.glGetInteger(GL11.GL_VIEWPORT, it) }
+		GL11.glGetInteger(GL11.GL_VIEWPORT, viewport)
 		val framebuffer = if (OpenGlHelper.framebufferSupported) GL11.glGetInteger(GL_FRAMEBUFFER_BINDING) else 0
 		GlStateManager.matrixMode(GL11.GL_PROJECTION)
 		GlStateManager.pushMatrix()
