@@ -293,11 +293,17 @@ object ControlPainter {
 			if (box.focused) ring(box.x, top, CHECK_SIZE, CHECK_SIZE, CHECK_RADIUS)
 			val fill =
 				when {
-					!control.checked -> Motion.mix(Theme.control, Theme.hover, hover)
-					box.enabled -> Motion.mix(Theme.accent, primaryHover, hover)
-					else -> Theme.disabled
+					control.checked && box.enabled -> Motion.mix(Theme.accent, primaryHover, hover)
+					control.checked -> Theme.disabled
+					box.enabled -> Motion.mix(Theme.control, Theme.hover, hover)
+					else -> Theme.surface
 				}
-			val border = if (control.checked) fill else Motion.mix(notch, Theme.accent, hover)
+			val border =
+				when {
+					control.checked -> fill
+					box.enabled -> Motion.mix(notch, Theme.accent, hover)
+					else -> disabledBorder
+				}
 			renderer.surface(box.x, top, CHECK_SIZE, CHECK_SIZE, CHECK_RADIUS, fill, border)
 			if (!control.checked) return
 			val inset = (CHECK_SIZE - CHECK_GLYPH) / 2
