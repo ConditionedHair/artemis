@@ -32,6 +32,7 @@ object MoonshotMark {
 		elapsedMillis: Double = SETTLED,
 		timeScale: Double = 1.0,
 		moon: Color = Theme.moon,
+		drawMoon: Boolean = true,
 	) {
 		if (size <= 0.0) return
 		val unit = size / 48.0
@@ -39,13 +40,14 @@ object MoonshotMark {
 		if (size < 20.0) {
 			renderer.drawTriangle(x + 24 * unit, y + 3 * unit, x + 44 * unit, y + 45 * unit, x + 24 * unit, y + 35 * unit, Theme.moonlight)
 			renderer.drawTriangle(x + 24 * unit, y + 3 * unit, x + 24 * unit, y + 35 * unit, x + 4 * unit, y + 45 * unit, Theme.moonlight)
-			renderer.drawDiscs(listOf(GuiRenderer.Disc(x + 41 * unit, y + 9 * unit, 7 * unit, moon)))
+			if (drawMoon) renderer.drawDiscs(listOf(GuiRenderer.Disc(x + 41 * unit, y + 9 * unit, 7 * unit, moon)))
 			return
 		}
 		val orbit = Motion.segment(t, 480.0, 600.0, Easings.standard)
 		if (orbit > 0.0) drawOrbit(renderer, x, y, unit, orbit, moon)
 		facet(renderer, x, y, unit, t, 0.0, -1.0, leftFoot, Theme.moonlight)
 		facet(renderer, x, y, unit, t, 70.0, 1.0, rightFoot, Theme.violet)
+		if (!drawMoon) return
 		val moonScale = Motion.segment(t, 380.0, 420.0, Easings.spring)
 		if (moonScale > 0.0) {
 			renderer.drawDiscs(listOf(GuiRenderer.Disc(x + 40.5 * unit, y + 9.5 * unit, 5.0 * unit * moonScale, moon)))

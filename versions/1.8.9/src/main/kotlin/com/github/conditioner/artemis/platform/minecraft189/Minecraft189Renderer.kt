@@ -290,6 +290,19 @@ internal class Minecraft189Renderer(private val font: FontRenderer = Minecraft18
 		}
 	}
 
+	override fun drawTriangleStrip(points: List<Pair<Double, Double>>, color: Color) {
+		if (color.alpha == 0 || points.size < 3) return
+		GuiDrawCalls.record(GuiDrawCalls.Kind.TRIANGLE)
+		Minecraft189RenderState().use {
+			arcState(color)
+			GlStateManager.disableCull()
+			val vertices = Tessellator.getInstance().worldRenderer
+			vertices.begin(5, DefaultVertexFormats.POSITION)
+			for ((x, y) in points) vertices.pos(x, y, 0.0).endVertex()
+			Tessellator.getInstance().draw()
+		}
+	}
+
 	override fun drawArc(x: Double, y: Double, radius: Double, start: Int, end: Int, color: Color) {
 		GuiDrawCalls.record(GuiDrawCalls.Kind.ARC)
 		Minecraft189RenderState().use {

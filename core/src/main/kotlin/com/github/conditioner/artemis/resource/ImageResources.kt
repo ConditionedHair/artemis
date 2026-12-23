@@ -27,7 +27,7 @@ object ImageResources {
 
 	fun texture(name: String): Any = textures[name] ?: ArtemisClient.platform.resourceLocation(name)
 
-	private fun uploadPending() {
+	fun uploadPending() {
 		for ((name, image) in pendingUploads.toList()) {
 			try {
 				textures[name] = ArtemisClient.platform.loadTexture(name, image)

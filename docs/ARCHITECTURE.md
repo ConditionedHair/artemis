@@ -9,6 +9,8 @@ Artemis has three Gradle modules. `core` holds every mod, setting, event and men
 2. `MinecraftInjector.start` calls `ArtemisClient.initialize` at `Minecraft.run` HEAD, on the game thread.
 3. `ArtemisClient.registerClientFeatures` installs the renderer, registers mods, restores settings, loads images and registers listeners. Register other client-owned listeners and resources there too.
 
+4. While the game loads, the version's splash adapter reports progress to a `SplashAnimation`, calls `complete` once loading ends, and keeps drawing the ending over the title screen until it finishes.
+
 There is no Java agent and no retransformation. Injector registration does not depend on `GamePlatform` or on which mods are enabled.
 
 ## Packages
@@ -25,6 +27,7 @@ There is no Java agent and no retransformation. Injector registration does not d
 | `injection`, `mapping` | Injector API, class transformation and name mapping |
 | `ui.retained`, `ui.screen`, `ui.motion` | Menus, screen lifecycle and animation. See [UI.md](UI.md) |
 | `ui.settings` | Settings rows and sections built on the retained elements |
+| `ui.splash` | The loading screen animation. See [UI.md](UI.md#splash) |
 | `ui.element`, `ui.hud` | Frame-built HUD drawing, HUD composition and visibility |
 | `ui.render` | `GuiRenderer`, `FontRenderer`, icons and the `LayerCache` seam |
 | `cape` | Cape lookup, decoding and texture lifetime |
@@ -61,6 +64,8 @@ Rules:
 - `createStack` takes registry names and rejects unknown names, non-positive counts and negative damage.
 - `isFullscreen` is the state Minecraft requested, not the native window state. On 1.8.9 Pylon makes fullscreen borderless itself, so `enterBorderless` does nothing there.
 - `displayWidth` and `displayHeight` are pixels. Scaled sizes are `Double`.
+
+`GuiRenderer.drawTriangleStrip` draws one filled strip in a single colour. It falls back to `drawTriangle`, and 1.8.9 overrides it with one draw call.
 
 ## Add a mod
 
@@ -120,7 +125,7 @@ Dispatch runs on the calling thread, in registration order, and matches only the
 
 `ModSettingsStore` merges defaults, repairs invalid values, keeps unknown keys and logs corrupt files without rewriting them. Legacy spellings of a key are migrated to the declared one, which wins when both exist. Saving writes a temporary file and then replaces the old one. File names cannot leave the settings directory.
 
-`ImageResources.load(name)` decodes a packaged image and queues it. The upload happens on the next tick, and a failed upload is retried without blocking later ones.
+`ImageResources.load(name)` decodes a packaged image and queues it. The upload happens on the next tick, and a failed upload is retried without blocking later ones. `uploadPending` uploads at once, for code that draws before the first tick.
 
 ## Hooks
 

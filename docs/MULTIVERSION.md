@@ -22,7 +22,7 @@ Both modules use the same layout and names. Put a new file where its counterpart
 | `platform/<version>/injector/<Target>Injector.kt` | One object per hooked class |
 | `platform/<version>/nametag/`, `ui/` | Native nametags and `ArtemisScreen`, the native screen that hosts client screens |
 
-Adapters both versions have: `Platform`, `Input`, `GameObservations`, `Window`, `Renderer`, `FontRenderer`, `Items`, `Effects`, `ResourcePacks`, `StatusPing`, `EnderChestTracker`, `EntityCulling`, `TranslucentSorting` and `Nametags`.
+Adapters both versions have: `Platform`, `Input`, `GameObservations`, `Window`, `Renderer`, `FontRenderer`, `Items`, `Effects`, `ResourcePacks`, `StatusPing`, `EnderChestTracker`, `EntityCulling`, `TranslucentSorting`, `Nametags` and `Splash`.
 
 - Adapters are `internal`, and an `object` unless they wrap a game object or hold per-instance state. Only the platform class is public.
 - `injector/` holds only injectors. Loader code goes in `launch/`, and feature logic goes in adapters.
@@ -42,6 +42,26 @@ Adapters both versions have: `Platform`, `Input`, `GameObservations`, `Window`, 
 - Vanilla calls `currentScreen.handleInput()` only from `runTick`, 20 times a second. `MinecraftInjector` also calls it once per frame in `runGameLoop`, before `checkGLError("Pre render")`. That point is outside the frame's matrix push and framebuffer bind, so a button that starts a world load behaves as it would from `runTick`. Failures use vanilla's `Updating screen events` crash report.
 - `Mouse.next` and `Keyboard.next` in `runTick` and `GuiScreen.handleInput` go through `MinecraftInjector`, so Keystrokes and CPS see every event without consuming any.
 
+## 1.8.9 splash
+
+1.8.9 loads on the render thread, so nothing is drawn unless loading itself draws. `Minecraft189Splash` turns load calls into progress and draws a frame at most every 16 ms.
+
+| Target | Purpose |
+| --- | --- |
+| `Minecraft.drawSplashScreen` | Its body is replaced with the first splash frame. VSync is off until vanilla applies the user's setting at the end of `startGame` |
+| `SoundHandler.loadSoundResource`, `ModelBakery` (`getModelBlockDefinition`, `loadModel`, `makeItemModel`, `bakeModel`), `TextureMap.loadTextureAtlas`, two constructors in `startGame` | One `LoadingStage` step each |
+| `Minecraft.startGame` RETURN | `complete()` |
+| `Minecraft.runGameLoop`, before `updateDisplay` | The ending, drawn over the title screen |
+
+- `LoadingStage` holds each stage's share of a vanilla start and its expected call count. More calls than expected, as with a large resource pack, hold the moon at the end of that stage.
+- The engine skips a missing `INVOKE` site silently on 1.8.9. After changing a hook, check that every stage is still counted.
+- Loading frames call `Minecraft.updateDisplay()`, not `Display.update()`. LWJGL reports a resize only once, so a bare update would lose it.
+- `complete()` uploads queued images first. The menu font would otherwise be missing from the first frame of the wordmark, because uploads normally wait for a tick.
+- A key or mouse press during the ending dismisses it and still reaches the screen underneath.
+- Reloading resources later shows vanilla's behaviour, with no splash.
+
+On both versions a splash failure is logged once with `[Artemis]`, turns the splash off for the session and never stops loading. 1.8.9 then keeps the last frame drawn, and 1.21.10 shows a plain dark screen, until the title appears.
+
 ## 1.21.10 hooks
 
 Gradle compiles against a named copy of the client and remaps Artemis to runtime names. `patchedClient` applies the injectors to the original class bytes and writes a separate JAR. It fails if a patched class does not call every public static callback of its injector. Targets' obfuscated names are in `12110-hooks.srg`. The `turnPlayer` deltas use runtime field names directly.
@@ -54,7 +74,10 @@ Gradle compiles against a named copy of the client and remaps Artemis to runtime
 | `MouseHandler.onButton`, `turnPlayer` HEAD | Button presses and raw mouse motion |
 | `LivingEntity.jumpFromGround` HEAD | Keystrokes' jump tile |
 | `MultiPlayerGameMode.attack` HEAD | Reach. Unlike 1.8.9's `Entity.hitByEntity`, it sees every local attack |
-| `GameRenderer.render`, before the GUI flush | HUD drawing. Also passes the `GuiRenderState` that `TriangleRenderState` needs |
+| `GameRenderer.render`, before the GUI flush | HUD drawing, then the splash while a `LoadingOverlay` is open. Also passes the `GuiRenderState` that `TriangleRenderState` needs |
+| `LoadingOverlay.render` | Reports the reload's progress, makes the background Ink and hides the Mojang logo |
+| `LoadingOverlay.drawProgressBar` | Emptied |
+| `LoadingOverlay.tick`, before `Util.getMillis` | `complete()`, reached once the reload is done |
 | `AbstractContainerScreen.removed` HEAD | Last Ender Chest observation |
 | `ChatComponent`, every method | Chat text shadow. The background stays with vanilla's Text Background Opacity |
 | `LivingEntityRenderer.shouldShowName`, `EntityRenderer.extractRenderState`, `InventoryScreen.renderEntityInInventory`, `NameTagFeatureRenderer` and its `Storage` | [Nametags](NAMETAGS.md) |
@@ -63,6 +86,8 @@ Gradle compiles against a named copy of the client and remaps Artemis to runtime
 | `AbstractClientPlayer.getSkin`, `CapeLayer.submit` | [Capes](CAPES.md) |
 
 `NameTagFeatureRenderer.render` is patched at HEAD because vanilla's frame at the final return declares every local dead.
+
+`Minecraft12110Splash` starts a new animation for each `LoadingOverlay`, so F3+T and pack changes show it too. Vanilla keeps its own overlay timing.
 
 The input adapter converts GLFW codes to the LWJGL 2 numbers that shared code and settings use. Effect icons are atlas sprites: `effectIcon` returns a `sprite:` path, which `resourceLocation` turns into a handle the renderer draws with `blitSprite`.
 
