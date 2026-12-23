@@ -12,7 +12,7 @@ import net.minecraft.init.Blocks
 import net.minecraft.item.Item
 import net.minecraft.potion.Potion
 
-object LiveOverlayPasses {
+internal object LiveOverlayPasses {
 	private const val GUI_INGAME = "net/minecraft/client/gui/GuiIngame"
 	private const val RESOLUTION = "Lnet/minecraft/client/gui/ScaledResolution;"
 

@@ -3,7 +3,6 @@ package com.github.conditioner.artemis.platform.minecraft189.injector
 import com.github.conditioner.artemis.client.ArtemisClient
 import com.github.conditioner.artemis.event.call
 import com.github.conditioner.artemis.event.impl.CloseGameEvent
-import com.github.conditioner.artemis.event.impl.StartGameEvent
 import com.github.conditioner.artemis.event.impl.TickEvent
 import com.github.conditioner.artemis.event.impl.KeyPressEvent
 import com.github.conditioner.artemis.event.impl.KeyReleaseEvent
@@ -14,11 +13,11 @@ import com.github.conditioner.artemis.injection.Modify
 import com.github.conditioner.artemis.injection.At
 import com.github.conditioner.artemis.injection.Inject
 import com.github.conditioner.artemis.platform.minecraft189.Minecraft189EnderChestTracker
-import com.github.conditioner.artemis.mod.impl.keystrokes.KeystrokesInput
-import com.github.conditioner.artemis.reflection.ClassAccess
+import com.github.conditioner.artemis.platform.minecraft189.Minecraft189Input
 import net.minecraft.client.Minecraft
 import net.minecraft.crash.CrashReport
 import net.minecraft.util.ReportedException
+import org.lwjgl.input.Keyboard
 import org.objectweb.asm.Opcodes.BIPUSH
 import org.objectweb.asm.Opcodes.ICONST_0
 import org.objectweb.asm.Opcodes.INVOKESTATIC
@@ -36,27 +35,19 @@ internal object MinecraftInjector : Injector() {
 	private const val VANILLA_MENU_FRAMERATE = 30
 	private const val MENU_FRAMERATE = 60
 
-	@Inject(name = "run", at = At("HEAD"))
 	@JvmStatic
-	fun initializeClient() {
+	@Inject("run", "()V", At("HEAD"))
+	fun start() {
 		ArtemisClient.initialize("1.8.9", clientMappings)
 	}
 
-	@Inject(name = "startGame", at = At("RETURN"))
-	@JvmStatic
-	fun callStartGameEvent() {
-		StartGameEvent().call()
-	}
-
-	@Modify(name = "runTick")
-	@JvmStatic
-	fun transformRunTick(method: MethodNode) {
+	@Modify("runTick", "()V")
+	fun patchRunTick(method: MethodNode) {
 		method.redirectInputPolling()
 	}
 
-	@Modify(name = "clickMouse")
-	@JvmStatic
-	fun removeMissPenalty(method: MethodNode) {
+	@Modify("clickMouse", "()V")
+	fun patchClickMouse(method: MethodNode) {
 		val owner = hookSymbols["net/minecraft/client/Minecraft"]
 		val counter = hookSymbols.field("net/minecraft/client/Minecraft", "leftClickCounter")
 		method.instructions
@@ -66,22 +57,15 @@ internal object MinecraftInjector : Injector() {
 			.forEach { method.instructions.set(it, InsnNode(ICONST_0)) }
 	}
 
-	@Modify(name = "getLimitFramerate", desc = "()I")
-	@JvmStatic
-	fun raiseMenuFramerate(method: MethodNode) {
+	@Modify("getLimitFramerate", "()I")
+	fun patchGetLimitFramerate(method: MethodNode) {
 		method.instructions
 			.filterIsInstance<IntInsnNode>()
 			.filter { it.opcode == BIPUSH && it.operand == VANILLA_MENU_FRAMERATE && it.next?.opcode == IRETURN }
 			.forEach {
 				method.instructions.set(
 					it,
-					MethodInsnNode(
-						INVOKESTATIC,
-						Type.getInternalName(MinecraftInjector::class.java),
-						"menuFramerateLimit",
-						"()I",
-						false,
-					),
+					callback("menuFramerateLimit", "()I"),
 				)
 			}
 	}
@@ -90,34 +74,24 @@ internal object MinecraftInjector : Injector() {
 	fun menuFramerateLimit(): Int =
 		Minecraft.getMinecraft().gameSettings.limitFramerate.coerceAtMost(MENU_FRAMERATE)
 
-	@Modify(name = "loadWorld", desc = "(Lnet/minecraft/client/multiplayer/WorldClient;Ljava/lang/String;)V")
-	@JvmStatic
-	fun removeLoadWorldGc(method: MethodNode) {
+	@Modify("loadWorld", "(Lnet/minecraft/client/multiplayer/WorldClient;Ljava/lang/String;)V")
+	fun patchLoadWorld(method: MethodNode) {
 		method.removeExplicitGc()
 	}
 
-	@Modify(name = "launchIntegratedServer", desc = "(Ljava/lang/String;Ljava/lang/String;Lnet/minecraft/world/WorldSettings;)V")
-	@JvmStatic
-	fun removeIntegratedServerGc(method: MethodNode) {
+	@Modify("launchIntegratedServer", "(Ljava/lang/String;Ljava/lang/String;Lnet/minecraft/world/WorldSettings;)V")
+	fun patchLaunchIntegratedServer(method: MethodNode) {
 		method.removeExplicitGc()
 	}
 
-	@Inject(name = "rightClickMouse", at = At("HEAD"))
 	@JvmStatic
+	@Inject("rightClickMouse", "()V", At("HEAD"))
 	fun onUse() {
 		Minecraft189EnderChestTracker.onUse()
 	}
 
-	@Inject(
-		name = "runGameLoop",
-		at = At(
-			"INVOKE",
-			target = "net/minecraft/client/Minecraft;checkGLError(Ljava/lang/String;)V",
-			shift = At.Shift.BEFORE,
-			ordinal = 0,
-		),
-	)
 	@JvmStatic
+	@Inject("runGameLoop", "()V", At("INVOKE", target = "net/minecraft/client/Minecraft;checkGLError(Ljava/lang/String;)V", shift = At.Shift.BEFORE, ordinal = 0))
 	fun handleScreenInputEachFrame() {
 		val screen = Minecraft.getMinecraft().currentScreen ?: return
 		try {
@@ -127,37 +101,32 @@ internal object MinecraftInjector : Injector() {
 		}
 	}
 
-	@Inject(name = "runTick", at = At("RETURN"))
 	@JvmStatic
-	fun callTickEvent() {
+	@Inject("runTick", "()V", At("RETURN"))
+	fun tick() {
 		TickEvent().call()
 	}
 
-	@Inject(name = "runTick", at = At("INVOKE", target = "org/lwjgl/input/Mouse;getEventButton()I", shift = At.Shift.BEFORE))
 	@JvmStatic
-	fun onClick() {
-		ClassAccess.getAccess("org.lwjgl.input.Mouse")
-	}
-
-	@Inject(name = "dispatchKeypresses", at = At("HEAD"))
-	@JvmStatic
+	@Inject("dispatchKeypresses", "()V", At("HEAD"))
 	fun onKeyPress() {
-		val keyboard = ClassAccess.getAccess("org.lwjgl.input.Keyboard")!!
-		val pressed = keyboard.getMethod("getEventKeyState")!!.invoke(null) as Boolean
-		val keyCode = keyboard.getMethod("getEventKey")!!.invoke(null) as Int
-		val key = InputCodes.KeyMapping.getKeyMapping(keyCode, InputCodes.LwjglVersion.LWJGL2)
-		if (pressed) {
-			val character = keyboard.getMethod("getEventCharacter")!!.invoke(null) as Char
-			val repeated = keyboard.getMethod("isRepeatEvent")!!.invoke(null) as Boolean
-			KeyPressEvent(key, character, repeated).call()
+		val key = InputCodes.KeyMapping.fromCode(Keyboard.getEventKey(), InputCodes.LwjglVersion.LWJGL2)
+		if (Keyboard.getEventKeyState()) {
+			KeyPressEvent(key, Keyboard.getEventCharacter(), Keyboard.isRepeatEvent()).call()
 		} else {
 			KeyReleaseEvent(key).call()
 		}
 	}
 
-	@Inject(name = "shutdownMinecraftApplet", at = At("HEAD"))
 	@JvmStatic
-	fun callCloseGameEvent() {
+	fun nextMouseEvent(): Boolean = Minecraft189Input.nextMouseEvent()
+
+	@JvmStatic
+	fun nextKeyboardEvent(): Boolean = Minecraft189Input.nextKeyboardEvent()
+
+	@JvmStatic
+	@Inject("shutdownMinecraftApplet", "()V", At("HEAD"))
+	fun close() {
 		CloseGameEvent().call()
 	}
 }
@@ -179,6 +148,6 @@ internal fun MethodNode.redirectInputPolling() {
 				"org/lwjgl/input/Keyboard" -> "nextKeyboardEvent"
 				else -> return@forEach
 			}
-			it.owner = Type.getInternalName(KeystrokesInput::class.java)
+			it.owner = Type.getInternalName(MinecraftInjector::class.java)
 		}
 }

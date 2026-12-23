@@ -29,8 +29,8 @@ internal object ChunkRenderDispatcherInjector : Injector() {
 	private const val DISPLAY_LIST_DESC =
 		"(Lnet/minecraft/client/renderer/WorldRenderer;ILnet/minecraft/client/renderer/chunk/RenderChunk;)V"
 
-	@Modify(name = "<init>", desc = "()V")
-	fun init(method: MethodNode) {
+	@Modify("<init>", "()V")
+	fun patchConstructor(method: MethodNode) {
 		if (hasCallback(method, "chunkBuilderThreads")) return
 		val buffersField = hookSymbols.field(DISPATCHER, "queueFreeRenderBuilders")
 		val owner = hookSymbols[DISPATCHER]
@@ -65,8 +65,8 @@ internal object ChunkRenderDispatcherInjector : Injector() {
 		replaceWithCount(method, buffers.single(), "chunkBuilderBuffers")
 	}
 
-	@Modify(name = "stopChunkUpdates", desc = "()V")
-	fun stopChunkUpdates(method: MethodNode) {
+	@Modify("stopChunkUpdates", "()V")
+	fun patchStopChunkUpdates(method: MethodNode) {
 		if (hasCallback(method, "chunkBuilderBuffers")) return
 		val counts = method.instructions.toArray().filter {
 			it.opcode == ICONST_5 &&
@@ -79,8 +79,8 @@ internal object ChunkRenderDispatcherInjector : Injector() {
 		replaceWithCount(method, counts.single(), "chunkBuilderBuffers")
 	}
 
-	@Modify(name = "uploadChunk", desc = UPLOAD_DESC)
-	fun uploadChunk(method: MethodNode) {
+	@Modify("uploadChunk", UPLOAD_DESC)
+	fun patchUploadChunk(method: MethodNode) {
 		if (hasCallback(method, "uploadToRegions")) return
 		val owner = hookSymbols[DISPATCHER]
 		val insns = method.instructions.toArray().asList()

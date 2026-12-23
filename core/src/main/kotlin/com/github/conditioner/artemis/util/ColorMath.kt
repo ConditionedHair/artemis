@@ -3,7 +3,6 @@ package com.github.conditioner.artemis.util
 import java.awt.Color
 
 object ColorMath {
-	@JvmStatic
 	fun multiply(base: Color, tint: Color): Color =
 		Color(
 			base.red * tint.red / 255,

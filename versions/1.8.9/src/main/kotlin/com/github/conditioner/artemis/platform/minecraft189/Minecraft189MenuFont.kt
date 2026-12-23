@@ -13,12 +13,12 @@ import org.lwjgl.opengl.GL14
 import org.lwjgl.opengl.GL20
 import org.lwjgl.opengl.GLContext
 
-internal class Minecraft189MenuFont : FontRenderer() {
-	private val fallback = Minecraft189FontRenderer()
+internal object Minecraft189MenuFont : FontRenderer {
+	private val fallback = Minecraft189FontRenderer
 
 	override val fontHeight: Int = 12
 
-	override fun getStringWidth(text: String): Int = MenuFontMetrics.width(text)
+	override fun stringWidth(text: String): Int = MenuFontMetrics.width(text)
 
 	override fun drawString(
 		text: String,
@@ -30,7 +30,7 @@ internal class Minecraft189MenuFont : FontRenderer() {
 	) {
 		if (text.isEmpty() || scaleX == 0.0 || scaleY == 0.0) return
 		val minecraft = Minecraft.getMinecraft()
-		val location = ImageResources.getResource("menu-font.png") as ResourceLocation
+		val location = ImageResources.texture("menu-font.png") as ResourceLocation
 		val texture = minecraft.textureManager.getTexture(location) as? DynamicTexture
 		if (texture == null) {
 			fallback.drawString(text, x, y, scaleX, scaleY, color)

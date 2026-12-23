@@ -1,5 +1,6 @@
 package com.github.conditioner.artemis.mod.impl.borderless
 
+import com.github.conditioner.artemis.platform.GameVersion
 import com.github.conditioner.artemis.client.ArtemisClient
 import com.github.conditioner.artemis.event.EventManager
 import com.github.conditioner.artemis.event.impl.TickEvent
@@ -9,17 +10,17 @@ import com.github.conditioner.artemis.mod.ModDescriptor
 import com.github.conditioner.artemis.platform.GameWindow
 import com.github.conditioner.artemis.platform.WindowBounds
 
-open class BorderlessWindowMod(
+class BorderlessWindowMod(
 	private val window: () -> GameWindow = { ArtemisClient.platform.window }
 ) : Mod(), ModDescriptor by Companion {
 	private var lastFullscreen = false
 	private var windowedBounds: WindowBounds? = null
 
 	init {
-		EventManager.register(this, this::onTick)
+		EventManager.register(this::onTick)
 	}
 
-	open fun onTick(event: TickEvent) {
+	fun onTick(event: TickEvent) {
 		val window = window()
 		val fullscreen = window.isFullscreen
 		if (fullscreen != lastFullscreen) {
@@ -36,10 +37,11 @@ open class BorderlessWindowMod(
 	}
 
 	companion object : ModDescriptor {
-		override val displayName = "Windowed Fullscreen"
-		override val description get() = "Fullscreen without a mode switch."
-		override val category get() = ModCategory.PERFORMANCE
 		override val id = "WindowedFullscreen"
-		override val supportedVersions get() = arrayOf("1.8.9")
+		override val displayName = "Windowed Fullscreen"
+		override val description = "Fullscreen without a mode switch."
+		override val category = ModCategory.PERFORMANCE
+		override val supportedVersions = listOf(GameVersion.ONE_EIGHT_NINE)
+
 	}
 }

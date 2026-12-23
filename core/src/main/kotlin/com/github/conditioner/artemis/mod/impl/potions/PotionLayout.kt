@@ -1,17 +1,7 @@
 package com.github.conditioner.artemis.mod.impl.potions
 
+import com.github.conditioner.artemis.platform.PotionEntry
 import java.util.Locale
-
-data class PotionEntry(
-	val id: Int,
-	val name: String,
-	val ticks: Int,
-	val amplifier: Int = 0,
-	val icon: Int? = null,
-	val harmful: Boolean = false,
-	val ambient: Boolean = false,
-	val permanent: Boolean = false,
-)
 
 internal object PotionLayout {
 	data class Options(

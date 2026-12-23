@@ -20,28 +20,10 @@ import com.github.conditioner.artemis.ui.retained.Scroll
 import com.github.conditioner.artemis.ui.retained.Text
 import com.github.conditioner.artemis.ui.retained.Theme
 import com.github.conditioner.artemis.ui.settings.control.BooleanSettingControl
-import com.github.conditioner.artemis.ui.settings.control.SettingControl
-import com.github.conditioner.artemis.ui.settings.retainedView
 import com.github.conditioner.artemis.ui.settings.section.SettingsGroup
-import com.github.conditioner.artemis.ui.settings.section.SettingsSection
 import java.awt.Color
 
-internal fun applySettingValues(
-	mod: ConfigurableMod,
-	controls: Iterable<SettingControl>,
-	firstLoad: Boolean,
-) {
-	for (control in controls) {
-		if (firstLoad) {
-			control.values = control.settingKeys.map { mod.settings.values[it] }.toTypedArray()
-		} else {
-			val values = control.values
-			control.settingKeys.forEachIndexed { index, key -> mod.settings.values[key] = values[index] }
-		}
-	}
-}
-
-open class ModSettingsScreen(
+class ModSettingsScreen(
 	private val mod: ConfigurableMod,
 	skipAnimation: Boolean,
 	private val onBack: (() -> Unit)? = null,
@@ -50,10 +32,9 @@ open class ModSettingsScreen(
 
 	private val sections =
 		buildList {
-			if (mod is HudMod) add(SettingsGroup(8.0, BooleanSettingControl("Locked", mod.locked)))
+			if (mod is HudMod) add(SettingsGroup(BooleanSettingControl("Locked", mod.locked)))
 			addAll(mod.settingsSections)
 		}
-	private var firstLoad = true
 	private val rows = mutableListOf<Pair<Element, Animated>>()
 	private var started = false
 
@@ -77,10 +58,7 @@ open class ModSettingsScreen(
 				}
 			)
 		for (section in sections) {
-			val view = section.retainedView(mod, scroll.width)
-			if (view is LegacySectionView) {
-				view.synchronise = { synchroniseControls(section) }
-			}
+			val view = section.createView(scroll.width)
 			val appear = Animated(1.0, MotionToken.ENTER)
 			view.onUpdate.let { previous ->
 				view.onUpdate = {
@@ -233,15 +211,6 @@ open class ModSettingsScreen(
 		}
 	}
 
-	override fun afterRender() {
-		firstLoad = false
-	}
-
-	private fun synchroniseControls(section: SettingsSection) {
-		if (section !is SettingsGroup) return
-		applySettingValues(mod, section.controls.filterIsInstance<SettingControl>(), firstLoad)
-	}
-
 	override fun exit() {
 		ModSettingsStore.save(mod)
 	}
@@ -256,7 +225,7 @@ open class ModSettingsScreen(
 	}
 
 	private class HudPreview(private val hud: HudMod) : Element() {
-		private val legacy =
+		private val canvas =
 			object : Screen(false) {
 				override fun renderScreen() {
 					render()
@@ -268,14 +237,14 @@ open class ModSettingsScreen(
 		init {
 			onUpdate = {
 				ScreenController.withBaseRenderer {
-					legacy.preRender()
+					canvas.preRender()
 					val previous = hud.showPreview
 					hud.showPreview = true
 					try {
 						if (hud.width > 0.0 && hud.height > 0.0) {
-							val built = ElementGroup("preview", 0.0, 0.0, 1.0, 1.0, Color.WHITE)
+							val built = ElementGroup(0.0, 0.0, 1.0, 1.0, Color.WHITE)
 							hud.buildContent(built)
-							legacy.addChild(built)
+							canvas.addChild(built)
 							group = built
 							fit = minOf((measuredWidth - 12.0) / hud.width, (measuredHeight - 12.0) / hud.height, 1.6)
 						} else group = null
@@ -297,7 +266,7 @@ open class ModSettingsScreen(
 			built.localY = top + ((bottom - top) - hud.height * scale) / 2
 			built.localScaleX = scale
 			built.localScaleY = scale
-			ScreenController.withBaseRenderer { legacy.renderScreen() }
+			ScreenController.withBaseRenderer { canvas.renderScreen() }
 		}
 
 		companion object {

@@ -1,34 +1,24 @@
 package com.github.conditioner.artemis.platform
 
 import com.github.conditioner.artemis.input.InputCodes
-import com.github.conditioner.artemis.mod.impl.keystrokes.KeyBindingAccess.Keybind
-import com.github.conditioner.artemis.mod.impl.mousestrokes.MouseMotionSample
 
 interface GameInput {
-	fun isDown(mapping: InputCodes.InputMapping): Boolean = false
+	val mouseX: Double
+	val mouseY: Double
 
-	val playerIdentity: Any? get() = null
+	fun pollMouseWheel(): Int
 
-	fun bindingCode(key: Keybind): Int = 0
+	fun isDown(mapping: InputCodes.InputMapping): Boolean
 
-	fun held(code: Int): Boolean = false
+	fun isDown(code: Int): Boolean
 
-	fun keyName(code: Int): String? = null
+	fun keyName(code: Int): String?
 
-	fun nextMouseEvent(): Boolean = false
+	fun bindingCode(key: Keybind): Int
 
-	fun nextKeyboardEvent(): Boolean = false
+	fun binding(key: Keybind): InputCodes.InputMapping?
 
-	fun captureMouseMotion(helper: Any) {}
+	fun sampleMouseMotion(raw: Boolean): MouseMotionSample?
 
-	fun sampleMouseMotion(raw: Boolean): MouseMotionSample? = null
-
-	fun binding(key: Keybind): InputCodes.InputMapping? = null
-
-	fun updateMovement(policy: MovementPolicy) {}
-}
-
-object PlatformInput {
-	@Volatile
-	var current: GameInput = object : GameInput {}
+	fun updateMovement(policy: MovementPolicy)
 }

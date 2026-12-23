@@ -1,10 +1,10 @@
 package com.github.conditioner.artemis.mod.impl.keystrokes
 
+import com.github.conditioner.artemis.client.ArtemisClient
+import com.github.conditioner.artemis.platform.Keybind
 import com.github.conditioner.artemis.event.EventManager
 import com.github.conditioner.artemis.event.impl.CloseGameEvent
 import com.github.conditioner.artemis.event.impl.TickEvent
-import com.github.conditioner.artemis.mod.impl.keystrokes.KeyBindingAccess.Keybind
-import com.github.conditioner.artemis.platform.PlatformInput
 import java.util.ArrayDeque
 
 object KeystrokesInput {
@@ -15,18 +15,12 @@ object KeystrokesInput {
 	fun registerEvents() {
 		if (registered) return
 		registered = true
-		EventManager.register<TickEvent>(this) {
-			trackPlayer(PlatformInput.current.playerIdentity)
+		EventManager.register<TickEvent> {
+			trackPlayer(ArtemisClient.platform.observations.clientPlayer)
 			KeyBindingAccess.snapshot()
 		}
-		EventManager.register<CloseGameEvent>(this) { reset() }
+		EventManager.register<CloseGameEvent> { reset() }
 	}
-
-	@JvmStatic
-	fun nextMouseEvent(): Boolean = PlatformInput.current.nextMouseEvent()
-
-	@JvmStatic
-	fun nextKeyboardEvent(): Boolean = PlatformInput.current.nextKeyboardEvent()
 
 	fun press(inputCode: Int, repeat: Boolean = false) {
 		state.press(inputCode, repeat)
@@ -46,7 +40,7 @@ object KeystrokesInput {
 	}
 
 	fun onJump(entity: Any?) {
-		val localPlayer = PlatformInput.current.playerIdentity ?: return
+		val localPlayer = ArtemisClient.platform.observations.clientPlayer ?: return
 		if (entity !== localPlayer) return
 		trackPlayer(localPlayer)
 		state.jump()

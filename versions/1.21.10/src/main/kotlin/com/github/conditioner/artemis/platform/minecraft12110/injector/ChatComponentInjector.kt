@@ -11,7 +11,7 @@ import org.objectweb.asm.tree.*
 internal object ChatComponentInjector : Injector() {
 	private val shadowed = setOf("(Lgda;Lbes;III)V", "(Lgda;Lxx;III)V")
 
-	@Modify("*")
+	@Modify("*", "()V")
 	fun patchDrawText(method: MethodNode) {
 		for (draw in method.instructions.toArray().filterIsInstance<MethodInsnNode>()) {
 			if (draw.owner != "gdd" || draw.name != "b" || draw.desc !in shadowed) continue

@@ -122,7 +122,7 @@ class Paragraph(text: String = "", var scale: Double = 0.75, var maxLines: Int =
 		var current = ""
 		for (word in text.split(' ')) {
 			val candidate = if (current.isEmpty()) word else "$current $word"
-			if (renderer.getStringWidth(candidate) <= limit || current.isEmpty()) {
+			if (renderer.stringWidth(candidate) <= limit || current.isEmpty()) {
 				current = candidate
 			} else {
 				result.add(current)
@@ -139,7 +139,7 @@ class Paragraph(text: String = "", var scale: Double = 0.75, var maxLines: Int =
 	}
 
 	override fun intrinsicSize(renderer: GuiRenderer): Pair<Double, Double> {
-		val width = if (width > 0) width else renderer.getStringWidth(text) * scale
+		val width = if (width > 0) width else renderer.stringWidth(text) * scale
 		return width to lines(renderer, width).size.coerceAtLeast(1) * renderer.fontHeight * scale * lineHeight
 	}
 

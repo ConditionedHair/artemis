@@ -14,8 +14,8 @@ internal object RenderGlobalCloudInjector : Injector() {
 	private const val RENDER_GLOBAL = "net/minecraft/client/renderer/RenderGlobal"
 	private const val RENDER_DESC = "(Ljava/lang/Object;Ljava/lang/Object;FII)Z"
 
-	@Modify(name = "renderCloudsFancy", desc = "(FI)V")
-	fun renderCloudsFancy(method: MethodNode) {
+	@Modify("renderCloudsFancy", "(FI)V")
+	fun patchRenderCloudsFancy(method: MethodNode) {
 		if (hasCallback(method, "renderCachedClouds")) return
 		require(method.access and ACC_STATIC == 0 && method.desc == "(FI)V") {
 			"RenderGlobal.renderCloudsFancy is no longer an instance method (FI)V"
@@ -43,14 +43,14 @@ internal object RenderGlobalCloudInjector : Injector() {
 		})
 	}
 
-	@Modify(name = "loadRenderers", desc = "()V")
-	fun loadRenderers(method: MethodNode) {
+	@Modify("loadRenderers", "()V")
+	fun patchLoadRenderers(method: MethodNode) {
 		if (hasCallback(method, "releaseCachedClouds")) return
 		method.instructions.insert(callback("releaseCachedClouds", "()V"))
 	}
 
-	@Modify(name = "setWorldAndLoadRenderers", desc = "(Lnet/minecraft/client/multiplayer/WorldClient;)V")
-	fun setWorldAndLoadRenderers(method: MethodNode) {
+	@Modify("setWorldAndLoadRenderers", "(Lnet/minecraft/client/multiplayer/WorldClient;)V")
+	fun patchSetWorldAndLoadRenderers(method: MethodNode) {
 		if (hasCallback(method, "releaseCachedClouds")) return
 		method.instructions.insert(callback("releaseCachedClouds", "()V"))
 	}

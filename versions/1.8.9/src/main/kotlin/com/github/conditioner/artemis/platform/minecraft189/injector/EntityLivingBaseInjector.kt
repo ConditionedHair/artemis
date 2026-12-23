@@ -6,14 +6,12 @@ import com.github.conditioner.artemis.injection.Modify
 import com.github.conditioner.artemis.mod.impl.keystrokes.KeystrokesInput
 import org.objectweb.asm.Opcodes
 import org.objectweb.asm.Opcodes.*
-import org.objectweb.asm.Type
 import org.objectweb.asm.tree.*
 
 @Hook("net/minecraft/entity/EntityLivingBase")
 internal object EntityLivingBaseInjector : Injector() {
-	@JvmStatic
-	@Modify(name = "getLook", desc = "(F)Lnet/minecraft/util/Vec3;")
-	fun patchPlayerLookVector(method: MethodNode) {
+	@Modify("getLook", "(F)Lnet/minecraft/util/Vec3;")
+	fun patchGetLook(method: MethodNode) {
 		val mappings = hookSymbols
 		val clientPlayerClass = mappings["net/minecraft/client/entity/EntityPlayerSP"]
 		val entityClass = mappings["net/minecraft/entity/Entity"]
@@ -33,17 +31,14 @@ internal object EntityLivingBaseInjector : Injector() {
 		)
 	}
 
-	@JvmStatic
-	@Modify(name = "jump", desc = "()V")
+	@Modify("jump", "()V")
 	fun patchJump(method: MethodNode) {
 		method.instructions.filter { it.opcode == Opcodes.RETURN }.forEach {
 			method.instructions.insertBefore(
 				it,
 				InsnList().apply {
 					add(VarInsnNode(Opcodes.ALOAD, 0))
-					add(
-						callback("onJump", "(Ljava/lang/Object;)V")
-					)
+					add(callback("onJump", "(Ljava/lang/Object;)V"))
 				}
 			)
 		}

@@ -10,10 +10,7 @@ import org.objectweb.asm.tree.*
 
 @Hook("net/minecraft/client/renderer/LevelRenderer")
 internal object LevelRendererInjector : Injector() {
-	@Modify(
-		"extractVisibleEntities",
-		"(Lnet/minecraft/client/Camera;Lnet/minecraft/client/renderer/culling/Frustum;Lnet/minecraft/client/DeltaTracker;Lnet/minecraft/client/renderer/state/LevelRenderState;)V",
-	)
+	@Modify("extractVisibleEntities", "(Lnet/minecraft/client/Camera;Lnet/minecraft/client/renderer/culling/Frustum;Lnet/minecraft/client/DeltaTracker;Lnet/minecraft/client/renderer/state/LevelRenderState;)V")
 	fun patchExtractVisibleEntities(method: MethodNode) {
 		if (hasCallback(method, "cullingBeginFrame")) return
 		method.instructions.insert(InsnList().apply {
@@ -22,10 +19,7 @@ internal object LevelRendererInjector : Injector() {
 		})
 	}
 
-	@Modify(
-		"extractVisibleBlockEntities",
-		"(Lnet/minecraft/client/Camera;FLnet/minecraft/client/renderer/state/LevelRenderState;)V",
-	)
+	@Modify("extractVisibleBlockEntities", "(Lnet/minecraft/client/Camera;FLnet/minecraft/client/renderer/state/LevelRenderState;)V")
 	fun patchExtractVisibleBlockEntities(method: MethodNode) {
 		if (hasCallback(method, "cullingEndFrame")) return
 		val returns = method.instructions.filter { it.opcode == RETURN }

@@ -1,6 +1,6 @@
 package com.github.conditioner.artemis.platform.minecraft12110
 
-import com.github.conditioner.artemis.mod.impl.potions.PotionEntry
+import com.github.conditioner.artemis.platform.PotionEntry
 import com.github.conditioner.artemis.platform.EffectIcon
 import net.minecraft.client.Minecraft
 import net.minecraft.client.gui.Gui

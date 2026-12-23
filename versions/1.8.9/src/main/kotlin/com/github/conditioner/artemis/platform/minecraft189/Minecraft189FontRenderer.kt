@@ -5,11 +5,11 @@ import java.awt.Color
 import net.minecraft.client.Minecraft
 import net.minecraft.client.renderer.GlStateManager
 
-class Minecraft189FontRenderer : FontRenderer() {
+internal object Minecraft189FontRenderer : FontRenderer {
 	override val fontHeight: Int
 		get() = Minecraft.getMinecraft().fontRendererObj.FONT_HEIGHT
 
-	override fun getStringWidth(text: String): Int =
+	override fun stringWidth(text: String): Int =
 		Minecraft.getMinecraft().fontRendererObj.getStringWidth(text)
 
 	override fun drawString(

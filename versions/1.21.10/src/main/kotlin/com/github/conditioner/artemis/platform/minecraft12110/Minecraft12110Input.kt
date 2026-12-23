@@ -1,14 +1,16 @@
 package com.github.conditioner.artemis.platform.minecraft12110
 
+import com.github.conditioner.artemis.platform.minecraft12110.ui.ArtemisScreen
+import com.github.conditioner.artemis.platform.MouseMotionTracker
+import com.github.conditioner.artemis.platform.MouseMotionSession
+import com.github.conditioner.artemis.platform.MouseMotionSample
+import com.github.conditioner.artemis.platform.Keybind
 import com.github.conditioner.artemis.input.InputCodes.InputMapping
 import com.github.conditioner.artemis.input.InputCodes.KeyMapping
 import com.github.conditioner.artemis.input.InputCodes.LwjglVersion.LWJGL2
 import com.github.conditioner.artemis.input.InputCodes.LwjglVersion.LWJGL3
 import com.github.conditioner.artemis.input.InputCodes.MouseMapping
-import com.github.conditioner.artemis.mod.impl.keystrokes.KeyBindingAccess.Keybind
 import com.github.conditioner.artemis.mod.impl.keystrokes.KeystrokesInput
-import com.github.conditioner.artemis.mod.impl.mousestrokes.MouseMotionSample
-import com.github.conditioner.artemis.mod.impl.mousestrokes.MouseMotionSession
 import com.github.conditioner.artemis.platform.GameInput
 import com.github.conditioner.artemis.platform.MovementPolicy
 import com.mojang.blaze3d.platform.InputConstants
@@ -16,12 +18,17 @@ import net.minecraft.client.Minecraft
 import org.lwjgl.glfw.GLFW
 
 internal object Minecraft12110Input : GameInput {
-	private var yaw = 0.0
-	private var pitch = 0.0
+	private val motion = MouseMotionTracker()
 	private val motionSession = MouseMotionSession()
 	private var movement: MovementPolicy? = null
 
-	override val playerIdentity: Any? get() = Minecraft.getInstance().player
+	override val mouseX: Double
+		get() = Minecraft.getInstance().let { it.mouseHandler.getScaledXPos(it.window) }
+
+	override val mouseY: Double
+		get() = Minecraft.getInstance().let { it.mouseHandler.getScaledYPos(it.window) }
+
+	override fun pollMouseWheel(): Int = (Minecraft.getInstance().screen as? ArtemisScreen)?.pollMouseWheel() ?: 0
 
 	override fun isDown(mapping: InputMapping): Boolean {
 		val client = Minecraft.getInstance()
@@ -56,20 +63,20 @@ internal object Minecraft12110Input : GameInput {
 		}
 	}
 
-	override fun binding(key: Keybind): InputMapping? = KeyMapping.getKeyMapping(bindingCode(key), LWJGL2)
+	override fun binding(key: Keybind): InputMapping? = KeyMapping.fromCode(bindingCode(key), LWJGL2)
 
-	override fun held(code: Int): Boolean {
+	override fun isDown(code: Int): Boolean {
 		val client = Minecraft.getInstance()
 		val window = client.window.handle()
 		return when (code) {
-			in 1..255 -> KeyMapping.getKeyMapping(code, LWJGL2)?.code(LWJGL3)
+			in 1..255 -> KeyMapping.fromCode(code, LWJGL2)?.code(LWJGL3)
 				?.let { it > 0 && GLFW.glfwGetKey(window, it) == GLFW.GLFW_PRESS } ?: false
 			in -100..-93 -> GLFW.glfwGetMouseButton(window, code + 100) == GLFW.GLFW_PRESS
 			else -> false
 		}
 	}
 
-	override fun keyName(code: Int): String? = KeyMapping.getKeyMapping(code, LWJGL2)?.name?.removePrefix("KEY_")
+	override fun keyName(code: Int): String? = KeyMapping.fromCode(code, LWJGL2)?.name?.removePrefix("KEY_")
 
 	fun keyPressed(glfwKey: Int, action: Int) {
 		if (action != GLFW.GLFW_RELEASE) KeystrokesInput.press(keyCode(glfwKey), action == GLFW.GLFW_REPEAT)
@@ -79,10 +86,7 @@ internal object Minecraft12110Input : GameInput {
 		if (action == GLFW.GLFW_PRESS && button in 0..7) KeystrokesInput.press(button - 100)
 	}
 
-	fun recordMotion(deltaX: Double, deltaY: Double) {
-		yaw += deltaX
-		pitch += deltaY
-	}
+	fun recordMotion(deltaX: Double, deltaY: Double) = motion.record(deltaX, deltaY)
 
 	override fun sampleMouseMotion(raw: Boolean): MouseMotionSample? {
 		val client = Minecraft.getInstance()
@@ -93,7 +97,7 @@ internal object Minecraft12110Input : GameInput {
 			return null
 		}
 		val source = motionSession.source(world, player, client.user, raw)
-		return if (raw) MouseMotionSample(source, yaw, pitch)
+		return if (raw) motion.sample(source)
 		else MouseMotionSample(source, player.yRot.toDouble(), player.xRot.toDouble())
 	}
 
@@ -107,5 +111,5 @@ internal object Minecraft12110Input : GameInput {
 	fun sprintKey(down: Boolean): Boolean =
 		down || (movement?.sprint == true && !Minecraft.getInstance().options.toggleSprint().get())
 
-	private fun keyCode(glfwKey: Int): Int = KeyMapping.getKeyMapping(glfwKey, LWJGL3)?.code(LWJGL2) ?: 0
+	private fun keyCode(glfwKey: Int): Int = KeyMapping.fromCode(glfwKey, LWJGL3)?.code(LWJGL2) ?: 0
 }

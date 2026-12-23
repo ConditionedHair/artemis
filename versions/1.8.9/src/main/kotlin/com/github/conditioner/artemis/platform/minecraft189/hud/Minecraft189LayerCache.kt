@@ -15,7 +15,7 @@ import net.minecraft.client.shader.Framebuffer
 import org.apache.logging.log4j.LogManager
 import org.lwjgl.opengl.GL11
 
-object Minecraft189LayerCache : LayerCache {
+internal object Minecraft189LayerCache : LayerCache {
 	private const val GL_ONE = GL11.GL_ONE
 	private const val GL_ONE_MINUS_SRC_ALPHA = GL11.GL_ONE_MINUS_SRC_ALPHA
 

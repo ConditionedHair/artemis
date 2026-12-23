@@ -5,38 +5,25 @@ fun interface Subscription : AutoCloseable {
 }
 
 object EventManager {
-	private class Registration(val owner: Any?, val consumer: (Event) -> Unit)
+	private class Registration(val consumer: (Event) -> Unit)
 
 	private val lock = Any()
 	@Volatile private var listeners = emptyMap<Class<out Event>, List<Registration>>()
 
-	inline fun <reified T : Event> register(
-		owner: Any? = null,
-		noinline consumer: (T) -> Unit,
-	): Subscription = register(T::class.java, owner, consumer)
+	inline fun <reified T : Event> register(noinline consumer: (T) -> Unit): Subscription =
+		register(T::class.java, consumer)
 
-	fun <T : Event> register(
-		type: Class<T>,
-		owner: Any? = null,
-		consumer: (T) -> Unit,
-	): Subscription {
-		val registration = Registration(owner) { consumer(type.cast(it)) }
+	fun <T : Event> register(type: Class<T>, consumer: (T) -> Unit): Subscription {
+		val registration = Registration { consumer(type.cast(it)) }
 		synchronized(lock) {
 			listeners = listeners + (type to (listeners[type].orEmpty() + registration))
 		}
-		return Subscription { remove { it === registration } }
+		return Subscription { remove(registration) }
 	}
 
-	fun unregister(owner: Any) {
-		remove { it.owner === owner }
-	}
-
-	private fun remove(matches: (Registration) -> Boolean) {
+	private fun remove(registration: Registration) {
 		synchronized(lock) {
-			listeners =
-				listeners
-					.mapValues { (_, registrations) -> registrations.filterNot(matches) }
-					.filterValues { it.isNotEmpty() }
+			listeners = listeners.mapValues { (_, registrations) -> registrations - registration }
 		}
 	}
 

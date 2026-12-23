@@ -10,11 +10,8 @@ import org.objectweb.asm.tree.*
 
 @Hook("net/minecraft/client/renderer/entity/RenderManager")
 internal object RenderManagerInjector : Injector() {
-	@Modify(
-		name = "shouldRender",
-		desc = "(Lnet/minecraft/entity/Entity;Lnet/minecraft/client/renderer/culling/ICamera;DDD)Z",
-	)
-	fun shouldRender(method: MethodNode) {
+	@Modify("shouldRender", "(Lnet/minecraft/entity/Entity;Lnet/minecraft/client/renderer/culling/ICamera;DDD)Z")
+	fun patchShouldRender(method: MethodNode) {
 		if (hasCallback(method, "cullingEntityVisible")) return
 		val returns = method.instructions.filter { it.opcode == IRETURN }
 		require(returns.isNotEmpty()) { "No return in ${method.name}${method.desc}" }

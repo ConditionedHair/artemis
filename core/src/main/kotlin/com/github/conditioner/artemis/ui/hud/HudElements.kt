@@ -15,30 +15,28 @@ import java.awt.Color
 object HudElements {
 	private const val CHROMA_CYCLE_MILLIS = ColorStyle.CHROMA_CYCLE_MILLIS
 
-	@JvmStatic
 	fun addBackground(hud: HudMod, group: ElementGroup) {
 		val position = hud.position.value
-		val background = hud.background.resolve(position.getAbsoluteX(hud), position.getAbsoluteY(hud))
+		val background = hud.background.resolve(position.absoluteX(hud), position.absoluteY(hud))
 		val radius = hud.backgroundRadius.value.coerceIn(0.0, minOf(hud.width, hud.height) / 2)
 		group.addChild(
-			if (radius == 0.0) RectangleElement("bg", 0.0, 0.0, hud.width, hud.height, background)
-			else RoundedRectangleElement("bg", 0.0, 0.0, hud.width, hud.height, radius, background)
+			if (radius == 0.0) RectangleElement(0.0, 0.0, hud.width, hud.height, background)
+			else RoundedRectangleElement(0.0, 0.0, hud.width, hud.height, radius, background)
 		)
 	}
 
-	@JvmStatic
-	fun text(style: ColorStyle, id: String, text: String, x: Double, y: Double): TextContent {
+	fun text(style: ColorStyle, text: String, x: Double, y: Double): TextContent {
 		val alpha = style.alpha.value
 		if (style.chroma.value) {
-			return ChromaTextElement(id, text, x, y, 1.0, 1.0, alpha, CHROMA_CYCLE_MILLIS)
+			return ChromaTextElement(text, x, y, 1.0, 1.0, alpha, CHROMA_CYCLE_MILLIS)
 		}
-		return TextElement(id, text, x, y, 1.0, 1.0, withAlpha(style.color.value, alpha))
+		return TextElement(text, x, y, 1.0, 1.0, withAlpha(style.color.value, alpha))
 	}
 
 	const val TEXT_PADDING = 4.0
 
 	fun textWidth(text: String): Double =
-		ArtemisClient.platform.font.getStringWidth(text) + TEXT_PADDING * 2
+		ArtemisClient.platform.font.stringWidth(text) + TEXT_PADDING * 2
 
 	fun textHeight(lines: Int = 1): Double =
 		ArtemisClient.platform.font.fontHeight * lines + (lines - 1) * 2.0 + TEXT_PADDING * 2
@@ -46,7 +44,6 @@ object HudElements {
 	fun valueText(tagFirst: Boolean, value: String, prefix: String, suffix: String): String =
 		if (tagFirst) "$prefix$value" else "$value$suffix"
 
-	@JvmStatic
 	fun addCenteredValue(
 		hud: HudMod,
 		group: ElementGroup,
@@ -59,13 +56,12 @@ object HudElements {
 	) {
 		val tag = if (tagFirst) prefix else suffix
 		val fullText = if (tagFirst) "$tag$value" else "$value$tag"
-		val x = hud.width / 2.0 - ArtemisClient.platform.font.getStringWidth(fullText) / 2.0
+		val x = hud.width / 2.0 - ArtemisClient.platform.font.stringWidth(fullText) / 2.0
 		val y = hud.height / 2.0 - ArtemisClient.platform.font.fontHeight / 2.0
-		val tagElement = text(tagStyle, "tag", tag, x, y)
-		val valueElement = text(valueStyle, valueStyle.prefix, value, x, y)
+		val tagElement = text(tagStyle, tag, x, y)
+		val valueElement = text(valueStyle, value, x, y)
 		group.addChild(
 			MultiTextElement(
-				"text",
 				0.0,
 				0.0,
 				1.0,
@@ -77,11 +73,9 @@ object HudElements {
 		)
 	}
 
-	@JvmStatic
 	fun withAlpha(color: Color, alpha: Int): Color =
 		Color(color.red, color.green, color.blue, alpha)
 
-	@JvmStatic
 	fun chroma(x: Double, y: Double, alpha: Int, cycleMillis: Int): Color {
 		val phaseMillis = (System.currentTimeMillis() - (x * 10.0 - y * 10.0)).toLong()
 		val rainbow =

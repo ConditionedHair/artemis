@@ -4,7 +4,7 @@ import com.github.conditioner.artemis.ui.screen.ScreenController
 import java.awt.Color
 
 class ContainerBackgroundElement(private val texture: Any, private val titled: Boolean) :
-	DrawableElement("container", 0.0, 0.0, 1.0, 1.0, Color.WHITE) {
+	DrawableElement(0.0, 0.0, 1.0, 1.0, Color.WHITE) {
 	private val header = if (titled) 17.0 else 7.0
 
 	override fun render(left: Double, top: Double, xScale: Double, yScale: Double, color: Color) {

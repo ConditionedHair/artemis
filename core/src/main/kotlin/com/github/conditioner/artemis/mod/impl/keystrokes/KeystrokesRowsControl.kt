@@ -1,20 +1,18 @@
 package com.github.conditioner.artemis.mod.impl.keystrokes
 
-import com.github.conditioner.artemis.mod.ConfigurableMod
 import com.github.conditioner.artemis.mod.settings.Setting
-import com.github.conditioner.artemis.ui.element.ElementGroup
 import com.github.conditioner.artemis.ui.retained.Button
 import com.github.conditioner.artemis.ui.retained.Column
 import com.github.conditioner.artemis.ui.retained.Element
 import com.github.conditioner.artemis.ui.retained.Row
 import com.github.conditioner.artemis.ui.retained.Toggle
-import com.github.conditioner.artemis.ui.settings.control.SettingControl
+import com.github.conditioner.artemis.ui.settings.control.SettingsContent
 
 internal class KeystrokesRowsControl(
 	private val order: Setting<List<KeystrokesLayout.Row>>,
 	private val shown: Map<KeystrokesLayout.Row, Setting<Boolean>>,
-) : SettingControl("Rows (toggle and reorder)", 140.0, order) {
-	override fun createView(mod: ConfigurableMod, width: Double): Element {
+) : SettingsContent("Rows (toggle and reorder)") {
+	override fun createView(width: Double): Element {
 		val column =
 			Column().apply {
 				this.width = width
@@ -58,14 +56,4 @@ internal class KeystrokesRowsControl(
 		}
 		return column
 	}
-
-	override fun buildContent(
-		group: ElementGroup,
-		width: Double,
-		mod: ConfigurableMod,
-		firstLoad: Boolean,
-	) {
-	}
-
-	override var values: Array<Any?> = emptyArray()
 }

@@ -1,9 +1,10 @@
 package com.github.conditioner.artemis.mod.impl.mousestrokes
 
+import com.github.conditioner.artemis.client.ArtemisClient
+import com.github.conditioner.artemis.platform.GameVersion
 import com.github.conditioner.artemis.mod.HudMod
 import com.github.conditioner.artemis.mod.ModDescriptor
 import com.github.conditioner.artemis.mod.settings.Labeled
-import com.github.conditioner.artemis.platform.PlatformInput
 import com.github.conditioner.artemis.ui.element.DrawableElement
 import com.github.conditioner.artemis.ui.element.ElementGroup
 import com.github.conditioner.artemis.ui.hud.HudElements
@@ -44,8 +45,7 @@ class MouseStrokesHud : HudMod(), ModDescriptor by Companion {
 	override val settingsSections: List<SettingsSection> =
 		listOf(
 			SettingsGroup(
-				8.0,
-				ChoiceSettingControl("Style", 20.0, style),
+				ChoiceSettingControl("Style", style),
 				BooleanSettingControl("Raw Mouse Input", rawInput),
 				BooleanSettingControl("Draw Middle Dot", middleDot),
 				BooleanSettingControl("Draw Snake Head", snakeHead),
@@ -55,7 +55,6 @@ class MouseStrokesHud : HudMod(), ModDescriptor by Companion {
 				SliderSettingControl("Snake Length (ms)", snakeMillis, 100.0, 3000.0),
 			),
 			SettingsGroup(
-				8.0,
 				SliderSettingControl("Dot Radius (%)", dotRadius, 1.0, 30.0),
 				SliderSettingControl("Middle Dot Radius (%)", middleRadius, 1.0, 30.0),
 				SliderSettingControl("Snake Thickness (%)", thickness, 1.0, 30.0),
@@ -78,7 +77,7 @@ class MouseStrokesHud : HudMod(), ModDescriptor by Companion {
 			return
 		}
 		val raw = rawInput.value
-		val sample = PlatformInput.current.sampleMouseMotion(raw)
+		val sample = ArtemisClient.platform.input.sampleMouseMotion(raw)
 		if (sample == null) motion.reset()
 		else motion.update(now, sample.source, sample.yaw, sample.pitch, raw,
 			sensitivity.value, range.value, snakeMillis.value)
@@ -87,7 +86,7 @@ class MouseStrokesHud : HudMod(), ModDescriptor by Companion {
 	override fun buildContent(group: ElementGroup) {
 		updateMotion()
 		HudElements.addBackground(this, group)
-		group.addChild(object : DrawableElement("motion", 0.0, 0.0, 1.0, 1.0, Color.WHITE) {
+		group.addChild(object : DrawableElement(0.0, 0.0, 1.0, 1.0, Color.WHITE) {
 			override val width get() = this@MouseStrokesHud.width
 			override val height get() = this@MouseStrokesHud.height
 
@@ -136,12 +135,12 @@ class MouseStrokesHud : HudMod(), ModDescriptor by Companion {
 	override val width get() = size.value.coerceIn(16.0, 128.0)
 	override val height get() = width
 
-
 	companion object : ModDescriptor {
-		override val displayName = "Mouse Strokes"
-		override val description get() = "Traces recent mouse movement."
 		override val id = "MouseStrokesDisplay"
-		override val supportedVersions get() = arrayOf("1.8.9", "1.21.10")
+		override val displayName = "Mouse Strokes"
+		override val description = "Traces recent mouse movement."
+		override val supportedVersions = listOf(GameVersion.ONE_EIGHT_NINE, GameVersion.ONE_TWENTY_ONE_TEN)
+
 		internal const val MAX_TRAIL_DISCS = 512
 
 		internal fun trailSteps(a: MouseStrokesState.Point, b: MouseStrokesState.Point, usable: Double, radius: Double, segments: Int): Int =

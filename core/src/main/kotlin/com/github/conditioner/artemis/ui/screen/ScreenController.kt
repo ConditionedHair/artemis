@@ -20,12 +20,10 @@ object ScreenController {
 	private var hudCacheInUse = false
 
 	fun registerEvents() {
-		EventManager.register(this, this::render)
-		EventManager.register(this, this::keyPressed)
+		EventManager.register(this::render)
+		EventManager.register(this::keyPressed)
 	}
 
-	@get:JvmStatic
-	@set:JvmStatic
 	var renderer: GuiRenderer
 		get() =
 			renderingRenderer ?: installedRenderer
@@ -44,15 +42,12 @@ object ScreenController {
 		}
 	}
 
-	@get:JvmStatic
 	val activeScreens: List<Screen>
 		get() = screens.toList()
 
-	@get:JvmStatic
 	val inputScreen: Screen?
 		get() = screens.lastOrNull { it.capturesGameInput }
 
-	@JvmStatic
 	fun show(screen: Screen) {
 		if (screen.capturesGameInput) (inputScreen as? RetainedScreen)?.cancelInteraction()
 		screens.add(screen)
@@ -60,7 +55,6 @@ object ScreenController {
 		inputScreenNeedsUpdate = true
 	}
 
-	@JvmStatic
 	fun close(screen: Screen?) {
 		if (screen != null && screens.remove(screen)) {
 			(screen as? RetainedScreen)?.cancelInteraction()
@@ -69,7 +63,7 @@ object ScreenController {
 		}
 	}
 
-	@JvmStatic fun isScreenOpen(type: Class<out Screen>): Boolean = screens.any(type::isInstance)
+	inline fun <reified T : Screen> isScreenOpen(): Boolean = activeScreens.any { it is T }
 
 	private fun synchronizeInputScreen() {
 		val inputRequired = screens.any { it.capturesGameInput }
@@ -83,7 +77,6 @@ object ScreenController {
 		inputScreenNeedsUpdate = false
 	}
 
-	@JvmStatic
 	fun render(event: RenderGuiEvent) {
 		if (inputScreenNeedsUpdate) synchronizeInputScreen()
 		for (screen in activeScreens) {
@@ -115,7 +108,7 @@ object ScreenController {
 			return
 		}
 		hudCacheInUse = true
-		val frame = cache.frame(HudLayer.ARTEMIS).copy(forceLive = isScreenOpen(HudEditorScreen::class.java))
+		val frame = cache.frame(HudLayer.ARTEMIS).copy(forceLive = isScreenOpen<HudEditorScreen>())
 		val decision = HudCaching.policy.decide(HudLayer.ARTEMIS, frame)
 		try {
 			cache.draw(HudLayer.ARTEMIS, decision) {
@@ -136,7 +129,6 @@ object ScreenController {
 		HudCaching.policy.invalidateAll()
 	}
 
-	@JvmStatic
 	fun keyPressed(event: KeyPressEvent) {
 		inputScreen?.keyTyped(event.key, event.character, event.isRepeatEvent)
 	}

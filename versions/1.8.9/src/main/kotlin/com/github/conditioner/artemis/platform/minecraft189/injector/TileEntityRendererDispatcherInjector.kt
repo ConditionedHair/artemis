@@ -10,8 +10,8 @@ import org.objectweb.asm.tree.*
 
 @Hook("net/minecraft/client/renderer/tileentity/TileEntityRendererDispatcher")
 internal object TileEntityRendererDispatcherInjector : Injector() {
-	@Modify(name = "renderTileEntity", desc = "(Lnet/minecraft/tileentity/TileEntity;FI)V")
-	fun renderTileEntity(method: MethodNode) {
+	@Modify("renderTileEntity", "(Lnet/minecraft/tileentity/TileEntity;FI)V")
+	fun patchRenderTileEntity(method: MethodNode) {
 		if (hasCallback(method, "cullingBlockEntityCulled")) return
 		val vanilla = LabelNode()
 		method.instructions.insert(InsnList().apply {

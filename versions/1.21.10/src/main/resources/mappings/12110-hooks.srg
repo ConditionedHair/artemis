@@ -39,8 +39,16 @@ CL: hxo$a net/minecraft/client/renderer/feature/ModelFeatureRenderer$CrumblingOv
 CL: fuf com/mojang/blaze3d/vertex/VertexSorting
 CL: fuf$a com/mojang/blaze3d/vertex/VertexSorting$DistanceFunction
 CL: ftx com/mojang/blaze3d/vertex/CompactVectorArray
+CL: hem net/minecraft/client/player/AbstractClientPlayer
+CL: czp net/minecraft/world/entity/player/PlayerSkin
+CL: hro net/minecraft/client/renderer/entity/layers/CapeLayer
+CL: hgy net/minecraft/client/renderer/SubmitNodeCollector
+CL: htp net/minecraft/client/renderer/entity/state/AvatarRenderState
+CL: hgk net/minecraft/client/renderer/RenderType
+CL: amj net/minecraft/resources/ResourceLocation
 MD: fzz/j ()V net/minecraft/client/Minecraft/run ()V
 MD: fzz/x ()V net/minecraft/client/Minecraft/tick ()V
+MD: fzz/r ()V net/minecraft/client/Minecraft/destroy ()V
 MD: fzy/a (JILgth;)V net/minecraft/client/KeyboardHandler/keyPress (JILnet/minecraft/client/input/KeyEvent;)V
 MD: hfk/a (Lfzp;Z)V net/minecraft/client/renderer/GameRenderer/render (Lnet/minecraft/client/DeltaTracker;Z)V
 MD: gnq/aZ_ ()V net/minecraft/client/gui/screens/inventory/AbstractContainerScreen/removed ()V
@@ -62,3 +70,6 @@ MD: hnx/a (Lcdv;Lhlh;DDD)Z net/minecraft/client/renderer/entity/EntityRenderer/s
 MD: hnx/a (Lcdv;)Lfoc; net/minecraft/client/renderer/entity/EntityRenderer/getBoundingBoxForCulling (Lnet/minecraft/world/entity/Entity;)Lnet/minecraft/world/phys/AABB;
 MD: hir/a (Legg;FLhxo$a;)Lhjw; net/minecraft/client/renderer/blockentity/BlockEntityRenderDispatcher/tryExtractRenderState (Lnet/minecraft/world/level/block/entity/BlockEntity;FLnet/minecraft/client/renderer/feature/ModelFeatureRenderer$CrumblingOverlay;)Lnet/minecraft/client/renderer/blockentity/state/BlockEntityRenderState;
 MD: fuf/a (Lfuf$a;Lftx;)[I com/mojang/blaze3d/vertex/VertexSorting/lambda$byDistance$2 (Lcom/mojang/blaze3d/vertex/VertexSorting$DistanceFunction;Lcom/mojang/blaze3d/vertex/CompactVectorArray;)[I
+MD: hem/c ()Lczp; net/minecraft/client/player/AbstractClientPlayer/getSkin ()Lnet/minecraft/world/entity/player/PlayerSkin;
+MD: hro/a (Lfua;Lhgy;ILhtp;FF)V net/minecraft/client/renderer/entity/layers/CapeLayer/submit (Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/SubmitNodeCollector;ILnet/minecraft/client/renderer/entity/state/AvatarRenderState;FF)V
+MD: hgk/d (Lamj;)Lhgk; net/minecraft/client/renderer/RenderType/entitySolid (Lnet/minecraft/resources/ResourceLocation;)Lnet/minecraft/client/renderer/RenderType;

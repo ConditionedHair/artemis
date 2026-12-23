@@ -11,8 +11,8 @@ import org.objectweb.asm.tree.*
 
 @Hook("net/minecraft/client/renderer/entity/Render")
 internal object RenderInjector : Injector() {
-	@Modify(name = "renderLivingLabel", desc = "(Lnet/minecraft/entity/Entity;Ljava/lang/String;DDDI)V")
-	fun renderLivingLabel(method: MethodNode) {
+	@Modify("renderLivingLabel", "(Lnet/minecraft/entity/Entity;Ljava/lang/String;DDDI)V")
+	fun patchRenderLivingLabel(method: MethodNode) {
 		if (hasCallback(method, "nametagLabel")) return
 		val range = method.instructions.filterIsInstance<JumpInsnNode>().first()
 		require(range.opcode == IFGT || range.opcode == IFLE)

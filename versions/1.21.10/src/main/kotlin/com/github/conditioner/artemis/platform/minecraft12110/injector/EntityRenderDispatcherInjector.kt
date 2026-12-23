@@ -10,10 +10,7 @@ import org.objectweb.asm.tree.*
 
 @Hook("net/minecraft/client/renderer/entity/EntityRenderDispatcher")
 internal object EntityRenderDispatcherInjector : Injector() {
-	@Modify(
-		"shouldRender",
-		"(Lnet/minecraft/world/entity/Entity;Lnet/minecraft/client/renderer/culling/Frustum;DDD)Z",
-	)
+	@Modify("shouldRender", "(Lnet/minecraft/world/entity/Entity;Lnet/minecraft/client/renderer/culling/Frustum;DDD)Z")
 	fun patchShouldRender(method: MethodNode) {
 		if (hasCallback(method, "cullingEntityVisible")) return
 		val returns = method.instructions.filter { it.opcode == IRETURN }

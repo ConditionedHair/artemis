@@ -12,7 +12,6 @@ import kotlin.math.sin
 object MoonshotMark {
 	const val SETTLED = Double.MAX_VALUE
 
-	const val INTRO_MILLIS = 1_670.0
 
 	const val MENU_MILLIS = 800.0
 
@@ -121,12 +120,12 @@ object MoonshotMark {
 	): Double {
 		val word = "artemis"
 		val bold = if (scale >= 1.6) 0.25 * scale else 0.0
-		val atlas = renderer.fontHeight == 12 && renderer.getStringWidth(word) == MenuFontMetrics.width(word)
+		val atlas = renderer.fontHeight == 12 && renderer.stringWidth(word) == MenuFontMetrics.width(word)
 		word.forEachIndexed { index, letter ->
 			val rise = Motion.segment(elapsedMillis, 640.0 + index * 40.0, 420.0, Easings.standard)
 			val fade = Motion.segment(elapsedMillis, 640.0 + index * 40.0, 260.0, Easings.linear)
 			if (fade <= 0.0) return@forEachIndexed
-			val pen = x + renderer.getStringWidth(word.take(index)) * scale
+			val pen = x + renderer.stringWidth(word.take(index)) * scale
 			val top = y + 4.0 * scale * (1 - rise)
 			val tint = Color(color.red, color.green, color.blue, (color.alpha * fade).roundToInt())
 			if (letter == 'i' && atlas) {
@@ -143,6 +142,6 @@ object MoonshotMark {
 				if (bold > 0.0) renderer.drawString(letter.toString(), pen + bold, top, scale, scale, tint)
 			}
 		}
-		return renderer.getStringWidth(word) * scale + bold
+		return renderer.stringWidth(word) * scale + bold
 	}
 }

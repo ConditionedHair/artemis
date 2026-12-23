@@ -1,5 +1,7 @@
 package com.github.conditioner.artemis.mod.impl.keystrokes
 
+import com.github.conditioner.artemis.platform.Keybind
+import com.github.conditioner.artemis.platform.GameVersion
 import com.github.conditioner.artemis.mod.HudMod
 import com.github.conditioner.artemis.mod.ModDescriptor
 import com.github.conditioner.artemis.mod.settings.Setting
@@ -13,7 +15,7 @@ import com.github.conditioner.artemis.ui.settings.section.SettingsGroup
 import com.github.conditioner.artemis.ui.settings.section.SettingsSection
 import java.awt.Color
 
-open class KeystrokesHud : HudMod(), ModDescriptor by Companion {
+class KeystrokesHud : HudMod(), ModDescriptor by Companion {
 	enum class ClickCounter(override val label: String) : Labeled {
 		NONE("None"),
 		SMALL("Small"),
@@ -56,16 +58,14 @@ open class KeystrokesHud : HudMod(), ModDescriptor by Companion {
 
 	override val settingsSections: List<SettingsSection> =
 		listOf(
-			SettingsGroup(8.0, KeystrokesRowsControl(rowOrder, rowShown)),
+			SettingsGroup(KeystrokesRowsControl(rowOrder, rowShown)),
 			SettingsGroup(
-				8.0,
 				BooleanSettingControl("Movement Arrows", arrows),
-				ChoiceSettingControl("Click Counter", 20.0, clickCounter),
+				ChoiceSettingControl("Click Counter", clickCounter),
 				BooleanSettingControl("Show Each Jump", jumpPulse),
 				BooleanSettingControl("Per-Tick Updates", perTick),
 			),
 			SettingsGroup(
-				8.0,
 				SliderSettingControl("Key Spacing", keyGap, 0.0, 10.0),
 				SliderSettingControl("Key Corner Radius", keyRadius, 0.0, 16.0),
 				SliderSettingControl("Spacebar Height", spaceHeight, 4.0, 24.0),
@@ -73,14 +73,12 @@ open class KeystrokesHud : HudMod(), ModDescriptor by Companion {
 				SliderSettingControl("Spacebar Line Thickness", spaceLineThickness, 0.5, 6.0),
 			),
 			SettingsGroup(
-				8.0,
 				ColorSettingControl("Unpressed Key Color", key),
 				ColorSettingControl("Pressed Key Color", keyPress),
 				ColorSettingControl("Unpressed BG Color", background),
 				ColorSettingControl("Pressed BG Color", backgroundPress),
 			),
 			SettingsGroup(
-				8.0,
 				SliderSettingControl("Background Fade In (ms)", backgroundFadeIn, 0.0, 250.0),
 				SliderSettingControl("Background Fade Out (ms)", backgroundFadeOut, 0.0, 250.0),
 				SliderSettingControl("Text Fade In (ms)", textFadeIn, 0.0, 250.0),
@@ -88,7 +86,7 @@ open class KeystrokesHud : HudMod(), ModDescriptor by Companion {
 			),
 		)
 
-	private val fades = KeyBindingAccess.Keybind.entries.associateWith { KeyFade() }
+	private val fades = Keybind.entries.associateWith { KeyFade() }
 
 	override fun beginRender() {
 		KeystrokesInput.registerEvents()
@@ -104,10 +102,10 @@ open class KeystrokesHud : HudMod(), ModDescriptor by Companion {
 	override fun buildContent(group: ElementGroup) {
 		val now = System.nanoTime()
 		val perTick = perTick.value
-		for (key in KeyBindingAccess.Keybind.entries) {
+		for (key in Keybind.entries) {
 			val held = !showPreview && KeyBindingAccess.held(key, perTick)
 			val pressed =
-				if (key == KeyBindingAccess.Keybind.JUMP && jumpPulse.value)
+				if (key == Keybind.JUMP && jumpPulse.value)
 					KeystrokesInput.jumpShown(held, now)
 				else held
 			fades
@@ -132,9 +130,10 @@ open class KeystrokesHud : HudMod(), ModDescriptor by Companion {
 		get() = layout().maxOfOrNull { it.y + it.height } ?: 0.0
 
 	companion object : ModDescriptor {
-		override val displayName = "Keystrokes"
-		override val description get() = "Movement keys and clicks, lit as pressed."
 		override val id = "KeystrokesDisplay"
-		override val supportedVersions get() = arrayOf("1.8.9", "1.21.10")
+		override val displayName = "Keystrokes"
+		override val description = "Movement keys and clicks, lit as pressed."
+		override val supportedVersions = listOf(GameVersion.ONE_EIGHT_NINE, GameVersion.ONE_TWENTY_ONE_TEN)
+
 	}
 }

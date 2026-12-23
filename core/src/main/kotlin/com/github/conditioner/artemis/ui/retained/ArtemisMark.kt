@@ -28,7 +28,7 @@ class Wordmark(var scale: Double = 1.0) : LogoElement() {
 	var color = Theme.text
 
 	override fun intrinsicSize(renderer: GuiRenderer) =
-		renderer.getStringWidth("artemis") * scale + 1.0 to renderer.fontHeight * scale
+		renderer.stringWidth("artemis") * scale + 1.0 to renderer.fontHeight * scale
 
 	override fun draw(renderer: GuiRenderer) {
 		MoonshotMark.drawWordmark(renderer, left, top, scale * worldScaleX, elapsedMillis, color)

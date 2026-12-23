@@ -1,7 +1,7 @@
 package com.github.conditioner.artemis.mapping
 
-open class MethodMapping(
-	open val methodNameObf: String,
-	open val methodDesc: String,
-	open val methodNameDeobf: String,
+class MethodMapping(
+	val methodNameObf: String,
+	val methodDesc: String,
+	val methodNameDeobf: String,
 )

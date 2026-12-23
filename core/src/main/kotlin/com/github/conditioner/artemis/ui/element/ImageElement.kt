@@ -4,8 +4,7 @@ import com.github.conditioner.artemis.resource.ImageResources
 import com.github.conditioner.artemis.ui.screen.ScreenController
 import java.awt.Color
 
-open class ImageElement(
-	name: String,
+class ImageElement(
 	private val resourceLocation: String,
 	x: Double,
 	y: Double,
@@ -18,10 +17,10 @@ open class ImageElement(
 	private val fullTextureWidth: Double,
 	private val fullTextureHeight: Double,
 	color: Color,
-) : RectangleElement(name, x, y, width, height, color) {
+) : RectangleElement(x, y, width, height, color) {
 	override fun render(left: Double, top: Double, xScale: Double, yScale: Double, color: Color) {
 		ScreenController.renderer.drawImage(
-			ImageResources.getResource(resourceLocation),
+			ImageResources.texture(resourceLocation),
 			left,
 			top,
 			localWidth * xScale,

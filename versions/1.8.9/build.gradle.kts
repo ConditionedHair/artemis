@@ -6,20 +6,13 @@ import java.security.MessageDigest
 import java.util.zip.ZipEntry
 import java.util.zip.ZipFile
 import java.util.zip.ZipOutputStream
-import org.jetbrains.kotlin.gradle.dsl.JvmDefaultMode
-import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
 plugins {
 	kotlin("jvm")
 	id("com.gradleup.shadow")
 }
 
-group = "com.github.conditioner"
-
-version = "1.0.0"
-
 repositories {
-	mavenCentral()
 	maven("https://libraries.minecraft.net")
 	maven("https://maven.cloverclient.com/releases") { content { includeGroup("pl.tomgirl") } }
 }
@@ -33,10 +26,6 @@ val mappingFile = gameCache.file("obf-to-mcp.srg").asFile
 
 dependencies {
 	implementation(project(":core"))
-	implementation("org.ow2.asm:asm:9.11.1")
-	implementation("org.ow2.asm:asm-tree:9.11.1")
-	implementation("org.ow2.asm:asm-commons:9.11.1")
-	implementation("com.cedarsoftware:json-io:4.118.0")
 	compileOnly(files(namedClient))
 	compileOnly("com.google.code.gson:gson:2.15.0")
 	compileOnly("com.google.guava:guava:33.8.0-jre")
@@ -46,24 +35,6 @@ dependencies {
 	compileOnly("pl.tomgirl:pylon:0.3.3") { isTransitive = false }
 	remapper("net.md-5:SpecialSource:1.11.6")
 	decompiler("org.vineflower:vineflower:1.11.2")
-}
-
-java {
-	sourceCompatibility = JavaVersion.VERSION_1_8
-	targetCompatibility = JavaVersion.VERSION_1_8
-}
-
-kotlin {
-	compilerOptions {
-		jvmTarget = JvmTarget.JVM_1_8
-		jvmDefault = JvmDefaultMode.ENABLE
-		freeCompilerArgs.add("-Xjdk-release=8")
-	}
-}
-
-tasks.withType<JavaCompile>().configureEach {
-	options.release = 8
-	options.encoding = "UTF-8"
 }
 
 fun download(address: String, target: File, digest: String, algorithm: String) {
@@ -183,18 +154,11 @@ tasks.register<JavaExec>("minecraftSources") {
 	doFirst { destination.asFile.mkdirs() }
 }
 
-tasks.named("compileKotlin") { dependsOn(prepareMinecraft) }
-
-tasks.named("compileJava") { dependsOn(prepareMinecraft) }
+listOf("compileKotlin", "compileJava").forEach { tasks.named(it) { dependsOn(prepareMinecraft) } }
 
 tasks.processResources {
 	dependsOn(prepareMappings)
 	from(mappingFile) { into("com/github/conditioner/artemis/mapping") }
-}
-
-tasks.withType<AbstractArchiveTask>().configureEach {
-	isPreserveFileTimestamps = false
-	isReproducibleFileOrder = true
 }
 
 tasks.jar { archiveClassifier = "dev" }
@@ -256,6 +220,8 @@ val shadowJar =
 
 val clientJar =
 	tasks.register<JavaExec>("clientJar") {
+		group = "build"
+		description = "Build the installable Artemis.jar, remapped to production names."
 		dependsOn(shadowJar, prepareMinecraft)
 		val namedJar = shadowJar.flatMap { it.archiveFile }
 		val outputJar = rootProject.layout.buildDirectory.file("libs/Artemis.jar")
@@ -284,5 +250,3 @@ val clientJar =
 tasks.assemble { dependsOn(clientJar) }
 
 apply(from = "gradle/client.gradle.kts")
-
-tasks.check { dependsOn(rootProject.tasks.named("checkKotlinFormat")) }

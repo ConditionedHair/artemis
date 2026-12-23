@@ -14,10 +14,7 @@ internal object VertexSortingInjector : Injector() {
 	private const val COMPARATOR_DESC = "([F)Lit/unimi/dsi/fastutil/ints/IntComparator;"
 	private const val SORT_CALLBACK_DESC = "([ILjava/lang/Object;[F)V"
 
-	@Modify(
-		"lambda\$byDistance\$2",
-		"(Lcom/mojang/blaze3d/vertex/VertexSorting\$DistanceFunction;Lcom/mojang/blaze3d/vertex/CompactVectorArray;)[I",
-	)
+	@Modify("lambda\$byDistance\$2", "(Lcom/mojang/blaze3d/vertex/VertexSorting\$DistanceFunction;Lcom/mojang/blaze3d/vertex/CompactVectorArray;)[I")
 	fun patchByDistance(method: MethodNode) {
 		if (hasCallback(method, "translucentSortQuads")) return
 		val sorts = method.instructions.filterIsInstance<MethodInsnNode>().filter {

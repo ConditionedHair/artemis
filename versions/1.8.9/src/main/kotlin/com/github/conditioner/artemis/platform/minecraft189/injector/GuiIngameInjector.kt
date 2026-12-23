@@ -33,21 +33,21 @@ internal object GuiIngameInjector : Injector() {
 	private var capturedGui: GuiIngame? = null
 	private var capturedPartialTicks = 0f
 
-	@Inject(name = "renderGameOverlay", desc = "(F)V", at = At("HEAD"))
 	@JvmStatic
+	@Inject("renderGameOverlay", "(F)V", At("HEAD"))
 	fun onOverlayStart() {
 		updateBlockHitSwing()
 		FramePhaseHooks.overlayStart()
 	}
 
-	@Inject(name = "renderGameOverlay", desc = "(F)V", at = At("RETURN"))
 	@JvmStatic
+	@Inject("renderGameOverlay", "(F)V", At("RETURN"))
 	fun onOverlayEnd() {
 		FramePhaseHooks.overlayEnd()
 	}
 
-	@Modify(name = "renderGameOverlay", desc = "(F)V")
-	fun renderGameOverlay(method: MethodNode) {
+	@Modify("renderGameOverlay", "(F)V")
+	fun patchRenderGameOverlay(method: MethodNode) {
 		if (hasCallback(method, "beginOverlay")) return
 		require(method.access and ACC_STATIC == 0 && method.desc == "(F)V") {
 			"GuiIngame.renderGameOverlay is no longer an instance method (F)V"
@@ -129,7 +129,7 @@ internal object GuiIngameInjector : Injector() {
 		vanillaCacheInUse = true
 		val overlay = gui as GuiIngame
 		val frame =
-			Minecraft189LayerCache.frame(HudLayer.VANILLA).copy(forceLive = ScreenController.isScreenOpen(HudEditorScreen::class.java))
+			Minecraft189LayerCache.frame(HudLayer.VANILLA).copy(forceLive = ScreenController.isScreenOpen<HudEditorScreen>())
 		return when (HudCaching.policy.decide(HudLayer.VANILLA, frame)) {
 			Decision.LIVE -> false
 			Decision.REUSE -> drawFromCache(overlay, partialTicks)

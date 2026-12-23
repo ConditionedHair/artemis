@@ -58,20 +58,6 @@ internal object FramePhases {
 		record(overlayStart - start, overlayEnd - overlayStart, now - overlayEnd)
 	}
 
-	fun reset() {
-		stage = Stage.IDLE
-		previousEnd = -1L
-		overlayStart = 0L
-		overlayEnd = 0L
-		next = 0
-		size = 0
-		renderSum = 0L
-		overlaySum = 0L
-		clientSum = 0L
-		latest = FramePhaseData()
-		discarded = 0L
-	}
-
 	private fun record(renderNanos: Long, overlayNanos: Long, clientNanos: Long) {
 		if (size == CAPACITY) {
 			renderSum -= renders[next]
@@ -99,7 +85,4 @@ internal data class FramePhaseData(
 ) {
 	val totalNanos: Long
 		get() = renderNanos + overlayNanos + clientNanos
-
-	val afterWorldShare: Double
-		get() = if (totalNanos <= 0L) 0.0 else (overlayNanos + clientNanos).toDouble() / totalNanos
 }

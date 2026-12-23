@@ -5,14 +5,12 @@ import com.github.conditioner.artemis.injection.Hook
 import com.github.conditioner.artemis.injection.Modify
 import com.github.conditioner.artemis.mod.impl.optimizations.OptimizationsMod
 import org.objectweb.asm.Opcodes.*
-import org.objectweb.asm.Type
 import org.objectweb.asm.tree.*
 
 @Hook("net/minecraft/client/gui/GuiNewChat")
 internal object GuiNewChatInjector : Injector() {
-	@JvmStatic
-	@Modify(name = "drawChat", desc = "(I)V")
-	fun patchChatRendering(method: MethodNode) {
+	@Modify("drawChat", "(I)V")
+	fun patchDrawChat(method: MethodNode) {
 		var patchedBackground = false
 		val mappings = hookSymbols
 		val fontRenderer = "net/minecraft/client/gui/FontRenderer"
@@ -31,9 +29,7 @@ internal object GuiNewChatInjector : Injector() {
 				method.instructions.insert(
 					it,
 					InsnList().apply {
-						add(
-							callback("getChatBackgroundScalar", "()I")
-						)
+						add(callback("getChatBackgroundScalar", "()I"))
 						add(InsnNode(IMUL))
 					}
 				)

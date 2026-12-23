@@ -1,30 +1,27 @@
 package com.github.conditioner.artemis.ui.element.text
 
 import com.github.conditioner.artemis.ui.element.ElementGroup
+import com.github.conditioner.artemis.ui.hud.HudElements
 import com.github.conditioner.artemis.ui.screen.ScreenController
 import java.awt.Color
 
-open class ChromaTextElement(
-	name: String,
+class ChromaTextElement(
 	override val text: String,
 	x: Double,
 	y: Double,
 	xScale: Double,
 	yScale: Double,
-	alpha: Int,
+	private val alpha: Int,
 	private val cycleTime: Int,
-) : ElementGroup(name, x, y, xScale, yScale, Color.WHITE), TextContent {
-	private val transparency: Int = alpha
-
+) : ElementGroup(x, y, xScale, yScale, Color.WHITE), TextContent {
 	override val width: Double
-		get() = ScreenController.renderer.getStringWidth(text) * xScale
+		get() = ScreenController.renderer.stringWidth(text) * xScale
 
 	override val height: Double
 		get() = ScreenController.renderer.fontHeight * yScale
 
 	override fun render(left: Double, top: Double, xScale: Double, yScale: Double, color: Color) {
-		allChildren.clear()
-		directChildren.clear()
+		clearChildren()
 		var offsetX = 0.0
 		var formatting = ""
 		var index = 0
@@ -39,39 +36,17 @@ open class ChromaTextElement(
 			val glyph = formatting + text[index]
 			addChild(
 				TextElement(
-					"letter$index",
 					glyph,
 					offsetX,
 					0.0,
 					1.0,
 					1.0,
-					getChroma(this.left + offsetX, this.top, transparency, cycleTime),
+					HudElements.chroma(this.left + offsetX, this.top, alpha, cycleTime),
 				)
 			)
-			offsetX += ScreenController.renderer.getStringWidth(glyph)
+			offsetX += ScreenController.renderer.stringWidth(glyph)
 			index++
 		}
 		super.render(left, top, xScale, yScale, color)
-	}
-
-	open fun getChroma(x: Double, y: Double, alpha: Int, cycleTime: Int): Color {
-		val phase = (System.currentTimeMillis() - (x * 10.0 - y * 10.0)).toLong()
-		val chroma = Color(Color.HSBtoRGB((phase % cycleTime).toFloat() / cycleTime, 0.8f, 0.8f))
-		return Color(chroma.red, chroma.green, chroma.blue, alpha)
-	}
-
-	companion object {
-		@JvmStatic
-		fun fromTextElement(textElement: TextElement, cycleTime: Int): ChromaTextElement =
-			ChromaTextElement(
-				textElement.localName,
-				textElement.text,
-				textElement.localX,
-				textElement.localY,
-				textElement.localScaleX,
-				textElement.localScaleY,
-				textElement.localColor.alpha,
-				cycleTime,
-			)
 	}
 }

@@ -9,6 +9,7 @@ import com.github.conditioner.artemis.injection.Modify
 import com.github.conditioner.artemis.platform.minecraft12110.Minecraft12110Platform
 import net.minecraft.client.Minecraft
 import net.minecraft.client.gui.GuiGraphics
+import net.minecraft.client.gui.render.state.GuiRenderState
 import org.objectweb.asm.Opcodes.*
 import org.objectweb.asm.tree.*
 
@@ -18,22 +19,26 @@ internal object GameRendererInjector : Injector() {
 	fun patchRender(method: MethodNode) {
 		val calls = method.instructions.toArray().filterIsInstance<MethodInsnNode>()
 		val begin = calls.single { it.owner == "gdd" && it.name == "<init>" }
+		val elements = begin.previous as FieldInsnNode
+		check(elements.opcode == GETFIELD && begin.desc.endsWith("${elements.desc})V")) { "Expected GameRenderer to pass its GuiRenderState" }
 		val store = generateSequence(begin.next) { it.next }.first { it.opcode >= 0 } as VarInsnNode
 		check(store.opcode == ASTORE) { "Expected GameRenderer to save the new GuiGraphics" }
 		val flush = calls.single { it.owner == "gjx" && it.name == "a" && it.desc == "(Lcom/mojang/blaze3d/buffers/GpuBufferSlice;)V" }
 		check(method.instructions.indexOf(store) < method.instructions.indexOf(flush))
 		method.instructions.insertBefore(flush, InsnList().apply {
 			add(VarInsnNode(ALOAD, store.`var`))
-			add(callback("render", "(Ljava/lang/Object;)V"))
+			add(VarInsnNode(ALOAD, 0))
+			add(FieldInsnNode(GETFIELD, elements.owner, elements.name, elements.desc))
+			add(callback("render", "(Ljava/lang/Object;Ljava/lang/Object;)V"))
 		})
 	}
 
 	@JvmStatic
-	fun render(graphics: Any) {
+	fun render(graphics: Any, elements: Any) {
 		val platform = ArtemisClient.platform as Minecraft12110Platform
 		val game = Minecraft.getInstance()
 		if (game.player != null && game.overlay == null) {
-			platform.render(graphics as GuiGraphics) { RenderGuiEvent().call() }
+			platform.render(graphics as GuiGraphics, elements as GuiRenderState) { RenderGuiEvent().call() }
 		}
 	}
 }

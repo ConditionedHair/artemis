@@ -3,29 +3,13 @@ package com.github.conditioner.artemis.ui.element
 import com.github.conditioner.artemis.ui.screen.ScreenController
 import java.awt.Color
 
-open class ItemElement(
-	name: String,
+class ItemElement(
 	x: Double,
 	y: Double,
 	private val itemStack: Any?,
-	private val decorations: Boolean,
-	private val countOverride: String?,
-) : DrawableElement(name, x, y, 1.0, 1.0, Color.WHITE) {
-	constructor(
-		name: String,
-		x: Double,
-		y: Double,
-		itemStack: Any?,
-	) : this(name, x, y, itemStack, false, null)
-
-	constructor(
-		name: String,
-		x: Double,
-		y: Double,
-		itemStack: Any?,
-		decorations: Boolean,
-	) : this(name, x, y, itemStack, decorations, null)
-
+	private val decorations: Boolean = false,
+	private val countOverride: String? = null,
+) : DrawableElement(x, y, 1.0, 1.0, Color.WHITE) {
 	override fun render(left: Double, top: Double, xScale: Double, yScale: Double, color: Color) {
 		ScreenController.renderer.drawItem(
 			itemStack,

@@ -1,6 +1,6 @@
 package com.github.conditioner.artemis.platform.minecraft12110
 
-import com.github.conditioner.artemis.mod.impl.latency.PingRequest
+import com.github.conditioner.artemis.platform.PingRequest
 import net.minecraft.client.multiplayer.resolver.ServerAddress
 import net.minecraft.client.multiplayer.resolver.ServerNameResolver
 import net.minecraft.network.Connection

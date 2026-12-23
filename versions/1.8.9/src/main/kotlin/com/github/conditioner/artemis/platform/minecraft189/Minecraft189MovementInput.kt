@@ -5,7 +5,7 @@ import net.minecraft.client.Minecraft
 import net.minecraft.client.settings.GameSettings
 import net.minecraft.util.MovementInputFromOptions
 
-open class Minecraft189MovementInput(private val gameSettings: GameSettings) :
+internal class Minecraft189MovementInput(private val gameSettings: GameSettings) :
 	MovementInputFromOptions(gameSettings) {
 	var policy: MovementPolicy? = null
 

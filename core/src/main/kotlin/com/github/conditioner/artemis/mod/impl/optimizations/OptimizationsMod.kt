@@ -14,7 +14,7 @@ import com.github.conditioner.artemis.ui.settings.section.SettingsGroup
 import com.github.conditioner.artemis.ui.settings.section.SettingsHeading
 import com.github.conditioner.artemis.ui.settings.section.SettingsSection
 
-open class OptimizationsMod : ConfigurableMod(), ModDescriptor by Companion {
+class OptimizationsMod : ConfigurableMod(), ModDescriptor by Companion {
 	val chatBackground = settings.booleanAsInt("chatBackground", true)
 	val textShadow = settings.booleanAsInt("textShadow", true)
 
@@ -46,10 +46,7 @@ open class OptimizationsMod : ConfigurableMod(), ModDescriptor by Companion {
 		add(SettingsHeading("Chat"))
 		add(
 			SettingsGroup(
-				8.0,
-				object : BooleanSettingControl("Chat Background", chatBackground) {
-					override val supportedVersions = listOf(GameVersion.ONE_EIGHT_NINE)
-				},
+				BooleanSettingControl("Chat Background", chatBackground, listOf(GameVersion.ONE_EIGHT_NINE)),
 				BooleanSettingControl("Chat Text Shadow", textShadow),
 			)
 		)
@@ -57,7 +54,6 @@ open class OptimizationsMod : ConfigurableMod(), ModDescriptor by Companion {
 			add(SettingsHeading("Entity Culling"))
 			add(
 				SettingsGroup(
-					8.0,
 					BooleanSettingControl("Entity Culling", entityCulling),
 					ConditionalSettingControl(BooleanSettingControl("Block Entities", blockEntityCulling)) {
 						entityCulling.value
@@ -82,10 +78,7 @@ open class OptimizationsMod : ConfigurableMod(), ModDescriptor by Companion {
 			add(SettingsHeading("Particles"))
 			add(
 				SettingsGroup(
-					8.0,
-					object : BooleanSettingControl("Particle Culling", particleCulling) {
-						override val supportedVersions = PARTICLE_CULLING_VERSIONS
-					},
+					BooleanSettingControl("Particle Culling", particleCulling, PARTICLE_CULLING_VERSIONS),
 				)
 			)
 		}
@@ -93,20 +86,11 @@ open class OptimizationsMod : ConfigurableMod(), ModDescriptor by Companion {
 			add(SettingsHeading("Chunk Building"))
 			add(
 				SettingsGroup(
-					8.0,
-					object : ChoiceSettingControl("Builder Threads", 20.0, chunkBuilderThreads) {
-						override val supportedVersions = CHUNK_BUILDING_VERSIONS
-					},
+					ChoiceSettingControl("Builder Threads", chunkBuilderThreads, CHUNK_BUILDING_VERSIONS),
 					SettingsLabel("Builder threads apply after a game restart"),
-					object : BooleanSettingControl("Async Nearby Rebuilds", asyncNearbyRebuilds) {
-						override val supportedVersions = CHUNK_BUILDING_VERSIONS
-					},
-					object : BooleanSettingControl("Fast Visibility Search", fastVisibilitySearch) {
-						override val supportedVersions = CHUNK_BUILDING_VERSIONS
-					},
-					object : BooleanSettingControl("Region Terrain Renderer", terrainRenderer) {
-						override val supportedVersions = TERRAIN_RENDERER_VERSIONS
-					},
+					BooleanSettingControl("Async Nearby Rebuilds", asyncNearbyRebuilds, CHUNK_BUILDING_VERSIONS),
+					BooleanSettingControl("Fast Visibility Search", fastVisibilitySearch, CHUNK_BUILDING_VERSIONS),
+					BooleanSettingControl("Region Terrain Renderer", terrainRenderer, TERRAIN_RENDERER_VERSIONS),
 				)
 			)
 		}
@@ -114,10 +98,7 @@ open class OptimizationsMod : ConfigurableMod(), ModDescriptor by Companion {
 			add(SettingsHeading("Clouds"))
 			add(
 				SettingsGroup(
-					8.0,
-					object : BooleanSettingControl("Cached Fancy Clouds", cachedClouds) {
-						override val supportedVersions = CLOUD_CACHE_VERSIONS
-					},
+					BooleanSettingControl("Cached Fancy Clouds", cachedClouds, CLOUD_CACHE_VERSIONS),
 				)
 			)
 		}
@@ -125,22 +106,16 @@ open class OptimizationsMod : ConfigurableMod(), ModDescriptor by Companion {
 			add(SettingsHeading("HUD & Text"))
 			add(
 				SettingsGroup(
-					8.0,
-					object : BooleanSettingControl("Text Mesh Cache", textMeshCache) {
-						override val supportedVersions = TEXT_MESH_CACHE_VERSIONS
-					},
-					object : BooleanSettingControl("HUD Caching", hudCaching) {
-						override val supportedVersions = HUD_CACHE_VERSIONS
-					},
+					BooleanSettingControl("Text Mesh Cache", textMeshCache, TEXT_MESH_CACHE_VERSIONS),
+					BooleanSettingControl("HUD Caching", hudCaching, HUD_CACHE_VERSIONS),
 					ConditionalSettingControl(
-						object : SliderSettingControl(
+						SliderSettingControl(
 							"Refresh Rate",
 							hudCacheRate,
 							MIN_HUD_CACHE_RATE,
 							MAX_HUD_CACHE_RATE,
-						) {
-							override val supportedVersions = HUD_CACHE_VERSIONS
-						}
+							HUD_CACHE_VERSIONS,
+						)
 					) {
 						hudCaching.value
 					},
@@ -150,10 +125,7 @@ open class OptimizationsMod : ConfigurableMod(), ModDescriptor by Companion {
 		add(SettingsHeading("Translucency"))
 		add(
 			SettingsGroup(
-				8.0,
-				object : BooleanSettingControl("Fast Translucent Sorting", fastTranslucentSorting) {
-					override val supportedVersions = TRANSLUCENT_SORTING_VERSIONS
-				},
+				BooleanSettingControl("Fast Translucent Sorting", fastTranslucentSorting, TRANSLUCENT_SORTING_VERSIONS),
 			)
 		)
 	}
@@ -219,14 +191,11 @@ open class OptimizationsMod : ConfigurableMod(), ModDescriptor by Companion {
 				.toInt()
 
 	companion object : ModDescriptor {
-		override val displayName: String = "Optimizations"
-		override val description get() = "Faster culling, sorting and terrain rendering."
-		override val category get() = ModCategory.PERFORMANCE
-
-		override val id: String = "Optimizations"
-
-		override val supportedVersions: Array<String>
-			get() = arrayOf("1.8.9", "1.21.10")
+		override val id = "Optimizations"
+		override val displayName = "Optimizations"
+		override val description = "Faster culling, sorting and terrain rendering."
+		override val category = ModCategory.PERFORMANCE
+		override val supportedVersions = listOf(GameVersion.ONE_EIGHT_NINE, GameVersion.ONE_TWENTY_ONE_TEN)
 
 		val ENTITY_CULLING_VERSIONS: List<GameVersion> = listOf(GameVersion.ONE_EIGHT_NINE, GameVersion.ONE_TWENTY_ONE_TEN)
 
@@ -266,7 +235,6 @@ open class OptimizationsMod : ConfigurableMod(), ModDescriptor by Companion {
 		const val MAX_CULLING_DISTANCE = 128.0
 		const val DEFAULT_CULLING_DISTANCE = 128.0
 
-		@get:JvmStatic
 		var instance: OptimizationsMod? = null
 			private set
 	}

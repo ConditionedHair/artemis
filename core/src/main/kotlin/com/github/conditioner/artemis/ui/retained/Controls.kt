@@ -1,6 +1,5 @@
 package com.github.conditioner.artemis.ui.retained
 
-import com.github.conditioner.artemis.input.InputCodes
 import com.github.conditioner.artemis.input.InputCodes.KeyMapping
 import com.github.conditioner.artemis.ui.motion.Animated
 import com.github.conditioner.artemis.ui.motion.Motion
@@ -10,10 +9,10 @@ import java.awt.Color
 import java.util.Locale
 
 internal fun GuiRenderer.fitText(text: String, width: Double): String {
-	if (getStringWidth(text) <= width) return text
-	if (getStringWidth("...") > width) return ""
+	if (stringWidth(text) <= width) return text
+	if (stringWidth("...") > width) return ""
 	var end = text.length
-	while (end > 0 && getStringWidth(text.take(end) + "...") > width) end--
+	while (end > 0 && stringWidth(text.take(end) + "...") > width) end--
 	return text.take(end) + "..."
 }
 
@@ -27,7 +26,7 @@ class Text(var text: String = "") : Element() {
 		}
 
 	override fun intrinsicSize(renderer: GuiRenderer) =
-		renderer.getStringWidth(text).toDouble() to renderer.fontHeight.toDouble()
+		renderer.stringWidth(text).toDouble() to renderer.fontHeight.toDouble()
 
 	override fun draw(renderer: GuiRenderer) {
 		super.draw(renderer)
@@ -47,7 +46,7 @@ open class Button(var text: String = "", var onClick: () -> Unit = {}) : Contain
 
 	override fun intrinsicSize(renderer: GuiRenderer): Pair<Double, Double> {
 		val content = super.intrinsicSize(renderer)
-		return maxOf(72.0, renderer.getStringWidth(text) + 20.0, content.first) to
+		return maxOf(72.0, renderer.stringWidth(text) + 20.0, content.first) to
 			maxOf(24.0, content.second)
 	}
 
@@ -74,7 +73,7 @@ open class Button(var text: String = "", var onClick: () -> Unit = {}) : Contain
 		label(
 			renderer,
 			caption,
-			maxOf(4.0, (measuredWidth - renderer.getStringWidth(caption)) / 2),
+			maxOf(4.0, (measuredWidth - renderer.stringWidth(caption)) / 2),
 			(measuredHeight - renderer.fontHeight) / 2,
 			when {
 				!effectiveEnabled -> Theme.muted
@@ -158,7 +157,7 @@ class Toggle(var checked: Boolean = false, var onCheckedChange: (Boolean) -> Uni
 	}
 
 	override fun intrinsicSize(renderer: GuiRenderer) =
-		(if (text.isEmpty()) TRACK_WIDTH + 2 else renderer.getStringWidth(text) + TRACK_WIDTH + 8) to 20.0
+		(if (text.isEmpty()) TRACK_WIDTH + 2 else renderer.stringWidth(text) + TRACK_WIDTH + 8) to 20.0
 
 	companion object {
 		const val TRACK_WIDTH = 20.0
@@ -197,7 +196,7 @@ class Slider(
 			if (range.start == range.endInclusive) 0.0
 			else (value - range.start) / (range.endInclusive - range.start)
 		val caption = format(value)
-		val captionWidth = maxOf(24.0, renderer.getStringWidth(caption) * CAPTION_SCALE + 4.0)
+		val captionWidth = maxOf(24.0, renderer.stringWidth(caption) * CAPTION_SCALE + 4.0)
 		val trackWidth = (measuredWidth - captionWidth - 10.0).coerceAtLeast(0.0)
 		val trackY = measuredHeight / 2.0 - 1.0
 		roundedRectangle(renderer, 4.0, trackY, trackWidth, 2.0, 1.0, Theme.disabled)
@@ -207,7 +206,7 @@ class Slider(
 		roundedRectangle(renderer, 4.0 + trackWidth * ratio - radius, trackY + 1.0 - radius, radius * 2, radius * 2, radius, if (effectiveEnabled) Theme.accent else Theme.muted)
 		renderer.drawString(
 			caption,
-			left + (measuredWidth - renderer.getStringWidth(caption) * CAPTION_SCALE) * worldScaleX,
+			left + (measuredWidth - renderer.stringWidth(caption) * CAPTION_SCALE) * worldScaleX,
 			top + (measuredHeight - renderer.fontHeight * CAPTION_SCALE) / 2.0 * worldScaleY,
 			worldScaleX * CAPTION_SCALE,
 			worldScaleY * CAPTION_SCALE,
@@ -282,7 +281,7 @@ class Segmented<T>(
 		options.size * segmentWidth(renderer) + PAD * 2 to 20.0
 
 	private fun segmentWidth(renderer: GuiRenderer) =
-		maxOf(30.0, (options.maxOf { renderer.getStringWidth(label(it)) }) * SCALE + 12.0)
+		maxOf(30.0, (options.maxOf { renderer.stringWidth(label(it)) }) * SCALE + 12.0)
 
 	fun fits(renderer: GuiRenderer, width: Double) = intrinsicSize(renderer).first <= width
 
@@ -294,7 +293,7 @@ class Segmented<T>(
 		val current = options.indexOf(value)
 		options.forEachIndexed { index, option ->
 			val text = renderer.fitText(label(option), segment / SCALE - 4.0)
-			val textWidth = renderer.getStringWidth(text) * SCALE
+			val textWidth = renderer.stringWidth(text) * SCALE
 			renderer.drawString(
 				text,
 				left + (PAD + segment * index + (segment - textWidth) / 2) * worldScaleX,
@@ -437,7 +436,7 @@ class Choice<T>(
 	override fun caption() = "${label(value)}  >"
 
 	override fun intrinsicSize(renderer: GuiRenderer) =
-		maxOf(90.0, (options.maxOfOrNull { renderer.getStringWidth(label(it)) } ?: 0) + 24.0) to
+		maxOf(90.0, (options.maxOfOrNull { renderer.stringWidth(label(it)) } ?: 0) + 24.0) to
 			24.0
 }
 
@@ -465,7 +464,7 @@ class TextField(
 		var display =
 			if (value.isEmpty() && !focused) placeholder else value + if (focused) "|" else ""
 		while (
-			display.isNotEmpty() && renderer.getStringWidth(display) > measuredWidth - leadingInset - 6
+			display.isNotEmpty() && renderer.stringWidth(display) > measuredWidth - leadingInset - 6
 			) display = display.drop(1)
 		label(
 			renderer,
@@ -493,47 +492,6 @@ class TextField(
 		if (next != value) {
 			value = next
 			onValueChange(value)
-		}
-		return true
-	}
-}
-
-class KeyField(
-	var value: InputCodes.InputMapping? = null,
-	var onValueChange: (InputCodes.InputMapping?) -> Unit = {},
-) : Button() {
-	var listening = false
-		private set
-
-	init {
-		onClick = { listening = true }
-	}
-
-	override fun caption() = if (listening) "Press a key..." else value?.displayName ?: "Unbound"
-
-	override fun intrinsicSize(renderer: GuiRenderer) = 160.0 to 24.0
-
-	override fun focusChanged(focused: Boolean) {
-		if (!focused) listening = false
-	}
-
-	override fun cancelInput() {
-		super.cancelInput()
-		listening = false
-	}
-
-	override fun keyTyped(key: KeyMapping?, char: Char, repeat: Boolean): Boolean {
-		if (!listening) return super.keyTyped(key, char, repeat)
-		if (repeat || key == null) return true
-		if (key == KeyMapping.KEY_ESCAPE) {
-			listening = false
-			return true
-		}
-		val next = if (key == KeyMapping.KEY_BACKSPACE) null else key
-		listening = false
-		if (next != value) {
-			value = next
-			onValueChange(next)
 		}
 		return true
 	}

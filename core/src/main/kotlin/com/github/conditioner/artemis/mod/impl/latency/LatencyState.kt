@@ -1,5 +1,6 @@
 package com.github.conditioner.artemis.mod.impl.latency
 
+import com.github.conditioner.artemis.platform.PingRequest
 import java.awt.Color
 
 internal class LatencyState(private val request: (String) -> PingRequest) {

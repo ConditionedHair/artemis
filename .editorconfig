@@ -12,13 +12,11 @@ tab_width = 4
 [*.{kt,kts}]
 max_line_length = 100
 ij_kotlin_code_style_defaults = KOTLIN_OFFICIAL
-# Enforce whitespace without introducing unrelated naming or layout changes.
 ktlint_standard = disabled
 ktlint_standard_indent = enabled
 ktlint_standard_no-trailing-spaces = enabled
 ktlint_standard_final-newline = enabled
 
-# These formats require spaces or use indentation as content.
 [*.{py,yml,yaml,json,md}]
 indent_style = space
 

@@ -57,7 +57,6 @@ internal object Minecraft189EnderChestTracker {
 		}
 	}
 
-	@JvmStatic
 	fun onUse() {
 		val minecraft = Minecraft.getMinecraft()
 		val world = minecraft.theWorld

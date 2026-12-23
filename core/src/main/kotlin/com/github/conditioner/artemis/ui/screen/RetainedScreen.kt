@@ -2,7 +2,6 @@ package com.github.conditioner.artemis.ui.screen
 
 import com.github.conditioner.artemis.client.ArtemisClient
 import com.github.conditioner.artemis.input.InputCodes
-import com.github.conditioner.artemis.input.InputState
 import com.github.conditioner.artemis.ui.retained.Box
 import com.github.conditioner.artemis.ui.retained.Scene
 
@@ -15,7 +14,7 @@ abstract class RetainedScreen(capturesGameInput: Boolean = true) : Screen(captur
 
 	protected open fun updateContent(width: Double, height: Double) {}
 
-	protected open fun afterRender() {}
+	protected fun afterRender() {}
 
 	final override fun preRender() {}
 
@@ -31,9 +30,9 @@ abstract class RetainedScreen(capturesGameInput: Boolean = true) : Screen(captur
 		scene.render(ScreenController.renderer)
 		afterRender()
 		if (capturesGameInput && ScreenController.inputScreen === this) {
-			scene.pointerMove(InputState.mouseX, InputState.mouseY)
-			val wheel = InputState.pollMouseWheel()
-			if (wheel != 0) scene.scroll(wheel / 120.0, InputState.mouseX, InputState.mouseY)
+			scene.pointerMove(ArtemisClient.platform.input.mouseX, ArtemisClient.platform.input.mouseY)
+			val wheel = ArtemisClient.platform.input.pollMouseWheel()
+			if (wheel != 0) scene.scroll(wheel / 120.0, ArtemisClient.platform.input.mouseX, ArtemisClient.platform.input.mouseY)
 		}
 	}
 

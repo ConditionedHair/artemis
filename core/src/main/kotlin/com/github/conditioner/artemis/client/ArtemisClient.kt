@@ -14,11 +14,13 @@ import com.github.conditioner.artemis.ui.screen.HudEditorScreen
 import com.github.conditioner.artemis.ui.screen.ModCatalogScreen
 import com.github.conditioner.artemis.ui.screen.ModSettingsScreen
 import com.github.conditioner.artemis.ui.screen.ScreenController
-import java.io.IOException
 import java.util.concurrent.atomic.AtomicBoolean
 
 object ArtemisClient {
+	private val IMAGES = listOf("menu-font.png", "module-icons.png", "hud-editor-actions.png")
+
 	private val started = AtomicBoolean()
+
 	@Volatile
 	lateinit var version: GameVersion
 		private set
@@ -43,29 +45,14 @@ object ArtemisClient {
 
 	private fun registerClientFeatures() {
 		ScreenController.renderer = platform.renderer
-		ModRegistry.registerMods(version.versionString)
+		ModRegistry.registerMods(version)
 		ModRegistry.restoreSettings()
 		ClientPreferences.restore()
-		registerImage("asciiFont.png")
-		registerImage("menu-font.png")
-		registerImage("colorPicker.png")
-		registerImage("module-icons.png")
-		registerImage("hud-editor-actions.png")
-		EventManager.register(this, this::onKeyPressed)
+		IMAGES.forEach(ImageResources::load)
+		EventManager.register(this::onKeyPressed)
 		ImageResources.registerEvents()
 		ScreenController.registerEvents()
 		HudVisibilityController.registerEvents()
-	}
-
-	private fun registerImage(name: String) {
-		val resource =
-			ArtemisClient::class.java.getResource("/$name")
-				?: error("Missing packaged resource: $name")
-		try {
-			ImageResources.addResourceToLoad(resource, resource.openStream())
-		} catch (failure: IOException) {
-			throw IllegalStateException("Cannot load resource $name", failure)
-		}
 	}
 
 	fun onKeyPressed(event: KeyPressEvent) {
@@ -73,11 +60,11 @@ object ArtemisClient {
 			event.key == InputCodes.KeyMapping.KEY_RSHIFT &&
 			!event.isRepeatEvent &&
 			platform.currentScreen == null &&
-			!ScreenController.isScreenOpen(HudEditorScreen::class.java) &&
-			!ScreenController.isScreenOpen(ModCatalogScreen::class.java) &&
-			!ScreenController.isScreenOpen(ModSettingsScreen::class.java)
+			!ScreenController.isScreenOpen<HudEditorScreen>() &&
+			!ScreenController.isScreenOpen<ModCatalogScreen>() &&
+			!ScreenController.isScreenOpen<ModSettingsScreen>()
 		) {
-			ScreenController.show(HudEditorScreen(ModRegistry.findMods(HudMod::class.java)))
+			ScreenController.show(HudEditorScreen(ModRegistry.findMods<HudMod>()))
 		}
 	}
 }

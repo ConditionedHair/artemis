@@ -1,6 +1,7 @@
 package com.github.conditioner.artemis.input
 
-import com.github.conditioner.artemis.platform.PlatformInput
+import com.github.conditioner.artemis.client.ArtemisClient
+
 
 object InputCodes {
 	interface InputMapping {
@@ -77,13 +78,13 @@ object InputCodes {
 		KEY_FORWARDSLASH(53, 47),
 		KEY_RSHIFT(54, 344),
 		KEY_LCONTROL(29, 341),
-		KEY_LMETA(219, 0),
+		KEY_LMETA(219, 343),
 		KEY_LALT(56, 342),
 		KEY_SPACE(57, 32),
 		KEY_RALT(184, 346),
-		KEY_RMETA(220, 0),
-		KEY_MENU(184, 348),
-		KEY_RCONTROL(157, 0),
+		KEY_RMETA(220, 347),
+		KEY_MENU(221, 348),
+		KEY_RCONTROL(157, 345),
 		KEY_UP(200, 265),
 		KEY_DOWN(208, 264),
 		KEY_LEFT(203, 263),
@@ -93,13 +94,12 @@ object InputCodes {
 			get() = name
 
 		override val isDown: Boolean
-			get() = PlatformInput.current.isDown(this)
+			get() = ArtemisClient.platform.input.isDown(this)
 
 		fun code(version: LwjglVersion): Int = codeForVersion(version, lwjgl2, lwjgl3)
 
 		companion object {
-			@JvmStatic
-			fun getKeyMapping(code: Int, version: LwjglVersion): KeyMapping? = entries.firstOrNull {
+			fun fromCode(code: Int, version: LwjglVersion): KeyMapping? = entries.firstOrNull {
 				codeForVersion(version, it.lwjgl2, it.lwjgl3) == code
 			}
 		}
@@ -119,30 +119,10 @@ object InputCodes {
 			get() = name
 
 		override val isDown: Boolean
-			get() = PlatformInput.current.isDown(this)
+			get() = ArtemisClient.platform.input.isDown(this)
 
 		fun code(version: LwjglVersion): Int = codeForVersion(version, lwjgl2, lwjgl3)
-
-		companion object {
-			@JvmStatic
-			fun getMouseMapping(code: Int, version: LwjglVersion): MouseMapping? =
-				entries.firstOrNull {
-					codeForVersion(version, it.lwjgl2, it.lwjgl3) == code
-				}
-		}
 	}
-
-	@JvmStatic
-	fun <T : InputMapping> getInputMapping(
-		code: Int,
-		version: LwjglVersion,
-		type: Class<T>,
-	): T? =
-		when (type) {
-			KeyMapping::class.java -> type.cast(KeyMapping.getKeyMapping(code, version))
-			MouseMapping::class.java -> type.cast(MouseMapping.getMouseMapping(code, version))
-			else -> null
-		}
 
 	private fun codeForVersion(version: LwjglVersion, lwjgl2Code: Int, lwjgl3Code: Int): Int =
 		when (version) {

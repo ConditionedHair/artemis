@@ -13,8 +13,8 @@ internal object WorldRendererInjector : Injector() {
 	private const val SORT_DESC = "([Ljava/lang/Object;Ljava/util/Comparator;)V"
 	private const val SORT_CALLBACK_DESC = "([Ljava/lang/Object;Ljava/util/Comparator;[F)V"
 
-	@Modify(name = "sortVertexData", desc = "(FFF)V")
-	fun sortVertexData(method: MethodNode) {
+	@Modify("sortVertexData", "(FFF)V")
+	fun patchSortVertexData(method: MethodNode) {
 		if (hasCallback(method, "translucentSortQuads")) return
 		val sorts = method.instructions.filterIsInstance<MethodInsnNode>().filter {
 			it.opcode == INVOKESTATIC && it.owner == SORT_OWNER && it.name == "sort" && it.desc == SORT_DESC

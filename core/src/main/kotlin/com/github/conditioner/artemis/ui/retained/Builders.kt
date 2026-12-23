@@ -1,8 +1,5 @@
 package com.github.conditioner.artemis.ui.retained
 
-import com.github.conditioner.artemis.input.InputCodes
-import java.awt.Color
-
 fun Container.text(text: String = "", configure: Text.() -> Unit = {}): Text =
 	add(Text(text).apply(configure))
 
@@ -32,25 +29,6 @@ fun <T> Container.choice(
 	configure: Choice<T>.() -> Unit = {},
 	onValueChange: (T) -> Unit = {},
 ): Choice<T> = add(Choice(options, value, label, onValueChange).apply(configure))
-
-fun Container.textField(
-	value: String = "",
-	placeholder: String = "",
-	configure: TextField.() -> Unit = {},
-	onValueChange: (String) -> Unit = {},
-): TextField = add(TextField(value, placeholder, onValueChange).apply(configure))
-
-fun Container.keyField(
-	value: InputCodes.InputMapping? = null,
-	configure: KeyField.() -> Unit = {},
-	onValueChange: (InputCodes.InputMapping?) -> Unit = {},
-): KeyField = add(KeyField(value, onValueChange).apply(configure))
-
-fun Container.colorField(
-	value: Color = Color.WHITE,
-	configure: ColorField.() -> Unit = {},
-	onValueChange: (Color) -> Unit = {},
-): ColorField = add(ColorField(value, onValueChange).apply(configure))
 
 fun Container.box(configure: Box.() -> Unit = {}): Box = add(Box().apply(configure))
 

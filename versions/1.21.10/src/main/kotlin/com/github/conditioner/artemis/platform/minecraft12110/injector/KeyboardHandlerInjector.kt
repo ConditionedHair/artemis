@@ -33,7 +33,7 @@ internal object KeyboardHandlerInjector : Injector() {
 		val key = (event as KeyEvent).key
 		Minecraft12110Input.keyPressed(key, action)
 		if (game.player == null || game.screen != null || game.overlay != null) return
-		val mapping = InputCodes.KeyMapping.getKeyMapping(key, InputCodes.LwjglVersion.LWJGL3)
+		val mapping = InputCodes.KeyMapping.fromCode(key, InputCodes.LwjglVersion.LWJGL3)
 		when (action) {
 			GLFW.GLFW_PRESS, GLFW.GLFW_REPEAT -> KeyPressEvent(mapping, '\u0000', action == GLFW.GLFW_REPEAT).call()
 			GLFW.GLFW_RELEASE -> KeyReleaseEvent(mapping).call()

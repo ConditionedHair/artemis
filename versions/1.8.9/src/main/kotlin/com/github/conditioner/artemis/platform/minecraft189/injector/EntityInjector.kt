@@ -14,23 +14,20 @@ import org.objectweb.asm.tree.VarInsnNode
 
 @Hook("net/minecraft/entity/Entity")
 internal object EntityInjector : Injector() {
-	@JvmStatic
-	@Modify(name = "hitByEntity", desc = "(Lnet/minecraft/entity/Entity;)Z")
-	fun hitByEntity(method: MethodNode) {
+	@Modify("hitByEntity", "(Lnet/minecraft/entity/Entity;)Z")
+	fun patchHitByEntity(method: MethodNode) {
 		method.instructions.insert(
 			InsnList().apply {
 				add(VarInsnNode(Opcodes.ALOAD, 0))
 				add(VarInsnNode(Opcodes.ALOAD, 1))
-				add(
-					callback("onHitByEntity", "(Ljava/lang/Object;Ljava/lang/Object;)V")
-				)
+				add(callback("onHitByEntity", "(Ljava/lang/Object;Ljava/lang/Object;)V"))
 			}
 		)
 	}
 
 	@JvmStatic
 	fun onHitByEntity(victim: Any?, attacker: Any?) {
-		if (ModRegistry.findMods(ReachDistanceHud::class.java).isNotEmpty()) {
+		if (ModRegistry.findMods<ReachDistanceHud>().isNotEmpty()) {
 			PlayerAttackEvent(victim, attacker).call()
 		}
 	}

@@ -1,20 +1,11 @@
 package com.github.conditioner.artemis.ui.settings.control
 
-import com.github.conditioner.artemis.mod.ConfigurableMod
-import com.github.conditioner.artemis.ui.element.ElementGroup
+import com.github.conditioner.artemis.platform.GameVersion
 import com.github.conditioner.artemis.ui.retained.Element
-import com.github.conditioner.artemis.ui.screen.LegacySettingsView
 
-abstract class SettingsContent(open val text: String, var height: Double) {
-	open var y: Double = 0.0
-
-	open fun createView(mod: ConfigurableMod, width: Double): Element =
-		LegacySettingsView(this, mod, width)
-
-	abstract fun buildContent(
-		group: ElementGroup,
-		width: Double,
-		mod: ConfigurableMod,
-		firstLoad: Boolean,
-	)
+abstract class SettingsContent(
+	val text: String,
+	val supportedVersions: List<GameVersion> = GameVersion.supported,
+) {
+	abstract fun createView(width: Double): Element
 }

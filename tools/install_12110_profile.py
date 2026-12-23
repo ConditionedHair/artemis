@@ -9,6 +9,7 @@ import os
 from pathlib import Path
 import re
 import shutil
+import tempfile
 import zipfile
 
 
@@ -68,6 +69,21 @@ def check_client_jar(source, official_client):
         source.seek(0)
 
 
+def check_existing_install(profile, jar_file, json_file):
+    refusal = ValueError(f"Refusing to overwrite {profile}. It is not an Artemis install, so move it aside first.")
+    if profile.is_symlink() or not profile.is_dir():
+        raise refusal
+    if any(path.is_symlink() or not path.is_file() for path in (jar_file, json_file)):
+        raise refusal
+    try:
+        descriptor = json.loads(json_file.read_text(encoding="utf-8"))
+    except ValueError:
+        raise refusal from None
+    if (not isinstance(descriptor, dict) or descriptor.get("id") != PROFILE_ID
+            or descriptor.get("mainClass") != MAIN_CLASS):
+        raise refusal
+
+
 def install(minecraft_dir, version_json, patched_jar):
     minecraft_dir = minecraft_dir.expanduser().resolve(strict=True)
     if not minecraft_dir.is_dir():
@@ -82,24 +98,32 @@ def install(minecraft_dir, version_json, patched_jar):
         if versions.is_symlink() or versions.resolve(strict=True) != versions:
             raise ValueError(f"Refusing a redirected versions directory: {versions}")
         profile = versions / PROFILE_ID
-        try:
-            profile.mkdir()
-        except FileExistsError:
-            raise ValueError(f"Refusing to overwrite {profile}. Move the existing Artemis version aside to reinstall.") from None
-
+        jar_file = profile / f"{PROFILE_ID}.jar"
+        json_file = profile / f"{PROFILE_ID}.json"
         with ExitStack() as rollback:
-            rollback.callback(profile.rmdir)
-            jar_file = profile / f"{PROFILE_ID}.jar"
-            with jar_file.open("xb") as output:
-                rollback.callback(jar_file.unlink, missing_ok=True)
-                shutil.copyfileobj(source, output)
-            json_file = profile / f"{PROFILE_ID}.json"
-            with json_file.open("x", encoding="utf-8", newline="\n") as output:
-                rollback.callback(json_file.unlink, missing_ok=True)
-                output.write(profile_json)
+            try:
+                profile.mkdir()
+            except FileExistsError:
+                check_existing_install(profile, jar_file, json_file)
+                updated = True
+            else:
+                rollback.callback(profile.rmdir)
+                for path in (jar_file, json_file):
+                    rollback.callback(path.unlink, missing_ok=True)
+                updated = False
+
+            with tempfile.TemporaryDirectory(prefix=".artemis-", dir=versions) as staging:
+                staged_jar = Path(staging) / jar_file.name
+                staged_json = Path(staging) / json_file.name
+                with staged_jar.open("xb") as output:
+                    shutil.copyfileobj(source, output)
+                with staged_json.open("x", encoding="utf-8", newline="\n") as output:
+                    output.write(profile_json)
+                os.replace(staged_jar, jar_file)
+                os.replace(staged_json, json_file)
             rollback.pop_all()
 
-    return profile
+    return profile, updated
 
 
 def main():
@@ -116,10 +140,10 @@ def main():
                         help="combined Artemis client JAR from Gradle")
     args = parser.parse_args()
     try:
-        profile = install(args.minecraft_dir, args.version_json, args.patched_jar)
+        profile, updated = install(args.minecraft_dir, args.version_json, args.patched_jar)
     except (OSError, RuntimeError, ValueError, zipfile.BadZipFile) as error:
         parser.exit(1, f"{parser.prog}: {error}\n")
-    print(f"Installed {PROFILE_ID} in {profile}")
+    print(f"{'Updated' if updated else 'Installed'} {PROFILE_ID} in {profile}")
 
 
 if __name__ == "__main__":

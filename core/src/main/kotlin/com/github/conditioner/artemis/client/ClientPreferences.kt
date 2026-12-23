@@ -1,14 +1,15 @@
 package com.github.conditioner.artemis.client
 
+import com.github.conditioner.artemis.platform.GameVersion
 import com.github.conditioner.artemis.mod.ConfigurableMod
 import com.github.conditioner.artemis.mod.settings.ModSettingsStore
 import com.github.conditioner.artemis.mod.settings.Setting
 import com.github.conditioner.artemis.ui.motion.Motion
 
 object ClientPreferences : ConfigurableMod() {
-	override val displayName get() = "Interface"
-	override val id get() = "Interface"
-	override val supportedVersions get() = arrayOf("1.8.9", "1.21.10")
+	override val displayName = "Interface"
+	override val id = "Interface"
+	override val supportedVersions = listOf(GameVersion.ONE_EIGHT_NINE, GameVersion.ONE_TWENTY_ONE_TEN)
 
 	val reduceMotion: Setting<Boolean> = settings.boolean("reduceMotion", false)
 

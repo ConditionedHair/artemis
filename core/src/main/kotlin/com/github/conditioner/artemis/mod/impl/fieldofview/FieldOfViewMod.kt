@@ -1,5 +1,6 @@
 package com.github.conditioner.artemis.mod.impl.fieldofview
 
+import com.github.conditioner.artemis.platform.GameVersion
 import com.github.conditioner.artemis.mod.ConfigurableMod
 import com.github.conditioner.artemis.mod.ModDescriptor
 import com.github.conditioner.artemis.ui.settings.control.BooleanSettingControl
@@ -8,14 +9,13 @@ import com.github.conditioner.artemis.ui.settings.control.SliderSettingControl
 import com.github.conditioner.artemis.ui.settings.section.SettingsGroup
 import com.github.conditioner.artemis.ui.settings.section.SettingsSection
 
-open class FieldOfViewMod : ConfigurableMod(), ModDescriptor by Companion {
+class FieldOfViewMod : ConfigurableMod(), ModDescriptor by Companion {
 	val customFov = settings.booleanAsInt("customizableFov", false)
 	val sprintFov = settings.double("sprintFov", 1.1)
 
 	override val settingsSections: List<SettingsSection> =
 		listOf(
 			SettingsGroup(
-				8.0,
 				BooleanSettingControl("Customizable FOV", customFov),
 				ConditionalSettingControl(
 					SliderSettingControl("Sprint FOV Change", sprintFov, 0.5, 1.5)
@@ -55,13 +55,11 @@ open class FieldOfViewMod : ConfigurableMod(), ModDescriptor by Companion {
 	}
 
 	companion object : ModDescriptor {
-		override val displayName: String = "FOV Modifier"
-		override val description get() = "Steady field of view while sprinting or using effects."
-		override val id: String = "FOVModifier"
-		override val supportedVersions: Array<String>
-			get() = arrayOf("1.8.9")
+		override val id = "FOVModifier"
+		override val displayName = "FOV Modifier"
+		override val description = "Steady field of view while sprinting or using effects."
+		override val supportedVersions = listOf(GameVersion.ONE_EIGHT_NINE)
 
-		@get:JvmStatic
 		var instance: FieldOfViewMod? = null
 			private set
 

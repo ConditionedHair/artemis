@@ -5,23 +5,18 @@ import com.github.conditioner.artemis.injection.Hook
 import com.github.conditioner.artemis.injection.Modify
 import com.github.conditioner.artemis.platform.minecraft189.Minecraft189EnderChestTracker
 import org.objectweb.asm.Opcodes
-import org.objectweb.asm.Type
 import org.objectweb.asm.tree.InsnList
-import org.objectweb.asm.tree.MethodInsnNode
 import org.objectweb.asm.tree.MethodNode
 import org.objectweb.asm.tree.VarInsnNode
 
 @Hook("net/minecraft/client/gui/inventory/GuiContainer")
 internal object GuiContainerInjector : Injector() {
-	@Modify(name = "onGuiClosed")
-	@JvmStatic
-	fun transformOnGuiClosed(method: MethodNode) {
+	@Modify("onGuiClosed", "()V")
+	fun patchOnGuiClosed(method: MethodNode) {
 		method.instructions.insert(
 			InsnList().apply {
 				add(VarInsnNode(Opcodes.ALOAD, 0))
-				add(
-					callback("onClose", "(Ljava/lang/Object;)V")
-				)
+				add(callback("onClose", "(Ljava/lang/Object;)V"))
 			}
 		)
 	}

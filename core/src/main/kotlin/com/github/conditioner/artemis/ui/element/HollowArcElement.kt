@@ -3,8 +3,7 @@ package com.github.conditioner.artemis.ui.element
 import com.github.conditioner.artemis.ui.screen.ScreenController
 import java.awt.Color
 
-open class HollowArcElement(
-	name: String,
+class HollowArcElement(
 	x: Double,
 	y: Double,
 	private val radius: Double,
@@ -12,7 +11,7 @@ open class HollowArcElement(
 	private val endAngle: Int,
 	private val thickness: Double,
 	color: Color,
-) : DrawableElement(name, x, y, 1.0, 1.0, color) {
+) : DrawableElement(x, y, 1.0, 1.0, color) {
 	override fun render(left: Double, top: Double, xScale: Double, yScale: Double, color: Color) {
 		val scaledRadius = radius * xScale
 		ScreenController.renderer.drawHollowArc(
