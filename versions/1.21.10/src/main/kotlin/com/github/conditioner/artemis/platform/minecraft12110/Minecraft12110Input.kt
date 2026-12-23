@@ -82,7 +82,11 @@ internal object Minecraft12110Input : GameInput {
 		if (action != GLFW.GLFW_RELEASE) KeystrokesInput.press(keyCode(glfwKey), action == GLFW.GLFW_REPEAT)
 	}
 
+	var isLeftHeld = false
+		private set
+
 	fun buttonPressed(button: Int, action: Int) {
+		if (button == GLFW.GLFW_MOUSE_BUTTON_LEFT) isLeftHeld = action == GLFW.GLFW_PRESS
 		if (action == GLFW.GLFW_PRESS && button in 0..7) KeystrokesInput.press(button - 100)
 	}
 

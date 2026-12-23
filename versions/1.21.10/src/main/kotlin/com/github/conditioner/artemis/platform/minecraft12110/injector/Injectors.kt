@@ -36,5 +36,18 @@ internal val injectors: List<Injector> by lazy {
 		EditBoxInjector,
 		KeyEntryInjector,
 		PauseScreenInjector,
+		AbstractScrollAreaInjector,
+		AbstractSelectionListInjector,
+		WorldListEntryInjector,
+		OnlineServerEntryInjector,
+		NetworkServerEntryInjector,
+		PackEntryInjector,
+		TabButtonInjector,
+		TabNavigationBarInjector,
+		TooltipRenderUtilInjector,
+		SuggestionsListInjector,
+		CommandSuggestionsInjector,
+		PageButtonInjector,
+		ButtonInjector,
 	)
 }

@@ -1,6 +1,6 @@
 # Artemis controls
 
-Status: look approved 2026-12-23. Build approach awaiting review. Stage 1 plan: [2026-12-23-artemis-controls.md](../plans/2026-12-23-artemis-controls.md).
+Status: look approved 2026-12-23. Stage 1 is merged: [plan](../plans/2026-12-23-artemis-controls.md). Stage 2 is built: [plan](../plans/2026-12-23-artemis-controls-stage-2.md).
 
 Visual reference: [Artemis controls](https://claude.ai/artifact/T8d2ng6bbvifkCP5Mfa4p2) (private canvas, 2 px per GUI unit).
 
@@ -55,6 +55,18 @@ Stage 1 leaves container screens as they are, so dark controls never land on gre
 - **A conflict names the other action in a tooltip.** The row has no free space beside the key.
 - **Labels the menu font cannot draw use Minecraft's font.** The menu font holds only plain English characters.
 - **Hold to delete moves to stage 2,** with the lists it belongs to. Until then the confirmation screen stays, with Delete in red.
+
+## Where stage 2 differs from the canvas
+
+- **Hold to delete says "Delete" at rest,** in the player's language. "Hold to delete" appears after a click that was too short. There is no "Deleted" state, because the list reloads at once.
+- **Packs have no hold to delete.** Minecraft cannot delete packs.
+- **The confirmation screen stays when the 1.21.10 narrator is on** or Styled menus is off. A timed hold cannot be followed by ear.
+- **Row text and pictures stay Minecraft's.** Names and server messages carry their own colours and symbols.
+- **Pack arrows stay on the picture,** where Minecraft handles the click. The canvas also points "turn off" the wrong way: it must point left.
+- **An unreachable server has no "Try again" button.** Refresh already does this.
+- **Tooltips change only their panel.** Minecraft does not mark which line is a title. Tooltips on container screens wait for stage 3.
+- **1.8.9 has no tabs or completion popup to style.** Statistics uses ordinary buttons there, and Tab prints matches into chat.
+- **Lists get no frame.** They fill the screen width, and changing backgrounds is a non-goal.
 
 ## Safety
 

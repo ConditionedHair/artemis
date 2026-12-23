@@ -26,7 +26,7 @@ There is no Java agent and no retransformation. Injector registration does not d
 | `input` | Key codes, and `InputGeneration`, a counter bumped on every press and release |
 | `injection`, `mapping` | Injector API, class transformation and name mapping |
 | `ui.retained`, `ui.screen`, `ui.motion` | Menus, screen lifecycle and animation. See [UI.md](UI.md) |
-| `ui.control` | The look of Minecraft's own buttons, sliders, key bindings and fields. See [UI.md](UI.md#controls) |
+| `ui.control` | The look of Minecraft's own controls and lists. `ControlPainter` draws widgets, `ListPainter` the parts of a list, `RowLayout` places the play button, and `HoldToConfirm` times hold to delete and finishes it on a tick, because deleting replaces the screen being drawn. See [UI.md](UI.md#controls) |
 | `ui.settings` | Settings rows and sections built on the retained elements |
 | `ui.splash` | The loading screen animation. See [UI.md](UI.md#splash) |
 | `ui.element`, `ui.hud` | Frame-built HUD drawing, HUD composition and visibility |

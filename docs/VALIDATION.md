@@ -18,6 +18,7 @@ All runs were on macOS arm64. Evidence is in the folder named in each row.
 | **Capes**, 2026-12-23, `.cache/capes/native/` | See [CAPES.md](CAPES.md#verification) | Other players on a server |
 | **Splash screen**, 2026-12-23, `.cache/splash/` | See [Splash screen](#splash-screen) | See the same section |
 | **Styled controls**, 2026-12-23, `.cache/controls/` | See [Styled controls](#styled-controls) | See the same section |
+| **Styled lists and hold to delete**, 2026-12-24, `.cache/controls/stage2/` | See [Styled lists](#styled-lists) | See the same section |
 | **Per-frame screen input**, 2026-12-18 | The hook loads and a world starts | The raised menu frame limit |
 
 These runs predate the December 2026 cleanup, which removed the legacy settings view and moved the input, platform and injector code. That cleanup was checked by building both clients and comparing the patched 1.8.9 bytecode with the previous build. On 2026-12-23 both clients also started offline and loaded their resources with no Artemis error in the log (`.cache/cleanup/native/`). **No world was entered and nothing was checked on screen.** Start with input, mouse motion, the Ender Chest view, Reach, the Legacy Animations first-person view and the settings menus.
@@ -54,6 +55,25 @@ Checked with temporary probes that sent mouse and keyboard events through the ga
   - **1.8.9:** the HUD and Modules screen were compared by eye. The splash was drawn on a fixed clock by the build before this change and by this one: 35 frames from the first crescent to the fade are pixel-identical, also with Reduce motion and after a resize while loading. The ending leaves the GL state it found. Real launches show the moon, logo and fade to the styled title screen, with no `[Artemis]` failure.
   - **1.21.10:** the HUD, Modules screen and splash were compared by eye.
 - **Not checked:** click sounds, the narrator and the mouse cursor shape, VSync clicked by hand (it blocks a hidden test window with the style off too), the demo intro, server dialogs, online servers, Realms, Windows, Linux and x86_64 macOS. The timing predates the last review fixes, which did not touch drawing.
+
+### Styled lists
+
+Checked like the styled controls, with throwaway worlds and local fake servers. All input was simulated.
+
+| Median frame, middle of 3 alternating runs of 600 frames | Off | On |
+| --- | --- | --- |
+| 1.8.9 worlds, servers, packs | 1.29, 1.54, 2.09 ms | 1.40, 1.80, 1.91 ms |
+| 1.21.10 worlds, servers, packs | 2.26, 2.36, 2.35 ms | 2.34, 2.07, 2.28 ms |
+| 1.21.10 command completion, create world tabs | 1.55, 1.81 ms | 1.50, 1.92 ms |
+
+The list runs vary by up to 0.7 ms between repeats, so read them only as "under the 0.5 ms limit".
+
+- **Both versions:** world, server, pack, language and statistics lists. The play button starts a world or joins a server once, and a click where it would be on an unselected row only selects. Turning packs on and off and reordering them, dragging the scrollbar, long names, page arrows, five ping levels and a failed ping. Japanese. A forced failure inside `ListPainter` logs once and gives vanilla lists. Styled menus off gives vanilla lists.
+- **1.8.9 only:** a double click on a world, and a row cut by the list edge.
+- **1.21.10 only:** tabs, command completion and usage lines, tooltips, older and newer server versions, the high-contrast pack.
+- **Hold to delete, both versions:** a click, a release or slide off at about 0.9 s, Escape and a switched window delete nothing. A full hold deletes the selected world or server, and holding on deletes nothing else. A frozen game does not finish a hold. A failure during a hold deletes nothing. Styled menus off asks as before.
+- **Hold to delete, 1.21.10:** Enter and Space with key repeats delete one server each and join none. The narrator brings back the confirmation. The switched window was simulated by clearing the game's active flag.
+- **Not checked:** a physical mouse or keyboard, LAN rows, a world that needs recovery, Realms upload, click sounds, the mouse cursor shape, the hold fill with Reduce motion on 1.8.9, Windows, Linux and x86_64 macOS.
 
 ## Checked offline only
 

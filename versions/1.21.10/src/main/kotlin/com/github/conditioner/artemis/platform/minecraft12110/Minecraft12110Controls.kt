@@ -8,6 +8,7 @@ import com.github.conditioner.artemis.ui.control.ControlPainter
 import com.github.conditioner.artemis.ui.control.ControlRole
 import com.github.conditioner.artemis.ui.control.ControlStyle
 import com.github.conditioner.artemis.ui.control.ControlText
+import com.github.conditioner.artemis.ui.control.HoldToConfirm
 import com.github.conditioner.artemis.ui.control.KeycapState
 import com.github.conditioner.artemis.ui.retained.GlyphShape
 import com.github.conditioner.artemis.ui.screen.ModulesButton
@@ -26,6 +27,7 @@ import net.minecraft.client.gui.components.Checkbox
 import net.minecraft.client.gui.components.CycleButton
 import net.minecraft.client.gui.components.LockIconButton
 import net.minecraft.client.gui.components.SpriteIconButton
+import net.minecraft.client.gui.components.TabButton
 import net.minecraft.client.gui.components.WidgetSprites
 import net.minecraft.client.gui.components.events.GuiEventListener
 import net.minecraft.client.gui.screens.DemoIntroScreen
@@ -43,7 +45,8 @@ internal object Minecraft12110Controls {
 	private const val COMPONENTS = "net/minecraft/client/gui/components"
 	private const val INT_RANGE = "net/minecraft/client/OptionInstance\$IntRangeBase"
 	private const val OPTION_SLIDER = "net/minecraft/client/OptionInstance\$OptionInstanceSliderButton"
-	private const val SCREEN = "net/minecraft/client/gui/screens/Screen"
+	private const val SCREENS = "net/minecraft/client/gui/screens"
+	private const val SCREEN = "$SCREENS/Screen"
 	private const val LISTENER = "Lnet/minecraft/client/gui/components/events/GuiEventListener;"
 	private const val TRAILING_ICON_GAP = 4.0
 	private const val DISABLED_TEXT = -6250336
@@ -63,6 +66,7 @@ internal object Minecraft12110Controls {
 	private val cycleValueOnly by lazy { field("$COMPONENTS/CycleButton", "displayOnlyValue") }
 	private val iconSprites by lazy { field("$COMPONENTS/SpriteIconButton", "sprite") }
 	private val iconWidth by lazy { field("$COMPONENTS/SpriteIconButton", "spriteWidth") }
+	private val pageForward by lazy { field("$SCREENS/inventory/PageButton", "isForward") }
 	private val addWidget by lazy { method(SCREEN, "addRenderableWidget", "($LISTENER)$LISTENER", GuiEventListener::class.java) }
 
 	private val minecraft: Minecraft
@@ -73,6 +77,8 @@ internal object Minecraft12110Controls {
 	private class Keycap(val key: KeyMapping, val collides: Boolean)
 
 	fun styled(): Boolean = ControlStyle.active && minecraft.screen !is AbstractContainerScreen<*> && minecraft.screen !is DemoIntroScreen
+
+	fun isPressed(widget: AbstractWidget): Boolean = widget.isHovered && Minecraft12110Input.isLeftHeld
 
 	fun drawButton(widget: Any, graphics: Any): Boolean {
 		if (!styled()) return false
@@ -175,6 +181,22 @@ internal object Minecraft12110Controls {
 		}
 	}
 
+	fun drawTab(widget: Any, graphics: Any): Boolean {
+		if (!styled()) return false
+		val tab = widget as TabButton
+		return ControlStyle.attempt {
+			draw(tab, graphics as GuiGraphics, Control.Tab(tab.message.string, tab.isSelected))
+		}
+	}
+
+	fun drawPage(widget: Any, graphics: Any): Boolean {
+		if (!styled()) return false
+		return ControlStyle.attempt {
+			val shape = if (pageForward.getBoolean(widget)) GlyphShape.CHEVRON else GlyphShape.BACK
+			draw(widget as AbstractWidget, graphics as GuiGraphics, Control.Icon(shape))
+		}
+	}
+
 	fun addModulesButton(screen: Any, disconnectButton: Any?) {
 		val above = disconnectButton as? Button ?: return
 		val target = screen as Screen
@@ -205,7 +227,7 @@ internal object Minecraft12110Controls {
 			height = height.toDouble(),
 			hovered = widget.isHovered,
 			focused = widget.isFocused && minecraft.lastInputType.isKeyboard,
-			pressed = widget.isHovered && minecraft.mouseHandler.isLeftPressed,
+			pressed = isPressed(widget),
 			enabled = widget.active,
 			opacity = alpha.getFloat(widget).toDouble(),
 		)
@@ -215,7 +237,12 @@ internal object Minecraft12110Controls {
 			is CycleButton<*> -> cycle(button)
 			is SpriteIconButton.CenteredIcon -> iconShape(button)?.let { Control.Icon(it) } ?: Control.Push("")
 			is SpriteIconButton.TextAndIcon -> push(button, iconWidth.getInt(button) + TRAILING_ICON_GAP)
-			else -> push(button)
+			else ->
+				if (Minecraft12110Deletion.holdsToDelete(button)) {
+					HoldToConfirm.control(button, button.message.string, button.isHovered)
+				} else {
+					push(button)
+				}
 		}
 
 	private fun cycle(button: CycleButton<*>): Control {

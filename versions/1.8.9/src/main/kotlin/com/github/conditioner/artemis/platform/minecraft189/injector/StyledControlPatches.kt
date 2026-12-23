@@ -4,6 +4,8 @@ import org.objectweb.asm.Opcodes.*
 import org.objectweb.asm.tree.*
 
 internal const val DRAW_BUTTON_DESC = "(Lnet/minecraft/client/Minecraft;II)V"
+internal const val GUI = "net/minecraft/client/gui/Gui"
+internal const val SPRITE_DESC = "(IIFFIIFF)V"
 
 internal fun returnIf(condition: InsnList.() -> Unit): InsnList =
 	InsnList().apply {
@@ -49,4 +51,23 @@ internal fun MethodNode.skipSliderKnob(owner: String, draggingField: String, sty
 		"$owner.mouseDragged no longer ends with the two halves of its knob"
 	}
 	instructions.insert(frame, returnIf { add(styled) })
+}
+
+internal fun MethodNode.callsTo(owner: String, name: String, desc: String, expected: Int): List<MethodInsnNode> {
+	val mappedName = hookSymbols.method(owner, name, desc)
+	val mappedDesc = hookSymbols.descriptor(desc)
+	val calls = instructions.filterIsInstance<MethodInsnNode>().filter { it.name == mappedName && it.desc == mappedDesc }
+	require(calls.size == expected) { "${this.name} calls $owner.$name ${calls.size} times, expected $expected" }
+	return calls
+}
+
+internal fun MethodNode.redirect(
+	calls: List<MethodInsnNode>,
+	replacement: MethodInsnNode,
+	extraArguments: InsnList.() -> Unit = {},
+) {
+	for (call in calls) {
+		instructions.insertBefore(call, InsnList().apply(extraArguments))
+		instructions.set(call, replacement.clone(emptyMap()))
+	}
 }

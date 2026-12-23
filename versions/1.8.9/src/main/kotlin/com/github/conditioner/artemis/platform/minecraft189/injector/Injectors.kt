@@ -59,5 +59,13 @@ internal val injectors: List<Injector> by lazy {
 		GuiControlsInjector,
 		GuiTextFieldInjector,
 		GuiIngameMenuInjector,
+		GuiSlotInjector,
+		GuiListExtendedInjector,
+		WorldListInjector,
+		ServerListEntryInjector,
+		ResourcePackListEntryInjector,
+		NextPageButtonInjector,
+		GuiSelectWorldInjector,
+		GuiMultiplayerInjector,
 	)
 }

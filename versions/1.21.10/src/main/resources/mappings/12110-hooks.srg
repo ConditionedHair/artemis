@@ -69,6 +69,25 @@ CL: gmf net/minecraft/client/gui/screens/PauseScreen
 CL: gmj net/minecraft/client/gui/screens/Screen
 CL: gqo$c net/minecraft/client/gui/screens/options/controls/KeyBindsList$KeyEntry
 CL: fzx net/minecraft/client/KeyMapping
+CL: gdi net/minecraft/client/gui/components/AbstractScrollArea
+CL: gdj net/minecraft/client/gui/components/AbstractSelectionList
+CL: gdj$a net/minecraft/client/gui/components/AbstractSelectionList$Entry
+CL: gdp net/minecraft/client/gui/components/Button
+CL: gds net/minecraft/client/gui/components/CommandSuggestions
+CL: gds$a net/minecraft/client/gui/components/CommandSuggestions$SuggestionsList
+CL: gfa net/minecraft/client/gui/components/TabButton
+CL: ghf net/minecraft/client/gui/components/tabs/TabNavigationBar
+CL: gpa net/minecraft/client/gui/screens/inventory/PageButton
+CL: gps net/minecraft/client/gui/screens/inventory/tooltip/TooltipRenderUtil
+CL: gpv net/minecraft/client/gui/screens/multiplayer/JoinMultiplayerScreen
+CL: gpy$c net/minecraft/client/gui/screens/multiplayer/ServerSelectionList$NetworkServerEntry
+CL: gpy$d net/minecraft/client/gui/screens/multiplayer/ServerSelectionList$OnlineServerEntry
+CL: gqv$c net/minecraft/client/gui/screens/packs/TransferableSelectionList$PackEntry
+CL: gsl net/minecraft/client/gui/screens/worldselection/SelectWorldScreen
+CL: gsr net/minecraft/client/gui/screens/worldselection/WorldSelectionList
+CL: gsr$f net/minecraft/client/gui/screens/worldselection/WorldSelectionList$WorldListEntry
+CL: gtg net/minecraft/client/input/InputWithModifiers
+CL: gti net/minecraft/client/input/MouseButtonEvent
 MD: fzz/j ()V net/minecraft/client/Minecraft/run ()V
 MD: fzz/x ()V net/minecraft/client/Minecraft/tick ()V
 MD: fzz/r ()V net/minecraft/client/Minecraft/destroy ()V
@@ -134,3 +153,43 @@ FD: gew/b net/minecraft/client/gui/components/SpriteIconButton/spriteWidth
 FD: gdn/k net/minecraft/client/gui/components/AbstractWidget/alpha
 FD: gmf/G net/minecraft/client/gui/screens/PauseScreen/disconnectButton
 FD: gmj/p net/minecraft/client/gui/screens/Screen/height
+MD: gdi/a (Lgdd;II)V net/minecraft/client/gui/components/AbstractScrollArea/renderScrollbar (Lnet/minecraft/client/gui/GuiGraphics;II)V
+MD: gdj/a (Lgdd;Lgdj$a;I)V net/minecraft/client/gui/components/AbstractSelectionList/renderSelection (Lnet/minecraft/client/gui/GuiGraphics;Lnet/minecraft/client/gui/components/AbstractSelectionList$Entry;I)V
+MD: gdj/a (Lgdd;IIFLgdj$a;)V net/minecraft/client/gui/components/AbstractSelectionList/renderItem (Lnet/minecraft/client/gui/GuiGraphics;IIFLnet/minecraft/client/gui/components/AbstractSelectionList$Entry;)V
+MD: gdj$a/a (Lgdd;IIZF)V net/minecraft/client/gui/components/AbstractSelectionList$Entry/renderContent (Lnet/minecraft/client/gui/GuiGraphics;IIZF)V
+MD: gdj$a/l ()I net/minecraft/client/gui/components/AbstractSelectionList$Entry/getContentWidth ()I
+MD: gdj$a/n ()I net/minecraft/client/gui/components/AbstractSelectionList$Entry/getContentRight ()I
+MD: gsr$f/a (Lgdd;IIZF)V net/minecraft/client/gui/screens/worldselection/WorldSelectionList$WorldListEntry/renderContent (Lnet/minecraft/client/gui/GuiGraphics;IIZF)V
+MD: gsr$f/a (Lgti;Z)Z net/minecraft/client/gui/screens/worldselection/WorldSelectionList$WorldListEntry/mouseClicked (Lnet/minecraft/client/input/MouseButtonEvent;Z)Z
+MD: gpy$d/a (Lgdd;IIZF)V net/minecraft/client/gui/screens/multiplayer/ServerSelectionList$OnlineServerEntry/renderContent (Lnet/minecraft/client/gui/GuiGraphics;IIZF)V
+MD: gpy$d/a (Lgti;Z)Z net/minecraft/client/gui/screens/multiplayer/ServerSelectionList$OnlineServerEntry/mouseClicked (Lnet/minecraft/client/input/MouseButtonEvent;Z)Z
+MD: gpy$c/a (Lgti;Z)Z net/minecraft/client/gui/screens/multiplayer/ServerSelectionList$NetworkServerEntry/mouseClicked (Lnet/minecraft/client/input/MouseButtonEvent;Z)Z
+MD: gqv$c/a (Lgdd;IIZF)V net/minecraft/client/gui/screens/packs/TransferableSelectionList$PackEntry/renderContent (Lnet/minecraft/client/gui/GuiGraphics;IIZF)V
+MD: gdd/a (Lcom/mojang/blaze3d/pipeline/RenderPipeline;Lamj;IIII)V net/minecraft/client/gui/GuiGraphics/blitSprite (Lcom/mojang/blaze3d/pipeline/RenderPipeline;Lnet/minecraft/resources/ResourceLocation;IIII)V
+MD: gdd/a (Lcom/mojang/blaze3d/pipeline/RenderPipeline;Lamj;IIFFIIII)V net/minecraft/client/gui/GuiGraphics/blit (Lcom/mojang/blaze3d/pipeline/RenderPipeline;Lnet/minecraft/resources/ResourceLocation;IIFFIIII)V
+MD: gdd/a (IIIII)V net/minecraft/client/gui/GuiGraphics/fill (IIIII)V
+MD: gdd/b (Lgda;Ljava/lang/String;III)V net/minecraft/client/gui/GuiGraphics/drawString (Lnet/minecraft/client/gui/Font;Ljava/lang/String;III)V
+MD: gfa/b (Lgdd;IIF)V net/minecraft/client/gui/components/TabButton/renderWidget (Lnet/minecraft/client/gui/GuiGraphics;IIF)V
+MD: ghf/a (Lgdd;IIF)V net/minecraft/client/gui/components/tabs/TabNavigationBar/render (Lnet/minecraft/client/gui/GuiGraphics;IIF)V
+MD: gps/a (Lgdd;IIIILamj;)V net/minecraft/client/gui/screens/inventory/tooltip/TooltipRenderUtil/renderTooltipBackground (Lnet/minecraft/client/gui/GuiGraphics;IIIILnet/minecraft/resources/ResourceLocation;)V
+MD: gds$a/a (Lgdd;II)V net/minecraft/client/gui/components/CommandSuggestions$SuggestionsList/render (Lnet/minecraft/client/gui/GuiGraphics;II)V
+MD: gds/a (Lgdd;)V net/minecraft/client/gui/components/CommandSuggestions/renderUsage (Lnet/minecraft/client/gui/GuiGraphics;)V
+MD: gpa/b (Lgdd;IIF)V net/minecraft/client/gui/screens/inventory/PageButton/renderWidget (Lnet/minecraft/client/gui/GuiGraphics;IIF)V
+MD: gdp/a (Lgtg;)V net/minecraft/client/gui/components/Button/onPress (Lnet/minecraft/client/input/InputWithModifiers;)V
+MD: gpv/c (Z)V net/minecraft/client/gui/screens/multiplayer/JoinMultiplayerScreen/deleteCallback (Z)V
+FD: gdi/e net/minecraft/client/gui/components/AbstractScrollArea/scrolling
+FD: gsr$f/f net/minecraft/client/gui/screens/worldselection/WorldSelectionList$WorldListEntry/summary
+FD: gsr$f/i net/minecraft/client/gui/screens/worldselection/WorldSelectionList$WorldListEntry/worldNameText
+FD: gsr$f/j net/minecraft/client/gui/screens/worldselection/WorldSelectionList$WorldListEntry/idAndLastPlayedText
+FD: gsr$f/k net/minecraft/client/gui/screens/worldselection/WorldSelectionList$WorldListEntry/infoText
+FD: gsr$f/c net/minecraft/client/gui/screens/worldselection/WorldSelectionList$WorldListEntry/list
+FD: gsr/G net/minecraft/client/gui/screens/worldselection/WorldSelectionList/entryType
+FD: gds$a/b net/minecraft/client/gui/components/CommandSuggestions$SuggestionsList/rect
+FD: gds$a/e net/minecraft/client/gui/components/CommandSuggestions$SuggestionsList/offset
+FD: gds$a/f net/minecraft/client/gui/components/CommandSuggestions$SuggestionsList/current
+FD: gds$a/d net/minecraft/client/gui/components/CommandSuggestions$SuggestionsList/suggestionList
+FD: gpa/v net/minecraft/client/gui/screens/inventory/PageButton/isForward
+FD: gsl/f net/minecraft/client/gui/screens/worldselection/SelectWorldScreen/deleteButton
+FD: gsl/w net/minecraft/client/gui/screens/worldselection/SelectWorldScreen/list
+FD: gpv/x net/minecraft/client/gui/screens/multiplayer/JoinMultiplayerScreen/deleteButton
+FD: gpv/a net/minecraft/client/gui/screens/multiplayer/JoinMultiplayerScreen/serverSelectionList

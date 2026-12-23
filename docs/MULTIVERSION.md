@@ -22,7 +22,7 @@ Both modules use the same layout and names. Put a new file where its counterpart
 | `platform/<version>/injector/<Target>Injector.kt` | One object per hooked class |
 | `platform/<version>/nametag/`, `ui/` | Native nametags and `ArtemisScreen`, the native screen that hosts client screens |
 
-Adapters both versions have: `Platform`, `Input`, `GameObservations`, `Window`, `Renderer`, `FontRenderer`, `Items`, `Effects`, `ResourcePacks`, `StatusPing`, `EnderChestTracker`, `EntityCulling`, `TranslucentSorting`, `Nametags`, `Splash` and `Controls`.
+Adapters both versions have: `Platform`, `Input`, `GameObservations`, `Window`, `Renderer`, `FontRenderer`, `Items`, `Effects`, `ResourcePacks`, `StatusPing`, `EnderChestTracker`, `EntityCulling`, `TranslucentSorting`, `Nametags`, `Splash`, `Controls`, `Lists` and `Deletion`.
 
 - Adapters are `internal`, and an `object` unless they wrap a game object or hold per-instance state. Only the platform class is public.
 - `injector/` holds only injectors. Loader code goes in `launch/`, and feature logic goes in adapters.
@@ -75,6 +75,13 @@ On both versions a splash failure is logged once with `[Artemis]`, turns the spl
 | `GuiControls.drawScreen` | The conflict tooltip, drawn over the finished list |
 | `GuiTextField.drawTextBox` | The well only |
 | `GuiIngameMenu.initGui`, `actionPerformed` | The Artemis modules button |
+| `GuiSlot`, `GuiListExtended`, `GuiSelectWorld$List`, `ServerListEntryNormal`, `ResourcePackListEntry` | [Lists](UI.md#lists): scrollbar, selection, play button, arrows, ping bars and row text |
+| `GuiSelectWorld`, `GuiMultiplayer`: `handleMouseInput` HEAD | A click on the play button, taken before the list sees it |
+| `GuiSelectWorld`, `GuiMultiplayer`: `actionPerformed` HEAD | Starts [hold to delete](UI.md#hold-to-delete) |
+| `GuiScreenBook$NextPageButton.drawButton` | Page arrows |
+| `GuiScreen.drawHoveringText` | The tooltip panel, outside container screens |
+
+A world is deleted by `func_146621_a`, its folder. `func_146614_d` is the display name, which two worlds can share.
 
 `mouseDragged` must run on every draw. 1.8.9 has no drag event, so a slider reads the mouse and changes its value there.
 
@@ -85,7 +92,7 @@ Gradle compiles against a named copy of the client and remaps Artemis to runtime
 | Target | Purpose |
 | --- | --- |
 | `Minecraft.run` HEAD, `tick` RETURN, `destroy` HEAD | Startup, `TickEvent`, and `CloseGameEvent` before the world disconnects |
-| `KeyboardHandler.keyPress` HEAD | Keystrokes. Key events are raised only with a player and no screen or overlay |
+| `KeyboardHandler.keyPress` HEAD | Keystrokes. Key events are raised only with a player and no screen or overlay. Drops repeats of a key that started a hold |
 | `KeyboardInput.tick` | Toggle Sprint/Sneak. It adds nothing while vanilla's own Toggle option is on |
 | `MouseHandler.onButton`, `turnPlayer` HEAD | Button presses and raw mouse motion |
 | `LivingEntity.jumpFromGround` HEAD | Keystrokes' jump tile |
@@ -106,12 +113,22 @@ Gradle compiles against a named copy of the client and remaps Artemis to runtime
 | `EditBox.renderWidget`, after `isBordered` | The well only |
 | `KeyBindsList$KeyEntry.renderContent` | Keycaps, and no red conflict bar |
 | `PauseScreen.createPauseMenu` RETURN | The Artemis modules button, left out when it does not fit |
+| `AbstractScrollArea.renderScrollbar`, `AbstractSelectionList`: `renderSelection`, `renderItem` | [Lists](UI.md#lists): scrollbar, selection and play button |
+| `WorldListEntry`, `OnlineServerEntry`, `PackEntry`: `renderContent` | Arrows, ping bars, and text kept clear of the play button |
+| `WorldListEntry`, `OnlineServerEntry`, `NetworkServerEntry`: `mouseClicked` HEAD | A click on the play button becomes a double click |
+| `TabButton.renderWidget`, `TabNavigationBar.render` | Tabs, their dark bar and the line below |
+| `TooltipRenderUtil.renderTooltipBackground` HEAD | The tooltip panel, unless the item brings its own frame |
+| `CommandSuggestions.renderUsage`, `CommandSuggestions$SuggestionsList.render` | Command completion |
+| `PageButton.renderWidget` HEAD | Page arrows |
+| `Button.onPress` HEAD | Starts [hold to delete](UI.md#hold-to-delete) |
 
 `NameTagFeatureRenderer.render` is patched at HEAD because vanilla's frame at the final return declares every local dead.
 
 `Minecraft12110Splash` starts a new animation for each `LoadingOverlay`, so F3+T and pack changes show it too. Vanilla keeps its own overlay timing.
 
 `Minecraft12110Controls` draws inside a widget's own render call, so the platform's `render(graphics)` reads the `GuiRenderState` and the current scissor from `GuiGraphics` by reflection. Without that scissor, corners would spill out of scrolled lists. A focus ring shows only after keyboard input, because Minecraft keeps focus on a clicked button.
+
+Some names mislead here. `MouseHandler.isLeftPressed` changes only while no screen is open, and `Screen.isDragging` stays set on a screen that a click left, so a pressed control reads `Minecraft12110Input.isLeftHeld`, which every button event updates. `GameNarrator.isActive` says that a narrator library exists, not that it is on, so `Minecraft12110Deletion` reads the option.
 
 The input adapter converts GLFW codes to the LWJGL 2 numbers that shared code and settings use. Effect icons are atlas sprites: `effectIcon` returns a `sprite:` path, which `resourceLocation` turns into a handle the renderer draws with `blitSprite`.
 

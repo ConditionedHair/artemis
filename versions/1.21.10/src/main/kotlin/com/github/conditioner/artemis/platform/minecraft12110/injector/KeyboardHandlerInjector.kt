@@ -7,6 +7,7 @@ import com.github.conditioner.artemis.injection.Hook
 import com.github.conditioner.artemis.injection.Injector
 import com.github.conditioner.artemis.injection.Modify
 import com.github.conditioner.artemis.input.InputCodes
+import com.github.conditioner.artemis.platform.minecraft12110.Minecraft12110Deletion
 import com.github.conditioner.artemis.platform.minecraft12110.Minecraft12110Input
 import net.minecraft.client.Minecraft
 import net.minecraft.client.input.KeyEvent
@@ -18,6 +19,15 @@ import org.objectweb.asm.tree.*
 internal object KeyboardHandlerInjector : Injector() {
 	@Modify("keyPress", "(JILnet/minecraft/client/input/KeyEvent;)V")
 	fun patchKeyPress(method: MethodNode) {
+		if (hasCallback(method, "keyPress")) return
+		method.requireInstructionFirst()
+		method.instructions.insert(
+			returnIf {
+				add(VarInsnNode(ILOAD, 3))
+				add(VarInsnNode(ALOAD, 4))
+				add(callback("dropsRepeat", "(I$ANY)Z"))
+			},
+		)
 		method.instructions.insert(InsnList().apply {
 			add(VarInsnNode(LLOAD, 1))
 			add(VarInsnNode(ILOAD, 3))
@@ -25,6 +35,9 @@ internal object KeyboardHandlerInjector : Injector() {
 			add(callback("keyPress", "(JILjava/lang/Object;)V"))
 		})
 	}
+
+	@JvmStatic
+	fun dropsRepeat(action: Int, event: Any): Boolean = Minecraft12110Deletion.dropsRepeat((event as KeyEvent).key, action)
 
 	@JvmStatic
 	fun keyPress(window: Long, action: Int, event: Any) {
