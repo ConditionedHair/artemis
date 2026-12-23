@@ -28,5 +28,13 @@ internal val injectors: List<Injector> by lazy {
 		AbstractClientPlayerInjector,
 		CapeLayerInjector,
 		LoadingOverlayInjector,
+		AbstractButtonInjector,
+		AbstractSliderButtonInjector,
+		CheckboxInjector,
+		CenteredIconInjector,
+		LockIconButtonInjector,
+		EditBoxInjector,
+		KeyEntryInjector,
+		PauseScreenInjector,
 	)
 }

@@ -49,5 +49,15 @@ internal val injectors: List<Injector> by lazy {
 		SoundHandlerInjector,
 		ModelBakeryInjector,
 		TextureMapInjector,
+		GuiButtonInjector,
+		GuiOptionSliderInjector,
+		GuiSliderInjector,
+		SoundSliderInjector,
+		GuiButtonLanguageInjector,
+		GuiLockIconButtonInjector,
+		KeyEntryInjector,
+		GuiControlsInjector,
+		GuiTextFieldInjector,
+		GuiIngameMenuInjector,
 	)
 }

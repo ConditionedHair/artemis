@@ -42,6 +42,15 @@ class FadedRenderer(val base: GuiRenderer) : GuiRenderer() {
 	override fun drawRectangle(x: Double, y: Double, width: Double, height: Double, color: Color) =
 		base.drawRectangle(x, y, width, height, fade(color))
 
+	override fun drawRoundedRectangle(
+		x: Double,
+		y: Double,
+		width: Double,
+		height: Double,
+		radius: Double,
+		color: Color,
+	) = base.drawRoundedRectangle(x, y, width, height, radius, fade(color))
+
 	override fun drawImage(
 		image: Any?,
 		x: Double,

@@ -17,7 +17,7 @@ There is no Java agent and no retransformation. Injector registration does not d
 
 | Package | Owns |
 | --- | --- |
-| `client` | `ArtemisClient` startup, and `ClientPreferences` (reduce motion, HUD editor snap and grid), saved as `Interface` |
+| `client` | `ArtemisClient` startup, and `ClientPreferences` (reduce motion, styled menus, HUD editor snap and grid), saved as `Interface` |
 | `event` | `EventManager` and event types |
 | `mod` | `ModRegistry`, `ModDescriptor`, `ConfigurableMod`, `HudMod` |
 | `mod.settings` | Typed settings and `ModSettingsStore` |
@@ -26,10 +26,11 @@ There is no Java agent and no retransformation. Injector registration does not d
 | `input` | Key codes, and `InputGeneration`, a counter bumped on every press and release |
 | `injection`, `mapping` | Injector API, class transformation and name mapping |
 | `ui.retained`, `ui.screen`, `ui.motion` | Menus, screen lifecycle and animation. See [UI.md](UI.md) |
+| `ui.control` | The look of Minecraft's own buttons, sliders, key bindings and fields. See [UI.md](UI.md#controls) |
 | `ui.settings` | Settings rows and sections built on the retained elements |
 | `ui.splash` | The loading screen animation. See [UI.md](UI.md#splash) |
 | `ui.element`, `ui.hud` | Frame-built HUD drawing, HUD composition and visibility |
-| `ui.render` | `GuiRenderer`, `FontRenderer`, icons and the `LayerCache` seam |
+| `ui.render` | `GuiRenderer`, `FontRenderer`, `ShapeMesh`, icons and the `LayerCache` seam |
 | `cape` | Cape lookup, decoding and texture lifetime |
 | `perf` | Frame phase timing, GUI submission counts and CSV capture |
 | `resource` | `ImageResources`: decoding and queued texture uploads |
@@ -65,7 +66,12 @@ Rules:
 - `isFullscreen` is the state Minecraft requested, not the native window state. On 1.8.9 Pylon makes fullscreen borderless itself, so `enterBorderless` does nothing there.
 - `displayWidth` and `displayHeight` are pixels. Scaled sizes are `Double`.
 
-`GuiRenderer.drawTriangleStrip` draws one filled strip in a single colour. It falls back to `drawTriangle`, and 1.8.9 overrides it with one draw call.
+`GuiRenderer.drawTriangleStrip` draws one filled strip in a single colour. It falls back to `drawTriangle`, and both versions override it.
+
+`ShapeMesh` turns rounded rectangles, discs and strips into triangles for both versions, with more corner steps at larger radii. Consecutive shapes are collected and drawn together, because separate ones are too slow to style a full options screen:
+
+- **1.8.9:** `Minecraft189Shapes` fills one vertex buffer. `Minecraft189RenderState.shared` saves GL state once for a whole control and flushes before text and scissor changes. Outside it, each call saves and draws on its own.
+- **1.21.10:** `ShapeBatchRenderState` is one GUI element. Minecraft compares every new element with the earlier ones, so hundreds of small ones cost milliseconds. The renderer submits it before text, images, scissor and layer changes, and at the end of the frame.
 
 ## Add a mod
 

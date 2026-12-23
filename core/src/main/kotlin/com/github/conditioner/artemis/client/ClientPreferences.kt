@@ -13,6 +13,8 @@ object ClientPreferences : ConfigurableMod() {
 
 	val reduceMotion: Setting<Boolean> = settings.boolean("reduceMotion", false)
 
+	val styledMenus: Setting<Boolean> = settings.boolean("styledMenus", true)
+
 	val hudSnap: Setting<Boolean> = settings.boolean("hudSnap", true)
 
 	val hudGrid: Setting<Boolean> = settings.boolean("hudGrid", false)
@@ -27,6 +29,11 @@ object ClientPreferences : ConfigurableMod() {
 	fun setReduceMotion(reduce: Boolean) {
 		reduceMotion.value = reduce
 		apply()
+		ModSettingsStore.save(this)
+	}
+
+	fun setStyledMenus(styled: Boolean) {
+		styledMenus.value = styled
 		ModSettingsStore.save(this)
 	}
 

@@ -55,6 +55,7 @@ internal class Minecraft189Renderer(private val font: FontRenderer = Minecraft18
 
 	override fun enableScissor(x: Double, y: Double, width: Double, height: Double) {
 		GuiDrawCalls.record(GuiDrawCalls.Kind.SCISSOR)
+		Minecraft189Shapes.flush()
 		val minecraft = Minecraft.getMinecraft()
 		val resolution = ScaledResolution(minecraft)
 		val scaledWidth = resolution.scaledWidth_double
@@ -70,12 +71,17 @@ internal class Minecraft189Renderer(private val font: FontRenderer = Minecraft18
 
 	override fun disableScissor() {
 		GuiDrawCalls.record(GuiDrawCalls.Kind.SCISSOR)
+		Minecraft189Shapes.flush()
 		GL11.glDisable(GL11.GL_SCISSOR_TEST)
 	}
 
 	override fun drawRectangle(x: Double, y: Double, width: Double, height: Double, color: Color) {
 		if (width == 0.0 || height == 0.0) return
 		GuiDrawCalls.record(GuiDrawCalls.Kind.RECTANGLE)
+		if (Minecraft189RenderState.sharing) {
+			Minecraft189Shapes.paint(color) { rectangle(x, y, width, height) }
+			return
+		}
 		Minecraft189RenderState().use {
 			GlStateManager.translate(x, y, 0.0)
 			GlStateManager.scale(width, height, 1.0)
@@ -245,25 +251,10 @@ internal class Minecraft189Renderer(private val font: FontRenderer = Minecraft18
 	override fun drawDiscs(discs: List<Disc>) {
 		if (discs.isEmpty()) return
 		GuiDrawCalls.record(GuiDrawCalls.Kind.DISC)
-		Minecraft189RenderState().use {
-			arcState(Color.WHITE)
-			val tessellator = Tessellator.getInstance()
-			val vertices = tessellator.worldRenderer
-			vertices.begin(4, DefaultVertexFormats.POSITION_COLOR)
-			for (disc in discs) {
-				val color = disc.color
-				if (color.alpha == 0 || disc.radius <= 0.0) continue
-				for (step in 0 until 16) {
-					val a = Math.PI * 2 * step / 16
-					val b = Math.PI * 2 * (step + 1) / 16
-					vertices.pos(disc.x, disc.y, 0.0).color(color.red, color.green, color.blue, color.alpha).endVertex()
-					vertices.pos(disc.x + Math.sin(a) * disc.radius, disc.y + Math.cos(a) * disc.radius, 0.0)
-						.color(color.red, color.green, color.blue, color.alpha).endVertex()
-					vertices.pos(disc.x + Math.sin(b) * disc.radius, disc.y + Math.cos(b) * disc.radius, 0.0)
-						.color(color.red, color.green, color.blue, color.alpha).endVertex()
-				}
+		Minecraft189RenderState.shared {
+			for ((x, y, radius, color) in discs) {
+				if (color.alpha > 0 && radius > 0.0) Minecraft189Shapes.paint(color) { disc(x, y, radius) }
 			}
-			tessellator.draw()
 		}
 	}
 
@@ -278,29 +269,31 @@ internal class Minecraft189Renderer(private val font: FontRenderer = Minecraft18
 	) {
 		if (color.alpha == 0) return
 		GuiDrawCalls.record(GuiDrawCalls.Kind.TRIANGLE)
-		Minecraft189RenderState().use {
-			arcState(color)
-			GlStateManager.disableCull()
-			val vertices = Tessellator.getInstance().worldRenderer
-			vertices.begin(4, DefaultVertexFormats.POSITION)
-			vertices.pos(x1, y1, 0.0).endVertex()
-			vertices.pos(x2, y2, 0.0).endVertex()
-			vertices.pos(x3, y3, 0.0).endVertex()
-			Tessellator.getInstance().draw()
-		}
+		Minecraft189Shapes.paint(color) { triangle(x1, y1, x2, y2, x3, y3) }
 	}
 
 	override fun drawTriangleStrip(points: List<Pair<Double, Double>>, color: Color) {
 		if (color.alpha == 0 || points.size < 3) return
 		GuiDrawCalls.record(GuiDrawCalls.Kind.TRIANGLE)
-		Minecraft189RenderState().use {
-			arcState(color)
-			GlStateManager.disableCull()
-			val vertices = Tessellator.getInstance().worldRenderer
-			vertices.begin(5, DefaultVertexFormats.POSITION)
-			for ((x, y) in points) vertices.pos(x, y, 0.0).endVertex()
-			Tessellator.getInstance().draw()
+		Minecraft189Shapes.paint(color) { strip(points) }
+	}
+
+	override fun drawRoundedRectangle(
+		x: Double,
+		y: Double,
+		width: Double,
+		height: Double,
+		radius: Double,
+		color: Color,
+	) {
+		if (width <= 0.0 || height <= 0.0 || color.alpha == 0) return
+		val corner = radius.coerceIn(0.0, minOf(width, height) / 2)
+		if (corner == 0.0) {
+			drawRectangle(x, y, width, height, color)
+			return
 		}
+		GuiDrawCalls.record(GuiDrawCalls.Kind.ARC)
+		Minecraft189Shapes.paint(color) { roundedRectangle(x, y, width, height, corner) }
 	}
 
 	override fun drawArc(x: Double, y: Double, radius: Double, start: Int, end: Int, color: Color) {

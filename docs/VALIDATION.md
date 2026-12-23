@@ -17,6 +17,7 @@ All runs were on macOS arm64. Evidence is in the folder named in each row.
 | **Microsoft login**, 2026-12-23, `.cache/microsoft-login/` | 1.8.9: real sign-in, single player, reused login, no token in the log or process list. 1.21.10: fabricated account only. A rejected login fails the task | A real 1.21.10 sign-in, an expired login, online servers, the IntelliJ configurations, Windows and Linux |
 | **Capes**, 2026-12-23, `.cache/capes/native/` | See [CAPES.md](CAPES.md#verification) | Other players on a server |
 | **Splash screen**, 2026-12-23, `.cache/splash/` | See [Splash screen](#splash-screen) | See the same section |
+| **Styled controls**, 2026-12-23, `.cache/controls/` | See [Styled controls](#styled-controls) | See the same section |
 | **Per-frame screen input**, 2026-12-18 | The hook loads and a world starts | The raised menu frame limit |
 
 These runs predate the December 2026 cleanup, which removed the legacy settings view and moved the input, platform and injector code. That cleanup was checked by building both clients and comparing the patched 1.8.9 bytecode with the previous build. On 2026-12-23 both clients also started offline and loaded their resources with no Artemis error in the log (`.cache/cleanup/native/`). **No world was entered and nothing was checked on screen.** Start with input, mouse motion, the Ender Chest view, Reach, the Legacy Animations first-person view and the settings menus.
@@ -38,6 +39,22 @@ Checked with temporary probes that read the game's own framebuffer. They are not
 - **Gaps over 250 ms on 1.8.9:** 395 ms in the mipmap stage while minimised and restored, in a slowed run that also saved screenshots, and up to 361 ms in other screenshot runs. A forced failure draws nothing for 612 ms.
 - **Not checked:** Windows, Linux, x86_64 macOS, fullscreen, a slow disk or first launch, the ending when Quick Play opens a world at startup, and F3+T pressed by hand on 1.21.10, where the reload was called directly.
 
+### Styled controls
+
+Checked with temporary probes that sent mouse and keyboard events through the game's own handlers, in copies of the game folder. They are not in the source.
+
+| Median frame on Video Settings in a world, 3 alternating runs of 600 frames | Off | On |
+| --- | --- | --- |
+| 1.8.9 | 1.09 to 1.10 ms | 1.41 to 1.54 ms |
+| 1.21.10 | 1.73 to 1.84 ms | 1.99 to 2.05 ms |
+
+- **Both versions:** title, pause, options, video, sound, skin, controls, create world, worlds and servers screens. Dragging sliders, clicking switches and cycles, and values kept after reopening. Rebinding, a conflict, unbinding, a mouse button and Reset. Typing in fields. French and Japanese. Reduce motion. A forced failure logs once and gives vanilla controls. Beacon, villager and creative screens stay vanilla, as do Achievements on 1.8.9. The modules button opens the catalogue, which closes back to the game.
+- **1.21.10 only:** Tab focus, tooltips, the title fade, clipping in scrolled lists, checkboxes and the command block field.
+- **Also redrawn by the shape batching, on both versions:** the HUD, Modules screen and splash.
+  - **1.8.9:** the HUD and Modules screen were compared by eye. The splash was drawn on a fixed clock by the build before this change and by this one: 35 frames from the first crescent to the fade are pixel-identical, also with Reduce motion and after a resize while loading. The ending leaves the GL state it found. Real launches show the moon, logo and fade to the styled title screen, with no `[Artemis]` failure.
+  - **1.21.10:** the HUD, Modules screen and splash were compared by eye.
+- **Not checked:** click sounds, the narrator and the mouse cursor shape, VSync clicked by hand (it blocks a hidden test window with the style off too), the demo intro, server dialogs, online servers, Realms, Windows, Linux and x86_64 macOS. The timing predates the last review fixes, which did not touch drawing.
+
 ## Checked offline only
 
 The patched classes pass bytecode verification and patching twice changes nothing, but these have not been checked in-game: Entity Culling (both versions), Particle Culling, Builder Threads, Async Nearby Rebuilds, Fast Visibility Search, Fast Translucent Sorting, Text Mesh Cache, HUD Caching, and the 1.21.10 HUDs and mods other than Frame Rate and Capes.
@@ -47,7 +64,7 @@ The patched classes pass bytecode verification and patching twice changes nothin
 ## Smoke test, both versions
 
 1. Launch and watch the splash: the moon waxes without going back, becomes the logo, and fades to the title screen. On 1.8.9, click during the ending and check the click lands. Resize once while loading.
-2. Check that the title screen, menus and options look vanilla. Read the log for mapping, transformation and linkage errors.
+2. Check that the title screen, menus and options show Artemis controls, and that Styled menus off restores vanilla. Read the log for mapping, transformation and linkage errors.
 3. Enter a temporary world and press Right Shift. Enable a mod, change a setting and move a HUD. Restart and check all three were kept.
 4. Close the menu with Escape and check that game input resumes.
 5. Toggle several mods in one session. Each should take effect at once, and vanilla should return when it is off.

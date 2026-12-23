@@ -241,6 +241,9 @@ object Theme {
 	val disabled = Color(0x34333f)
 	val guide = Color(0xff8ad8)
 	val overlay = Color(8, 8, 12, 150)
+	val danger = Color(0xff8b85)
+	val dangerFill = Color(0x1f161b)
+	val dangerBorder = Color(0x5a2e36)
 }
 
 open class Container : Element() {
