@@ -30,11 +30,8 @@ internal object RenderGlobalInjector : Injector() {
 
 	private const val CAMERA_VAR = 4
 
-	@Modify(
-		name = "renderEntities",
-		desc = "(Lnet/minecraft/entity/Entity;Lnet/minecraft/client/renderer/culling/ICamera;F)V",
-	)
-	fun renderEntities(method: MethodNode) {
+	@Modify("renderEntities", "(Lnet/minecraft/entity/Entity;Lnet/minecraft/client/renderer/culling/ICamera;F)V")
+	fun patchRenderEntities(method: MethodNode) {
 		if (hasCallback(method, "cullingBeforeEntities")) return
 		method.instructions.insert(InsnList().apply {
 			add(VarInsnNode(ALOAD, 1))
@@ -43,11 +40,8 @@ internal object RenderGlobalInjector : Injector() {
 		})
 	}
 
-	@Modify(
-		name = "setupTerrain",
-		desc = "(Lnet/minecraft/entity/Entity;DLnet/minecraft/client/renderer/culling/ICamera;IZ)V",
-	)
-	fun setupTerrain(method: MethodNode) {
+	@Modify("setupTerrain", "(Lnet/minecraft/entity/Entity;DLnet/minecraft/client/renderer/culling/ICamera;IZ)V")
+	fun patchSetupTerrain(method: MethodNode) {
 		if (hasCallback(method, "rebuildNearbyNow")) return
 		val renderGlobal = hookSymbols[RENDER_GLOBAL]
 		val inChunk = hookSymbols.method(RENDER_GLOBAL, "isPositionInRenderChunk", IN_CHUNK_DESC)
@@ -77,8 +71,8 @@ internal object RenderGlobalInjector : Injector() {
 		method.instructions.insert(test, callback("rebuildNearbyNow", "(Z)Z"))
 	}
 
-	@Modify(name = "setupTerrain", desc = SETUP_TERRAIN_DESC)
-	fun visibilitySearch(method: MethodNode) {
+	@Modify("setupTerrain", SETUP_TERRAIN_DESC)
+	fun patchVisibilitySearch(method: MethodNode) {
 		if (hasCallback(method, "searchVisibleSections")) return
 		val renderGlobal = hookSymbols[RENDER_GLOBAL]
 		val insns = method.instructions.toArray().asList()

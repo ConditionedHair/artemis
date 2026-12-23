@@ -11,10 +11,7 @@ import org.objectweb.asm.tree.*
 
 @Hook("net/minecraft/client/gui/screens/inventory/InventoryScreen")
 internal object InventoryScreenInjector : Injector() {
-	@Modify(
-		"renderEntityInInventory",
-		"(Lnet/minecraft/client/gui/GuiGraphics;IIIIFLorg/joml/Vector3f;Lorg/joml/Quaternionf;Lorg/joml/Quaternionf;Lnet/minecraft/world/entity/LivingEntity;)V",
-	)
+	@Modify("renderEntityInInventory", "(Lnet/minecraft/client/gui/GuiGraphics;IIIIFLorg/joml/Vector3f;Lorg/joml/Quaternionf;Lorg/joml/Quaternionf;Lnet/minecraft/world/entity/LivingEntity;)V")
 	fun patchRenderEntityInInventory(method: MethodNode) {
 		val create = method.instructions.toArray().filterIsInstance<MethodInsnNode>()
 			.single { it.opcode == INVOKEVIRTUAL && it.owner == "hnx" && it.name == "b" && it.desc == "(Lcdv;F)Lhuk;" }

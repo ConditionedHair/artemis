@@ -179,7 +179,8 @@ Review does not replace `./gradlew build` or appropriate manual verification.
 Use when:
 
 - Designing or reshaping a shared interface: `GuiRenderer`, `Scene`, `GamePlatform`,
-  `ModSettingsStore`, `InputControl`, `EventManager`, or any new cross-module seam.
+  `GameInput`, `GameObservations`,
+  `ModSettingsStore`, `EventManager`, or any new cross-module seam.
 - Deciding where native `minecraft189` types stop and shared feature code begins.
 - Judging whether an abstraction is too shallow or a feature is peeking past an adapter.
 - The user asks "where should this live" or "should this be an interface".
@@ -193,7 +194,8 @@ interface instead.
 
 - `superpowers:writing-plans` and `superpowers:executing-plans` for multi-step work with a
   spec.
-- `superpowers:test-driven-development` where behaviour contracts exist in `core` tests.
+- The repository has no unit tests. Do not add any unless the user asks. Verify with the build,
+  `patchedClient` and the checks in `docs/VALIDATION.md`.
 - `superpowers:verification-before-completion` before claiming work is done, fixed or
   passing.
 
@@ -283,7 +285,8 @@ this repository currently ships the report plus `graph.json`. Tell the user when
    the blast radius and list every consumer before editing; re-read the report if it lags
    `HEAD`.
 2. `superpowers:brainstorming` to confirm the target interface and seam.
-3. `superpowers:test-driven-development` where behaviour contracts exist.
+3. Keep the change behaviour-preserving, and compare patched bytecode before and after when
+   injectors move.
 4. `/code-review` on the resulting diff before handoff.
 5. Draft a commit message or PR body only if the user asks for the write-up.
 6. `graphify update .` so the next session inherits the new shape.

@@ -13,11 +13,11 @@ class ScreenPosition(
 	private val requiredAnchor: Anchor
 		get() = requireNotNull(anchor) { "Hud position has no anchor" }
 
-	fun getAbsoluteX(mod: HudMod): Double =
+	fun absoluteX(mod: HudMod): Double =
 		x * ArtemisClient.platform.scaledWidth -
 			requiredAnchor.xOffset * mod.realWidth * mod.scale.value
 
-	fun getAbsoluteY(mod: HudMod): Double =
+	fun absoluteY(mod: HudMod): Double =
 		y * ArtemisClient.platform.scaledHeight -
 			requiredAnchor.yOffset * mod.realHeight * mod.scale.value
 
@@ -52,7 +52,7 @@ class ScreenPosition(
 		BOTTOM_RIGHT(1.0, 1.0);
 
 		companion object {
-			fun getAnchor(xOffset: Double, yOffset: Double): Anchor? = entries.firstOrNull {
+			fun at(xOffset: Double, yOffset: Double): Anchor? = entries.firstOrNull {
 				it.xOffset == xOffset && it.yOffset == yOffset
 			}
 		}

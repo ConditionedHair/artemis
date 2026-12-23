@@ -119,9 +119,6 @@ class Animated(
 	val value: Double
 		get() = valueAt(Motion.now())
 
-	val isRunning: Boolean
-		get() = value != target
-
 	fun valueAt(nanos: Long): Double {
 		if (Motion.reduced && !essential) return target
 		if (durationNanos <= 0L) return target

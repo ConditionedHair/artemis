@@ -11,8 +11,8 @@ import org.objectweb.asm.tree.*
 
 @Hook("net/minecraft/client/renderer/GlStateManager")
 internal object GlStateManagerInjector : Injector() {
-	@Modify(name = "tryBlendFuncSeparate", desc = "(IIII)V")
-	fun tryBlendFuncSeparate(method: MethodNode) {
+	@Modify("tryBlendFuncSeparate", "(IIII)V")
+	fun patchTryBlendFuncSeparate(method: MethodNode) {
 		if (hasCallback(method, "captureSrcAlpha")) return
 		require(method.access and ACC_STATIC != 0 && method.desc == "(IIII)V") {
 			"GlStateManager.tryBlendFuncSeparate is no longer static (IIII)V"
@@ -27,8 +27,8 @@ internal object GlStateManagerInjector : Injector() {
 		})
 	}
 
-	@Modify(name = "blendFunc", desc = "(II)V")
-	fun blendFunc(method: MethodNode) {
+	@Modify("blendFunc", "(II)V")
+	fun patchBlendFunc(method: MethodNode) {
 		if (hasCallback(method, "redirectBlendFunc")) return
 		require(method.access and ACC_STATIC != 0 && method.desc == "(II)V") {
 			"GlStateManager.blendFunc is no longer static (II)V"

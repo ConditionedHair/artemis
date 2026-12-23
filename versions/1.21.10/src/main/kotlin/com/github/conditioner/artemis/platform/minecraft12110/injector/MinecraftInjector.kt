@@ -2,12 +2,12 @@ package com.github.conditioner.artemis.platform.minecraft12110.injector
 
 import com.github.conditioner.artemis.client.ArtemisClient
 import com.github.conditioner.artemis.event.call
+import com.github.conditioner.artemis.event.impl.CloseGameEvent
 import com.github.conditioner.artemis.event.impl.TickEvent
 import com.github.conditioner.artemis.injection.At
 import com.github.conditioner.artemis.injection.Hook
 import com.github.conditioner.artemis.injection.Inject
 import com.github.conditioner.artemis.injection.Injector
-import com.github.conditioner.artemis.platform.minecraft12110.Minecraft12110EnderChestTracker
 
 @Hook("net/minecraft/client/Minecraft")
 internal object MinecraftInjector : Injector() {
@@ -18,7 +18,12 @@ internal object MinecraftInjector : Injector() {
 	@JvmStatic
 	@Inject("tick", "()V", At("RETURN"))
 	fun tick() {
-		Minecraft12110EnderChestTracker.tick()
 		TickEvent().call()
+	}
+
+	@JvmStatic
+	@Inject("destroy", "()V", At("HEAD"))
+	fun close() {
+		CloseGameEvent().call()
 	}
 }

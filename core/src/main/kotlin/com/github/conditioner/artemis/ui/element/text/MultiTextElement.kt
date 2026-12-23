@@ -5,21 +5,19 @@ import com.github.conditioner.artemis.ui.element.ElementGroup
 import com.github.conditioner.artemis.ui.screen.ScreenController
 import java.awt.Color
 
-open class MultiTextElement(
-	name: String,
+class MultiTextElement(
 	x: Double,
 	y: Double,
 	xScale: Double,
 	yScale: Double,
 	color: Color,
 	vararg textElements: TextContent,
-) : ElementGroup(name, x, y, xScale, yScale, color), TextContent {
+) : ElementGroup(x, y, xScale, yScale, color), TextContent {
 	override val text: String = buildString {
 		var offsetX = 0
 		for (textElement in textElements) {
 			addChild(
 				ElementGroup(
-					"textGroup$offsetX",
 					offsetX.toDouble(),
 					0.0,
 					1.0,
@@ -30,7 +28,7 @@ open class MultiTextElement(
 			)
 			val segment = textElement.text
 			append(segment)
-			offsetX += ScreenController.renderer.getStringWidth(segment)
+			offsetX += ScreenController.renderer.stringWidth(segment)
 		}
 	}
 }

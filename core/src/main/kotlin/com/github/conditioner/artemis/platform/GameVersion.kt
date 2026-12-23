@@ -20,7 +20,8 @@ enum class GameVersion(val versionString: String, private val implementation: St
 		}
 
 	companion object {
-		@JvmStatic
+		val supported: List<GameVersion> = entries - UNKNOWN
+
 		fun parse(versionName: String?): GameVersion =
 			entries.firstOrNull { it.versionString == versionName } ?: UNKNOWN
 	}

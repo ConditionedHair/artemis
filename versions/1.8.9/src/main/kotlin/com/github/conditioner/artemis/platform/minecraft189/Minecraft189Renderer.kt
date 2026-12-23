@@ -16,9 +16,9 @@ import net.minecraft.item.ItemStack
 import net.minecraft.util.ResourceLocation
 import org.lwjgl.opengl.GL11
 
-class Minecraft189Renderer(private val font: FontRenderer = Minecraft189FontRenderer()) : GuiRenderer() {
+internal class Minecraft189Renderer(private val font: FontRenderer = Minecraft189FontRenderer) : GuiRenderer() {
 	override val menuRenderer: GuiRenderer by lazy {
-		if (font is Minecraft189MenuFont) this else Minecraft189Renderer(Minecraft189MenuFont())
+		if (font === Minecraft189MenuFont) this else Minecraft189Renderer(Minecraft189MenuFont)
 	}
 
 	override val layerCache: LayerCache
@@ -48,7 +48,7 @@ class Minecraft189Renderer(private val font: FontRenderer = Minecraft189FontRend
 		font.drawString(text, x, y, scaleX, scaleY, color)
 	}
 
-	override fun getStringWidth(text: String): Int = font.getStringWidth(text)
+	override fun stringWidth(text: String): Int = font.stringWidth(text)
 
 	override val fontHeight: Int
 		get() = font.fontHeight
@@ -73,12 +73,6 @@ class Minecraft189Renderer(private val font: FontRenderer = Minecraft189FontRend
 		GL11.glDisable(GL11.GL_SCISSOR_TEST)
 	}
 
-	private object GradientGui : Gui() {
-		fun draw(top: Color, bottom: Color) {
-			drawGradientRect(0, 0, 1, 1, top.rgb, bottom.rgb)
-		}
-	}
-
 	override fun drawRectangle(x: Double, y: Double, width: Double, height: Double, color: Color) {
 		if (width == 0.0 || height == 0.0) return
 		GuiDrawCalls.record(GuiDrawCalls.Kind.RECTANGLE)
@@ -86,23 +80,6 @@ class Minecraft189Renderer(private val font: FontRenderer = Minecraft189FontRend
 			GlStateManager.translate(x, y, 0.0)
 			GlStateManager.scale(width, height, 1.0)
 			Gui.drawRect(0, 0, 1, 1, color.rgb)
-		}
-	}
-
-	override fun drawGradientRectangle(
-		x: Double,
-		y: Double,
-		width: Double,
-		height: Double,
-		top: Color,
-		bottom: Color,
-	) {
-		if (width == 0.0 || height == 0.0) return
-		GuiDrawCalls.record(GuiDrawCalls.Kind.GRADIENT)
-		Minecraft189RenderState().use {
-			GlStateManager.translate(x, y, 0.0)
-			GlStateManager.scale(width, height, 1.0)
-			GradientGui.draw(top, bottom)
 		}
 	}
 

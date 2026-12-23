@@ -1,7 +1,7 @@
 package com.github.conditioner.artemis.platform.minecraft189
 
+import com.github.conditioner.artemis.platform.ResourcePackInfo
 import com.github.conditioner.artemis.client.ArtemisClient
-import com.github.conditioner.artemis.mod.impl.resourcepack.ResourcePackInfo
 import java.io.File
 import java.util.zip.ZipFile
 import javax.imageio.ImageIO

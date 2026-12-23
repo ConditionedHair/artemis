@@ -28,7 +28,7 @@ internal class ArtemisScreen : Screen(Component.literal("Artemis")), ClientScree
 	override fun keyPressed(event: KeyEvent): Boolean {
 		val key = event.key()
 		val repeat = !pressedKeys.add(key)
-		ScreenController.inputScreen?.keyTyped(KeyMapping.getKeyMapping(key, LWJGL3), '\u0000', repeat)
+		ScreenController.inputScreen?.keyTyped(KeyMapping.fromCode(key, LWJGL3), '\u0000', repeat)
 		return true
 	}
 

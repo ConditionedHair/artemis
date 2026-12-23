@@ -29,7 +29,7 @@ class FadedRenderer(val base: GuiRenderer) : GuiRenderer() {
 		if (alpha > 0.02) base.drawString(text, x, y, scaleX, scaleY, fade(color))
 	}
 
-	override fun getStringWidth(text: String): Int = base.getStringWidth(text)
+	override fun stringWidth(text: String): Int = base.stringWidth(text)
 
 	override val fontHeight: Int
 		get() = base.fontHeight
@@ -41,15 +41,6 @@ class FadedRenderer(val base: GuiRenderer) : GuiRenderer() {
 
 	override fun drawRectangle(x: Double, y: Double, width: Double, height: Double, color: Color) =
 		base.drawRectangle(x, y, width, height, fade(color))
-
-	override fun drawGradientRectangle(
-		x: Double,
-		y: Double,
-		width: Double,
-		height: Double,
-		top: Color,
-		bottom: Color,
-	) = base.drawGradientRectangle(x, y, width, height, fade(top), fade(bottom))
 
 	override fun drawImage(
 		image: Any?,

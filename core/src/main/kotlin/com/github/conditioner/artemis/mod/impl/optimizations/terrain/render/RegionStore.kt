@@ -93,25 +93,6 @@ class RegionStore(
 		sections.clear()
 	}
 
-	val stats: RegionStoreStats
-		get() {
-			var pages = 0
-			var capacity = 0L
-			var allocations = 0
-			for (region in regions.values) {
-				pages += region.pages.size
-				for (page in region.pages) {
-					capacity += page.capacity
-					allocations += page.allocations
-				}
-			}
-			var used = 0L
-			for (slots in sections.values) {
-				for (allocation in slots) used += allocation?.bytes ?: 0
-			}
-			return RegionStoreStats(regions.size, pages, allocations, capacity, used)
-		}
-
 	private fun release(section: Any, slots: Array<Allocation?>, layer: Int, keepEmptyPage: Boolean = false): Page? {
 		val allocation = slots[layer] ?: return null
 		slots[layer] = null
@@ -235,11 +216,3 @@ class RegionStore(
 		}
 	}
 }
-
-data class RegionStoreStats(
-	val regions: Int,
-	val pages: Int,
-	val allocations: Int,
-	val pageBytes: Long,
-	val usedBytes: Long,
-)

@@ -13,8 +13,8 @@ import org.objectweb.asm.tree.*
 
 @Hook("net/minecraft/client/gui/inventory/GuiInventory")
 internal object GuiInventoryInjector : Injector() {
-	@Modify(name = "drawEntityOnScreen", desc = "(IIIFFLnet/minecraft/entity/EntityLivingBase;)V")
-	fun drawEntityOnScreen(method: MethodNode) {
+	@Modify("drawEntityOnScreen", "(IIIFFLnet/minecraft/entity/EntityLivingBase;)V")
+	fun patchDrawEntityOnScreen(method: MethodNode) {
 		if (hasCallback(method, "inventoryEntity")) return
 		val mappings = RuntimeMappings.forClass(Type.getArgumentTypes(method.desc).last().internalName)
 		val call = method.instructions.filterIsInstance<MethodInsnNode>().single {

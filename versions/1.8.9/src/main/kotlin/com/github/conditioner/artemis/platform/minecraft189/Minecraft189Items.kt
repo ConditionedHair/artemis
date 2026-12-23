@@ -10,7 +10,7 @@ import net.minecraft.init.Blocks
 import net.minecraft.item.Item
 import net.minecraft.item.ItemStack
 
-class Minecraft189Items : GameItems {
+internal object Minecraft189Items : GameItems {
 	override fun createStack(id: String, count: Int, damage: Int): GameItemStack {
 		require(count > 0) { "Item count must be positive" }
 		require(damage >= 0) { "Item damage must not be negative" }
@@ -19,11 +19,11 @@ class Minecraft189Items : GameItems {
 	}
 }
 
-class Minecraft189Player(player: EntityPlayer) : GamePlayer {
+internal class Minecraft189Player(player: EntityPlayer) : GamePlayer {
 	override val inventory: PlayerInventory = Minecraft189Inventory(player.inventory)
 }
 
-class Minecraft189Inventory(private val inventory: InventoryPlayer) : PlayerInventory {
+private class Minecraft189Inventory(private val inventory: InventoryPlayer) : PlayerInventory {
 	override val armor: List<GameItemStack>
 		get() = equippedArmor.filterNotNull()
 
@@ -47,7 +47,7 @@ class Minecraft189Inventory(private val inventory: InventoryPlayer) : PlayerInve
 			?.let { Minecraft189ItemStack(if (copy) it.copy() else it) }
 }
 
-class Minecraft189ItemStack(private val stack: ItemStack) : GameItemStack {
+internal class Minecraft189ItemStack(private val stack: ItemStack) : GameItemStack {
 	override val renderHandle: Any
 		get() = stack
 

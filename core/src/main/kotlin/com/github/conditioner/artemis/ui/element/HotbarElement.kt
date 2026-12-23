@@ -3,13 +3,12 @@ package com.github.conditioner.artemis.ui.element
 import com.github.conditioner.artemis.ui.screen.ScreenController
 import java.awt.Color
 
-open class HotbarElement(
-	name: String,
+class HotbarElement(
 	x: Double,
 	y: Double,
 	private val slots: Int,
 	private val vertical: Boolean = false,
-) : DrawableElement(name, x, y, 1.0, 1.0, Color.WHITE) {
+) : DrawableElement(x, y, 1.0, 1.0, Color.WHITE) {
 	init {
 		require(slots in 1..5) { "Hotbar slots must be between 1 and 5" }
 	}

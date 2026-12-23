@@ -2,12 +2,12 @@ package com.github.conditioner.artemis.ui.render
 
 import java.awt.Color
 
-abstract class FontRenderer {
-	abstract val fontHeight: Int
+interface FontRenderer {
+	val fontHeight: Int
 
-	abstract fun getStringWidth(text: String): Int
+	fun stringWidth(text: String): Int
 
-	abstract fun drawString(
+	fun drawString(
 		text: String,
 		x: Double,
 		y: Double,

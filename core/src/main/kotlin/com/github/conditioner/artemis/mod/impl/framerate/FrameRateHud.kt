@@ -1,10 +1,10 @@
 package com.github.conditioner.artemis.mod.impl.framerate
 
+import com.github.conditioner.artemis.platform.GameVersion
 import com.github.conditioner.artemis.client.ArtemisClient
 import com.github.conditioner.artemis.event.EventManager
 import com.github.conditioner.artemis.event.impl.RenderGuiEvent
 import com.github.conditioner.artemis.event.impl.TickEvent
-import com.github.conditioner.artemis.mod.ConfigurableMod
 import com.github.conditioner.artemis.mod.HudMod
 import com.github.conditioner.artemis.mod.ModDescriptor
 import com.github.conditioner.artemis.perf.FramePhaseCsv
@@ -21,14 +21,14 @@ import com.github.conditioner.artemis.ui.settings.control.BooleanSettingControl
 import com.github.conditioner.artemis.ui.settings.control.ChoiceSettingControl
 import com.github.conditioner.artemis.ui.settings.control.ColorSettingControl
 import com.github.conditioner.artemis.ui.settings.control.IntegerSettingControl
-import com.github.conditioner.artemis.ui.settings.control.SettingsLabel
+import com.github.conditioner.artemis.ui.settings.control.SettingsContent
 import com.github.conditioner.artemis.ui.settings.control.SliderSettingControl
 import com.github.conditioner.artemis.ui.settings.control.TextSettingControl
 import com.github.conditioner.artemis.ui.settings.section.SettingsGroup
 import com.github.conditioner.artemis.ui.settings.section.SettingsSection
 import java.awt.Color
 
-open class FrameRateHud : HudMod(), ModDescriptor by Companion {
+class FrameRateHud : HudMod(), ModDescriptor by Companion {
 	val smoothFps = settings.booleanAsInt("smoothFps", false)
 	val mode =
 		settings.choice("mode", TagPosition.BEFORE) {
@@ -53,18 +53,16 @@ open class FrameRateHud : HudMod(), ModDescriptor by Companion {
 	override val settingsSections: List<SettingsSection> =
 		listOf(
 			SettingsGroup(
-				8.0,
-				ChoiceSettingControl("Mode", 20.0, mode),
+				ChoiceSettingControl("Mode", mode),
 				TextSettingControl("Format String", format),
 				hint("Tokens: #fps #avg #med #p50 #p95 #p99"),
 				hint("#low1 (1% low), #low01 (0.1% low), #cst (%)"),
 				SliderSettingControl("Update Rate (seconds, 0 = every frame)", updateRate, 0.0, 5.0),
-				ChoiceSettingControl("Accuracy", 20.0, accuracy),
+				ChoiceSettingControl("Accuracy", accuracy),
 				BooleanSettingControl("Trailing Zeros", trailingZeros),
 				BooleanSettingControl("Smooth FPS (legacy)", smoothFps),
 			),
 			SettingsGroup(
-				8.0,
 				BooleanSettingControl("Color By Value", colorByValue),
 				ColorSettingControl("Background Color", background),
 				SliderSettingControl("Background Radius", backgroundRadius, 0.0, 16.0),
@@ -72,14 +70,12 @@ open class FrameRateHud : HudMod(), ModDescriptor by Companion {
 				ColorSettingControl("FPS Color", fpsStyle),
 			),
 			SettingsGroup(
-				8.0,
 				hint("Quality: half usual FPS = 0%, usual = 100%"),
 				SliderSettingControl("Minimum Quality (%)", qualityMin, 0.0, 100.0),
 				SliderSettingControl("Maximum Quality (%)", qualityMax, 0.0, 100.0),
 				IntegerSettingControl("Hide Above FPS (0 = always show)", hideAbove, 0..100000),
 			),
 			SettingsGroup(
-				8.0,
 				hint("Frame phases: #render #overlay #gui (ms), #calls"),
 				BooleanSettingControl("Record Frame Phases (CSV)", recordPhases),
 				hint("Writes one row per second to .cache/perf"),
@@ -91,8 +87,8 @@ open class FrameRateHud : HudMod(), ModDescriptor by Companion {
 	private val cache = FrameRateCache()
 
 	init {
-		EventManager.register(this, this::updateFPS)
-		EventManager.register(this, this::sampleFrame)
+		EventManager.register(this::updateFPS)
+		EventManager.register(this::sampleFrame)
 	}
 
 	private fun options() =
@@ -136,17 +132,16 @@ open class FrameRateHud : HudMod(), ModDescriptor by Companion {
 		if (!display.visible) return
 		HudElements.addBackground(this, group)
 		val font = ArtemisClient.platform.font
-		val x = (width - font.getStringWidth(tag + display.text)) / 2
+		val x = (width - font.stringWidth(tag + display.text)) / 2
 		val y = (height - font.fontHeight) / 2
-		val tagElement = HudElements.text(tagStyle, "tag", tag, x, y)
+		val tagElement = HudElements.text(tagStyle, tag, x, y)
 		val valueElement =
 			display.color?.let {
-				TextElement("fps", display.text, x, y, 1.0, 1.0, it)
-			} ?: HudElements.text(fpsStyle, "fps", display.text, x, y)
+				TextElement(display.text, x, y, 1.0, 1.0, it)
+			} ?: HudElements.text(fpsStyle, display.text, x, y)
 		val tagFirst = mode.value == TagPosition.BEFORE
 		group.addChild(
 			MultiTextElement(
-				"text",
 				0.0,
 				0.0,
 				1.0,
@@ -164,7 +159,7 @@ open class FrameRateHud : HudMod(), ModDescriptor by Companion {
 	override val height: Double
 		get() = HudElements.textHeight()
 
-	open fun updateFPS(event: TickEvent) {
+	fun updateFPS(event: TickEvent) {
 		val currentFps = ArtemisClient.platform.observations.fps
 		if (smoothFps.value) fps += currentFps.compareTo(fps)
 		else fps = currentFps
@@ -192,19 +187,15 @@ open class FrameRateHud : HudMod(), ModDescriptor by Companion {
 			)
 	}
 
-
-
 	companion object : ModDescriptor {
-		override val displayName = "FPS"
-		override val description get() = "Frame rate, with optional smoothing."
 		override val id = "FPSDisplay"
-		override val supportedVersions get() = arrayOf("1.8.9", "1.21.10")
+		override val displayName = "FPS"
+		override val description = "Frame rate, with optional smoothing."
+		override val supportedVersions = listOf(GameVersion.ONE_EIGHT_NINE, GameVersion.ONE_TWENTY_ONE_TEN)
+
 		private fun hint(label: String) =
-			object : SettingsLabel(label) {
-				override fun createView(
-					mod: ConfigurableMod,
-					width: Double,
-				): Element = Text(text)
+			object : SettingsContent(label) {
+				override fun createView(width: Double): Element = Text(text)
 			}
 	}
 }

@@ -1,5 +1,6 @@
 package com.github.conditioner.artemis.mod.impl.inventory
 
+import com.github.conditioner.artemis.platform.GameVersion
 import com.github.conditioner.artemis.client.ArtemisClient
 import com.github.conditioner.artemis.mod.HudMod
 import com.github.conditioner.artemis.mod.ModDescriptor
@@ -47,9 +48,8 @@ class InventoryHud(private val platform: () -> GamePlatform = { ArtemisClient.pl
 	override val settingsSections: List<SettingsSection> =
 		listOf(
 			SettingsGroup(
-				8.0,
-				ChoiceSettingControl("Inventory", 15.0, inventory),
-				ChoiceSettingControl("Style", 15.0, style),
+				ChoiceSettingControl("Inventory", inventory),
+				ChoiceSettingControl("Style", style),
 				BooleanSettingControl("Show Title", showTitle),
 				BooleanSettingControl("Item Decorations", decorations),
 				ConditionalSettingControl(BooleanSettingControl("Slot Bounds", slotBounds)) { !vanilla },
@@ -98,7 +98,7 @@ class InventoryHud(private val platform: () -> GamePlatform = { ArtemisClient.pl
 			platform().resourceLocation("minecraft:textures/gui/container/generic_54.png"), titled,
 		)) else HudElements.addBackground(this, group)
 		if (titled) group.addChild(HudElements.text(
-			text, "title", if (enderChest) "Ender Chest" else "Inventory", 8.0, 6.0,
+			text, if (enderChest) "Ender Chest" else "Inventory", 8.0, 6.0,
 		) as DrawableElement)
 		val bounds = !vanilla && slotBounds.value
 		val radius = slotRadius.value.coerceIn(0.0, 8.0)
@@ -106,10 +106,10 @@ class InventoryHud(private val platform: () -> GamePlatform = { ArtemisClient.pl
 		slots().forEachIndexed { index, stack ->
 			val cell = InventoryLayout.slot(index, vanilla, titled)
 			if (bounds) group.addChild(if (radius == 0.0)
-				RectangleElement("slot$index", cell.x, cell.y, 16.0, 16.0, color)
-			else RoundedRectangleElement("slot$index", cell.x, cell.y, 16.0, 16.0, radius, color))
+				RectangleElement(cell.x, cell.y, 16.0, 16.0, color)
+			else RoundedRectangleElement(cell.x, cell.y, 16.0, 16.0, radius, color))
 			if (stack != null) group.addChild(ItemElement(
-				"item$index", cell.x, cell.y, stack.renderHandle, decorations.value,
+				cell.x, cell.y, stack.renderHandle, decorations.value,
 			))
 		}
 	}
@@ -117,11 +117,11 @@ class InventoryHud(private val platform: () -> GamePlatform = { ArtemisClient.pl
 	override val width get() = InventoryLayout.WIDTH
 	override val height get() = InventoryLayout.height(vanilla, titled)
 
-
 	companion object : ModDescriptor {
-		override val displayName = "Inventory"
-		override val description get() = "Your inventory, always on screen."
 		override val id = "InventoryDisplay"
-		override val supportedVersions get() = arrayOf("1.8.9", "1.21.10")
+		override val displayName = "Inventory"
+		override val description = "Your inventory, always on screen."
+		override val supportedVersions = listOf(GameVersion.ONE_EIGHT_NINE, GameVersion.ONE_TWENTY_ONE_TEN)
+
 	}
 }

@@ -21,12 +21,12 @@ fun HudMod.inPass(pass: HudPass): Boolean =
 		HudPass.LIVE -> drawsLive
 	}
 
-open class HudOverlayScreen : Screen(false) {
+class HudOverlayScreen : Screen(false) {
 	var pass: HudPass = HudPass.ALL
 
 	override fun renderScreen() {
-		val editingLayout = ScreenController.isScreenOpen(HudEditorScreen::class.java)
-		ModRegistry.findMods(HudMod::class.java).forEach { mod ->
+		val editingLayout = ScreenController.isScreenOpen<HudEditorScreen>()
+		ModRegistry.findMods<HudMod>().forEach { mod ->
 			if (firstRender) mod.beginRender()
 			mod.showPreview = editingLayout
 			if (mod.enabled.value && mod.inPass(pass)) addHudModule(mod)
@@ -43,9 +43,8 @@ open class HudOverlayScreen : Screen(false) {
 		val position = mod.position.value
 		val moduleGroup =
 			ElementGroup(
-				"mod",
-				position.getAbsoluteX(mod),
-				position.getAbsoluteY(mod),
+				position.absoluteX(mod),
+				position.absoluteY(mod),
 				scaleX,
 				scaleY,
 				Color.WHITE,

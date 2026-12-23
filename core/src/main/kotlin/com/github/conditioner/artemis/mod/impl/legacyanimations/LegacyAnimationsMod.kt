@@ -1,5 +1,6 @@
 package com.github.conditioner.artemis.mod.impl.legacyanimations
 
+import com.github.conditioner.artemis.platform.GameVersion
 import com.github.conditioner.artemis.mod.ConfigurableMod
 import com.github.conditioner.artemis.mod.ModCategory
 import com.github.conditioner.artemis.mod.ModDescriptor
@@ -8,14 +9,13 @@ import com.github.conditioner.artemis.ui.settings.control.BooleanSettingControl
 import com.github.conditioner.artemis.ui.settings.section.SettingsGroup
 import com.github.conditioner.artemis.ui.settings.section.SettingsSection
 
-open class LegacyAnimationsMod : ConfigurableMod(), ModDescriptor by Companion {
+class LegacyAnimationsMod : ConfigurableMod(), ModDescriptor by Companion {
 	val oldBlockHit = settings.booleanAsInt("oldBlockHit", false)
 	val redArmor = settings.booleanAsInt("redArmor", false)
 
 	override val settingsSections: List<SettingsSection> =
 		listOf(
 			SettingsGroup(
-				8.0,
 				BooleanSettingControl("Old Block Hitting / Eating", oldBlockHit),
 				BooleanSettingControl("Red Armor on Damage", redArmor),
 			)
@@ -65,16 +65,12 @@ open class LegacyAnimationsMod : ConfigurableMod(), ModDescriptor by Companion {
 	}
 
 	companion object : ModDescriptor {
-		override val displayName: String = "Old Animations"
-		override val description get() = "Classic block-hit and swing animations."
-		override val category get() = ModCategory.VISUAL
+		override val id = "OldAnimations"
+		override val displayName = "Old Animations"
+		override val description = "Classic block-hit and swing animations."
+		override val category = ModCategory.VISUAL
+		override val supportedVersions = listOf(GameVersion.ONE_EIGHT_NINE)
 
-		override val id: String = "OldAnimations"
-
-		override val supportedVersions: Array<String>
-			get() = arrayOf("1.8.9")
-
-		@get:JvmStatic
 		var instance: LegacyAnimationsMod? = null
 			private set
 	}

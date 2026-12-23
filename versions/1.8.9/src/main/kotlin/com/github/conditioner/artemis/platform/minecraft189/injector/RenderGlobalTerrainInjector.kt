@@ -20,17 +20,14 @@ internal object RenderGlobalTerrainInjector : Injector() {
 	private const val CONTAINER_DESC = "Lnet/minecraft/client/renderer/ChunkRenderContainer;"
 	private const val INITIALIZE_DESC = "(DDD)V"
 
-	@Modify(name = "loadRenderers", desc = "()V")
-	fun loadRenderers(method: MethodNode) {
+	@Modify("loadRenderers", "()V")
+	fun patchLoadRenderers(method: MethodNode) {
 		if (hasCallback(method, "beforeLoadRenderers")) return
 		method.instructions.insert(callback("beforeLoadRenderers", "()V"))
 	}
 
-	@Modify(
-		name = "setupTerrain",
-		desc = "(Lnet/minecraft/entity/Entity;DLnet/minecraft/client/renderer/culling/ICamera;IZ)V",
-	)
-	fun setupTerrain(method: MethodNode) {
+	@Modify("setupTerrain", "(Lnet/minecraft/entity/Entity;DLnet/minecraft/client/renderer/culling/ICamera;IZ)V")
+	fun patchSetupTerrain(method: MethodNode) {
 		if (!hasCallback(method, "beforeSetupTerrain")) {
 			method.instructions.insert(InsnList().apply {
 				add(VarInsnNode(ALOAD, 0))
@@ -51,11 +48,8 @@ internal object RenderGlobalTerrainInjector : Injector() {
 		}
 	}
 
-	@Modify(
-		name = "renderBlockLayer",
-		desc = "(Lnet/minecraft/util/EnumWorldBlockLayer;DILnet/minecraft/entity/Entity;)I",
-	)
-	fun renderBlockLayer(method: MethodNode) {
+	@Modify("renderBlockLayer", "(Lnet/minecraft/util/EnumWorldBlockLayer;DILnet/minecraft/entity/Entity;)I")
+	fun patchRenderBlockLayer(method: MethodNode) {
 		if (hasCallback(method, "addRenderChunk")) return
 		val renderGlobal = hookSymbols[RENDER_GLOBAL]
 		val container = hookSymbols[CONTAINER]

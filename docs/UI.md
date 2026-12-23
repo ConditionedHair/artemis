@@ -1,155 +1,10 @@
-# Retained UI
+# UI
 
-New screens use `ui.retained` and `ui.screen.RetainedScreen`. Elements are ordinary Kotlin objects, created once and retained until removed. Values, focus, pointer capture and scroll offsets live on those objects, not in qualified-name snapshots.
-
-The existing `ui.element`, `ui.control` and frame-built `Screen` interface remain for legacy HUD drawing and settings declarations. They are a compatibility path, not the recommended interface for new menus. Built-in catalog and settings screens use the retained interface.
-
-## Artemis design system
-
-The catalogue, module settings and HUD editor chrome use the Nocturne palette in
-`ui.retained.Theme`: Ink `#0E0E12`, Surface `#15151B`, Raised `#1C1C24`, Line
-`#2A2A34`, Text `#EDEBF5`, Muted `#9A97A8`, Moonlight `#B9A8FF` (the accent),
-Violet `#7B61FF` and Moon `#FF7AC6` (centre guides and the brand's moon). Role
-tokens (`background`, `control`, `hover`, `selected`, `cardOn`, `accentInk`,
-`guide`, `overlay`) and radii (panel 10, card 7, control 5) derive from them. The
-theme affects UI chrome only, not saved HUD appearance, resource-pack fonts or
-module colours. The design source is the "Artemis UI redesign" canvas.
-
-The brand is the Moonshot mark: a two-tone arrowhead "A" (Moonlight and Violet
-facets) aimed at a pink moon, with an orbit arc, drawn by `ui.render.MoonshotMark`
-from triangles and discs rather than a bitmap. Below 20 units it draws a solid
-16px variant. `drawWordmark` writes "artemis" with a pink moon for the dot of the
-"i"; that dot is drawn only with the menu atlas, whose "i" geometry it knows.
-`ArtemisMark` and `Wordmark` are retained elements; `replay()` restarts their
-animation (1.4 s intro, 0.8 s when a menu opens via `MENU_TIME_SCALE`). Until
-`replay()` they draw settled.
-
-The built-in menu renderer uses a bundled sans-serif atlas. The redesign's
-Inter and Space Grotesk are not loaded: the menus keep this atlas, with fake bold
-for large wordmarks. Renderer selection is scoped to each built-in menu/editor
-render and restored on failure. HUD overlays and legacy screens retain their
-original renderer. Embedded legacy settings also build and draw with the original
-renderer, preserving their font-dependent geometry. The private atlas uses smooth
-filtering and does not initialise desktop fonts. Unsupported glyphs become `?`,
-vanilla colour/reset codes remain supported, and decorative font styles have no
-atlas variants.
-
-Minecraft retains its own startup screen, main menu, settings
-backgrounds and native controls.
-
-## Motion
-
-`ui.motion` drives every animation from `System.nanoTime`, so frame rate never
-changes timing. `Animated` holds one value: `animateTo` interrupts any running
-animation and continues from the current value, `play` restarts from an explicit
-start, and `snapTo` jumps. Tokens are `MotionToken.QUICK` (140 ms), `STANDARD`
-(220 ms), `SPRING` (240 ms, overshooting), `ENTER` (260 ms) and `EXIT` (160 ms),
-each with its cubic-bezier easing in `Easings`. Lists stagger entrances by 24 ms
-per item, capped at 12 items (`Motion.stagger`). `Motion.clock` is replaceable
-for tests.
-
-"Reduce motion" (the toggle at the foot of the Modules rail) is
-`client.ClientPreferences.reduceMotion`, saved as `Interface` through
-`ModSettingsStore` and applied to `Motion.reduced`. When set, movement, scale and
-entrances jump to their targets. `Animated(essential = true)` values, used for
-colour and hover fades, still animate.
-
-Retained elements have visual-only `offsetX`/`offsetY` (hit-testing follows them)
-and `opacity`, which `Scene` multiplies down the tree through
-`ui.render.FadedRenderer`. Fully transparent subtrees are skipped. Faded text
-below 2% alpha, and items below 50%, are not drawn. `GuiRenderer` gained an
-alpha-aware `drawImage` and `drawTriangle`. 1.8.9 implements both natively;
-other renderers fall back to opaque images at alpha ≥ 0.5 and triangles scanned
-as thin rectangles.
-
-## Built-in menus
-
-`MenuScreen` is the shared 520 × 330 frame. It scales down with the viewport,
-keeps an outer margin and dims the game behind it. Opening fades the panel in
-while it scales from 97% and rises 5px (ENTER). Navigating between menus slides
-the panel 14px (PUSH from the right, POP back from the left). Escape and Close
-play the exit (EXIT) before closing.
-
-The Modules screen has a category rail (All, HUD, Gameplay, Visual,
-Performance, each with its count), the Reduce motion toggle and a primary "Edit
-HUD layout" button that opens the HUD editor. Categories come from
-`ModDescriptor.category`; `null` falls back to HUD for a `HudMod`, else Gameplay
-(`Mod.resolvedCategory`). The header shows the category, "X of N enabled", search
-and Close. Each card has an icon tile that turns Violet when enabled, its name
-and category, an animated `Toggle`, the descriptor's one-line `description`, and a
-Settings link. Cards lift on hover. Filtering by search or category keeps card
-objects, resets the scroll position and replays the staggered entrance. When
-nothing matches, an empty state is shown. Opening settings saves the catalogue
-and closes it, while Back or Escape saves settings and reopens the same catalogue
-instance, preserving its query, category and scroll position.
-
-Module settings show Back, the module's icon, name and description, and Reset.
-Reset restores declared defaults except `enabled`, `position`, `scale` and
-`locked`, then replays the rows. Rows sit on grouped surfaces. Section headings
-are small muted capitals. Choice settings with two to four options use
-`Segmented` (a sliding indicator, Left/Right/A/D keys) when the options fit,
-otherwise the cycling `Choice`. Colour settings show six preset `Swatches` and a
-chip with the live colour that expands the full RGB, opacity and chroma editor.
-Sliders show their value on the right (whole numbers for ranges of 10 or more)
-and respond to Left/Right. HUD modules get a live preview pane that builds the
-module's own preview content from its current settings over a sky and grass
-backdrop. Changes apply immediately, while persistence remains tied to screen
-exit.
-
-In-game, check search and its empty state, category counts, back navigation,
-Reset, segmented and swatch hit targets, the preview pane and Reduce motion at
-different GUI scales.
-
-## HUD editor
-
-The HUD editor has no header card or instructional overlay, leaving the upper
-viewport unobstructed. A bottom-centred dock (Modules, Snap, Grid, Reset, primary
-Done) rises with a spring when the editor opens. Snap and Grid are toggles saved
-in `ClientPreferences` (`hudSnap`, `hudGrid`). Reset restores every unlocked
-module's default position and scale. Dock actions and padding consume primary
-clicks, with Done closing through the normal save lifecycle. The dock and module
-toolbar fit small viewports using the same geometry for painting and input.
-
-Clicking a module selects it. The selection has a Moonlight outline, white
-corner handles and a chip with its name and top-left position. Hovered modules
-show a fainter outline and their handles. Escape clears the selection, then
-closes the editor. The arrow keys nudge the selection by one GUI unit (one grid
-cell with the grid on), kept on screen. With the grid on (cells of 4 GUI units,
-8 pixels at GUI scale 2, drawn with every fourth line stronger), the grid is
-the only snap target: a move puts whichever edge lies nearer a line onto it, and
-a resize puts the dragged horizontal edge on a line (scale is uniform, so the
-vertical edge follows). With the grid off and Snap on, moves snap to other
-modules' edges within 2 units (Moonlight guides) and to the screen centre within 3
-units (pink guides), and resizes to module edges. Holding Shift places freely.
-
-The selected module has a compact toolbar centred below its outline. Its sliders
-icon opens that module's settings, and Back or Escape returns to the same editor.
-Trash disables the module and saves immediately, preserving its appearance and
-position for re-enabling through Modules. The toolbar flips above at the bottom
-edge and clamps to the viewport.
-
-A third padlock button toggles `HudMod.locked`, saving immediately. Its grey
-unlocked and lavender locked artwork are cells 2 and 3 of
-`hud-editor-actions.png`, built with the other cells from
-`design/icons/hud-editor-actions/*.svg` by `design/icons/rasterize.sh`, which also
-rebuilds `module-icons.png`. The same setting appears as a shared "Locked" toggle
-at the top of every HUD module's settings page. A locked module cannot be
-dragged, resized, nudged or reset: it hides its resize handles, draws a muted
-outline with a padlock badge and still absorbs body clicks, so modules beneath it
-are not dragged. It remains selectable and still provides snapping edges.
-Screen-fit clamping on viewport or GUI-scale changes still applies.
-
-Primary clicks on these controls take priority over dragging and resizing.
-Overlapping controls and module bodies are hit-tested frontmost-first, and
-disabled modules no longer supply snapping edges.
+Menus use retained elements: ordinary Kotlin objects, built once, that hold their own value, focus and scroll position. HUDs use the smaller frame-built `ui.element` tree instead, which is rebuilt as each frame is drawn. Use the retained elements for anything interactive.
 
 ## Create a screen
 
 ```kotlin
-import com.github.conditioner.artemis.ui.retained.*
-import com.github.conditioner.artemis.ui.screen.RetainedScreen
-import com.github.conditioner.artemis.ui.screen.ScreenController
-
 class ExampleScreen : RetainedScreen() {
     private var volume = 50.0
 
@@ -163,9 +18,6 @@ class ExampleScreen : RetainedScreen() {
             background = Theme.surface
 
             text("Example")
-            textField(placeholder = "Search") { query ->
-                println(query)
-            }
             slider(value = volume, range = 0.0..100.0) { volume = it }
             button("Close") { ScreenController.close(this@ExampleScreen) }
         }
@@ -173,95 +25,92 @@ class ExampleScreen : RetainedScreen() {
 }
 ```
 
-Open and close screens on the game thread using `ScreenController.show(screen)` and `ScreenController.close(screen)`. Only the frontmost input-capturing screen receives input. `RetainedScreen(false)` is available for non-interactive overlays.
+Open and close screens on the game thread with `ScreenController.show` and `close`. Only the frontmost input-capturing screen gets input. `RetainedScreen(false)` makes a non-interactive overlay.
 
-`buildContent` runs once on the first render. `updateContent(width, height)` is the place for viewport-dependent positioning. Element `onUpdate` callbacks run before measurement each frame, including for hidden elements, so conditional views can become visible again. Do not rebuild the whole tree there.
+`buildContent` runs once. Put viewport-dependent positioning in `updateContent(width, height)`. An element's `onUpdate` runs before measurement every frame, even while hidden, so conditional content can reappear. Do not rebuild the tree there.
 
-## Layout and ownership
+## Layout
 
-- `box`: overlapping content or explicit positioning.
-- `column` and `row`: flow layout with `gap` and `padding`. Rows vertically centre their children. Fixed-size columns distribute remaining height among `fillHeight` children, and rows do the same for `fillWidth`.
-- `grid(columns = 4)`: equally spaced columns, measured row heights.
-- `scroll`: clipped vertical viewport with automatic content bounds and scroll limits. Give it a viewport height and put a column or grid inside.
+| Builder | Behaviour |
+| --- | --- |
+| `box` | Overlapping or explicitly placed content |
+| `column`, `row` | Flow with `gap` and `padding`. `fillHeight` or `fillWidth` children share the space left |
+| `grid(columns)` | Equal columns with measured row heights |
+| `scroll` | A clipped vertical viewport. Give it a height |
 
-Coordinates and sizes are parent-local. A zero `width` or `height` requests intrinsic sizing. `measuredWidth` and `measuredHeight` expose the resulting layout size. `fillWidth` and `fillHeight` fill the allocated slot. `absolute = true` excludes an element from flow and uses its explicit coordinates. `scaleX` and `scaleY` transform drawing and input together, and must be positive. `left`, `top`, `right` and `bottom` are calculated world-space bounds.
+- Coordinates are local to the parent. A zero `width` or `height` means "use the intrinsic size".
+- `absolute = true` takes an element out of the flow. `scaleX` and `scaleY` affect drawing and input together.
+- `offsetX`, `offsetY` and `opacity` are visual only, and hit-testing follows the offset.
+- An element has one owner. Remove it before adding it elsewhere. Changing the tree during layout or drawing is rejected.
+- Removing, hiding or disabling an element cancels focus and capture inside it.
+- `clipChildren = true` clips an ordinary container. Nested clips intersect.
 
-```kotlin
-root.scroll {
-    width = 240.0
-    height = 140.0
-    column {
-        fillWidth = true
-        for (name in names) {
-            button(name) { select(name) }
-        }
-    }
-}
-```
+## Controls
 
-Builders return typed references:
-
-```kotlin
-val search = root.textField(placeholder = "Search")
-search.value = "Artemis"
-search.enabled = false
-root.remove(search)
-```
-
-`Container.add(element)` returns the element. An element has exactly one owner. Remove it before attaching it elsewhere. Cycles and tree mutation during layout or drawing are rejected. Children are read-only snapshots, and parent assignment is internal. Removing, hiding or disabling an element cancels focus and pointer capture in its subtree.
-
-Use `clipChildren = true` on ordinary containers when needed. Scroll clips by default. Nested clips intersect, and the parent clip is restored for subsequent siblings. The scene owns renderer scissor state during its render call.
-
-## Values and interaction
-
-| Control | Value | User callback |
+| Control | Value | Callback |
 | --- | --- | --- |
-| `Button` | caption/custom children | `onClick` |
-| `Toggle` | `checked: Boolean` | `onCheckedChange` |
-| `Slider` | `value: Double`, explicit range | `onValueChange` |
-| `Choice<T>` | selected option | `onValueChange` |
-| `TextField` | `value: String`, separate placeholder | `onValueChange`, `onSubmit` |
-| `KeyField` | `InputMapping?` | `onValueChange` |
-| `ColorField` | `Color`, RGBA tracks | `onValueChange` |
+| `Button` | Caption or children | `onClick` |
+| `Toggle` | `checked` | `onCheckedChange` |
+| `Slider` | `value` in a range | `onValueChange` |
+| `Choice`, `Segmented` | Selected option | `onValueChange` |
+| `TextField` | `value`, `placeholder` | `onValueChange`, `onSubmit` |
+| `ColorField`, `Swatches` | `Color` | `onValueChange` |
 
-Programmatic assignments update the control without firing its user callback. This makes model-to-view refresh safe:
+Setting a value in code never fires the callback, so refreshing a control from a model is safe. A builder's last lambda is the user's action, and appearance goes in `configure = { … }`.
 
-```kotlin
-root.toggle(checked = mod.enabled.value) {
-    mod.enabled.value = it
-}.apply {
-    text = "Enabled"
-    onUpdate = { checked = mod.enabled.value }
-}
-```
+`Scene` hit-tests front to back, passes unhandled input up through parents, and captures a primary drag until release. A click needs its release inside the button. Tab moves focus and scrolls it into view. Enter and Space press buttons. Text fields support typing and backspace only.
 
-For builder functions, the final lambda is the user action/change callback. Appearance configuration is a named `configure` block, or an ordinary `.apply`:
+To write an element, extend `Element` and override `intrinsicSize` and `draw`. Drawing must not change the tree.
 
-```kotlin
-root.button(
-    "Save",
-    configure = { width = 120.0 },
-) {
-    save()
-}
-```
+## Settings rows
 
-A button is also a container. Compose custom content with `configure = { row { text("Save") } }`, leaving its caption empty. Controls do not inspect child names to discover behaviour.
+`SettingsContent` is one row and `SettingsSection` is a group of them. Both implement `createView(width)`. The built-in controls bind directly to a typed `Setting` and write through it as the user changes it. Values are saved when the screen closes. See [ARCHITECTURE.md](ARCHITECTURE.md#add-a-mod).
 
-The scene hit-tests frontmost-first, bubbles unhandled input through ancestors, focuses one element, and captures primary-button drags until release. Click activation requires a release inside the visible button. Keyboard focus supports forward Tab navigation and reveals focused controls inside scroll viewports. Enter/Space activate buttons. `onHoverChanged` and read-only `hovered` expose hover state. Disabled and hidden subtrees do not receive input.
+Conditional rows keep their child and only change visibility, so hidden values are not overwritten. Editing a colour turns its chroma off.
 
-For standalone use without Minecraft, construct `Scene(root)` and provide a `GuiRenderer`. Route `pointerMove`, `pointerDown`, `pointerDrag`, `pointerUp`, `keyTyped` and normalized `scroll` calls to it. Positive scroll deltas move upward. `cancelInput()` clears focus, hover and active capture. The game bridge normalizes raw wheel ticks and cancels interaction when a screen closes or another modal opens.
+## Design system
 
-Current text editing supports typing and backspace, rather than a full selection/clipboard editor. Key capture accepts keyboard mappings, Escape cancels capture and Backspace clears the binding. Colour editing uses RGBA tracks rather than the legacy texture palette.
+`Theme` holds the Nocturne palette:
 
-## Settings declarations
+| Token | Colour | | Token | Colour |
+| --- | --- | --- | --- | --- |
+| Ink | `#0E0E12` | | Muted | `#9A97A8` |
+| Surface | `#15151B` | | Moonlight (accent) | `#B9A8FF` |
+| Raised | `#1C1C24` | | Violet | `#7B61FF` |
+| Line | `#2A2A34` | | Moon (centre guides) | `#FF7AC6` |
+| Text | `#EDEBF5` | | | |
 
-Existing declarations such as `BooleanSettingControl`, `SliderSettingControl` and `SettingsGroup` now implement `createView(mod, width)` and take the mod's typed `Setting` properties rather than keys. Built-in views are constructed once and immediately write through those settings in change callbacks. Integer-backed Boolean settings (`settings.booleanAsInt`) retain their original 0/1 representation. Choice controls read their labels from a `ChoiceSetting`, which translates between persisted indices and options. `ColorSettingControl` takes one `ColorStyle`. See [ARCHITECTURE.md](ARCHITECTURE.md#add-a-configurable-mod) for declaring settings.
+Radii are 10 for panels, 7 for cards and 5 for controls. The theme affects menus only, never saved HUD colours. Minecraft's own screens stay native.
 
-Conditional controls keep their child object and update visibility without overwriting hidden values. Colour controls expand explicitly and bind colour, opacity and chroma independently. Editing a colour disables chroma.
+The Moonshot mark is drawn from triangles and discs by `MoonshotMark`, with a solid variant below 20 units. Menus draw text from a bundled sans-serif atlas (`ui.chrome` holds its metrics). Unsupported glyphs become `?`. HUDs use Minecraft's font. `design/icons/rasterize.sh` rebuilds `module-icons.png` and `hud-editor-actions.png` from their SVGs.
 
-`SettingsContent` and `SettingsSection` implementations can override `createView` to return any retained element. Default implementations use `LegacySettingsView`/`LegacySectionView`, which isolate old `buildContent` and ordered-array synchronisation. Existing legacy methods are retained for compatibility. The settings factory detects an external subclass that overrides only `buildContent` and routes it through the bridge instead of silently ignoring its custom UI. Override `createView` to opt into retained composition.
+## Motion
 
-## Custom elements
+Animations read `System.nanoTime`, so frame rate does not change their timing. `Animated.animateTo` continues from the current value, `play` restarts, and `snapTo` jumps.
 
-Extend `Element` and override `intrinsicSize(renderer)` and `draw(renderer)`. Use the protected `rectangle` and `label` helpers for local-coordinate drawing, or use world geometry with the platform-neutral `GuiRenderer` directly. Drawing must not mutate the tree. Custom interactions can override pointer/key/scroll methods and return whether they handled an event.
+| Token | Duration |
+| --- | --- |
+| `QUICK` | 140 ms |
+| `STANDARD` | 220 ms |
+| `SPRING` | 240 ms, overshoots |
+| `ENTER` | 260 ms |
+| `EXIT` | 160 ms |
+
+Lists stagger by 24 ms per item, up to 12 items. **Reduce motion** makes movement, scale and entrances jump to their targets. Values marked `essential`, such as hover fades, still animate.
+
+`FadedRenderer` applies opacity down the tree. Text below 2% and items below 50% opacity are not drawn.
+
+## Menus
+
+`MenuScreen` is the shared 520 × 330 frame, scaled down to fit small viewports.
+
+- **Modules:** a category rail with counts, search, Reduce motion, and Edit HUD layout. Categories come from `ModDescriptor.category`. Without one, a `HudMod` is listed under HUD and anything else under Gameplay. Going into settings and back keeps the search, category and scroll position.
+- **Module settings:** Reset restores defaults except `enabled`, `position`, `scale` and `locked`. A choice with two to four options is `Segmented` when it fits, otherwise `Choice`. HUD mods show a live preview.
+
+## HUD editor
+
+- The bottom dock has Modules, Snap, Grid, Reset and Done. Reset restores the position and scale of every unlocked module.
+- Click a module to select it. Arrow keys nudge it by one unit, or one grid cell. Escape clears the selection, then closes the editor.
+- **Grid** uses cells of 4 GUI units and is then the only snap target. **Snap** uses other modules' edges within 2 units and the screen centre within 3. Hold Shift to place freely.
+- The toolbar under the selection opens settings, disables the module or locks it. A locked module cannot be moved, resized or reset, still blocks clicks, and still provides snap edges.
+- Controls take clicks before dragging does, and overlapping modules are hit-tested front to back.

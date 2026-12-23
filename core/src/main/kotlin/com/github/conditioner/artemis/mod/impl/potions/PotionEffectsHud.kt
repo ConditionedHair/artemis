@@ -1,5 +1,7 @@
 package com.github.conditioner.artemis.mod.impl.potions
 
+import com.github.conditioner.artemis.platform.PotionEntry
+import com.github.conditioner.artemis.platform.GameVersion
 import com.github.conditioner.artemis.client.ArtemisClient
 import com.github.conditioner.artemis.mod.HudMod
 import com.github.conditioner.artemis.mod.ModDescriptor
@@ -18,7 +20,7 @@ import com.github.conditioner.artemis.ui.settings.section.SettingsGroup
 import com.github.conditioner.artemis.ui.settings.section.SettingsSection
 import java.awt.Color
 
-open class PotionEffectsHud
+class PotionEffectsHud
 	internal constructor(
 		private val active: () -> List<PotionEntry>,
 		private val dummy: () -> List<PotionEntry>,
@@ -85,24 +87,22 @@ open class PotionEffectsHud
 		override val settingsSections: List<SettingsSection> =
 			listOf(
 				SettingsGroup(
-					8.0,
-					ChoiceSettingControl("Layout", 20.0, layoutMode),
-					ChoiceSettingControl("List Direction", 20.0, direction),
-					ChoiceSettingControl("Text Alignment", 20.0, alignment),
+					ChoiceSettingControl("Layout", layoutMode),
+					ChoiceSettingControl("List Direction", direction),
+					ChoiceSettingControl("Text Alignment", alignment),
 					SliderSettingControl("Effect Spacing", spacing, 0.0, 10.0),
 					SliderSettingControl("Icon Spacing", iconSpacing, 0.0, 10.0),
-					ChoiceSettingControl("Sorting", 20.0, sorting),
+					ChoiceSettingControl("Sorting", sorting),
 					BooleanSettingControl("Reverse Order", reversed),
 				),
 				SettingsGroup(
-					8.0,
 					BooleanSettingControl("Show Icon", showIcon),
 					BooleanSettingControl("Show Name", showName),
 					BooleanSettingControl("Show Duration", showDuration),
 					BooleanSettingControl("Show Amplifier", showAmplifier),
-					ChoiceSettingControl("Amplifier Style", 20.0, amplifierStyle),
+					ChoiceSettingControl("Amplifier Style", amplifierStyle),
 					TextSettingControl("Custom Name (#effect)", customName),
-					ChoiceSettingControl("Name Case", 20.0, nameCase),
+					ChoiceSettingControl("Name Case", nameCase),
 					BooleanSettingControl("Bold Name", nameFormat.bold),
 					BooleanSettingControl("Italic Name", nameFormat.italic),
 					BooleanSettingControl("Underline Name", nameFormat.underline),
@@ -111,14 +111,12 @@ open class PotionEffectsHud
 					BooleanSettingControl("Underline Duration", durationFormat.underline),
 				),
 				SettingsGroup(
-					8.0,
 					BooleanSettingControl("Blink Icon", blinkIcon),
 					BooleanSettingControl("Blink Name", blinkName),
 					BooleanSettingControl("Blink Duration", blinkDuration),
 					SliderSettingControl("Blink Threshold (s)", blinkThreshold, 0.0, 60.0),
 				),
 				SettingsGroup(
-					8.0,
 					BooleanSettingControl("Show Beneficial Effects", beneficial),
 					BooleanSettingControl("Show Harmful Effects", harmful),
 					BooleanSettingControl("Show Ambient Effects", ambient),
@@ -127,7 +125,6 @@ open class PotionEffectsHud
 					BooleanSettingControl("Show Permanent Effects", permanent),
 				),
 				SettingsGroup(
-					8.0,
 					SliderSettingControl("Background Radius", backgroundRadius, 0.0, 16.0),
 					ColorSettingControl("Background Color", background),
 					ColorSettingControl("Name Color", nameStyle),
@@ -165,7 +162,7 @@ open class PotionEffectsHud
 			val entries = PotionLayout.select(active(), showPreview, dummy)
 			val font = font()
 			return PotionLayout.layout(entries, options(), font.fontHeight.toDouble()) {
-				font.getStringWidth(it).toDouble()
+				font.stringWidth(it).toDouble()
 			}
 		}
 
@@ -191,7 +188,7 @@ open class PotionEffectsHud
 				fun text(part: PotionLayout.Part?, style: ColorStyle, blink: Boolean) {
 					if (part != null && !(hidden && blink)) {
 						group.addChild(
-							HudElements.text(style, "${style.prefix}$index", part.text, part.x, part.y)
+							HudElements.text(style, part.text, part.x, part.y)
 								as DrawableElement
 						)
 					}
@@ -205,7 +202,6 @@ open class PotionEffectsHud
 			val region = ArtemisClient.platform.observations.effectIcon(icon) ?: return
 			group.addChild(
 				ImageElement(
-					id,
 					region.texture,
 					x,
 					y,
@@ -228,12 +224,11 @@ open class PotionEffectsHud
 		override val height: Double
 			get() = layout().height
 
-
-
 		companion object : ModDescriptor {
-			override val displayName = "Potions"
-			override val description get() = "Active effects with time remaining."
 			override val id = "PotionDisplay"
-			override val supportedVersions get() = arrayOf("1.8.9", "1.21.10")
+			override val displayName = "Potions"
+			override val description = "Active effects with time remaining."
+			override val supportedVersions = listOf(GameVersion.ONE_EIGHT_NINE, GameVersion.ONE_TWENTY_ONE_TEN)
+
 		}
 	}

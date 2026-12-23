@@ -209,7 +209,7 @@ open class Element {
 
 	open fun cancelInput() {}
 
-	open fun focusChanged(focused: Boolean) {}
+	fun focusChanged(focused: Boolean) {}
 }
 
 object Theme {
@@ -218,7 +218,6 @@ object Theme {
 	const val CARD_RADIUS = 7.0
 	const val STROKE = 0.5
 	const val INSET = 20.0
-	const val GAP = 8.0
 
 	val ink = Color(0x0e0e12)
 	val surface = Color(0x15151b)
@@ -240,7 +239,6 @@ object Theme {
 	val cardOn = Color(0x1a1826)
 	val cardOnBorder = Color(0x463e72)
 	val disabled = Color(0x34333f)
-	val danger = Color(0xff8a8a)
 	val guide = Color(0xff8ad8)
 	val overlay = Color(8, 8, 12, 150)
 }

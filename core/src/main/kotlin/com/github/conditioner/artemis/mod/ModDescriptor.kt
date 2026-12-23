@@ -1,11 +1,13 @@
 package com.github.conditioner.artemis.mod
 
-interface ModDescriptor {
-	val displayName: String
+import com.github.conditioner.artemis.platform.GameVersion
 
+interface ModDescriptor {
 	val id: String
 
-	val supportedVersions: Array<String>
+	val displayName: String
+
+	val supportedVersions: List<GameVersion>
 
 	val description: String
 		get() = ""

@@ -17,11 +17,11 @@ internal object EffectRendererInjector : Injector() {
 		"(Lnet/minecraft/client/renderer/WorldRenderer;Lnet/minecraft/entity/Entity;FFFFFF)V"
 	private const val RENDER_CALLBACK_DESC = "(Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;FFFFFF)V"
 
-	@Modify(name = "renderParticles", desc = "(Lnet/minecraft/entity/Entity;F)V")
-	fun renderParticles(method: MethodNode) = patchPass(method)
+	@Modify("renderParticles", "(Lnet/minecraft/entity/Entity;F)V")
+	fun patchRenderParticles(method: MethodNode) = patchPass(method)
 
-	@Modify(name = "renderLitParticles", desc = "(Lnet/minecraft/entity/Entity;F)V")
-	fun renderLitParticles(method: MethodNode) = patchPass(method)
+	@Modify("renderLitParticles", "(Lnet/minecraft/entity/Entity;F)V")
+	fun patchRenderLitParticles(method: MethodNode) = patchPass(method)
 
 	private fun patchPass(method: MethodNode) {
 		if (hasCallback(method, "particleCullingRender")) return

@@ -31,9 +31,9 @@ abstract class HudMod(
 
 	abstract val height: Double
 
-	open val realWidth: Double
+	val realWidth: Double
 		get() = width * ArtemisClient.platform.scaledWidth / 450.0
 
-	open val realHeight: Double
+	val realHeight: Double
 		get() = height * ArtemisClient.platform.scaledWidth / 450.0
 }

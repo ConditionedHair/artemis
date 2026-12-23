@@ -5,19 +5,15 @@ import com.github.conditioner.artemis.injection.Hook
 import com.github.conditioner.artemis.injection.Modify
 import com.github.conditioner.artemis.mod.impl.legacyanimations.LegacyAnimationsMod
 import org.objectweb.asm.Opcodes.*
-import org.objectweb.asm.Type
 import org.objectweb.asm.tree.*
 
 @Hook("net/minecraft/client/renderer/entity/layers/LayerArmorBase")
 internal object LayerArmorBaseInjector : Injector() {
-	@JvmStatic
-	@Modify(name = "shouldCombineTextures", desc = "()Z")
-	fun patchTextureCombining(method: MethodNode) {
+	@Modify("shouldCombineTextures", "()Z")
+	fun patchShouldCombineTextures(method: MethodNode) {
 		method.instructions.insert(
 			InsnList().apply {
-				add(
-					callback("shouldCombineTextures", "()Z")
-				)
+				add(callback("shouldCombineTextures", "()Z"))
 				add(InsnNode(IRETURN))
 			}
 		)

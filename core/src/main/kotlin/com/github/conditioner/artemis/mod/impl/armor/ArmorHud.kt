@@ -1,5 +1,6 @@
 package com.github.conditioner.artemis.mod.impl.armor
 
+import com.github.conditioner.artemis.platform.GameVersion
 import com.github.conditioner.artemis.client.ArtemisClient
 import com.github.conditioner.artemis.mod.HudMod
 import com.github.conditioner.artemis.mod.ModDescriptor
@@ -25,7 +26,7 @@ import java.awt.Color
 import kotlin.math.ceil
 import kotlin.math.roundToInt
 
-open class ArmorHud(private val platform: () -> GamePlatform = { ArtemisClient.platform }) :
+class ArmorHud(private val platform: () -> GamePlatform = { ArtemisClient.platform }) :
 	HudMod({ ScreenPosition(0.71, 1.0, ScreenPosition.Anchor.BOTTOM_LEFT) }),
 	ModDescriptor by Companion {
 	enum class Style(override val label: String) : Labeled {
@@ -66,8 +67,7 @@ open class ArmorHud(private val platform: () -> GamePlatform = { ArtemisClient.p
 	override val settingsSections: List<SettingsSection> =
 		listOf(
 			SettingsGroup(
-				8.0,
-				ChoiceSettingControl("Style", 15.0, style),
+				ChoiceSettingControl("Style", style),
 				BooleanSettingControl("Helmet", slotShown[0]),
 				BooleanSettingControl("Chestplate", slotShown[1]),
 				BooleanSettingControl("Leggings", slotShown[2]),
@@ -76,13 +76,13 @@ open class ArmorHud(private val platform: () -> GamePlatform = { ArtemisClient.p
 				ConditionalSettingControl(SliderSettingControl("Padding", padding, 0.0, 20.0)) {
 					style.value == Style.CUSTOM
 				},
-				ChoiceSettingControl("Direction", 15.0, direction),
+				ChoiceSettingControl("Direction", direction),
 				BooleanSettingControl("Reversed", reversed),
 				BooleanSettingControl("Item Decorations", decorations),
 				BooleanSettingControl("Bow Arrow Count", arrowCount),
 				BooleanSettingControl("Held Item Count", heldCount),
-				ChoiceSettingControl("Extra Info", 15.0, extraInfo),
-				ChoiceSettingControl("Text Position", 15.0, textPosition),
+				ChoiceSettingControl("Extra Info", extraInfo),
+				ChoiceSettingControl("Text Position", textPosition),
 				BooleanSettingControl("Dynamic Durability Color", dynamicColor),
 				ConditionalSettingControl(ColorSettingControl("Full Durability Color", fullDurability)) {
 					dynamicColor.value
@@ -182,7 +182,7 @@ open class ArmorHud(private val platform: () -> GamePlatform = { ArtemisClient.p
 	private fun layout(entries: List<Entry>): ArmorLayout.Result =
 		ArmorLayout.measure(
 			entries.map {
-				if (it.text.isEmpty()) 0.0 else platform().font.getStringWidth(it.text).toDouble()
+				if (it.text.isEmpty()) 0.0 else platform().font.stringWidth(it.text).toDouble()
 			},
 			if (entries.any { it.text.isNotEmpty() }) platform().font.fontHeight.toDouble()
 			else 0.0,
@@ -200,7 +200,6 @@ open class ArmorHud(private val platform: () -> GamePlatform = { ArtemisClient.p
 		else
 			group.addChild(
 				HotbarElement(
-					"hotbar",
 					layout.stripX,
 					layout.stripY,
 					entries.size,
@@ -211,7 +210,6 @@ open class ArmorHud(private val platform: () -> GamePlatform = { ArtemisClient.p
 			val slot = layout.slots[i]
 			group.addChild(
 				ItemElement(
-					"item$i",
 					slot.iconX,
 					slot.iconY,
 					entry.stack.renderHandle,
@@ -222,11 +220,10 @@ open class ArmorHud(private val platform: () -> GamePlatform = { ArtemisClient.p
 			if (entry.text.isNotEmpty()) {
 				val label =
 					if (entry.color == null)
-						HudElements.text(text, "info$i", entry.text, slot.textX, slot.textY)
+						HudElements.text(text, entry.text, slot.textX, slot.textY)
 							as DrawableElement
 					else
 						TextElement(
-							"info$i",
 							entry.text,
 							slot.textX,
 							slot.textY,
@@ -245,13 +242,11 @@ open class ArmorHud(private val platform: () -> GamePlatform = { ArtemisClient.p
 	override val height: Double
 		get() = layout(entries()).height
 
-
-
 	companion object : ModDescriptor {
-		override val displayName = "Armor"
-		override val description get() = "Worn armour and held item with durability."
 		override val id = "ArmorDisplay"
-		override val supportedVersions get() = arrayOf("1.8.9", "1.21.10")
+		override val displayName = "Armor"
+		override val description = "Worn armour and held item with durability."
+		override val supportedVersions = listOf(GameVersion.ONE_EIGHT_NINE, GameVersion.ONE_TWENTY_ONE_TEN)
 
 		private fun countKey(stack: GameItemStack) =
 			stack.registryName to if (stack.hasSubtypes) stack.metadata else 0

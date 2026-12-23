@@ -1,5 +1,7 @@
 package com.github.conditioner.artemis.mod.impl.keystrokes
 
+import com.github.conditioner.artemis.platform.Keybind
+
 internal object KeystrokesLayout {
 	private const val KEY_SIZE = 16.0
 
@@ -12,7 +14,7 @@ internal object KeystrokesLayout {
 	}
 
 	data class Tile(
-		val key: KeyBindingAccess.Keybind,
+		val key: Keybind,
 		val x: Double,
 		val y: Double,
 		val width: Double,
@@ -27,26 +29,26 @@ internal object KeystrokesLayout {
 	fun tiles(rows: List<Row>, gap: Double, spaceHeight: Double): List<Tile> = buildList {
 		val width = KEY_SIZE * 3 + gap * 2
 		var y = 0.0
-		fun tile(key: KeyBindingAccess.Keybind, x: Double, w: Double, h: Double = KEY_SIZE) {
+		fun tile(key: Keybind, x: Double, w: Double, h: Double = KEY_SIZE) {
 			add(Tile(key, x, y, w, h))
 		}
 		for (row in rows) {
 			when (row) {
 				Row.MOVEMENT -> {
-					tile(KeyBindingAccess.Keybind.FORWARD, KEY_SIZE + gap, KEY_SIZE)
+					tile(Keybind.FORWARD, KEY_SIZE + gap, KEY_SIZE)
 					y += KEY_SIZE + gap
-					tile(KeyBindingAccess.Keybind.LEFT, 0.0, KEY_SIZE)
-					tile(KeyBindingAccess.Keybind.BACK, KEY_SIZE + gap, KEY_SIZE)
-					tile(KeyBindingAccess.Keybind.RIGHT, (KEY_SIZE + gap) * 2, KEY_SIZE)
+					tile(Keybind.LEFT, 0.0, KEY_SIZE)
+					tile(Keybind.BACK, KEY_SIZE + gap, KEY_SIZE)
+					tile(Keybind.RIGHT, (KEY_SIZE + gap) * 2, KEY_SIZE)
 				}
-				Row.SPACEBAR -> tile(KeyBindingAccess.Keybind.JUMP, 0.0, width, spaceHeight)
+				Row.SPACEBAR -> tile(Keybind.JUMP, 0.0, width, spaceHeight)
 				Row.MOUSE -> {
 					val half = (width - gap) / 2
-					tile(KeyBindingAccess.Keybind.ATTACK, 0.0, half)
-					tile(KeyBindingAccess.Keybind.USE, half + gap, half)
+					tile(Keybind.ATTACK, 0.0, half)
+					tile(Keybind.USE, half + gap, half)
 				}
-				Row.SPRINT -> tile(KeyBindingAccess.Keybind.SPRINT, 0.0, width)
-				Row.SNEAK -> tile(KeyBindingAccess.Keybind.SNEAK, 0.0, width)
+				Row.SPRINT -> tile(Keybind.SPRINT, 0.0, width)
+				Row.SNEAK -> tile(Keybind.SNEAK, 0.0, width)
 			}
 			y += (if (row == Row.SPACEBAR) spaceHeight else KEY_SIZE) + gap
 		}

@@ -15,8 +15,8 @@ internal object FontRendererInjector : Injector() {
 	private const val FONT_RENDERER = "net/minecraft/client/gui/FontRenderer"
 	private const val BEGIN_DESC = "(Ljava/lang/Object;Ljava/lang/String;ZFFFFFF)F"
 
-	@Modify(name = "renderStringAtPos", desc = "(Ljava/lang/String;Z)V")
-	fun renderStringAtPos(method: MethodNode) {
+	@Modify("renderStringAtPos", "(Ljava/lang/String;Z)V")
+	fun patchRenderStringAtPos(method: MethodNode) {
 		if (hasCallback(method, "beginCachedText")) return
 		require(method.access and ACC_STATIC == 0 && method.desc == "(Ljava/lang/String;Z)V") {
 			"FontRenderer.renderStringAtPos is no longer an instance method (Ljava/lang/String;Z)V"
@@ -86,8 +86,8 @@ internal object FontRendererInjector : Injector() {
 		})
 	}
 
-	@Inject(name = "onResourceManagerReload", desc = "(Lnet/minecraft/client/resources/IResourceManager;)V", at = At("RETURN"))
 	@JvmStatic
+	@Inject("onResourceManagerReload", "(Lnet/minecraft/client/resources/IResourceManager;)V", At("RETURN"))
 	fun onFontReload() = Minecraft189TextMeshCache.clear()
 
 	@JvmStatic

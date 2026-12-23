@@ -10,7 +10,6 @@ import net.minecraft.client.renderer.GlStateManager
 import net.minecraft.entity.Entity
 import net.minecraft.entity.item.EntityItem
 import org.objectweb.asm.Opcodes.*
-import org.objectweb.asm.Type
 import org.objectweb.asm.tree.*
 
 @Hook("net/minecraft/client/renderer/entity/RenderEntityItem")
@@ -21,11 +20,7 @@ internal object RenderEntityItemInjector : Injector() {
 		override fun rotate(angle: Float, x: Float, y: Float, z: Float) = GlStateManager.rotate(angle, x, y, z)
 	}
 
-	@JvmStatic
-	@Modify(
-		name = "func_177077_a",
-		desc = "(Lnet/minecraft/entity/item/EntityItem;DDDFLnet/minecraft/client/resources/model/IBakedModel;)I",
-	)
+	@Modify("func_177077_a", "(Lnet/minecraft/entity/item/EntityItem;DDDFLnet/minecraft/client/resources/model/IBakedModel;)I")
 	fun patchItemTransform(method: MethodNode) {
 		val mappings = hookSymbols
 		val rotateMethod = mappings.method(
@@ -57,9 +52,7 @@ internal object RenderEntityItemInjector : Injector() {
 			add(VarInsnNode(DLOAD, 6))
 			add(VarInsnNode(FLOAD, 15))
 			add(VarInsnNode(FLOAD, 8))
-			add(
-				callback("applyItemTransform", "(Ljava/lang/Object;DDFDFF)V")
-			)
+			add(callback("applyItemTransform", "(Ljava/lang/Object;DDFDFF)V"))
 		})
 	}
 

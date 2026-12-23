@@ -1,5 +1,6 @@
 package com.github.conditioner.artemis.mod.impl.nametag
 
+import com.github.conditioner.artemis.platform.GameVersion
 import com.github.conditioner.artemis.mod.ConfigurableMod
 import com.github.conditioner.artemis.mod.ModCategory
 import com.github.conditioner.artemis.mod.ModDescriptor
@@ -34,14 +35,12 @@ class NametagsMod : ConfigurableMod(), ModDescriptor by Companion {
 		listOf(
 			SettingsHeading("Visibility"),
 			SettingsGroup(
-				8.0,
 				BooleanSettingControl("Show Own Nametag", showSelf),
 				BooleanSettingControl("Show in Inventory", showInInventory),
 				BooleanSettingControl("Hide All Nametags", hideAll),
 			),
 			SettingsHeading("Position and Text"),
 			SettingsGroup(
-				8.0,
 				SliderSettingControl("Scale", scale, 0.25, 1.0),
 				SliderSettingControl("Vertical Offset", verticalOffset, -1.0, 2.0),
 				BooleanSettingControl("Text Shadow", textShadow),
@@ -50,7 +49,6 @@ class NametagsMod : ConfigurableMod(), ModDescriptor by Companion {
 			),
 			SettingsHeading("Background"),
 			SettingsGroup(
-				8.0,
 				BooleanSettingControl("Background", background),
 				ColorSettingControl("Background Color", backgroundStyle),
 				SliderSettingControl("Padding", padding, 0.0, 8.0),
@@ -58,7 +56,6 @@ class NametagsMod : ConfigurableMod(), ModDescriptor by Companion {
 			),
 			SettingsHeading("Visible with F1"),
 			SettingsGroup(
-				8.0,
 				BooleanSettingControl("Players", showPlayersWithHiddenHud),
 				BooleanSettingControl("Armor Stands", showArmorStandsWithHiddenHud),
 				BooleanSettingControl("Other Entities", showOthersWithHiddenHud),
@@ -99,15 +96,15 @@ class NametagsMod : ConfigurableMod(), ModDescriptor by Companion {
 		else style.color.value
 
 	companion object : ModDescriptor {
-		override val displayName = "Nametags"
-		override val description get() = "Show your own nametag and restyle others."
-		override val category get() = ModCategory.VISUAL
 		override val id = "Nametags"
-		override val supportedVersions get() = arrayOf("1.8.9", "1.21.10")
+		override val displayName = "Nametags"
+		override val description = "Show your own nametag and restyle others."
+		override val category = ModCategory.VISUAL
+		override val supportedVersions = listOf(GameVersion.ONE_EIGHT_NINE, GameVersion.ONE_TWENTY_ONE_TEN)
+
 		var instance: NametagsMod? = null
 			private set
 
-		@JvmStatic
 		fun currentStyle(): NametagStyle? = instance?.takeIf { it.enabled.value }?.style()
 	}
 }

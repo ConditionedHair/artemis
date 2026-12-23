@@ -14,8 +14,8 @@ import org.objectweb.asm.tree.*
 
 @Hook("net/minecraft/client/renderer/entity/RendererLivingEntity")
 internal object RendererLivingEntityInjector : Injector() {
-	@Modify(name = "canRenderName", desc = "(Lnet/minecraft/entity/EntityLivingBase;)Z")
-	fun canRenderName(method: MethodNode) {
+	@Modify("canRenderName", "(Lnet/minecraft/entity/EntityLivingBase;)Z")
+	fun patchCanRenderName(method: MethodNode) {
 		if (hasCallback(method, "nametagGuiEnabled")) return
 		val mappings = RuntimeMappings.forClass(Type.getArgumentTypes(method.desc)[0].internalName)
 		val gui = method.instructions.filterIsInstance<MethodInsnNode>().single {
@@ -34,8 +34,8 @@ internal object RendererLivingEntityInjector : Injector() {
 		comparison.opcode = if (comparison.opcode == IF_ACMPEQ) IFNE else IFEQ
 	}
 
-	@Modify(name = "renderName", desc = "(Lnet/minecraft/entity/EntityLivingBase;DDD)V")
-	fun renderName(method: MethodNode) {
+	@Modify("renderName", "(Lnet/minecraft/entity/EntityLivingBase;DDD)V")
+	fun patchRenderName(method: MethodNode) {
 		if (hasCallback(method, "nametagSneaking")) return
 		val mappings = RuntimeMappings.forClass(Type.getArgumentTypes(method.desc)[0].internalName)
 		val sneak = method.instructions.filterIsInstance<MethodInsnNode>().last {

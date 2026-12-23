@@ -1,24 +1,17 @@
 package com.github.conditioner.artemis.platform.minecraft189
 
-import com.github.conditioner.artemis.mod.impl.coordinates.PositionSample
-import com.github.conditioner.artemis.mod.impl.latency.LatencyConnection
-import com.github.conditioner.artemis.mod.impl.latency.PingRequest
-import com.github.conditioner.artemis.mod.impl.potions.PotionEntry
+import com.github.conditioner.artemis.platform.PingRequest
+import com.github.conditioner.artemis.platform.LatencyConnection
+import com.github.conditioner.artemis.platform.PotionEntry
+import com.github.conditioner.artemis.platform.PositionSample
 import com.github.conditioner.artemis.platform.GameObservations
 import com.github.conditioner.artemis.platform.EffectIcon
 import net.minecraft.client.Minecraft
-import net.minecraft.entity.Entity
-import net.minecraft.potion.Potion
-import net.minecraft.util.MovingObjectPosition
-import net.minecraft.util.StatCollector
-import net.minecraft.util.Vec3
 
-class Minecraft189GameObservations : GameObservations {
-	override fun effectIcon(index: Int): EffectIcon = EffectIcon(
-		"textures/gui/container/inventory.png",
-		(index % 8 * 18).toDouble(), (198 + index / 8 * 18).toDouble(),
-		18.0, 18.0, 256.0, 256.0,
-	)
+internal object Minecraft189GameObservations : GameObservations {
+	override val fps: Int
+		get() = Minecraft.getDebugFPS()
+
 	override val position: PositionSample?
 		get() {
 			val client = Minecraft.getMinecraft() ?: return null
@@ -31,39 +24,11 @@ class Minecraft189GameObservations : GameObservations {
 			)
 		}
 
-	override val fps: Int get() = Minecraft.getDebugFPS()
-
 	override val activeEffects: List<PotionEntry>
-		get() {
-			val player = Minecraft.getMinecraft().thePlayer ?: return emptyList()
-			return player.activePotionEffects.mapNotNull { effect ->
-				val potion = Potion.potionTypes.getOrNull(effect.potionID) ?: return@mapNotNull null
-				PotionEntry(
-					effect.potionID,
-					StatCollector.translateToLocal(potion.name),
-					effect.duration,
-					effect.amplifier and 255,
-					if (potion.hasStatusIcon()) potion.statusIconIndex else null,
-					potion.isBadEffect,
-					effect.isAmbient,
-					effect.isPotionDurationMax,
-				)
-			}
-		}
+		get() = Minecraft189Effects.active
 
 	override val previewEffects: List<PotionEntry>
-		get() = listOf(Triple(1, 2400, 0), Triple(5, 900, 1), Triple(19, 160, 0)).mapNotNull {
-			(id, ticks, amplifier) ->
-			val potion = Potion.potionTypes.getOrNull(id) ?: return@mapNotNull null
-			PotionEntry(
-				id,
-				StatCollector.translateToLocal(potion.name),
-				ticks,
-				amplifier,
-				if (potion.hasStatusIcon()) potion.statusIconIndex else null,
-				potion.isBadEffect,
-			)
-		}
+		get() = Minecraft189Effects.preview
 
 	override val connection: LatencyConnection
 		get() {
@@ -77,13 +42,17 @@ class Minecraft189GameObservations : GameObservations {
 			)
 		}
 
+	override val clientPlayer: Any?
+		get() = Minecraft.getMinecraft().thePlayer
+
+	override val targetDistance: Double?
+		get() {
+			val client = Minecraft.getMinecraft()
+			val hit = client.objectMouseOver ?: return null
+			return client.thePlayer?.getPositionEyes(1.0F)?.let(hit.hitVec::distanceTo)
+		}
+
+	override fun effectIcon(index: Int): EffectIcon = Minecraft189Effects.icon(index)
+
 	override fun ping(address: String): PingRequest = Minecraft189StatusPing(address)
-
-	override val clientPlayer: Any? get() = Minecraft.getMinecraft().thePlayer
-	override val lookAt: Any? get() = Minecraft.getMinecraft().objectMouseOver
-
-	override fun getEntityPositionEyes(entity: Any?): Any? = (entity as Entity).getPositionEyes(1.0F)
-
-	override fun getDistance(hit: Any?, eyes: Any?): Double =
-		(hit as MovingObjectPosition).hitVec.distanceTo(eyes as Vec3)
 }

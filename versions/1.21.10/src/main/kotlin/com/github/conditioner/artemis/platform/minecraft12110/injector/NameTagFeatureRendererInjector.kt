@@ -12,10 +12,7 @@ import org.objectweb.asm.tree.*
 
 @Hook("net/minecraft/client/renderer/feature/NameTagFeatureRenderer")
 internal object NameTagFeatureRendererInjector : Injector() {
-	@Modify(
-		"render",
-		"(Lnet/minecraft/client/renderer/SubmitNodeCollection;Lnet/minecraft/client/renderer/MultiBufferSource\$BufferSource;Lnet/minecraft/client/gui/Font;)V",
-	)
+	@Modify("render", "(Lnet/minecraft/client/renderer/SubmitNodeCollection;Lnet/minecraft/client/renderer/MultiBufferSource\$BufferSource;Lnet/minecraft/client/gui/Font;)V")
 	fun patchRender(method: MethodNode) {
 		method.instructions.insert(InsnList().apply {
 			add(VarInsnNode(ALOAD, 1))

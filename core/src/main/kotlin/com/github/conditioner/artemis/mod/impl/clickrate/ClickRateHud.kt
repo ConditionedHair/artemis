@@ -1,10 +1,11 @@
 package com.github.conditioner.artemis.mod.impl.clickrate
 
+import com.github.conditioner.artemis.platform.Keybind
+import com.github.conditioner.artemis.platform.GameVersion
 import com.github.conditioner.artemis.event.EventManager
 import com.github.conditioner.artemis.event.impl.RenderGuiEvent
 import com.github.conditioner.artemis.mod.HudMod
 import com.github.conditioner.artemis.mod.ModDescriptor
-import com.github.conditioner.artemis.mod.impl.keystrokes.KeyBindingAccess.Keybind
 import com.github.conditioner.artemis.mod.impl.keystrokes.KeystrokesInput
 import com.github.conditioner.artemis.ui.element.ElementGroup
 import com.github.conditioner.artemis.ui.element.text.MultiTextElement
@@ -18,7 +19,7 @@ import com.github.conditioner.artemis.ui.settings.section.SettingsGroup
 import com.github.conditioner.artemis.ui.settings.section.SettingsSection
 import java.awt.Color
 
-open class ClickRateHud : HudMod(), ModDescriptor by Companion {
+class ClickRateHud : HudMod(), ModDescriptor by Companion {
 	val mode =
 		settings.choice("mode", TagPosition.NONE) {
 			when (it) {
@@ -36,14 +37,12 @@ open class ClickRateHud : HudMod(), ModDescriptor by Companion {
 	override val settingsSections: List<SettingsSection> =
 		listOf(
 			SettingsGroup(
-				8.0,
-				ChoiceSettingControl("Mode", 20.0, mode),
-				ChoiceSettingControl("Button", 20.0, button),
+				ChoiceSettingControl("Mode", mode),
+				ChoiceSettingControl("Button", button),
 				TextSettingControl("CPS Button Divider", divider),
 				SliderSettingControl("Hide After (seconds, 0 = always show)", hideAfter, 0.0, 30.0),
 			),
 			SettingsGroup(
-				8.0,
 				ColorSettingControl("Background Color", background),
 				SliderSettingControl("Background Radius", backgroundRadius, 0.0, 16.0),
 				ColorSettingControl("CPS Tag Color", tag),
@@ -56,7 +55,7 @@ open class ClickRateHud : HudMod(), ModDescriptor by Companion {
 
 	init {
 		KeystrokesInput.registerEvents()
-		EventManager.register(this, this::sampleInput)
+		EventManager.register(this::sampleInput)
 	}
 
 	private fun options() =
@@ -85,8 +84,8 @@ open class ClickRateHud : HudMod(), ModDescriptor by Companion {
 		if (mode.value == TagPosition.NONE) {
 			group.addChild(
 				MultiTextElement(
-					"text", 0.0, 0.0, 1.0, 1.0, Color.WHITE,
-					HudElements.text(cps, "cps", display.text, HudElements.TEXT_PADDING, HudElements.TEXT_PADDING),
+					0.0, 0.0, 1.0, 1.0, Color.WHITE,
+					HudElements.text(cps, display.text, HudElements.TEXT_PADDING, HudElements.TEXT_PADDING),
 				)
 			)
 		} else {
@@ -105,12 +104,11 @@ open class ClickRateHud : HudMod(), ModDescriptor by Companion {
 	override val height: Double
 		get() = HudElements.textHeight()
 
-
-
 	companion object : ModDescriptor {
-		override val displayName = "CPS"
-		override val description get() = "Clicks per second for each mouse button."
 		override val id = "CPSDisplay"
-		override val supportedVersions get() = arrayOf("1.8.9", "1.21.10")
+		override val displayName = "CPS"
+		override val description = "Clicks per second for each mouse button."
+		override val supportedVersions = listOf(GameVersion.ONE_EIGHT_NINE, GameVersion.ONE_TWENTY_ONE_TEN)
+
 	}
 }

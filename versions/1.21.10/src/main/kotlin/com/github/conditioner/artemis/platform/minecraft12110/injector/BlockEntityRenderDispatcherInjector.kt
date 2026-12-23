@@ -10,10 +10,7 @@ import org.objectweb.asm.tree.*
 
 @Hook("net/minecraft/client/renderer/blockentity/BlockEntityRenderDispatcher")
 internal object BlockEntityRenderDispatcherInjector : Injector() {
-	@Modify(
-		"tryExtractRenderState",
-		"(Lnet/minecraft/world/level/block/entity/BlockEntity;FLnet/minecraft/client/renderer/feature/ModelFeatureRenderer\$CrumblingOverlay;)Lnet/minecraft/client/renderer/blockentity/state/BlockEntityRenderState;",
-	)
+	@Modify("tryExtractRenderState", "(Lnet/minecraft/world/level/block/entity/BlockEntity;FLnet/minecraft/client/renderer/feature/ModelFeatureRenderer\$CrumblingOverlay;)Lnet/minecraft/client/renderer/blockentity/state/BlockEntityRenderState;")
 	fun patchTryExtractRenderState(method: MethodNode) {
 		if (hasCallback(method, "cullingBlockEntityCulled")) return
 		val vanilla = LabelNode()

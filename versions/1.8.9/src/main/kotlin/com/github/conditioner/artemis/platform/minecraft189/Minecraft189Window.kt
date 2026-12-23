@@ -6,7 +6,7 @@ import net.minecraft.client.Minecraft
 import org.lwjgl.opengl.Display
 import org.lwjgl.opengl.DisplayMode
 
-class Minecraft189Window : GameWindow {
+internal object Minecraft189Window : GameWindow {
 	override val isFullscreen: Boolean
 		get() = Minecraft.getMinecraft().isFullScreen
 
@@ -26,24 +26,22 @@ class Minecraft189Window : GameWindow {
 		Display.setLocation(bounds.x, bounds.y)
 	}
 
-	private companion object {
-		private val pylonDisplay: Any? by lazy {
-			runCatching {
-				Display::class.java.getDeclaredField("SDL").apply { isAccessible = true }.get(null)
-			}.getOrNull()
+	private val pylonDisplay: Any? by lazy {
+		runCatching {
+			Display::class.java.getDeclaredField("SDL").apply { isAccessible = true }.get(null)
+		}.getOrNull()
+	}
+
+	private fun pylonSize(method: String): Int? =
+		pylonDisplay?.let { display ->
+			runCatching { display.javaClass.getMethod(method).invoke(display) as Int }
+				.getOrNull()
+				?.takeIf { it > 0 }
 		}
 
-		private fun pylonSize(method: String): Int? =
-			pylonDisplay?.let { display ->
-				runCatching { display.javaClass.getMethod(method).invoke(display) as Int }
-					.getOrNull()
-					?.takeIf { it > 0 }
-			}
+	private val windowWidth: Int?
+		get() = pylonSize("getWindowWidth")
 
-		val windowWidth: Int?
-			get() = pylonSize("getWindowWidth")
-
-		val windowHeight: Int?
-			get() = pylonSize("getWindowHeight")
-	}
+	private val windowHeight: Int?
+		get() = pylonSize("getWindowHeight")
 }

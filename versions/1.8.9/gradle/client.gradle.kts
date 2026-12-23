@@ -1,5 +1,4 @@
 import groovy.json.JsonSlurper
-import java.util.UUID
 
 val clientBootstrap = configurations.create("clientBootstrap")
 val clientPylon = configurations.create("clientPylon")
@@ -118,65 +117,57 @@ prepareClientRuntime { mustRunAfter(validateClientRuntime, "clientJar") }
 
 tasks.named("clientJar") { mustRunAfter(validateClientRuntime) }
 
-val runClient =
-	tasks.register<JavaExec>("runClient") {
-		group = "development"
-		description = "Launch Minecraft 1.8.9 directly with Artemis (no Minecraft Launcher needed)."
-		dependsOn(prepareClientLaunch)
-		mainClass = "net.minecraft.launchwrapper.Launch"
-		maxHeapSize = "2G"
-		debugOptions { host = "127.0.0.1" }
-		workingDir(clientGameDir)
-		setExecutable(clientJava.get().absolutePath)
-		doFirst {
-			@Suppress("UNCHECKED_CAST")
-			val runtime =
-				JsonSlurper().parse(clientCache.file("runtime.json").asFile) as Map<String, Any>
-			val jars =
-				(runtime.getValue("classpath") as List<*>)
-					.map { file(it as String) }
-					.filterNot { it.invariantSeparatorsPath.contains("/org/lwjgl/lwjgl/") }
-			val pylon = clientPylon.singleFile
-			val artemisJar = rootProject.layout.buildDirectory.file("libs/Artemis.jar")
-			classpath = files(jars, pylon, artemisJar) + clientBootstrap
-			clientGameDir.asFile.mkdirs()
-			val username = providers.gradleProperty("clientUsername").orElse("ArtemisDev").get()
-			require(Regex("[A-Za-z0-9_]{1,16}").matches(username)) {
-				"clientUsername must be 1–16 letters, digits or underscores"
-			}
-			val uuid = UUID.nameUUIDFromBytes("OfflinePlayer:$username".toByteArray(Charsets.UTF_8))
-			setArgs(
-				listOf(
-					"--username",
-					username,
-					"--version",
-					"1.8.9",
-					"--gameDir",
-					clientGameDir.asFile.absolutePath,
-					"--assetsDir",
-					runtime.getValue("assets").toString(),
-					"--assetIndex",
-					runtime.getValue("assetIndex").toString(),
-					"--uuid",
-					uuid.toString(),
-					"--accessToken",
-					"0",
-					"--userProperties",
-					"{}",
-					"--userType",
-					"legacy",
-					"--tweakClass",
-					"com.github.conditioner.artemis.launch.ArtemisTweaker",
-				)
-			)
-			jvmArgs(
-				"-javaagent:${pylon.absolutePath}",
-				"-Dpylon.fullscreen=borderless",
-				"-Dpylon.highDpi=${providers.gradleProperty("clientHighDpi").orElse("true").get()}",
-				"-Dlog4j.configurationFile=${runtime.getValue("loggingConfig")}",
-				"-Dlog4j2.formatMsgNoLookups=true",
-			)
-			logger.lifecycle("Launching standalone client in ${clientGameDir.asFile}")
-		}
+fun tokenSafeLogging(vanillaConfig: File): File {
+	val vanilla = vanillaConfig.readText()
+	val filters = "<filters>"
+	check(filters in vanilla) { "Cannot hide the session token: no $filters in $vanillaConfig" }
+	val sessionFilter =
+		"""<RegexFilter regex="(?s).*Session ID is.*" onMatch="DENY" onMismatch="NEUTRAL"/>"""
+	return layout.buildDirectory.file("client/log4j2.xml").get().asFile.apply {
+		parentFile.mkdirs()
+		writeText(vanilla.replace(filters, filters + sessionFilter))
 	}
+}
 
+tasks.register<JavaExec>("runClient") {
+	group = "development"
+	description = "Launch Minecraft 1.8.9 directly with Artemis (no Minecraft Launcher needed)."
+	dependsOn(prepareClientLaunch)
+	mainClass = "net.minecraft.launchwrapper.Launch"
+	maxHeapSize = "2G"
+	debugOptions { host = "127.0.0.1" }
+	workingDir(clientGameDir)
+	setExecutable(clientJava.get().absolutePath)
+	doFirst {
+		@Suppress("UNCHECKED_CAST")
+		val runtime =
+			JsonSlurper().parse(clientCache.file("runtime.json").asFile) as Map<String, Any>
+		val jars =
+			(runtime.getValue("classpath") as List<*>)
+				.map { file(it as String) }
+				.filterNot { it.invariantSeparatorsPath.contains("/org/lwjgl/lwjgl/") }
+		val pylon = clientPylon.singleFile
+		val artemisJar = rootProject.layout.buildDirectory.file("libs/Artemis.jar")
+		classpath = files(jars, pylon, artemisJar) + clientBootstrap + configurations["clientLogin"]
+		clientGameDir.asFile.mkdirs()
+		args(
+			"--version", "1.8.9",
+			"--gameDir", clientGameDir.asFile.absolutePath,
+			"--assetsDir", runtime.getValue("assets").toString(),
+			"--assetIndex", runtime.getValue("assetIndex").toString(),
+			"--userProperties", "{}",
+			"--userType", "legacy",
+			"--tweakClass", "com.github.conditioner.artemis.launch.ArtemisTweaker",
+		)
+		jvmArgs(
+			"-javaagent:${pylon.absolutePath}",
+			"-Dpylon.fullscreen=borderless",
+			"-Dpylon.highDpi=${providers.gradleProperty("clientHighDpi").orElse("true").get()}",
+			"-Dlog4j.configurationFile=${tokenSafeLogging(file(runtime.getValue("loggingConfig")))}",
+			"-Dlog4j2.formatMsgNoLookups=true",
+		)
+		logger.lifecycle("Launching standalone client in ${clientGameDir.asFile}")
+	}
+}
+
+apply(from = rootProject.file("gradle/client-login.gradle.kts"))

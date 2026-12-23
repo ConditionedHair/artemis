@@ -2,8 +2,7 @@ package com.github.conditioner.artemis.ui.element
 
 import java.awt.Color
 
-open class HollowRoundedRectangleElement(
-	name: String,
+class HollowRoundedRectangleElement(
 	x: Double,
 	y: Double,
 	width: Double,
@@ -13,19 +12,17 @@ open class HollowRoundedRectangleElement(
 	color: Color,
 ) :
 	ElementGroup(
-			name,
 			x,
 			y,
 			1.0,
 			1.0,
 			color,
-			RectangleElement("rect1", radius, 0.0, width - radius * 2.0, thickness, Color.WHITE),
-			RectangleElement("rect1", radius, height, width - radius * 2.0, thickness, Color.WHITE),
-			RectangleElement("rect2", 0.0, radius, thickness, height - radius * 2.0, Color.WHITE),
-			RectangleElement("rect2", width, radius, thickness, height - radius * 2.0, Color.WHITE),
-			HollowArcElement("arc1", 0.0, 0.15, radius, 0, 90, thickness * 0.8, Color.WHITE),
+			RectangleElement(radius, 0.0, width - radius * 2.0, thickness, Color.WHITE),
+			RectangleElement(radius, height, width - radius * 2.0, thickness, Color.WHITE),
+			RectangleElement(0.0, radius, thickness, height - radius * 2.0, Color.WHITE),
+			RectangleElement(width, radius, thickness, height - radius * 2.0, Color.WHITE),
+			HollowArcElement(0.0, 0.15, radius, 0, 90, thickness * 0.8, Color.WHITE),
 			HollowArcElement(
-				"arc2",
 				width - radius * 2.0,
 				0.15,
 				radius,
@@ -35,7 +32,6 @@ open class HollowRoundedRectangleElement(
 				Color.WHITE,
 			),
 			HollowArcElement(
-				"arc3",
 				0.0,
 				height - radius * 2.0,
 				radius,
@@ -45,7 +41,6 @@ open class HollowRoundedRectangleElement(
 				Color.WHITE,
 			),
 			HollowArcElement(
-				"arc4",
 				width - radius * 2.0,
 				height - radius * 2.0,
 				radius,

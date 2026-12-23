@@ -3,6 +3,7 @@ package com.github.conditioner.artemis.mod
 import com.github.conditioner.artemis.mod.impl.armor.ArmorHud
 import com.github.conditioner.artemis.mod.impl.borderless.BorderlessWindowMod
 import com.github.conditioner.artemis.mod.impl.optimizations.OptimizationsMod
+import com.github.conditioner.artemis.mod.impl.capes.CapesMod
 import com.github.conditioner.artemis.mod.impl.clickrate.ClickRateHud
 import com.github.conditioner.artemis.mod.impl.coordinates.CoordinatesHud
 import com.github.conditioner.artemis.mod.impl.fieldofview.FieldOfViewMod
@@ -19,13 +20,17 @@ import com.github.conditioner.artemis.mod.impl.potions.PotionEffectsHud
 import com.github.conditioner.artemis.mod.impl.reach.ReachDistanceHud
 import com.github.conditioner.artemis.mod.impl.resourcepack.ResourcePackHud
 import com.github.conditioner.artemis.mod.settings.ModSettingsStore
+import com.github.conditioner.artemis.platform.GameVersion
 
 object ModRegistry {
-	private val mods = mutableListOf<Mod>()
+	private val registered = mutableListOf<Mod>()
 
-	fun registerMods(version: String) {
+	val mods: List<Mod>
+		get() = registered
+
+	fun registerMods(version: GameVersion) {
 		fun register(descriptor: ModDescriptor, create: () -> Mod) {
-			if (version in descriptor.supportedVersions) mods.add(create())
+			if (version in descriptor.supportedVersions) registered.add(create())
 		}
 
 		register(ArmorHud, ::ArmorHud)
@@ -44,13 +49,12 @@ object ModRegistry {
 		register(ReachDistanceHud, ::ReachDistanceHud)
 		register(ResourcePackHud, ::ResourcePackHud)
 		register(NametagsMod, ::NametagsMod)
+		register(CapesMod, ::CapesMod)
 		register(ToggleMovementMod, ::ToggleMovementMod)
 		register(BorderlessWindowMod, ::BorderlessWindowMod)
 	}
 
-	@JvmStatic
-	fun <T : Mod> findMods(type: Class<T>): List<T> =
-		mods.filter { type.isInstance(it) }.map { type.cast(it) }
+	inline fun <reified T : Mod> findMods(): List<T> = mods.filterIsInstance<T>()
 
 	fun restoreSettings() {
 		for (mod in mods) {

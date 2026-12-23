@@ -3,7 +3,7 @@ package com.github.conditioner.artemis.event.impl
 import com.github.conditioner.artemis.event.Event
 import com.github.conditioner.artemis.input.InputCodes
 
-open class KeyPressEvent(
+class KeyPressEvent(
 	val key: InputCodes.KeyMapping?,
 	val character: Char,
 	val isRepeatEvent: Boolean,

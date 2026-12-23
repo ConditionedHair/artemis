@@ -10,9 +10,13 @@ import kotlin.math.floor
 import kotlin.math.roundToInt
 import net.minecraft.client.Minecraft
 import net.minecraft.client.gui.GuiGraphics
+import net.minecraft.client.gui.navigation.ScreenRectangle
+import net.minecraft.client.gui.render.state.GuiRenderState
 import net.minecraft.client.renderer.RenderPipelines
 import net.minecraft.resources.ResourceLocation
 import net.minecraft.world.item.ItemStack
+import org.joml.Matrix3x2f
+import org.joml.Vector2f
 
 internal class Minecraft12110Renderer private constructor(
 	private val frame: Frame,
@@ -22,7 +26,8 @@ internal class Minecraft12110Renderer private constructor(
 
 	private class Frame {
 		var graphics: GuiGraphics? = null
-		var clipped = false
+		var elements: GuiRenderState? = null
+		var scissor: ScreenRectangle? = null
 	}
 
 	private val graphics: GuiGraphics
@@ -33,9 +38,10 @@ internal class Minecraft12110Renderer private constructor(
 		if (useMenuFont) this else Minecraft12110Renderer(frame, true)
 	}
 
-	fun render(graphics: GuiGraphics, action: () -> Unit) {
+	fun render(graphics: GuiGraphics, elements: GuiRenderState, action: () -> Unit) {
 		check(frame.graphics == null) { "Nested Artemis GUI frames are not supported" }
 		frame.graphics = graphics
+		frame.elements = elements
 		try {
 			action()
 		} finally {
@@ -43,6 +49,7 @@ internal class Minecraft12110Renderer private constructor(
 				disableScissor()
 			} finally {
 				frame.graphics = null
+				frame.elements = null
 			}
 		}
 	}
@@ -54,7 +61,7 @@ internal class Minecraft12110Renderer private constructor(
 
 	override val fontHeight: Int get() = if (useMenuFont) 12 else vanillaFont.lineHeight
 
-	override fun getStringWidth(text: String): Int =
+	override fun stringWidth(text: String): Int =
 		if (useMenuFont && MenuFontMetrics.supports(text)) MenuFontMetrics.width(text) else vanillaFont.width(text)
 
 	override fun drawString(
@@ -67,7 +74,7 @@ internal class Minecraft12110Renderer private constructor(
 	) {
 		if (text.isEmpty() || color.alpha == 0 || scaleX == 0.0 || scaleY == 0.0) return
 		val atlas = if (useMenuFont && MenuFontMetrics.supports(text)) {
-			(ImageResources.getResource("menu-font.png") as? ResourceLocation)?.takeIf { it.namespace == "artemis" }
+			(ImageResources.texture("menu-font.png") as? ResourceLocation)?.takeIf { it.namespace == "artemis" }
 		} else null
 		withPose(x, y, scaleX, scaleY) {
 			if (atlas == null) {
@@ -100,30 +107,18 @@ internal class Minecraft12110Renderer private constructor(
 		val right = if (width > 0.0) ceil(x + width).toInt() else left
 		val bottom = if (height > 0.0) ceil(y + height).toInt() else top
 		graphics.enableScissor(left, top, right, bottom)
-		frame.clipped = true
+		frame.scissor = ScreenRectangle(left, top, right - left, bottom - top).transformAxisAligned(Matrix3x2f(graphics.pose()))
 	}
 
 	override fun disableScissor() {
-		if (!frame.clipped) return
+		if (frame.scissor == null) return
 		graphics.disableScissor()
-		frame.clipped = false
+		frame.scissor = null
 	}
 
 	override fun drawRectangle(x: Double, y: Double, width: Double, height: Double, color: Color) {
 		if (width <= 0.0 || height <= 0.0 || color.alpha == 0) return
 		withPose(x, y, width, height) { graphics.fill(0, 0, 1, 1, color.rgb) }
-	}
-
-	override fun drawGradientRectangle(
-		x: Double,
-		y: Double,
-		width: Double,
-		height: Double,
-		top: Color,
-		bottom: Color,
-	) {
-		if (width <= 0.0 || height <= 0.0 || (top.alpha == 0 && bottom.alpha == 0)) return
-		withPose(x, y, width, height) { graphics.fillGradient(0, 0, 1, 1, top.rgb, bottom.rgb) }
 	}
 
 	override fun drawImage(
@@ -154,6 +149,65 @@ internal class Minecraft12110Renderer private constructor(
 				(v / textureHeight).toFloat(), ((v + regionHeight) / textureHeight).toFloat(),
 			)
 		}
+	}
+
+	override fun drawImage(
+		image: Any?,
+		x: Double,
+		y: Double,
+		width: Double,
+		height: Double,
+		u: Double,
+		v: Double,
+		regionWidth: Double,
+		regionHeight: Double,
+		textureWidth: Double,
+		textureHeight: Double,
+		alpha: Double,
+	) {
+		if (alpha >= 1.0) {
+			drawImage(image, x, y, width, height, u, v, regionWidth, regionHeight, textureWidth, textureHeight)
+			return
+		}
+		if (!(alpha > 0.0) || width == 0.0 || height == 0.0) return
+		if (image is GuiSprite) {
+			withPose(x, y, width, height) {
+				graphics.blitSprite(RenderPipelines.GUI_TEXTURED, image.location, 0, 0, 1, 1, alpha.toFloat())
+			}
+			return
+		}
+		val location = image as? ResourceLocation ?: return
+		if (textureWidth <= 0.0 || textureHeight <= 0.0) return
+		withPose(x, y, width, height) {
+			graphics.blit(
+				RenderPipelines.GUI_TEXTURED, location, 0, 0, u.toFloat(), v.toFloat(), 1, 1,
+				regionWidth.roundToInt(), regionHeight.roundToInt(), textureWidth.roundToInt(), textureHeight.roundToInt(),
+				Color(255, 255, 255, (alpha * 255).roundToInt()).rgb,
+			)
+		}
+	}
+
+	override fun drawTriangle(
+		x1: Double,
+		y1: Double,
+		x2: Double,
+		y2: Double,
+		x3: Double,
+		y3: Double,
+		color: Color,
+	) {
+		if (color.alpha == 0) return
+		val elements = checkNotNull(frame.elements) { "Artemis drawing requires an active GuiGraphics frame" }
+		elements.submitGuiElement(
+			TriangleRenderState(
+				Matrix3x2f(graphics.pose()),
+				Vector2f(x1.toFloat(), y1.toFloat()),
+				Vector2f(x2.toFloat(), y2.toFloat()),
+				Vector2f(x3.toFloat(), y3.toFloat()),
+				color.rgb,
+				frame.scissor,
+			)
+		)
 	}
 
 	override fun drawItem(item: Any?, x: Double, y: Double, scaleX: Double, scaleY: Double) =

@@ -1,13 +1,13 @@
 package com.github.conditioner.artemis.mapping
 
-open class ClassMapping(
-	open val classNameDeobf: String,
-	open val methodMappings: MutableList<MethodMapping>,
-	open val fieldMappings: MutableList<FieldMapping>,
+class ClassMapping(
+	val classNameDeobf: String,
+	val methodMappings: MutableList<MethodMapping>,
+	val fieldMappings: MutableList<FieldMapping>,
 ) {
 	private val superClasses = mutableListOf<ClassMapping>()
 
-	open fun getMethodMappingFromObf(name: String, descriptor: String): MethodMapping? =
+	fun getMethodMappingFromObf(name: String, descriptor: String): MethodMapping? =
 		findMethod(name, descriptor, mutableSetOf())
 
 	private fun findMethod(
@@ -20,7 +20,7 @@ open class ClassMapping(
 			?: superClasses.firstNotNullOfOrNull { it.findMethod(name, descriptor, visited) }
 	}
 
-	open fun getFieldMappingFromObf(name: String): FieldMapping? = findField(name, mutableSetOf())
+	fun getFieldMappingFromObf(name: String): FieldMapping? = findField(name, mutableSetOf())
 
 	private fun findField(name: String, visited: MutableSet<ClassMapping>): FieldMapping? {
 		if (!visited.add(this)) return null
@@ -28,7 +28,7 @@ open class ClassMapping(
 			?: superClasses.firstNotNullOfOrNull { it.findField(name, visited) }
 	}
 
-	open fun addSuperClass(parent: ClassMapping?) {
+	fun addSuperClass(parent: ClassMapping?) {
 		if (parent != null && parent !in superClasses) superClasses.add(parent)
 	}
 }

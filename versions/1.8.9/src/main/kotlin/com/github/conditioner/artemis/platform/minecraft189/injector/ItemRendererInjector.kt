@@ -6,14 +6,12 @@ import com.github.conditioner.artemis.injection.Modify
 import com.github.conditioner.artemis.mod.impl.legacyanimations.LegacyAnimationsMod
 import com.github.conditioner.artemis.platform.minecraft189.Minecraft189FirstPersonItemRenderer
 import org.objectweb.asm.Opcodes.*
-import org.objectweb.asm.Type
 import org.objectweb.asm.tree.*
 
 @Hook("net/minecraft/client/renderer/ItemRenderer")
 internal object ItemRendererInjector : Injector() {
-	@JvmStatic
-	@Modify(name = "renderItemInFirstPerson", desc = "(F)V")
-	fun patchFirstPersonItem(method: MethodNode) {
+	@Modify("renderItemInFirstPerson", "(F)V")
+	fun patchRenderItemInFirstPerson(method: MethodNode) {
 		val mappings = hookSymbols
 		val transformMethod = mappings.method(
 			"net/minecraft/client/renderer/ItemRenderer",
@@ -37,9 +35,7 @@ internal object ItemRendererInjector : Injector() {
 						add(VarInsnNode(ALOAD, 0))
 						add(VarInsnNode(FLOAD, 2))
 						add(VarInsnNode(FLOAD, 4))
-						add(
-							callback("applyFirstPersonTransform", "(Ljava/lang/Object;FF)V")
-						)
+						add(callback("applyFirstPersonTransform", "(Ljava/lang/Object;FF)V"))
 					}
 				)
 			}

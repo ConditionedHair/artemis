@@ -23,6 +23,6 @@ internal object MultiPlayerGameModeInjector : Injector() {
 
 	@JvmStatic
 	fun attack(victim: Any, attacker: Any) {
-		if (ModRegistry.findMods(ReachDistanceHud::class.java).isNotEmpty()) PlayerAttackEvent(victim, attacker).call()
+		if (ModRegistry.findMods<ReachDistanceHud>().isNotEmpty()) PlayerAttackEvent(victim, attacker).call()
 	}
 }

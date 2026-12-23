@@ -3,13 +3,11 @@ package com.github.conditioner.artemis.ui.screen
 import com.github.conditioner.artemis.client.ArtemisClient.platform
 import com.github.conditioner.artemis.client.ClientPreferences
 import com.github.conditioner.artemis.input.InputCodes
-import com.github.conditioner.artemis.input.InputState
 import com.github.conditioner.artemis.mod.ConfigurableMod
 import com.github.conditioner.artemis.mod.HudMod
 import com.github.conditioner.artemis.mod.ModRegistry
 import com.github.conditioner.artemis.mod.ScreenPosition
 import com.github.conditioner.artemis.mod.settings.ModSettingsStore
-import com.github.conditioner.artemis.platform.PlatformInput
 import com.github.conditioner.artemis.ui.element.DrawableElement
 import com.github.conditioner.artemis.ui.element.ElementGroup
 import com.github.conditioner.artemis.ui.element.HollowRectangleElement
@@ -30,7 +28,7 @@ import kotlin.math.abs
 import kotlin.math.hypot
 import kotlin.math.roundToInt
 
-open class HudEditorScreen(draggableMods: List<HudMod>) : Screen(true) {
+class HudEditorScreen(draggableMods: List<HudMod>) : Screen(true) {
 	private enum class DragHandle {
 		NONE,
 		MOVE,
@@ -69,8 +67,8 @@ open class HudEditorScreen(draggableMods: List<HudMod>) : Screen(true) {
 
 	override fun renderScreen() {
 		if (!mouseDown) {
-			hoverX = InputState.mouseX
-			hoverY = InputState.mouseY
+			hoverX = platform.input.mouseX
+			hoverY = platform.input.mouseY
 		}
 		if (selected?.enabled?.value != true) selected = null
 		if (ClientPreferences.hudGrid.value) addGrid()
@@ -79,7 +77,7 @@ open class HudEditorScreen(draggableMods: List<HudMod>) : Screen(true) {
 		if (mouseDown && draggedMod != null) updateDraggedModule()
 		selected?.let {
 			addLabelChip(it)
-			addModuleActions(it, 0)
+			addModuleActions(it)
 		}
 		addDock(chrome)
 		render()
@@ -100,8 +98,8 @@ open class HudEditorScreen(draggableMods: List<HudMod>) : Screen(true) {
 
 	private val freePlacement: Boolean
 		get() =
-			PlatformInput.current.isDown(InputCodes.KeyMapping.KEY_LSHIFT) ||
-				PlatformInput.current.isDown(InputCodes.KeyMapping.KEY_RSHIFT)
+			platform.input.isDown(InputCodes.KeyMapping.KEY_LSHIFT) ||
+				platform.input.isDown(InputCodes.KeyMapping.KEY_RSHIFT)
 
 	private fun addGrid() {
 		val step = gridStep
@@ -109,12 +107,12 @@ open class HudEditorScreen(draggableMods: List<HudMod>) : Screen(true) {
 		val height = platform.scaledHeight
 		var index = 0
 		while (index * step <= width) {
-			addChild(RectangleElement("gridX", index * step, 0.0, 0.5, height, if (index % 4 == 0) GRID_MAJOR else GRID_MINOR))
+			addChild(RectangleElement(index * step, 0.0, 0.5, height, if (index % 4 == 0) GRID_MAJOR else GRID_MINOR))
 			index++
 		}
 		index = 0
 		while (index * step <= height) {
-			addChild(RectangleElement("gridY", 0.0, index * step, width, 0.5, if (index % 4 == 0) GRID_MAJOR else GRID_MINOR))
+			addChild(RectangleElement(0.0, index * step, width, 0.5, if (index % 4 == 0) GRID_MAJOR else GRID_MINOR))
 			index++
 		}
 	}
@@ -123,45 +121,44 @@ open class HudEditorScreen(draggableMods: List<HudMod>) : Screen(true) {
 		if (!hasContent(mod)) return
 		val renderer = ScreenController.renderer
 		val position = mod.position.value
-		val x = position.getAbsoluteX(mod)
-		val y = position.getAbsoluteY(mod)
+		val x = position.absoluteX(mod)
+		val y = position.absoluteY(mod)
 		val name = mod.displayName
 		val coordinates = "${x.roundToInt()}, ${y.roundToInt()}"
 		val scale = CHIP_TEXT_SCALE
-		val nameWidth = renderer.getStringWidth(name) * scale
-		val width = nameWidth + 4.0 + renderer.getStringWidth(coordinates) * scale + 8.0
+		val nameWidth = renderer.stringWidth(name) * scale
+		val width = nameWidth + 4.0 + renderer.stringWidth(coordinates) * scale + 8.0
 		val height = renderer.fontHeight * scale + 4.0
 		val top = if (y - height - 3.0 >= 0.0) y - height - 3.0 else y + mod.realHeight * mod.scale.value + 3.0
 		val left = x.coerceIn(0.0, (platform.scaledWidth - width).coerceAtLeast(0.0))
-		val chip = ElementGroup("chip", left, top, 1.0, 1.0, Color.WHITE)
+		val chip = ElementGroup(left, top, 1.0, 1.0, Color.WHITE)
 		addChild(chip)
-		chip.addChild(RoundedRectangleElement("surface", 0.0, 0.0, width, height, 2.5, Theme.accent))
-		chip.addChild(TextElement("name", name, 4.0, 2.0, scale, scale, Theme.accentInk))
-		chip.addChild(TextElement("position", coordinates, 8.0 + nameWidth, 2.0, scale, scale, CHIP_MUTED))
+		chip.addChild(RoundedRectangleElement(0.0, 0.0, width, height, 2.5, Theme.accent))
+		chip.addChild(TextElement(name, 4.0, 2.0, scale, scale, Theme.accentInk))
+		chip.addChild(TextElement(coordinates, 8.0 + nameWidth, 2.0, scale, scale, CHIP_MUTED))
 	}
 
 	private fun addModuleOverlay(mod: HudMod) {
 		if (!hasContent(mod)) return
 		val position = mod.position.value
 		val scale = mod.scale.value
-		val x = position.getAbsoluteX(mod)
-		val y = position.getAbsoluteY(mod)
+		val x = position.absoluteX(mod)
+		val y = position.absoluteY(mod)
 		val width = mod.realWidth * scale
 		val height = mod.realHeight * scale
-		val overlay = ElementGroup("group", x, y, 1.0, 1.0, Color.WHITE)
+		val overlay = ElementGroup(x, y, 1.0, 1.0, Color.WHITE)
 		addChild(overlay)
 		val bodyHovered = hoverX > x && hoverX < x + width && hoverY > y && hoverY < y + height
 		val locked = mod.locked.value
 		val active = mod == selected || mod == draggedMod || bodyHovered
 		if (!locked && active) {
-			addResizeHandle(overlay, mod, DragHandle.TOP_RIGHT, "1", width, 0.0, x, y)
-			addResizeHandle(overlay, mod, DragHandle.TOP_LEFT, "2", 0.0, 0.0, x, y)
-			addResizeHandle(overlay, mod, DragHandle.BOTTOM_LEFT, "3", 0.0, height, x, y)
-			addResizeHandle(overlay, mod, DragHandle.BOTTOM_RIGHT, "4", width, height, x, y)
+			addResizeHandle(overlay, mod, DragHandle.TOP_RIGHT, width, 0.0, x, y)
+			addResizeHandle(overlay, mod, DragHandle.TOP_LEFT, 0.0, 0.0, x, y)
+			addResizeHandle(overlay, mod, DragHandle.BOTTOM_LEFT, 0.0, height, x, y)
+			addResizeHandle(overlay, mod, DragHandle.BOTTOM_RIGHT, width, height, x, y)
 		}
 		overlay.addChild(
 			HollowRectangleElement(
-				"border",
 				0.0,
 				0.0,
 				width,
@@ -175,9 +172,9 @@ open class HudEditorScreen(draggableMods: List<HudMod>) : Screen(true) {
 			)
 		)
 		if (locked) {
-			val badge = ElementGroup("lock-badge", width - LOCK_BADGE_SIZE - 1.0, 1.0, 1.0, 1.0, Color.WHITE)
+			val badge = ElementGroup(width - LOCK_BADGE_SIZE - 1.0, 1.0, 1.0, 1.0, Color.WHITE)
 			overlay.addChild(badge)
-			badge.addChild(RoundedRectangleElement("surface", 0.0, 0.0, LOCK_BADGE_SIZE, LOCK_BADGE_SIZE, 1.5, Theme.surface))
+			badge.addChild(RoundedRectangleElement(0.0, 0.0, LOCK_BADGE_SIZE, LOCK_BADGE_SIZE, 1.5, Theme.surface))
 			badge.addChild(actionIcon(LOCKED_CELL, 1.0, LOCK_BADGE_SIZE - 2.0))
 		}
 	}
@@ -188,22 +185,22 @@ open class HudEditorScreen(draggableMods: List<HudMod>) : Screen(true) {
 		val scale = mod.scale.value
 		val hasContent = hasContent(mod)
 		return actionBar(
-			position.getAbsoluteX(mod), position.getAbsoluteY(mod),
+			position.absoluteX(mod), position.absoluteY(mod),
 			if (hasContent) mod.realWidth * scale else 0.0,
 			if (hasContent) mod.realHeight * scale else 0.0,
 			platform.scaledWidth, platform.scaledHeight,
 		)
 	}
 
-	private fun addModuleActions(mod: HudMod, index: Int) {
+	private fun addModuleActions(mod: HudMod) {
 		val bar = moduleActions(mod)
-		addChild(RoundedRectangleElement("toolbar-$index", bar.x, bar.y, ACTION_WIDTH * bar.scale, ACTION_HEIGHT * bar.scale, 4.0 * bar.scale, Theme.surface))
+		addChild(RoundedRectangleElement(bar.x, bar.y, ACTION_WIDTH * bar.scale, ACTION_HEIGHT * bar.scale, 4.0 * bar.scale, Theme.surface))
 		for (action in ModuleAction.entries) {
 			val x = bar.x + (ACTION_PADDING + action.ordinal * (ACTION_SIZE + ACTION_GAP)) * bar.scale
-			val group = ElementGroup("actions-$index-${action.name}", x, bar.y + ACTION_PADDING * bar.scale, bar.scale, bar.scale, Color.WHITE)
+			val group = ElementGroup(x, bar.y + ACTION_PADDING * bar.scale, bar.scale, bar.scale, Color.WHITE)
 			addChild(group)
 			if (bar.hit(hoverX, hoverY) == action) {
-				group.addChild(RoundedRectangleElement("hover", 0.0, 0.0, ACTION_SIZE, ACTION_SIZE, 2.0, Theme.hover))
+				group.addChild(RoundedRectangleElement(0.0, 0.0, ACTION_SIZE, ACTION_SIZE, 2.0, Theme.hover))
 			}
 			val cell =
 				when (action) {
@@ -215,7 +212,7 @@ open class HudEditorScreen(draggableMods: List<HudMod>) : Screen(true) {
 	}
 
 	private fun actionIcon(cell: Int, offset: Double, size: Double) =
-		ImageElement("icon", ACTION_RESOURCE, offset, offset, size, size,
+		ImageElement(ACTION_RESOURCE, offset, offset, size, size,
 			cell * UiIcon.CELL_SIZE, 0.0, UiIcon.CELL_SIZE, UiIcon.CELL_SIZE,
 			ACTION_SPRITE_CELLS * UiIcon.CELL_SIZE, UiIcon.CELL_SIZE, Color.WHITE)
 
@@ -241,7 +238,6 @@ open class HudEditorScreen(draggableMods: List<HudMod>) : Screen(true) {
 		overlay: ElementGroup,
 		mod: HudMod,
 		handle: DragHandle,
-		name: String,
 		localX: Double,
 		localY: Double,
 		moduleX: Double,
@@ -250,10 +246,9 @@ open class HudEditorScreen(draggableMods: List<HudMod>) : Screen(true) {
 		val hovered = nearHandle(moduleX + localX, moduleY + localY, hoverX, hoverY)
 		val grabbed = mod == draggedMod && dragHandle == handle
 		val size = if (hovered || grabbed) 3.5 else 3.0
-		overlay.addChild(RoundedRectangleElement("$name-ring", localX - size / 2, localY - size / 2, size, size, 0.8, Theme.accent))
+		overlay.addChild(RoundedRectangleElement(localX - size / 2, localY - size / 2, size, size, 0.8, Theme.accent))
 		overlay.addChild(
 			RoundedRectangleElement(
-				name,
 				localX - size / 2 + 0.6,
 				localY - size / 2 + 0.6,
 				size - 1.2,
@@ -266,18 +261,18 @@ open class HudEditorScreen(draggableMods: List<HudMod>) : Screen(true) {
 
 	private fun addDock(chrome: ChromeLayout) {
 		if (chrome.dockScale <= 0.0) return
-		val dock = ElementGroup("editor-dock", chrome.dock.x, chrome.dock.y, chrome.dockScale, chrome.dockScale, Color.WHITE)
+		val dock = ElementGroup(chrome.dock.x, chrome.dock.y, chrome.dockScale, chrome.dockScale, Color.WHITE)
 		addChild(dock)
-		dock.addChild(RoundedRectangleElement("shadow", 0.0, 2.0, DOCK_WIDTH, DOCK_HEIGHT, Theme.PANEL_RADIUS, DOCK_SHADOW))
-		dock.addChild(RoundedRectangleElement("surface", 0.0, 0.0, DOCK_WIDTH, DOCK_HEIGHT, Theme.PANEL_RADIUS, Theme.surface))
-		dock.addChild(HollowRoundedRectangleElement("border", 0.0, 0.0, DOCK_WIDTH, DOCK_HEIGHT, Theme.PANEL_RADIUS, 0.5, Theme.border))
+		dock.addChild(RoundedRectangleElement(0.0, 2.0, DOCK_WIDTH, DOCK_HEIGHT, Theme.PANEL_RADIUS, DOCK_SHADOW))
+		dock.addChild(RoundedRectangleElement(0.0, 0.0, DOCK_WIDTH, DOCK_HEIGHT, Theme.PANEL_RADIUS, Theme.surface))
+		dock.addChild(HollowRoundedRectangleElement(0.0, 0.0, DOCK_WIDTH, DOCK_HEIGHT, Theme.PANEL_RADIUS, 0.5, Theme.border))
 		for (action in DockAction.entries) {
 			val bounds = chrome.action(action)
 			val x = (bounds.x - chrome.dock.x) / chrome.dockScale
 			val y = (bounds.y - chrome.dock.y) / chrome.dockScale
 			val hovered = bounds.contains(hoverX, hoverY)
 			val on = isOn(action)
-			val group = ElementGroup(action.name.lowercase(), x, y, 1.0, 1.0, Color.WHITE)
+			val group = ElementGroup(x, y, 1.0, 1.0, Color.WHITE)
 			dock.addChild(group)
 			val width = bounds.width / chrome.dockScale
 			val height = bounds.height / chrome.dockScale
@@ -288,8 +283,8 @@ open class HudEditorScreen(draggableMods: List<HudMod>) : Screen(true) {
 					hovered -> Theme.hover
 					else -> Theme.control
 				}
-			group.addChild(RoundedRectangleElement("control", 0.0, 0.0, width, height, Theme.CONTROL_RADIUS, fill))
-			if (on) group.addChild(HollowRoundedRectangleElement("on", 0.0, 0.0, width, height, Theme.CONTROL_RADIUS, 0.5, Theme.cardOnBorder))
+			group.addChild(RoundedRectangleElement(0.0, 0.0, width, height, Theme.CONTROL_RADIUS, fill))
+			if (on) group.addChild(HollowRoundedRectangleElement(0.0, 0.0, width, height, Theme.CONTROL_RADIUS, 0.5, Theme.cardOnBorder))
 			val ink =
 				when {
 					action == DockAction.DONE -> Theme.accentInk
@@ -297,13 +292,13 @@ open class HudEditorScreen(draggableMods: List<HudMod>) : Screen(true) {
 					else -> Theme.text
 				}
 			val glyph = action.glyph
-			if (glyph != null) group.addChild(GlyphElement("glyph", glyph, 7.0, (height - 9.0) / 2, 9.0, ink))
+			if (glyph != null) group.addChild(GlyphElement(glyph, 7.0, (height - 9.0) / 2, 9.0, ink))
 			val label = action.label
 			val textLeft = if (glyph != null) 20.0 else 0.0
 			val scale = labelScale(label, width - textLeft - 6.0, 16.0, 0.85)
-			val textWidth = ScreenController.renderer.getStringWidth(label) * scale
+			val textWidth = ScreenController.renderer.stringWidth(label) * scale
 			val textX = if (glyph != null) textLeft else (width - textWidth) / 2
-			group.addChild(TextElement("label", label, textX, (height - ScreenController.renderer.fontHeight * scale) / 2, scale, scale, ink))
+			group.addChild(TextElement(label, textX, (height - ScreenController.renderer.fontHeight * scale) / 2, scale, scale, ink))
 		}
 	}
 
@@ -314,8 +309,8 @@ open class HudEditorScreen(draggableMods: List<HudMod>) : Screen(true) {
 			else -> false
 		}
 
-	private class GlyphElement(name: String, private val shape: GlyphShape, x: Double, y: Double, private val size: Double, color: Color) :
-		DrawableElement(name, x, y, 1.0, 1.0, color) {
+	private class GlyphElement(private val shape: GlyphShape, x: Double, y: Double, private val size: Double, color: Color) :
+		DrawableElement(x, y, 1.0, 1.0, color) {
 		override val width: Double
 			get() = size * xScale
 
@@ -328,7 +323,7 @@ open class HudEditorScreen(draggableMods: List<HudMod>) : Screen(true) {
 	}
 
 	private fun labelScale(text: String, width: Double, height: Double, preferred: Double = 1.0): Double =
-		minOf(preferred, width / ScreenController.renderer.getStringWidth(text).coerceAtLeast(1), height / ScreenController.renderer.fontHeight.coerceAtLeast(1))
+		minOf(preferred, width / ScreenController.renderer.stringWidth(text).coerceAtLeast(1), height / ScreenController.renderer.fontHeight.coerceAtLeast(1))
 
 	private fun updateDraggedModule() {
 		val mod = draggedMod!!
@@ -339,8 +334,8 @@ open class HudEditorScreen(draggableMods: List<HudMod>) : Screen(true) {
 		val savedPosition = mod.position.value
 		val position =
 			ScreenPosition(
-				savedPosition.getAbsoluteX(mod) / platform.scaledWidth,
-				savedPosition.getAbsoluteY(mod) / platform.scaledHeight,
+				savedPosition.absoluteX(mod) / platform.scaledWidth,
+				savedPosition.absoluteY(mod) / platform.scaledHeight,
 				ScreenPosition.Anchor.TOP_LEFT,
 			)
 		val snapping = ClientPreferences.hudSnap.value && !freePlacement && !gridSnapping
@@ -372,14 +367,14 @@ open class HudEditorScreen(draggableMods: List<HudMod>) : Screen(true) {
 		val height = draggedMod!!.realHeight * scale
 		var x =
 			Maths.clampPosition(
-				InputState.mouseX - dragStartMouseX + dragStartModX,
+				platform.input.mouseX - dragStartMouseX + dragStartModX,
 				width,
 				0.0,
 				platform.scaledWidth,
 			)
 		var y =
 			Maths.clampPosition(
-				InputState.mouseY - dragStartMouseY + dragStartModY,
+				platform.input.mouseY - dragStartMouseY + dragStartModY,
 				height,
 				0.0,
 				platform.scaledHeight,
@@ -420,15 +415,15 @@ open class HudEditorScreen(draggableMods: List<HudMod>) : Screen(true) {
 		val oldScale = mod.scale.value
 		val width = mod.realWidth
 		val height = mod.realHeight
-		val mouseDelta = InputState.mouseX - dragStartMouseX
+		val mouseDelta = platform.input.mouseX - dragStartMouseX
 		var scale =
 			Maths.clamp(
 				dragStartScale + (if (dragHandle.isLeft) -mouseDelta else mouseDelta) / width,
 				0.5,
 				2.0,
 			)
-		val x = position.getAbsoluteX(mod)
-		val y = position.getAbsoluteY(mod)
+		val x = position.absoluteX(mod)
+		val y = position.absoluteY(mod)
 
 		if (gridSnapping) {
 			val right = x + width * oldScale
@@ -461,24 +456,24 @@ open class HudEditorScreen(draggableMods: List<HudMod>) : Screen(true) {
 
 	private fun addAlignmentGuides(xGuides: List<Double>, yGuides: List<Double>) {
 		for (vertical in centreGuides) {
-			if (vertical) addChild(RectangleElement("xCentre", platform.scaledWidth / 2 - 0.25, 0.0, 0.5, platform.scaledHeight, Theme.guide))
-			else addChild(RectangleElement("yCentre", 0.0, platform.scaledHeight / 2 - 0.25, platform.scaledWidth, 0.5, Theme.guide))
+			if (vertical) addChild(RectangleElement(platform.scaledWidth / 2 - 0.25, 0.0, 0.5, platform.scaledHeight, Theme.guide))
+			else addChild(RectangleElement(0.0, platform.scaledHeight / 2 - 0.25, platform.scaledWidth, 0.5, Theme.guide))
 		}
 		for (x in xGuides) {
-			addChild(RectangleElement("xAlign", x, 0.0, 0.5, platform.scaledHeight, alpha(Theme.accent, 160)))
+			addChild(RectangleElement(x, 0.0, 0.5, platform.scaledHeight, alpha(Theme.accent, 160)))
 		}
 		for (y in yGuides) {
-			addChild(RectangleElement("yAlign", 0.0, y, platform.scaledWidth, 0.5, alpha(Theme.accent, 160)))
+			addChild(RectangleElement(0.0, y, platform.scaledWidth, 0.5, alpha(Theme.accent, 160)))
 		}
 	}
 
 	private fun saveAnchoredPosition(mod: HudMod, position: ScreenPosition) {
 		val relativeCenterX =
-			(position.getAbsoluteX(mod) + mod.realWidth / 2.0) / platform.scaledWidth
+			(position.absoluteX(mod) + mod.realWidth / 2.0) / platform.scaledWidth
 		val relativeCenterY =
-			(position.getAbsoluteY(mod) + mod.realHeight / 2.0) / platform.scaledHeight
+			(position.absoluteY(mod) + mod.realHeight / 2.0) / platform.scaledHeight
 		val anchor =
-			ScreenPosition.Anchor.getAnchor(
+			ScreenPosition.Anchor.at(
 				anchorCoordinate(relativeCenterX),
 				anchorCoordinate(relativeCenterY),
 			)
@@ -500,7 +495,7 @@ open class HudEditorScreen(draggableMods: List<HudMod>) : Screen(true) {
 			.flatMap { mod ->
 				val position = mod.position.value
 				val start =
-					if (horizontal) position.getAbsoluteX(mod) else position.getAbsoluteY(mod)
+					if (horizontal) position.absoluteX(mod) else position.absoluteY(mod)
 				val size = if (horizontal) mod.realWidth else mod.realHeight
 				listOf(start, start + size * mod.scale.value)
 			}
@@ -528,8 +523,8 @@ open class HudEditorScreen(draggableMods: List<HudMod>) : Screen(true) {
 		if (mouseDown || mod.locked.value || !hasContent(mod)) return
 		val saved = mod.position.value
 		val scale = mod.scale.value
-		val x = Maths.clampPosition(saved.getAbsoluteX(mod) + deltaX, mod.realWidth * scale, 0.0, platform.scaledWidth)
-		val y = Maths.clampPosition(saved.getAbsoluteY(mod) + deltaY, mod.realHeight * scale, 0.0, platform.scaledHeight)
+		val x = Maths.clampPosition(saved.absoluteX(mod) + deltaX, mod.realWidth * scale, 0.0, platform.scaledWidth)
+		val y = Maths.clampPosition(saved.absoluteY(mod) + deltaY, mod.realHeight * scale, 0.0, platform.scaledHeight)
 		saveAnchoredPosition(mod, ScreenPosition(x / platform.scaledWidth, y / platform.scaledHeight, ScreenPosition.Anchor.TOP_LEFT))
 	}
 
@@ -549,7 +544,7 @@ open class HudEditorScreen(draggableMods: List<HudMod>) : Screen(true) {
 		val chrome = chrome
 		if (chrome.dock.contains(mouseX, mouseY)) {
 			when (chrome.hit(mouseX, mouseY)) {
-				DockAction.MODULES -> buttonPressed("settings")
+				DockAction.MODULES -> openModules()
 				DockAction.SNAP -> {
 					ClientPreferences.hudSnap.value = !ClientPreferences.hudSnap.value
 					ClientPreferences.save()
@@ -588,8 +583,8 @@ open class HudEditorScreen(draggableMods: List<HudMod>) : Screen(true) {
 		for (mod in mods.asReversed()) {
 			if (!mod.enabled.value || !hasContent(mod)) continue
 			val position = mod.position.value
-			val x = position.getAbsoluteX(mod)
-			val y = position.getAbsoluteY(mod)
+			val x = position.absoluteX(mod)
+			val y = position.absoluteY(mod)
 			val scale = mod.scale.value
 			val handle =
 				hitTest(
@@ -616,9 +611,6 @@ open class HudEditorScreen(draggableMods: List<HudMod>) : Screen(true) {
 		}
 	}
 
-	override fun mouseDragged(button: Int, mouseX: Double, mouseY: Double) {
-	}
-
 	override fun mouseReleased(button: Int, mouseX: Double, mouseY: Double) {
 		cancelDrag()
 	}
@@ -629,13 +621,9 @@ open class HudEditorScreen(draggableMods: List<HudMod>) : Screen(true) {
 		mouseDown = false
 	}
 
-	override fun buttonPressed(name: String) {
-		if (name == "settings") {
-			ScreenController.close(this)
-			ScreenController.show(
-				ModCatalogScreen(ModRegistry.findMods(ConfigurableMod::class.java), false)
-			)
-		}
+	private fun openModules() {
+		ScreenController.close(this)
+		ScreenController.show(ModCatalogScreen(ModRegistry.findMods<ConfigurableMod>(), false))
 	}
 
 	internal enum class DockAction(val label: String, val glyph: GlyphShape?, val width: Double) {
@@ -730,7 +718,6 @@ open class HudEditorScreen(draggableMods: List<HudMod>) : Screen(true) {
 			return width.isFinite() && height.isFinite() && width > 0.0 && height > 0.0
 		}
 
-		@JvmStatic
 		fun anchorCoordinate(relativeCenter: Double): Double =
 			if (relativeCenter > 0.33333334f.toDouble()) {
 				if (relativeCenter > 0.6666667f.toDouble()) 1.0 else 0.5
@@ -738,7 +725,6 @@ open class HudEditorScreen(draggableMods: List<HudMod>) : Screen(true) {
 				0.0
 			}
 
-		@JvmStatic
 		fun nearestSnap(edges: List<Double>, coordinate: Double): Double {
 			val distances = HashMap<Double, Double>()
 			for (edge in edges) {
@@ -756,7 +742,6 @@ open class HudEditorScreen(draggableMods: List<HudMod>) : Screen(true) {
 			return result
 		}
 
-		@JvmStatic
 		private fun hitTest(
 			mouseX: Double,
 			mouseY: Double,
@@ -776,7 +761,6 @@ open class HudEditorScreen(draggableMods: List<HudMod>) : Screen(true) {
 			}
 		}
 
-		@JvmStatic
 		private fun nearHandle(x: Double, y: Double, mouseX: Double, mouseY: Double): Boolean =
 			hypot(mouseX - x, mouseY - y) < HANDLE_RADIUS
 	}

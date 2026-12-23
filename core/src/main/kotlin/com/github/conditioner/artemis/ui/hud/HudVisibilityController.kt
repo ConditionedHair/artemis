@@ -10,10 +10,9 @@ object HudVisibilityController {
 	private var showing = false
 
 	fun registerEvents() {
-		EventManager.register(this, this::onTick)
+		EventManager.register(this::onTick)
 	}
 
-	@JvmStatic
 	fun onTick(event: TickEvent) {
 		val shouldShow = allowsHud(ArtemisClient.platform.currentScreen)
 		if (shouldShow && !showing) {
@@ -25,7 +24,6 @@ object HudVisibilityController {
 		}
 	}
 
-	@JvmStatic
 	fun allowsHud(nativeScreen: Any?): Boolean =
 		nativeScreen == null || nativeScreen is ClientScreenBridge
 

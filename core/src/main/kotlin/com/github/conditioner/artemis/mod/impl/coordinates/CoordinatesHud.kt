@@ -1,5 +1,7 @@
 package com.github.conditioner.artemis.mod.impl.coordinates
 
+import com.github.conditioner.artemis.platform.PositionSample
+import com.github.conditioner.artemis.platform.GameVersion
 import com.github.conditioner.artemis.client.ArtemisClient
 import com.github.conditioner.artemis.event.EventManager
 import com.github.conditioner.artemis.event.impl.TickEvent
@@ -20,7 +22,7 @@ import com.github.conditioner.artemis.ui.settings.section.SettingsSection
 import java.awt.Color
 import java.util.Locale
 
-open class CoordinatesHud : HudMod(), ModDescriptor by Companion {
+class CoordinatesHud : HudMod(), ModDescriptor by Companion {
 	enum class Layout(override val label: String) : Labeled {
 		VERTICAL("Vertical"),
 		HORIZONTAL("Horizontal"),
@@ -55,10 +57,9 @@ open class CoordinatesHud : HudMod(), ModDescriptor by Companion {
 	override val settingsSections: List<SettingsSection> =
 		listOf(
 			SettingsGroup(
-				8.0,
-				ChoiceSettingControl("Layout", 20.0, layout),
-				ChoiceSettingControl("Dimension", 20.0, dimension),
-				ChoiceSettingControl("Decimal Places", 20.0, decimalPlaces),
+				ChoiceSettingControl("Layout", layout),
+				ChoiceSettingControl("Dimension", dimension),
+				ChoiceSettingControl("Decimal Places", decimalPlaces),
 				BooleanSettingControl("Show Axis Labels", showAxis),
 				BooleanSettingControl("Show Direction", showDirection),
 				ConditionalSettingControl(
@@ -73,7 +74,6 @@ open class CoordinatesHud : HudMod(), ModDescriptor by Companion {
 				BooleanSettingControl("Show Pitch", showPitch),
 			),
 			SettingsGroup(
-				8.0,
 				ColorSettingControl("Background Color", background),
 				SliderSettingControl("Background Radius", backgroundRadius, 0.0, 16.0),
 				ColorSettingControl("Coordinates Label Color", tag),
@@ -92,13 +92,13 @@ open class CoordinatesHud : HudMod(), ModDescriptor by Companion {
 	private var sample = PositionSample()
 
 	init {
-		EventManager.register(this, this::updateCoords)
+		EventManager.register(this::updateCoords)
 	}
 
 	private val entries get() = (if (showPreview) PositionSample.PREVIEW else sample).entries(this)
 	private val horizontal get() = layout.value == Layout.HORIZONTAL
 	private val aligned get() = !horizontal && showDirection.value && alignDirection.value
-	private fun textWidth(text: String) = ArtemisClient.platform.font.getStringWidth(text).toDouble()
+	private fun textWidth(text: String) = ArtemisClient.platform.font.stringWidth(text).toDouble()
 
 	override fun buildContent(group: ElementGroup) {
 		val entries = entries
@@ -110,20 +110,20 @@ open class CoordinatesHud : HudMod(), ModDescriptor by Companion {
 			val y = HudElements.TEXT_PADDING + if (horizontal) 0.0 else index * (ArtemisClient.platform.font.fontHeight + 2.0)
 			val label = if (perAxisColors.value) axisStyles.getValue(entry.axis) else tag
 			val parts = mutableListOf(
-				HudElements.text(label, "tag", entry.label, 0.0, 0.0),
-				HudElements.text(gps, "gps", entry.value, 0.0, 0.0),
+				HudElements.text(label, entry.label, 0.0, 0.0),
+				HudElements.text(gps, entry.value, 0.0, 0.0),
 			)
-			if (!aligned) parts.add(HudElements.text(gps, "direction", entry.direction, 0.0, 0.0))
-			group.addChild(MultiTextElement("row$index", x, y, 1.0, 1.0, Color.WHITE, *parts.toTypedArray()))
+			if (!aligned) parts.add(HudElements.text(gps, entry.direction, 0.0, 0.0))
+			group.addChild(MultiTextElement(x, y, 1.0, 1.0, Color.WHITE, *parts.toTypedArray()))
 			if (aligned && entry.direction.isNotEmpty()) {
-				group.addChild(MultiTextElement("direction$index", x + directionX, y, 1.0, 1.0, Color.WHITE,
-					HudElements.text(gps, "direction", entry.direction, 0.0, 0.0)))
+				group.addChild(MultiTextElement(x + directionX, y, 1.0, 1.0, Color.WHITE,
+					HudElements.text(gps, entry.direction, 0.0, 0.0)))
 			}
 			if (horizontal) {
 				x += textWidth(entry.text)
 				if (index < entries.lastIndex) {
-					group.addChild(MultiTextElement("separator$index", x, y, 1.0, 1.0, Color.WHITE,
-						HudElements.text(gps, "separator", ", ", 0.0, 0.0)))
+					group.addChild(MultiTextElement(x, y, 1.0, 1.0, Color.WHITE,
+						HudElements.text(gps, ", ", 0.0, 0.0)))
 					x += textWidth(", ")
 				}
 			}
@@ -145,17 +145,16 @@ open class CoordinatesHud : HudMod(), ModDescriptor by Companion {
 	override val height: Double
 		get() = entries.size.let { if (it == 0) 0.0 else HudElements.textHeight(if (horizontal) 1 else it) }
 
-	open fun updateCoords(event: TickEvent) {
+	fun updateCoords(event: TickEvent) {
 		sample = ArtemisClient.platform.observations.position ?: PositionSample()
 	}
 
-
-
 	companion object : ModDescriptor {
-		override val displayName = "Coordinates"
-		override val description get() = "Position, facing and current biome."
 		override val id = "Coordinates"
-		override val supportedVersions get() = arrayOf("1.8.9", "1.21.10")
+		override val displayName = "Coordinates"
+		override val description = "Position, facing and current biome."
+		override val supportedVersions = listOf(GameVersion.ONE_EIGHT_NINE, GameVersion.ONE_TWENTY_ONE_TEN)
+
 		private val axisColors = linkedMapOf("X" to Color(255, 85, 85), "Y" to Color(85, 255, 85), "Z" to Color(85, 85, 255), "Yaw" to Color.WHITE, "Pitch" to Color.WHITE)
 	}
 }

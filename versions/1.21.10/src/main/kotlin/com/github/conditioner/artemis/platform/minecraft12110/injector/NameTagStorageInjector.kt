@@ -14,10 +14,7 @@ import org.objectweb.asm.tree.*
 
 @Hook("net/minecraft/client/renderer/feature/NameTagFeatureRenderer\$Storage")
 internal object NameTagStorageInjector : Injector() {
-	@Modify(
-		"add",
-		"(Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/world/phys/Vec3;ILnet/minecraft/network/chat/Component;ZIDLnet/minecraft/client/renderer/state/CameraRenderState;)V",
-	)
+	@Modify("add", "(Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/world/phys/Vec3;ILnet/minecraft/network/chat/Component;ZIDLnet/minecraft/client/renderer/state/CameraRenderState;)V")
 	fun patchAdd(method: MethodNode) {
 		val first = generateSequence(method.instructions.first) { it.next }.first { it.opcode >= 0 } as VarInsnNode
 		check(first.opcode == ALOAD && first.`var` == 2) { "Expected Storage.add to begin with its attachment null check" }

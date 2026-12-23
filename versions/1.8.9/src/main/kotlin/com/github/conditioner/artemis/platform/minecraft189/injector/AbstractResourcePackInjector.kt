@@ -13,8 +13,7 @@ internal object AbstractResourcePackInjector : Injector() {
 	private const val ICON_SIZE = 64
 	private const val SCALE = "scalePackImage"
 
-	@Modify(name = "getPackImage", desc = "()Ljava/awt/image/BufferedImage;")
-	@JvmStatic
+	@Modify("getPackImage", "()Ljava/awt/image/BufferedImage;")
 	fun patchGetPackImage(method: MethodNode) {
 		if (hasCallback(method, SCALE)) return
 		method.instructions

@@ -1,6 +1,6 @@
 package com.github.conditioner.artemis.platform.minecraft189
 
-import com.github.conditioner.artemis.mod.impl.latency.PingRequest
+import com.github.conditioner.artemis.platform.PingRequest
 import java.net.InetAddress
 import net.minecraft.client.multiplayer.ServerAddress
 import net.minecraft.network.EnumConnectionState

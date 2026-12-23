@@ -17,16 +17,15 @@ import org.objectweb.asm.tree.*
 
 @Hook("net/minecraft/client/renderer/EntityRenderer")
 internal object EntityRendererInjector : Injector() {
-	@Inject(name = "updateCameraAndRender", desc = "(FJ)V", at = At("RETURN"))
 	@JvmStatic
+	@Inject("updateCameraAndRender", "(FJ)V", At("RETURN"))
 	fun callRenderGuiEvent() {
 		RenderGuiEvent().call()
 		FramePhaseHooks.frameEnd()
 	}
 
-	@JvmStatic
-	@Modify(name = "getFOVModifier", desc = "(FZ)F")
-	fun patchFovCalculation(method: MethodNode) {
+	@Modify("getFOVModifier", "(FZ)F")
+	fun patchGetFOVModifier(method: MethodNode) {
 		val instructions = method.instructions.toArray()
 		val fovLoad = instructions.indexOfFirst {
 			it is VarInsnNode && it.opcode == FLOAD && it.`var` == 4
@@ -66,9 +65,7 @@ internal object EntityRendererInjector : Injector() {
 				add(VarInsnNode(ALOAD, 0))
 				add(FieldInsnNode(GETFIELD, rendererClass, currentMultiplierField, "F"))
 				add(VarInsnNode(FLOAD, 1))
-				add(
-					callback("calculateFov", "(FFFF)F")
-				)
+				add(callback("calculateFov", "(FFFF)F"))
 				add(VarInsnNode(FSTORE, 4))
 			}
 		)

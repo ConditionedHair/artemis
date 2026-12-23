@@ -1,19 +1,20 @@
 package com.github.conditioner.artemis.mod.impl.movement
 
+import com.github.conditioner.artemis.client.ArtemisClient
+import com.github.conditioner.artemis.platform.Keybind
+import com.github.conditioner.artemis.platform.GameVersion
 import com.github.conditioner.artemis.event.EventManager
 import com.github.conditioner.artemis.event.impl.TickEvent
 import com.github.conditioner.artemis.event.impl.KeyPressEvent
 import com.github.conditioner.artemis.event.impl.KeyReleaseEvent
-import com.github.conditioner.artemis.mod.impl.keystrokes.KeyBindingAccess.Keybind
 import com.github.conditioner.artemis.mod.ConfigurableMod
 import com.github.conditioner.artemis.mod.ModDescriptor
-import com.github.conditioner.artemis.platform.PlatformInput
 import com.github.conditioner.artemis.platform.MovementPolicy
 import com.github.conditioner.artemis.ui.settings.control.BooleanSettingControl
 import com.github.conditioner.artemis.ui.settings.section.SettingsGroup
 import com.github.conditioner.artemis.ui.settings.section.SettingsSection
 
-open class ToggleMovementMod(private val clock: () -> Long = System::currentTimeMillis) :
+class ToggleMovementMod(private val clock: () -> Long = System::currentTimeMillis) :
 	ConfigurableMod(), ModDescriptor by Companion {
 	val toggleSprint = settings.booleanAsInt("toggleSprint", false)
 	val toggleSneak = settings.booleanAsInt("toggleSneak", false)
@@ -21,7 +22,6 @@ open class ToggleMovementMod(private val clock: () -> Long = System::currentTime
 	override val settingsSections: List<SettingsSection> =
 		listOf(
 			SettingsGroup(
-				8.0,
 				BooleanSettingControl("Toggle Sprint", toggleSprint),
 				BooleanSettingControl("Toggle Sneak", toggleSneak),
 			)
@@ -41,42 +41,40 @@ open class ToggleMovementMod(private val clock: () -> Long = System::currentTime
 	}
 
 	init {
-		EventManager.register(this, this::onTick)
-		EventManager.register(this, this::onKeyPress)
-		EventManager.register(this, this::onKeyRelease)
+		EventManager.register(this::onTick)
+		EventManager.register(this::onKeyPress)
+		EventManager.register(this::onKeyRelease)
 		instance = this
 	}
 
-	open fun onTick(event: TickEvent) {
-		PlatformInput.current.updateMovement(movement)
+	fun onTick(event: TickEvent) {
+		ArtemisClient.platform.input.updateMovement(movement)
 	}
 
-	open fun onKeyPress(event: KeyPressEvent) {
+	fun onKeyPress(event: KeyPressEvent) {
 		val key = event.key ?: return
-		val input = PlatformInput.current
+		val input = ArtemisClient.platform.input
 		if (key == input.binding(Keybind.SPRINT)) sprintPressTime = clock()
 		if (key == input.binding(Keybind.SNEAK)) sneakPressTime = clock()
 	}
 
-	open fun onKeyRelease(event: KeyReleaseEvent) {
+	fun onKeyRelease(event: KeyReleaseEvent) {
 		val key = event.key ?: return
-		val input = PlatformInput.current
+		val input = ArtemisClient.platform.input
 		if (key == input.binding(Keybind.SPRINT) && clock() - sprintPressTime < TAP_THRESHOLD_MILLIS)
 			isSprintToggled = !isSprintToggled
 		if (key == input.binding(Keybind.SNEAK) && clock() - sneakPressTime < TAP_THRESHOLD_MILLIS)
 			isSneakToggled = !isSneakToggled
 	}
 
-
-
 	companion object : ModDescriptor {
-		override val displayName = "ToggleSprint"
-		override val description get() = "Sprint and sneak without holding keys."
 		override val id = "ToggleSprintSneak"
-		override val supportedVersions get() = arrayOf("1.8.9", "1.21.10")
+		override val displayName = "ToggleSprint"
+		override val description = "Sprint and sneak without holding keys."
+		override val supportedVersions = listOf(GameVersion.ONE_EIGHT_NINE, GameVersion.ONE_TWENTY_ONE_TEN)
+
 		private const val TAP_THRESHOLD_MILLIS = 500L
 
-		@get:JvmStatic
 		var instance: ToggleMovementMod? = null
 			private set
 	}

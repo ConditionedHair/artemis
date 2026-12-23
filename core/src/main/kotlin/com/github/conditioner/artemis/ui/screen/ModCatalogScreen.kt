@@ -28,7 +28,7 @@ import com.github.conditioner.artemis.ui.retained.Theme
 import com.github.conditioner.artemis.ui.retained.Toggle
 import com.github.conditioner.artemis.ui.retained.Wordmark
 
-open class ModCatalogScreen(
+class ModCatalogScreen(
 	private val mods: List<ConfigurableMod>,
 	skipAnimation: Boolean,
 ) : MenuScreen(skipAnimation) {
@@ -228,7 +228,7 @@ open class ModCatalogScreen(
 		)
 		panel.add(
 			Button("Edit HUD layout") {
-				animateClose { ScreenController.show(HudEditorScreen(ModRegistry.findMods(HudMod::class.java))) }
+				animateClose { ScreenController.show(HudEditorScreen(ModRegistry.findMods<HudMod>())) }
 			}
 				.apply {
 					primary = true
@@ -380,7 +380,7 @@ open class ModCatalogScreen(
 			val scale = 0.85
 			renderer.drawString(text, left + 8.0 * worldScaleX, top + (measuredHeight - renderer.fontHeight * scale) / 2 * worldScaleY, scale * worldScaleX, scale * worldScaleY, if (selected) LABEL_SELECTED else Theme.text)
 			val number = count().toString()
-			renderer.drawString(number, left + (measuredWidth - 6.0 - renderer.getStringWidth(number) * 0.7) * worldScaleX, top + (measuredHeight - renderer.fontHeight * 0.7) / 2 * worldScaleY, 0.7 * worldScaleX, 0.7 * worldScaleY, Theme.muted)
+			renderer.drawString(number, left + (measuredWidth - 6.0 - renderer.stringWidth(number) * 0.7) * worldScaleX, top + (measuredHeight - renderer.fontHeight * 0.7) / 2 * worldScaleY, 0.7 * worldScaleX, 0.7 * worldScaleY, Theme.muted)
 		}
 
 		private fun roundedRectangleAt(renderer: GuiRenderer, color: java.awt.Color) {

@@ -8,9 +8,8 @@ import java.net.URL
 import java.util.Scanner
 import java.util.regex.Pattern
 
-open class Mappings {
+class Mappings {
 	private val byObfuscated = linkedMapOf<String, ClassMapping>()
-	private val byDeobfuscated = linkedMapOf<String, ClassMapping>()
 
 	@Throws(FileNotFoundException::class) constructor(file: File) : this(Scanner(file, "UTF-8"))
 
@@ -35,7 +34,6 @@ open class Mappings {
 					val mapping = ClassMapping(names[0], mutableListOf(), mutableListOf())
 					current = mapping
 					byObfuscated[obfuscated] = mapping
-					byDeobfuscated[names[0]] = mapping
 					parents[mapping] = names.toList()
 				} else {
 					val parts = line.split(whitespace)
@@ -61,9 +59,7 @@ open class Mappings {
 		}
 	}
 
-	open fun getClassMappingFromObf(name: String): ClassMapping? = byObfuscated[name]
-
-	open fun getClassMappingFromDeobf(name: String): ClassMapping? = byDeobfuscated[name]
+	fun getClassMappingFromObf(name: String): ClassMapping? = byObfuscated[name]
 
 	companion object {
 		private val semicolon = Pattern.compile(";")

@@ -21,7 +21,7 @@ abstract class GuiRenderer {
 		color: Color,
 	)
 
-	abstract fun getStringWidth(text: String): Int
+	abstract fun stringWidth(text: String): Int
 
 	abstract val fontHeight: Int
 
@@ -55,15 +55,6 @@ abstract class GuiRenderer {
 		drawArc(x + r, y + height - r, r, 90, 180, color)
 		drawArc(x + width - r, y + height - r, r, 180, 270, color)
 	}
-
-	abstract fun drawGradientRectangle(
-		x: Double,
-		y: Double,
-		width: Double,
-		height: Double,
-		top: Color,
-		bottom: Color,
-	)
 
 	abstract fun drawImage(
 		image: Any?,

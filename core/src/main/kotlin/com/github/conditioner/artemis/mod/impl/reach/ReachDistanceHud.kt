@@ -1,5 +1,6 @@
 package com.github.conditioner.artemis.mod.impl.reach
 
+import com.github.conditioner.artemis.platform.GameVersion
 import com.github.conditioner.artemis.client.ArtemisClient
 import com.github.conditioner.artemis.event.EventManager
 import com.github.conditioner.artemis.event.impl.PlayerAttackEvent
@@ -16,7 +17,7 @@ import com.github.conditioner.artemis.ui.settings.section.SettingsSection
 import com.github.conditioner.artemis.util.Maths
 import java.awt.Color
 
-open class ReachDistanceHud : HudMod(), ModDescriptor by Companion {
+class ReachDistanceHud : HudMod(), ModDescriptor by Companion {
 	val mode =
 		settings.choice("mode", TagPosition.BEFORE, listOf(TagPosition.BEFORE, TagPosition.AFTER)) {
 			if (it == TagPosition.BEFORE) "Reach: 3.0" else "3.0 blocks"
@@ -26,9 +27,8 @@ open class ReachDistanceHud : HudMod(), ModDescriptor by Companion {
 
 	override val settingsSections: List<SettingsSection> =
 		listOf(
-			SettingsGroup(8.0, ChoiceSettingControl("Mode", 20.0, mode)),
+			SettingsGroup(ChoiceSettingControl("Mode", mode)),
 			SettingsGroup(
-				8.0,
 				ColorSettingControl("Background Color", background),
 				SliderSettingControl("Background Radius", backgroundRadius, 0.0, 16.0),
 				ColorSettingControl("Reach Tag Color", tag),
@@ -41,7 +41,7 @@ open class ReachDistanceHud : HudMod(), ModDescriptor by Companion {
 	private var reach = 0.0
 
 	init {
-		EventManager.register(this, this::onPlayerAttack)
+		EventManager.register(this::onPlayerAttack)
 	}
 
 	override fun buildContent(group: ElementGroup) {
@@ -57,22 +57,19 @@ open class ReachDistanceHud : HudMod(), ModDescriptor by Companion {
 	override val height: Double
 		get() = HudElements.textHeight()
 
-	open fun onPlayerAttack(event: PlayerAttackEvent) {
+	fun onPlayerAttack(event: PlayerAttackEvent) {
 		val attacker = event.attacker ?: return
 		val observations = ArtemisClient.platform.observations
-		val player = observations.clientPlayer
-		if (attacker == player) {
-			val playerEyes = observations.getEntityPositionEyes(player)
-			reach = Maths.round(observations.getDistance(observations.lookAt, playerEyes) * 100.0) / 100.0
-		}
+		if (attacker != observations.clientPlayer) return
+		val distance = observations.targetDistance ?: return
+		reach = Maths.round(distance * 100.0) / 100.0
 	}
 
-
-
 	companion object : ModDescriptor {
-		override val displayName = "Reach Display"
-		override val description get() = "Distance of your last hit."
 		override val id = "ReachDisplay"
-		override val supportedVersions get() = arrayOf("1.8.9", "1.21.10")
+		override val displayName = "Reach Display"
+		override val description = "Distance of your last hit."
+		override val supportedVersions = listOf(GameVersion.ONE_EIGHT_NINE, GameVersion.ONE_TWENTY_ONE_TEN)
+
 	}
 }

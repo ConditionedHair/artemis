@@ -70,11 +70,9 @@ object ModSettingsStore {
 			.addCustomWrittenClass(Color::class.java, ColorJsonAdapter)
 			.build()
 
-	@JvmStatic
 	fun load(mod: ConfigurableMod): SettingValues =
 		load(Paths.get("Artemis", "settings"), mod)
 
-	@JvmStatic
 	fun load(directory: Path, mod: ConfigurableMod): SettingValues {
 		val defaults = mod.settings.defaults()
 		val settings =
@@ -98,12 +96,10 @@ object ModSettingsStore {
 		return SettingValues(settings)
 	}
 
-	@JvmStatic
 	fun save(mod: ConfigurableMod) {
 		save(Paths.get("Artemis", "settings"), mod)
 	}
 
-	@JvmStatic
 	fun save(directory: Path, mod: ConfigurableMod) {
 		var temporary: Path? = null
 		try {

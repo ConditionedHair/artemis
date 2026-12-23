@@ -1,7 +1,5 @@
 package com.github.conditioner.artemis.mapping
 
-import java.io.InputStream
-
 class RuntimeMappings private constructor(
 	private val symbols: Symbols,
 	private val obfuscate: Boolean,
@@ -64,12 +62,7 @@ class RuntimeMappings private constructor(
 		private const val RESOURCE = "/com/github/conditioner/artemis/mapping/obf-to-mcp.srg"
 		private val referenceType = Regex("L([^;]+);")
 		private val whitespace = Regex("\\s+")
-		private val bundled by lazy {
-			val stream = checkNotNull(RuntimeMappings::class.java.getResourceAsStream(RESOURCE)) {
-				"Missing bundled runtime mappings: $RESOURCE"
-			}
-			stream.bufferedReader(Charsets.UTF_8).use { parse(it.readText()) }
-		}
+		private val bundled by lazy { load(RESOURCE) }
 
 		val obfuscated: RuntimeMappings by lazy { RuntimeMappings(bundled, true) }
 		val named: RuntimeMappings by lazy { RuntimeMappings(bundled, false) }
@@ -91,27 +84,17 @@ class RuntimeMappings private constructor(
 			actualName == named.method(owner, name, descriptor) ||
 				actualName == obfuscated.method(owner, name, descriptor)
 
-		fun forField(owner: String, name: String, actualName: String): RuntimeMappings = when (actualName) {
-			obfuscated.field(owner, name) -> obfuscated
-			named.field(owner, name) -> named
-			else -> throw IllegalArgumentException("Unknown field spelling: $owner/$actualName (expected $name)")
-		}
-
 		fun forHooks(resource: String?, mappings: Mappings? = null): RuntimeMappings {
-			val symbols = if (resource == null) bundled else {
-				val stream = checkNotNull(RuntimeMappings::class.java.getResourceAsStream(resource)) {
-					"Missing bundled runtime mappings: $resource"
-				}
-				stream.bufferedReader(Charsets.UTF_8).use { parse(it.readText()) }
-			}
+			val symbols = if (resource == null) bundled else load(resource)
 			return RuntimeMappings(symbols, true, mappings, readableFallback = mappings != null)
 		}
 
-		internal fun fromSrg(text: String, obfuscated: Boolean): RuntimeMappings =
-			RuntimeMappings(parse(text), obfuscated)
-
-		internal fun fromSrg(stream: InputStream, obfuscated: Boolean): RuntimeMappings =
-			stream.bufferedReader(Charsets.UTF_8).use { fromSrg(it.readText(), obfuscated) }
+		private fun load(resource: String): Symbols {
+			val stream = checkNotNull(RuntimeMappings::class.java.getResourceAsStream(resource)) {
+				"Missing bundled runtime mappings: $resource"
+			}
+			return stream.bufferedReader(Charsets.UTF_8).use { parse(it.readText()) }
+		}
 
 		private fun parse(text: String): Symbols {
 			val classes = linkedMapOf<String, String>()

@@ -10,8 +10,8 @@ import org.objectweb.asm.tree.*
 
 @Hook("net/minecraft/client/renderer/chunk/RenderChunk")
 internal object RenderChunkInjector : Injector() {
-	@Modify(name = "deleteGlResources", desc = "()V")
-	fun deleteGlResources(method: MethodNode) {
+	@Modify("deleteGlResources", "()V")
+	fun patchDeleteGlResources(method: MethodNode) {
 		if (hasCallback(method, "deleteRegionSection")) return
 		method.instructions.insert(InsnList().apply {
 			add(VarInsnNode(ALOAD, 0))
