@@ -121,6 +121,13 @@ abstract class GuiRenderer {
 		}
 	}
 
+	open fun drawTriangleStrip(points: List<Pair<Double, Double>>, color: Color) {
+		if (color.alpha == 0) return
+		for ((a, b, c) in points.windowed(3)) {
+			drawTriangle(a.first, a.second, b.first, b.second, c.first, c.second, color)
+		}
+	}
+
 	abstract fun drawItem(item: Any?, x: Double, y: Double, scaleX: Double, scaleY: Double)
 
 	open fun drawItem(

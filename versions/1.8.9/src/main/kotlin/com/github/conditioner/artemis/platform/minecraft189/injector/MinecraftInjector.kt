@@ -12,8 +12,10 @@ import com.github.conditioner.artemis.injection.Hook
 import com.github.conditioner.artemis.injection.Modify
 import com.github.conditioner.artemis.injection.At
 import com.github.conditioner.artemis.injection.Inject
+import com.github.conditioner.artemis.platform.minecraft189.LoadingStage
 import com.github.conditioner.artemis.platform.minecraft189.Minecraft189EnderChestTracker
 import com.github.conditioner.artemis.platform.minecraft189.Minecraft189Input
+import com.github.conditioner.artemis.platform.minecraft189.Minecraft189Splash
 import net.minecraft.client.Minecraft
 import net.minecraft.crash.CrashReport
 import net.minecraft.util.ReportedException
@@ -23,6 +25,7 @@ import org.objectweb.asm.Opcodes.ICONST_0
 import org.objectweb.asm.Opcodes.INVOKESTATIC
 import org.objectweb.asm.Opcodes.IRETURN
 import org.objectweb.asm.Opcodes.PUTFIELD
+import org.objectweb.asm.Opcodes.RETURN
 import org.objectweb.asm.Type
 import org.objectweb.asm.tree.FieldInsnNode
 import org.objectweb.asm.tree.InsnNode
@@ -40,6 +43,39 @@ internal object MinecraftInjector : Injector() {
 	fun start() {
 		ArtemisClient.initialize("1.8.9", clientMappings)
 	}
+
+	@Modify("drawSplashScreen", "(Lnet/minecraft/client/renderer/texture/TextureManager;)V")
+	fun patchDrawSplashScreen(method: MethodNode) {
+		if (hasCallback(method, "beginSplash")) return
+		val updateDisplay = hookSymbols.method("net/minecraft/client/Minecraft", "updateDisplay", "()V")
+		check(method.instructions.any { it is MethodInsnNode && it.name == updateDisplay && it.desc == "()V" }) {
+			"Expected drawSplashScreen to show its frame"
+		}
+		method.instructions.clear()
+		method.tryCatchBlocks.clear()
+		method.localVariables?.clear()
+		method.instructions.add(callback("beginSplash", "()V"))
+		method.instructions.add(InsnNode(RETURN))
+	}
+
+	@JvmStatic
+	fun beginSplash() = Minecraft189Splash.begin()
+
+	@JvmStatic
+	@Inject("startGame", "()V", At("INVOKE", target = "net/minecraft/client/renderer/entity/RenderItem;<init>(Lnet/minecraft/client/renderer/texture/TextureManager;Lnet/minecraft/client/resources/model/ModelManager;)V", shift = At.Shift.BEFORE))
+	fun beforeItemRenderer() = Minecraft189Splash.advance(LoadingStage.RENDERERS)
+
+	@JvmStatic
+	@Inject("startGame", "()V", At("INVOKE", target = "net/minecraft/client/renderer/RenderGlobal;<init>(Lnet/minecraft/client/Minecraft;)V", shift = At.Shift.BEFORE))
+	fun beforeWorldRenderer() = Minecraft189Splash.advance(LoadingStage.RENDERERS)
+
+	@JvmStatic
+	@Inject("startGame", "()V", At("RETURN"))
+	fun afterStartup() = Minecraft189Splash.complete()
+
+	@JvmStatic
+	@Inject("runGameLoop", "()V", At("INVOKE", target = "net/minecraft/client/Minecraft;updateDisplay()V", shift = At.Shift.BEFORE))
+	fun drawSplashEnding() = Minecraft189Splash.drawEnding()
 
 	@Modify("runTick", "()V")
 	fun patchRunTick(method: MethodNode) {

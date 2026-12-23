@@ -46,6 +46,10 @@ CL: hgy net/minecraft/client/renderer/SubmitNodeCollector
 CL: htp net/minecraft/client/renderer/entity/state/AvatarRenderState
 CL: hgk net/minecraft/client/renderer/RenderType
 CL: amj net/minecraft/resources/ResourceLocation
+CL: glz net/minecraft/client/gui/screens/LoadingOverlay
+CL: bal net/minecraft/server/packs/resources/ReloadInstance
+CL: ag net/minecraft/Util
+CL: bdo net/minecraft/util/ARGB
 MD: fzz/j ()V net/minecraft/client/Minecraft/run ()V
 MD: fzz/x ()V net/minecraft/client/Minecraft/tick ()V
 MD: fzz/r ()V net/minecraft/client/Minecraft/destroy ()V
@@ -73,3 +77,9 @@ MD: fuf/a (Lfuf$a;Lftx;)[I com/mojang/blaze3d/vertex/VertexSorting/lambda$byDist
 MD: hem/c ()Lczp; net/minecraft/client/player/AbstractClientPlayer/getSkin ()Lnet/minecraft/world/entity/player/PlayerSkin;
 MD: hro/a (Lfua;Lhgy;ILhtp;FF)V net/minecraft/client/renderer/entity/layers/CapeLayer/submit (Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/SubmitNodeCollector;ILnet/minecraft/client/renderer/entity/state/AvatarRenderState;FF)V
 MD: hgk/d (Lamj;)Lhgk; net/minecraft/client/renderer/RenderType/entitySolid (Lnet/minecraft/resources/ResourceLocation;)Lnet/minecraft/client/renderer/RenderType;
+MD: glz/a (Lgdd;IIF)V net/minecraft/client/gui/screens/LoadingOverlay/render (Lnet/minecraft/client/gui/GuiGraphics;IIF)V
+MD: glz/a ()V net/minecraft/client/gui/screens/LoadingOverlay/tick ()V
+MD: glz/a (Lgdd;IIIIF)V net/minecraft/client/gui/screens/LoadingOverlay/drawProgressBar (Lnet/minecraft/client/gui/GuiGraphics;IIIIF)V
+MD: bal/b ()F net/minecraft/server/packs/resources/ReloadInstance/getActualProgress ()F
+MD: ag/c ()J net/minecraft/Util/getMillis ()J
+MD: bdo/a (F)I net/minecraft/util/ARGB/white (F)I

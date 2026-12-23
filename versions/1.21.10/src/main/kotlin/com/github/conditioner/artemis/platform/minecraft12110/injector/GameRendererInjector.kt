@@ -7,6 +7,7 @@ import com.github.conditioner.artemis.injection.Hook
 import com.github.conditioner.artemis.injection.Injector
 import com.github.conditioner.artemis.injection.Modify
 import com.github.conditioner.artemis.platform.minecraft12110.Minecraft12110Platform
+import com.github.conditioner.artemis.platform.minecraft12110.Minecraft12110Splash
 import net.minecraft.client.Minecraft
 import net.minecraft.client.gui.GuiGraphics
 import net.minecraft.client.gui.render.state.GuiRenderState
@@ -40,5 +41,6 @@ internal object GameRendererInjector : Injector() {
 		if (game.player != null && game.overlay == null) {
 			platform.render(graphics as GuiGraphics, elements as GuiRenderState) { RenderGuiEvent().call() }
 		}
+		Minecraft12110Splash.draw(graphics as GuiGraphics, elements as GuiRenderState)
 	}
 }

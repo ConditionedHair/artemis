@@ -16,9 +16,27 @@ All runs were on macOS arm64. Evidence is in the folder named in each row.
 | **Region Terrain Renderer**, 2026-12-17, `.cache/region-renderer-m1-premerge/` | See [RENDERER.md](RENDERER.md#verification) | Visual parity and speed of multi-draw |
 | **Microsoft login**, 2026-12-23, `.cache/microsoft-login/` | 1.8.9: real sign-in, single player, reused login, no token in the log or process list. 1.21.10: fabricated account only. A rejected login fails the task | A real 1.21.10 sign-in, an expired login, online servers, the IntelliJ configurations, Windows and Linux |
 | **Capes**, 2026-12-23, `.cache/capes/native/` | See [CAPES.md](CAPES.md#verification) | Other players on a server |
+| **Splash screen**, 2026-12-23, `.cache/splash/` | See [Splash screen](#splash-screen) | See the same section |
 | **Per-frame screen input**, 2026-12-18 | The hook loads and a world starts | The raised menu frame limit |
 
 These runs predate the December 2026 cleanup, which removed the legacy settings view and moved the input, platform and injector code. That cleanup was checked by building both clients and comparing the patched 1.8.9 bytecode with the previous build. On 2026-12-23 both clients also started offline and loaded their resources with no Artemis error in the log (`.cache/cleanup/native/`). **No world was entered and nothing was checked on screen.** Start with input, mouse motion, the Ender Chest view, Reach, the Legacy Animations first-person view and the settings menus.
+
+### Splash screen
+
+Checked with temporary probes that read the game's own framebuffer. They are not in the source.
+
+| Measure | Without | With |
+| --- | --- | --- |
+| 1.8.9 launch to title, median of 7 alternating launches | 1679 ms | 1811 ms (+7.9%, limit 10%) |
+| 1.8.9 largest frame gap in those launches | No frames until the title | 188 ms (target 250 ms) |
+| 1.21.10 overlay cleared, median of 3 alternating launches | 3089 ms | 3189 ms (+3%, within the spread of the runs) |
+| 1.21.10 largest frame gap in those launches | 343 to 390 ms | 343 to 390 ms |
+
+- **Both versions:** the moon, lockup, reveal and title look right, with no vanilla logo. Also checked with Reduce motion, at GUI scales 1 to 4, in small and very wide windows, resized while loading, minimised and restored while loading, and with a forced failure.
+- **1.8.9:** every loading stage is counted. A pack with 2086 sprites holds the moon without moving it back. A click during the ending opens the screen underneath. A pack change inside a world shows no splash.
+- **1.21.10:** a reload in a world fades in and waxes. A second reload during the ending starts a new animation.
+- **Gaps over 250 ms on 1.8.9:** 395 ms in the mipmap stage while minimised and restored, in a slowed run that also saved screenshots, and up to 361 ms in other screenshot runs. A forced failure draws nothing for 612 ms.
+- **Not checked:** Windows, Linux, x86_64 macOS, fullscreen, a slow disk or first launch, the ending when Quick Play opens a world at startup, and F3+T pressed by hand on 1.21.10, where the reload was called directly.
 
 ## Checked offline only
 
@@ -28,11 +46,13 @@ The patched classes pass bytecode verification and patching twice changes nothin
 
 ## Smoke test, both versions
 
-1. Launch and check that the title screen, menus and options look vanilla. Read the log for mapping, transformation and linkage errors.
-2. Enter a temporary world and press Right Shift. Enable a mod, change a setting and move a HUD. Restart and check all three were kept.
-3. Close the menu with Escape and check that game input resumes.
-4. Toggle several mods in one session. Each should take effect at once, and vanilla should return when it is off.
-5. On 1.21.10, check that the unmodified 1.21.10 profile still launches.
+1. Launch and watch the splash: the moon waxes without going back, becomes the logo, and fades to the title screen. On 1.8.9, click during the ending and check the click lands. Resize once while loading.
+2. Check that the title screen, menus and options look vanilla. Read the log for mapping, transformation and linkage errors.
+3. Enter a temporary world and press Right Shift. Enable a mod, change a setting and move a HUD. Restart and check all three were kept.
+4. Close the menu with Escape and check that game input resumes.
+5. Toggle several mods in one session. Each should take effect at once, and vanilla should return when it is off.
+6. On 1.21.10, press F3+T in a world, and again during the ending. The splash fades in each time.
+7. On 1.21.10, check that the unmodified 1.21.10 profile still launches.
 
 ## Menus and HUD editor
 

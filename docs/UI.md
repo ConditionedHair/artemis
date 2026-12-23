@@ -100,6 +100,26 @@ Lists stagger by 24 ms per item, up to 12 items. **Reduce motion** makes movemen
 
 `FadedRenderer` applies opacity down the tree. Text below 2% and items below 50% opacity are not drawn.
 
+## Splash
+
+`SplashAnimation` replaces Minecraft's loading screen on both versions. A version calls `report(progress)`, then `complete()`, and `draw(renderer, width, height)` each frame until `finished`. The 1280 × 720 scene scales to fit and stays centred, while the background and stars cover the whole window.
+
+- **Loading:** a moon waxes with progress inside a thin ring. The shown value eases towards the reported one and never goes back. A stall moves it by at most one 100 ms step.
+- **Ending:** it starts at the first frame drawn after `complete()`, so a stall between the two does not skip any of it.
+
+| Time | Ending |
+| --- | --- |
+| 0 to 120 ms | The moon fills and pulses slightly. The ring widens and fades |
+| 140 to 660 ms | The moon shrinks and travels to its place in the Moonshot mark. Its craters fade |
+| From 200 ms | The mark and then the wordmark draw in |
+| 1600 to 1900 ms | The whole scene fades to show the screen underneath |
+
+- **Dismissing:** `dismiss()` fades the ending out over 160 ms, and never makes it longer. It does nothing before `complete()`.
+- **Reduce motion:** the moon still waxes with progress. At `complete()` the finished mark and wordmark replace it at once and hold until the same fade. The stars do not twinkle and the ring does not widen.
+- **Fade in:** a resource reload on 1.21.10 fades the scene in over 500 ms. The moon is two adjacent strips, lit and dark, so neither shows through the other while translucent. Craters overlap the dark side and appear only after that fade.
+
+The crater colour, `#EA68B3`, is the only one that is not in `Theme`.
+
 ## Menus
 
 `MenuScreen` is the shared 520 × 330 frame, scaled down to fit small viewports.

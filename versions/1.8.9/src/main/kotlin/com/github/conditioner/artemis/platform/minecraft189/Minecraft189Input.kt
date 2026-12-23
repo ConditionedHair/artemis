@@ -72,6 +72,7 @@ internal object Minecraft189Input : GameInput {
 		val next = Mouse.next()
 		if (next && Mouse.getEventButton() >= 0) InputGeneration.bump()
 		if (next && Mouse.getEventButtonState()) {
+			Minecraft189Splash.dismiss()
 			val button = Mouse.getEventButton()
 			if (button >= 0) KeystrokesInput.press(button - 100)
 		}
@@ -82,6 +83,7 @@ internal object Minecraft189Input : GameInput {
 		val next = Keyboard.next()
 		if (next && Keyboard.getEventKey() != Keyboard.KEY_NONE && !Keyboard.isRepeatEvent()) InputGeneration.bump()
 		if (next && Keyboard.getEventKeyState()) {
+			Minecraft189Splash.dismiss()
 			KeystrokesInput.press(Keyboard.getEventKey(), Keyboard.isRepeatEvent())
 		}
 		return next

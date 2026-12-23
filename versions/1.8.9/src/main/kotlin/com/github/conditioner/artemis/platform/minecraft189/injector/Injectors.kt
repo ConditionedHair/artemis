@@ -46,5 +46,8 @@ internal val injectors: List<Injector> by lazy {
 		WorldRendererInjector,
 		FontRendererInjector,
 		GlStateManagerInjector,
+		SoundHandlerInjector,
+		ModelBakeryInjector,
+		TextureMapInjector,
 	)
 }
