@@ -110,4 +110,11 @@ class Minecraft12110Platform : GamePlatform() {
 
 	fun render(graphics: GuiGraphics, elements: GuiRenderState, action: () -> Unit) =
 		nativeRenderer.render(graphics, elements, action)
+
+	fun render(graphics: GuiGraphics, action: () -> Unit) =
+		nativeRenderer.render(graphics, guiRenderState.get(graphics) as GuiRenderState, action)
+
+	private companion object {
+		val guiRenderState by lazy { field("net/minecraft/client/gui/GuiGraphics", "guiRenderState") }
+	}
 }

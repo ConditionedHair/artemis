@@ -3,6 +3,7 @@ package com.github.conditioner.artemis.platform.minecraft12110
 import com.github.conditioner.artemis.resource.ImageResources
 import com.github.conditioner.artemis.ui.chrome.MenuFontMetrics
 import com.github.conditioner.artemis.ui.render.GuiRenderer
+import com.github.conditioner.artemis.ui.render.ShapeMesh
 import java.awt.Color
 import kotlin.math.atan2
 import kotlin.math.ceil
@@ -16,7 +17,6 @@ import net.minecraft.client.renderer.RenderPipelines
 import net.minecraft.resources.ResourceLocation
 import net.minecraft.world.item.ItemStack
 import org.joml.Matrix3x2f
-import org.joml.Vector2f
 
 internal class Minecraft12110Renderer private constructor(
 	private val frame: Frame,
@@ -28,6 +28,14 @@ internal class Minecraft12110Renderer private constructor(
 		var graphics: GuiGraphics? = null
 		var elements: GuiRenderState? = null
 		var scissor: ScreenRectangle? = null
+		var outerScissor: ScreenRectangle? = null
+		var shapes: ShapeBatchRenderState? = null
+
+		fun flush() {
+			val batch = shapes ?: return
+			shapes = null
+			elements?.submitGuiElement(batch)
+		}
 	}
 
 	private val graphics: GuiGraphics
@@ -42,19 +50,24 @@ internal class Minecraft12110Renderer private constructor(
 		check(frame.graphics == null) { "Nested Artemis GUI frames are not supported" }
 		frame.graphics = graphics
 		frame.elements = elements
+		frame.outerScissor = activeScissor(graphics)
 		try {
 			action()
 		} finally {
 			try {
+				frame.flush()
 				disableScissor()
 			} finally {
 				frame.graphics = null
 				frame.elements = null
+				frame.shapes = null
+				frame.outerScissor = null
 			}
 		}
 	}
 
 	override fun beginScreenLayer() {
+		frame.flush()
 		disableScissor()
 		graphics.nextStratum()
 	}
@@ -76,7 +89,8 @@ internal class Minecraft12110Renderer private constructor(
 		val atlas = if (useMenuFont && MenuFontMetrics.supports(text)) {
 			(ImageResources.texture("menu-font.png") as? ResourceLocation)?.takeIf { it.namespace == "artemis" }
 		} else null
-		withPose(x, y, scaleX, scaleY) {
+		val drop = if (useMenuFont && atlas == null) FALLBACK_DROP * scaleY else 0.0
+		withPose(x, y + drop, scaleX, scaleY) {
 			if (atlas == null) {
 				graphics.drawString(vanillaFont, text, 0, 0, color.rgb, false)
 			} else {
@@ -101,24 +115,49 @@ internal class Minecraft12110Renderer private constructor(
 	}
 
 	override fun enableScissor(x: Double, y: Double, width: Double, height: Double) {
+		frame.flush()
 		disableScissor()
 		val left = floor(x).toInt()
 		val top = floor(y).toInt()
 		val right = if (width > 0.0) ceil(x + width).toInt() else left
 		val bottom = if (height > 0.0) ceil(y + height).toInt() else top
 		graphics.enableScissor(left, top, right, bottom)
-		frame.scissor = ScreenRectangle(left, top, right - left, bottom - top).transformAxisAligned(Matrix3x2f(graphics.pose()))
+		frame.scissor = activeScissor(graphics)
 	}
 
 	override fun disableScissor() {
 		if (frame.scissor == null) return
+		frame.flush()
 		graphics.disableScissor()
 		frame.scissor = null
 	}
 
 	override fun drawRectangle(x: Double, y: Double, width: Double, height: Double, color: Color) {
 		if (width <= 0.0 || height <= 0.0 || color.alpha == 0) return
-		withPose(x, y, width, height) { graphics.fill(0, 0, 1, 1, color.rgb) }
+		paint(color) { rectangle(x, y, width, height) }
+	}
+
+	override fun drawRoundedRectangle(
+		x: Double,
+		y: Double,
+		width: Double,
+		height: Double,
+		radius: Double,
+		color: Color,
+	) {
+		if (width <= 0.0 || height <= 0.0 || color.alpha == 0) return
+		val corner = radius.coerceIn(0.0, minOf(width, height) / 2)
+		paint(color) { if (corner == 0.0) rectangle(x, y, width, height) else roundedRectangle(x, y, width, height, corner) }
+	}
+
+	override fun drawDiscs(discs: List<Disc>) {
+		for ((x, y, radius, color) in discs) {
+			if (color.alpha > 0 && radius > 0.0) paint(color) { disc(x, y, radius) }
+		}
+	}
+
+	override fun drawTriangleStrip(points: List<Pair<Double, Double>>, color: Color) {
+		if (color.alpha != 0) paint(color) { strip(points) }
 	}
 
 	override fun drawImage(
@@ -197,17 +236,15 @@ internal class Minecraft12110Renderer private constructor(
 		color: Color,
 	) {
 		if (color.alpha == 0) return
-		val elements = checkNotNull(frame.elements) { "Artemis drawing requires an active GuiGraphics frame" }
-		elements.submitGuiElement(
-			TriangleRenderState(
-				Matrix3x2f(graphics.pose()),
-				Vector2f(x1.toFloat(), y1.toFloat()),
-				Vector2f(x2.toFloat(), y2.toFloat()),
-				Vector2f(x3.toFloat(), y3.toFloat()),
-				color.rgb,
-				frame.scissor,
-			)
-		)
+		paint(color) { triangle(x1, y1, x2, y2, x3, y3) }
+	}
+
+	private inline fun paint(color: Color, add: ShapeMesh.() -> Unit) {
+		val batch =
+			frame.shapes ?: ShapeBatchRenderState(Matrix3x2f(graphics.pose()), frame.scissor ?: frame.outerScissor)
+				.also { frame.shapes = it }
+		batch.color = color.rgb
+		batch.add()
 	}
 
 	override fun drawItem(item: Any?, x: Double, y: Double, scaleX: Double, scaleY: Double) =
@@ -298,10 +335,18 @@ internal class Minecraft12110Renderer private constructor(
 	}
 
 	private companion object {
+		const val SCISSOR_STACK = "net/minecraft/client/gui/GuiGraphics\$ScissorStack"
+		val scissorStack by lazy { field("net/minecraft/client/gui/GuiGraphics", "scissorStack") }
+		val peekScissor by lazy { method(SCISSOR_STACK, "peek", "()Lnet/minecraft/client/gui/navigation/ScreenRectangle;") }
+
+		fun activeScissor(graphics: GuiGraphics) = peekScissor.invoke(scissorStack.get(graphics)) as ScreenRectangle?
+
+		const val FALLBACK_DROP = 2.5
 		val hotbarSprite: ResourceLocation = ResourceLocation.withDefaultNamespace("hud/hotbar")
 	}
 
 	private inline fun withPose(x: Double, y: Double, scaleX: Double, scaleY: Double, draw: () -> Unit) {
+		frame.flush()
 		val pose = graphics.pose().pushMatrix()
 		try {
 			pose.translate(x.toFloat(), y.toFloat()).scale(scaleX.toFloat(), scaleY.toFloat())

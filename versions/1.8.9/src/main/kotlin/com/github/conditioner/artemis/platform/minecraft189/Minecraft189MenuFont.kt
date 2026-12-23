@@ -14,11 +14,13 @@ import org.lwjgl.opengl.GL20
 import org.lwjgl.opengl.GLContext
 
 internal object Minecraft189MenuFont : FontRenderer {
+	private const val FALLBACK_DROP = 1.5
 	private val fallback = Minecraft189FontRenderer
 
 	override val fontHeight: Int = 12
 
-	override fun stringWidth(text: String): Int = MenuFontMetrics.width(text)
+	override fun stringWidth(text: String): Int =
+		if (MenuFontMetrics.supports(text)) MenuFontMetrics.width(text) else fallback.stringWidth(text)
 
 	override fun drawString(
 		text: String,
@@ -29,6 +31,10 @@ internal object Minecraft189MenuFont : FontRenderer {
 		color: Color,
 	) {
 		if (text.isEmpty() || scaleX == 0.0 || scaleY == 0.0) return
+		if (!MenuFontMetrics.supports(text)) {
+			fallback.drawString(text, x, y + FALLBACK_DROP * scaleY, scaleX, scaleY, color)
+			return
+		}
 		val minecraft = Minecraft.getMinecraft()
 		val location = ImageResources.texture("menu-font.png") as ResourceLocation
 		val texture = minecraft.textureManager.getTexture(location) as? DynamicTexture

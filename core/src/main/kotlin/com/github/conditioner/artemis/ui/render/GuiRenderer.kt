@@ -31,7 +31,7 @@ abstract class GuiRenderer {
 
 	abstract fun drawRectangle(x: Double, y: Double, width: Double, height: Double, color: Color)
 
-	fun drawRoundedRectangle(
+	open fun drawRoundedRectangle(
 		x: Double,
 		y: Double,
 		width: Double,

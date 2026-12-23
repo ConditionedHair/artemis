@@ -15,6 +15,11 @@ enum class GlyphShape {
 	SNAP,
 	RESET,
 	CHEVRON,
+	GLOBE,
+	PERSON,
+	LOCK,
+	UNLOCK,
+	CHECK,
 }
 
 object Glyphs {
@@ -51,6 +56,13 @@ object Glyphs {
 			val b = Math.toRadians(from + (to - from) * (step + 1) / steps)
 			line(renderer, cx + cos(a) * radius, cy + sin(a) * radius, cx + cos(b) * radius, cy + sin(b) * radius, thickness, color)
 		}
+	}
+
+	private fun lockBody(line: (Double, Double, Double, Double) -> Unit) {
+		line(3.0, 7.5, 13.0, 7.5)
+		line(3.0, 13.5, 13.0, 13.5)
+		line(3.5, 7.5, 3.5, 13.5)
+		line(12.5, 7.5, 12.5, 13.5)
 	}
 
 	fun draw(renderer: GuiRenderer, shape: GlyphShape, x: Double, y: Double, size: Double, color: Color) {
@@ -96,6 +108,37 @@ object Glyphs {
 				arc(renderer, x + 8 * u, y + 8.5 * u, 5 * u, 200.0, 470.0, stroke, color)
 				l(2.8, 3.5, 3.2, 7.2)
 				l(3.2, 7.2, 6.8, 6.6)
+			}
+			GlyphShape.GLOBE -> {
+				arc(renderer, x + 8 * u, y + 8 * u, 6 * u, 0.0, 360.0, stroke, color)
+				l(2.0, 8.0, 14.0, 8.0)
+				for (side in listOf(-1.0, 1.0)) {
+					val meridian = listOf(0.0 to 2.0, 1.5 to 4.0, 2.4 to 6.0, 2.6 to 8.0, 2.4 to 10.0, 1.5 to 12.0, 0.0 to 14.0)
+					meridian.zipWithNext { (fromX, fromY), (toX, toY) -> l(8 + side * fromX, fromY, 8 + side * toX, toY) }
+				}
+			}
+			GlyphShape.PERSON -> {
+				renderer.drawDiscs(listOf(GuiRenderer.Disc(x + 8 * u, y + 3.6 * u, 1.3 * u, color)))
+				l(3.0, 6.2, 8.0, 7.2)
+				l(8.0, 7.2, 13.0, 6.2)
+				l(8.0, 7.2, 8.0, 10.2)
+				l(8.0, 10.2, 5.8, 14.0)
+				l(8.0, 10.2, 10.2, 14.0)
+			}
+			GlyphShape.LOCK -> {
+				lockBody(::l)
+				arc(renderer, x + 8 * u, y + 5 * u, 2.5 * u, 180.0, 360.0, stroke, color)
+				l(5.5, 5.0, 5.5, 7.5)
+				l(10.5, 5.0, 10.5, 7.5)
+			}
+			GlyphShape.UNLOCK -> {
+				lockBody(::l)
+				arc(renderer, x + 8 * u, y + 4.5 * u, 2.5 * u, 180.0, 336.0, stroke, color)
+				l(5.5, 4.5, 5.5, 7.5)
+			}
+			GlyphShape.CHECK -> {
+				l(3.5, 8.5, 6.5, 11.5)
+				l(6.5, 11.5, 12.5, 4.5)
 			}
 		}
 	}

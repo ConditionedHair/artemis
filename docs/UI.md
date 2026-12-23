@@ -78,11 +78,12 @@ Conditional rows keep their child and only change visibility, so hidden values a
 | Surface | `#15151B` | | Moonlight (accent) | `#B9A8FF` |
 | Raised | `#1C1C24` | | Violet | `#7B61FF` |
 | Line | `#2A2A34` | | Moon (centre guides) | `#FF7AC6` |
-| Text | `#EDEBF5` | | | |
+| Text | `#EDEBF5` | | Danger | `#FF8B85` |
+| Danger fill | `#1F161B` | | Danger border | `#5A2E36` |
 
-Radii are 10 for panels, 7 for cards and 5 for controls. The theme affects menus only, never saved HUD colours. Minecraft's own screens stay native.
+Radii are 10 for panels, 7 for cards and 5 for controls. The theme affects menus only, never saved HUD colours. Minecraft's own buttons and fields use it too, see [Controls](#controls).
 
-The Moonshot mark is drawn from triangles and discs by `MoonshotMark`, with a solid variant below 20 units. Menus draw text from a bundled sans-serif atlas (`ui.chrome` holds its metrics). Unsupported glyphs become `?`. HUDs use Minecraft's font. `design/icons/rasterize.sh` rebuilds `module-icons.png` and `hud-editor-actions.png` from their SVGs.
+The Moonshot mark is drawn from triangles and discs by `MoonshotMark`, with a solid variant below 20 units. Menus draw text from a bundled sans-serif atlas (`ui.chrome` holds its metrics). Text with unsupported characters is drawn in Minecraft's font. HUDs use Minecraft's font. `design/icons/rasterize.sh` rebuilds `module-icons.png` and `hud-editor-actions.png` from their SVGs.
 
 ## Motion
 
@@ -120,11 +121,33 @@ Lists stagger by 24 ms per item, up to 12 items. **Reduce motion** makes movemen
 
 The crater colour, `#EA68B3`, is the only one that is not in `Theme`.
 
+## Controls
+
+`ui.control` draws Minecraft's own buttons, sliders, key bindings and text fields. Minecraft keeps every widget, its layout, input, sounds, tooltips and narration. An adapter describes a widget as a `Control` in a `ControlBox`, and `ControlPainter.draw` does the rest, so the look and its rules live only in core.
+
+| Control | Used for |
+| --- | --- |
+| `Push` | A button. Done and Back to Game are filled with the accent. Delete is red. `ControlRole` matches translation keys, so it works in every language |
+| `Icon` | Language, accessibility and the difficulty lock |
+| `Switch` | An option worded ON or OFF. The moon is new when off and full when on |
+| `Cycle` | Any other option with a list of values, with one mark per value up to 8 |
+| `Slider` | Up to 10 steps have tick marks. The grip turns pink while dragged |
+| `Keycap` | A key binding. `KeycapState.of` puts listening first, then unbound, then conflict |
+| `Check`, `Field` | The box of a checkbox and the well of a text field. Minecraft draws the text |
+
+- **Labels:** `ControlText.split` separates the name from the value. A label too long for its button is shortened. One with characters outside the menu font, such as accents or Japanese, uses Minecraft's font.
+- **Motion:** hover fades, and switches slide. With Reduce motion, switches jump and a listening key does not pulse.
+- **Off switch:** Styled menus in the Modules screen (`ClientPreferences.styledMenus`) restores Minecraft's look at once.
+- **Failure:** `ControlStyle.attempt` logs the first exception with `[Artemis]`, turns the style off for the session and lets Minecraft draw.
+- **Left alone:** container screens and others on a grey panel (Achievements, the demo intro), labels with their own colour or font, 1.8.9 Realms buttons, chat, tabs, lists, scrollbars and Minecraft's tooltips.
+
+`ModulesButton` is the Artemis modules entry in both pause menus: in the empty row on 1.8.9, and below the last button on 1.21.10. "Press a key", "Not bound" and "Also …" are English in every language.
+
 ## Menus
 
 `MenuScreen` is the shared 520 × 330 frame, scaled down to fit small viewports.
 
-- **Modules:** a category rail with counts, search, Reduce motion, and Edit HUD layout. Categories come from `ModDescriptor.category`. Without one, a `HudMod` is listed under HUD and anything else under Gameplay. Going into settings and back keeps the search, category and scroll position.
+- **Modules:** a category rail with counts, search, Styled menus, Reduce motion, and Edit HUD layout. Categories come from `ModDescriptor.category`. Without one, a `HudMod` is listed under HUD and anything else under Gameplay. Going into settings and back keeps the search, category and scroll position.
 - **Module settings:** Reset restores defaults except `enabled`, `position`, `scale` and `locked`. A choice with two to four options is `Segmented` when it fits, otherwise `Choice`. HUD mods show a live preview.
 
 ## HUD editor

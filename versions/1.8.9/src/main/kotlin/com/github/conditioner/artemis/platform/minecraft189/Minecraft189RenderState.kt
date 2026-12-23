@@ -7,6 +7,51 @@ import org.lwjgl.opengl.GL13
 import org.lwjgl.opengl.GL14
 
 internal class Minecraft189RenderState : AutoCloseable {
+	private val saved = if (sharing) null else SavedGlState()
+
+	init {
+		if (sharing) {
+			Minecraft189Shapes.flush()
+			baseline()
+		}
+		GlStateManager.pushMatrix()
+	}
+
+	override fun close() {
+		GlStateManager.popMatrix()
+		saved?.restore()
+	}
+
+	companion object {
+		var sharing = false
+			private set
+
+		fun shared(draw: () -> Unit) {
+			if (sharing) {
+				draw()
+				return
+			}
+			Minecraft189RenderState().use {
+				sharing = true
+				try {
+					draw()
+				} finally {
+					Minecraft189Shapes.flush()
+					sharing = false
+				}
+			}
+		}
+
+		private fun baseline() {
+			GlStateManager.enableTexture2D()
+			GlStateManager.enableBlend()
+			GlStateManager.tryBlendFuncSeparate(770, 771, 1, 0)
+			GlStateManager.color(1f, 1f, 1f, 1f)
+		}
+	}
+}
+
+private class SavedGlState {
 	private val blend = GL11.glIsEnabled(GL11.GL_BLEND)
 	private val texture = GL11.glIsEnabled(GL11.GL_TEXTURE_2D)
 	private val lighting = GL11.glIsEnabled(GL11.GL_LIGHTING)
@@ -30,11 +75,9 @@ internal class Minecraft189RenderState : AutoCloseable {
 
 	init {
 		GL11.glGetFloat(GL11.GL_CURRENT_COLOR, color)
-		GlStateManager.pushMatrix()
 	}
 
-	override fun close() {
-		GlStateManager.popMatrix()
+	fun restore() {
 		if (blend) GlStateManager.enableBlend() else GlStateManager.disableBlend()
 		GlStateManager.tryBlendFuncSeparate(sourceRgb, destRgb, sourceAlpha, destAlpha)
 		GlStateManager.setActiveTexture(activeTexture)

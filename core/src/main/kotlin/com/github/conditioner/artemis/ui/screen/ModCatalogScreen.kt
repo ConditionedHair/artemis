@@ -7,6 +7,7 @@ import com.github.conditioner.artemis.mod.ModCategory
 import com.github.conditioner.artemis.mod.ModRegistry
 import com.github.conditioner.artemis.mod.resolvedCategory
 import com.github.conditioner.artemis.mod.settings.ModSettingsStore
+import com.github.conditioner.artemis.mod.settings.Setting
 import com.github.conditioner.artemis.ui.motion.Animated
 import com.github.conditioner.artemis.ui.motion.Motion
 import com.github.conditioner.artemis.ui.motion.MotionToken
@@ -208,24 +209,8 @@ class ModCatalogScreen(
 					}
 			)
 		}
-		panel.add(
-			Text("Reduce motion").apply {
-				x = 12.0
-				y = PANEL_HEIGHT - 55.0
-				scale = 0.72
-				color = Theme.muted
-			}
-		)
-		panel.add(
-			Toggle(ClientPreferences.reduceMotion.value) { ClientPreferences.setReduceMotion(it) }
-				.apply {
-					x = RAIL_WIDTH - 8.0 - 24.0
-					y = PANEL_HEIGHT - 60.0
-					width = 24.0
-					height = 16.0
-					onUpdate = { checked = ClientPreferences.reduceMotion.value }
-				}
-		)
+		railSwitch("Styled menus", PANEL_HEIGHT - 80.0, ClientPreferences.styledMenus, ClientPreferences::setStyledMenus)
+		railSwitch("Reduce motion", PANEL_HEIGHT - 60.0, ClientPreferences.reduceMotion, ClientPreferences::setReduceMotion)
 		panel.add(
 			Button("Edit HUD layout") {
 				animateClose { ScreenController.show(HudEditorScreen(ModRegistry.findMods<HudMod>())) }
@@ -237,6 +222,26 @@ class ModCatalogScreen(
 					width = RAIL_WIDTH - 16.0
 					height = 24.0
 				}
+		)
+	}
+
+	private fun railSwitch(label: String, top: Double, setting: Setting<Boolean>, change: (Boolean) -> Unit) {
+		panel.add(
+			Text(label).apply {
+				x = 12.0
+				y = top + 5.0
+				scale = 0.72
+				color = Theme.muted
+			}
+		)
+		panel.add(
+			Toggle(setting.value, change).apply {
+				x = RAIL_WIDTH - 8.0 - 24.0
+				y = top
+				width = 24.0
+				height = 16.0
+				onUpdate = { checked = setting.value }
+			}
 		)
 	}
 
