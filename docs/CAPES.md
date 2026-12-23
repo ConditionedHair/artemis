@@ -32,6 +32,7 @@ did not answer over HTTPS when checked on 2026-12-23. Nothing is sent while the 
   such as many server NPCs, are never sent.
 - The downloaded file, or its absence, is kept for the session. A network failure or server error
   retries after one minute. Responses over 4 MiB, images over 2048x1024 and invalid PNGs count as no cape.
+  So does a failed texture upload, which is not retried until the game restarts.
 - `CapeImage` pads OptiFine's 46x22-style images to the 64x32 layout at the same scale. As in
   OptiFine, an image wider than the padded height contains elytra artwork.
 - Leaving a world or turning the mod off releases every cape texture through

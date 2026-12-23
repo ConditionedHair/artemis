@@ -419,8 +419,8 @@ class HudEditorScreen(draggableMods: List<HudMod>) : Screen(true) {
 		var scale =
 			Maths.clamp(
 				dragStartScale + (if (dragHandle.isLeft) -mouseDelta else mouseDelta) / width,
-				0.5,
-				2.0,
+				SCALE_RANGE.start,
+				SCALE_RANGE.endInclusive,
 			)
 		val x = position.absoluteX(mod)
 		val y = position.absoluteY(mod)
@@ -429,22 +429,26 @@ class HudEditorScreen(draggableMods: List<HudMod>) : Screen(true) {
 			val right = x + width * oldScale
 			val moving = if (dragHandle.isLeft) right - width * scale else x + width * scale
 			val line = (moving / gridStep).roundToInt() * gridStep
-			val snapped = Maths.clamp((if (dragHandle.isLeft) right - line else line - x) / width, 0.5, 2.0)
+			val snapped =
+				Maths.clamp(
+					(if (dragHandle.isLeft) right - line else line - x) / width,
+					SCALE_RANGE.start,
+					SCALE_RANGE.endInclusive,
+				)
 			if (snapped * width > 0.0) scale = snapped
 		}
 		val movingX = if (dragHandle.isLeft) x - (scale - oldScale) * width else x + width * scale
 		val snappedX = nearestSnap(xSnaps, movingX)
-		if (xSnaps.contains(snappedX)) {
-			scale =
-				if (dragHandle.isLeft) oldScale - (snappedX - x) / width else (snappedX - x) / width
+		val scaleX = if (dragHandle.isLeft) oldScale - (snappedX - x) / width else (snappedX - x) / width
+		if (xSnaps.contains(snappedX) && scaleX in SCALE_RANGE) {
+			scale = scaleX
 			xGuides.add(snappedX)
 		}
 		val movingY = if (dragHandle.isTop) y - (scale - oldScale) * height else y + height * scale
 		val snappedY = nearestSnap(ySnaps, movingY)
-		if (ySnaps.contains(snappedY)) {
-			scale =
-				if (dragHandle.isTop) oldScale - (snappedY - y) / height
-				else (snappedY - y) / height
+		val scaleY = if (dragHandle.isTop) oldScale - (snappedY - y) / height else (snappedY - y) / height
+		if (ySnaps.contains(snappedY) && scaleY in SCALE_RANGE) {
+			scale = scaleY
 			yGuides.add(snappedY)
 		}
 		mod.scale.value = scale
@@ -710,6 +714,7 @@ class HudEditorScreen(draggableMods: List<HudMod>) : Screen(true) {
 		}
 
 		private const val SNAP_DISTANCE = 2.0
+		private val SCALE_RANGE = 0.5..2.0
 		private const val HANDLE_RADIUS = 1.5
 
 		internal fun hasContent(mod: HudMod): Boolean {

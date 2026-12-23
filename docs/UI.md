@@ -111,6 +111,6 @@ Lists stagger by 24 ms per item, up to 12 items. **Reduce motion** makes movemen
 
 - The bottom dock has Modules, Snap, Grid, Reset and Done. Reset restores the position and scale of every unlocked module.
 - Click a module to select it. Arrow keys nudge it by one unit, or one grid cell. Escape clears the selection, then closes the editor.
-- **Grid** uses cells of 4 GUI units and is then the only snap target. **Snap** uses other modules' edges within 2 units and the screen centre within 3. Hold Shift to place freely.
+- **Grid** uses cells of 4 GUI units and is then the only snap target. **Snap** uses other modules' edges within 2 units and the screen centre within 3. Hold Shift to place freely. A resize ignores an edge that would take the scale outside 0.5 to 2.
 - The toolbar under the selection opens settings, disables the module or locks it. A locked module cannot be moved, resized or reset, still blocks clicks, and still provides snap edges.
 - Controls take clicks before dragging does, and overlapping modules are hit-tested front to back.
