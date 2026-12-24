@@ -75,9 +75,10 @@ On both versions a splash failure is logged once with `[Artemis]`, turns the spl
 | `GuiControls.drawScreen` | The conflict tooltip, drawn over the finished list |
 | `GuiTextField.drawTextBox` | The well only |
 | `GuiIngameMenu.initGui`, `actionPerformed` | The Artemis modules button |
-| `GuiSlot`, `GuiListExtended`, `GuiSelectWorld$List`, `ServerListEntryNormal`, `ResourcePackListEntry` | [Lists](UI.md#lists): scrollbar, selection, play button, arrows, ping bars and row text |
-| `GuiSelectWorld`, `GuiMultiplayer`: `handleMouseInput` HEAD | A click on the play button, taken before the list sees it |
-| `GuiSelectWorld`, `GuiMultiplayer`: `actionPerformed` HEAD | Starts [hold to delete](UI.md#hold-to-delete) |
+| `GuiSlot`, `GuiListExtended`, `ServerListEntryNormal`, `ResourcePackListEntry` | [Lists](UI.md#lists): scrollbar, selection, play button, arrows, ping bars and row text |
+| `GuiMultiplayer.handleMouseInput` HEAD | A click on the play button, taken before the list sees it |
+| `Minecraft.displayGuiScreen` HEAD | Swaps in a [replaced screen](ARCHITECTURE.md#replaced-screens) |
+| `GuiMultiplayer.actionPerformed` HEAD | Starts [hold to delete](UI.md#hold-to-delete) |
 | `GuiScreenBook$NextPageButton.drawButton` | Page arrows |
 | `GuiScreen.drawHoveringText` | The tooltip panel, outside container screens |
 
@@ -92,6 +93,7 @@ Gradle compiles against a named copy of the client and remaps Artemis to runtime
 | Target | Purpose |
 | --- | --- |
 | `Minecraft.run` HEAD, `tick` RETURN, `destroy` HEAD | Startup, `TickEvent`, and `CloseGameEvent` before the world disconnects |
+| `Minecraft.setScreen` HEAD | Swaps in a [replaced screen](ARCHITECTURE.md#replaced-screens) |
 | `KeyboardHandler.keyPress` HEAD | Keystrokes. Key events are raised only with a player and no screen or overlay. Drops repeats of a key that started a hold |
 | `KeyboardInput.tick` | Toggle Sprint/Sneak. It adds nothing while vanilla's own Toggle option is on |
 | `MouseHandler.onButton`, `turnPlayer` HEAD | Button presses and raw mouse motion |
@@ -114,8 +116,8 @@ Gradle compiles against a named copy of the client and remaps Artemis to runtime
 | `KeyBindsList$KeyEntry.renderContent` | Keycaps, and no red conflict bar |
 | `PauseScreen.createPauseMenu` RETURN | The Artemis modules button, left out when it does not fit |
 | `AbstractScrollArea.renderScrollbar`, `AbstractSelectionList`: `renderSelection`, `renderItem` | [Lists](UI.md#lists): scrollbar, selection and play button |
-| `WorldListEntry`, `OnlineServerEntry`, `PackEntry`: `renderContent` | Arrows, ping bars, and text kept clear of the play button |
-| `WorldListEntry`, `OnlineServerEntry`, `NetworkServerEntry`: `mouseClicked` HEAD | A click on the play button becomes a double click |
+| `OnlineServerEntry`, `PackEntry`: `renderContent` | Arrows, ping bars, and text kept clear of the play button |
+| `OnlineServerEntry`, `NetworkServerEntry`: `mouseClicked` HEAD | A click on the play button becomes a double click |
 | `TabButton.renderWidget`, `TabNavigationBar.render` | Tabs, their dark bar and the line below |
 | `TooltipRenderUtil.renderTooltipBackground` HEAD | The tooltip panel, unless the item brings its own frame |
 | `CommandSuggestions.renderUsage`, `CommandSuggestions$SuggestionsList.render` | Command completion |
@@ -128,9 +130,19 @@ Gradle compiles against a named copy of the client and remaps Artemis to runtime
 
 `Minecraft12110Controls` draws inside a widget's own render call, so the platform's `render(graphics)` reads the `GuiRenderState` and the current scissor from `GuiGraphics` by reflection. Without that scissor, corners would spill out of scrolled lists. A focus ring shows only after keyboard input, because Minecraft keeps focus on a clicked button.
 
-Some names mislead here. `MouseHandler.isLeftPressed` changes only while no screen is open, and `Screen.isDragging` stays set on a screen that a click left, so a pressed control reads `Minecraft12110Input.isLeftHeld`, which every button event updates. `GameNarrator.isActive` says that a narrator library exists, not that it is on, so `Minecraft12110Deletion` reads the option.
+Some names mislead here. `MouseHandler.isLeftPressed` changes only while no screen is open, and `Screen.isDragging` stays set on a screen that a click left, so a pressed control reads `Minecraft12110Input.isLeftHeld`, which every button event updates. `GameNarrator.isActive` says that a narrator library exists, not that it is on, so `Minecraft12110Platform.narrating` reads the option.
 
 The input adapter converts GLFW codes to the LWJGL 2 numbers that shared code and settings use. Effect icons are atlas sprites: `effectIcon` returns a `sprite:` path, which `resourceLocation` turns into a handle the renderer draws with `blitSprite`.
+
+## Replace a screen
+
+1. Describe what the screen needs from the game as an interface in `core/platform`, and add it to `GamePlatform`.
+2. Write the screen in `core` as a `RetainedScreen`. Load in `opened()`, which also runs when Minecraft returns to it, and release in `exit()`.
+3. Implement the interface in each version. Pass Minecraft's follow-up screens the host, which is the current screen, as the one to return to.
+4. Add Minecraft's class to `ArtemisScreen.replacing` in each version. Read the screen to go back to from its field: Minecraft's screen has not been opened, so its own close method fails on 1.21.10.
+5. Remove the hooks inside the old screen. It stays reachable as the fallback, with Minecraft's behaviour.
+
+`Minecraft12110Worlds` lets Minecraft's own `WorldListEntry` join, edit, recreate and delete. Building its list with no worlds would open world creation, so it is built only once worlds are known.
 
 ## Add a version
 

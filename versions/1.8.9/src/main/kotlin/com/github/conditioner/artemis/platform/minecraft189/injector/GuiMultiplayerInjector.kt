@@ -28,15 +28,14 @@ internal object GuiMultiplayerInjector : Injector() {
 		method.requireInstructionFirst("GuiMultiplayer.actionPerformed")
 		method.instructions.insert(
 			returnIf {
-				add(VarInsnNode(ALOAD, 0))
 				add(VarInsnNode(ALOAD, 1))
-				add(callback("holdStarted", "(Ljava/lang/Object;Ljava/lang/Object;)Z"))
+				add(callback("holdStarted", "(Ljava/lang/Object;)Z"))
 			},
 		)
 	}
 
 	@JvmStatic
-	fun holdStarted(screen: Any, button: Any): Boolean = Minecraft189Deletion.begin(screen, button)
+	fun holdStarted(button: Any): Boolean = Minecraft189Deletion.begin(button)
 
 	@JvmStatic
 	fun playClicked(screen: Any): Boolean = Minecraft189Lists.playClicked(screen)

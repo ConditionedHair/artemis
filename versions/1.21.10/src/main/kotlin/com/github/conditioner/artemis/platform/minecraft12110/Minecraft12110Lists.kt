@@ -13,22 +13,16 @@ import net.minecraft.client.gui.Font
 import net.minecraft.client.gui.GuiGraphics
 import net.minecraft.client.gui.components.AbstractSelectionList
 import net.minecraft.client.gui.components.ObjectSelectionList
-import net.minecraft.client.gui.components.StringWidget
 import net.minecraft.client.gui.components.tabs.TabNavigationBar
 import net.minecraft.client.gui.layouts.LayoutElement
 import net.minecraft.client.gui.screens.multiplayer.ServerSelectionList
-import net.minecraft.client.gui.screens.worldselection.WorldSelectionList
 import net.minecraft.client.input.MouseButtonEvent
 import net.minecraft.client.renderer.Rect2i
 import net.minecraft.resources.ResourceLocation
-import net.minecraft.world.level.storage.LevelSummary
 
 internal object Minecraft12110Lists {
-	private const val WORLDS = "net/minecraft/client/gui/screens/worldselection/WorldSelectionList"
-	private const val WORLD_ENTRY = "$WORLDS\$WorldListEntry"
 	private const val POPUP = "net/minecraft/client/gui/components/CommandSuggestions\$SuggestionsList"
 	private const val FOCUSED = -1
-	private const val WORLD_TEXT_LEFT = 35
 	private const val HIGHLIGHTED = "_highlighted"
 	private const val PING = "server_list/ping_"
 	private const val PINGING = "server_list/pinging_"
@@ -37,12 +31,6 @@ internal object Minecraft12110Lists {
 	private const val SELECTED_TEXT = -256
 
 	private val scrolling by lazy { field("net/minecraft/client/gui/components/AbstractScrollArea", "scrolling") }
-	private val worldSummary by lazy { field(WORLD_ENTRY, "summary") }
-	private val worldList by lazy { field(WORLD_ENTRY, "list") }
-	private val worldTexts by lazy {
-		listOf("worldNameText", "idAndLastPlayedText", "infoText").map { field(WORLD_ENTRY, it) }
-	}
-	private val entryType by lazy { field(WORLDS, "entryType") }
 	private val popupArea by lazy { field(POPUP, "rect") }
 	private val popupOffset by lazy { field(POPUP, "offset") }
 	private val popupCurrent by lazy { field(POPUP, "current") }
@@ -98,12 +86,6 @@ internal object Minecraft12110Lists {
 	fun beforePlay(edge: Int, entry: Any): Int =
 		if (hasPlay(entry as ObjectSelectionList.Entry<*>)) edge - RowLayout.RESERVED else edge
 
-	fun fitWorldText(entry: Any) {
-		val row = entry as WorldSelectionList.WorldListEntry
-		val width = beforePlay(row.contentWidth, row) - WORLD_TEXT_LEFT
-		worldTexts.forEach { (it.get(row) as StringWidget).setMaxWidth(width) }
-	}
-
 	fun drawSprite(graphics: Any, pipeline: Any, sprite: Any, x: Int, y: Int, width: Int, height: Int) {
 		val path = (sprite as ResourceLocation).path
 		val left = x.toDouble()
@@ -124,7 +106,6 @@ internal object Minecraft12110Lists {
 
 	private fun arrow(path: String): RowArrow? =
 		when (path) {
-			"world_list/join" -> RowArrow.JOIN_WORLD
 			"server_list/join" -> RowArrow.JOIN_SERVER
 			"server_list/move_up" -> RowArrow.SERVER_UP
 			"server_list/move_down" -> RowArrow.SERVER_DOWN
@@ -205,14 +186,9 @@ internal object Minecraft12110Lists {
 		return button.entry === entry && button.list.selected === entry && playable(entry)
 	}
 
-	private fun playable(entry: ObjectSelectionList.Entry<*>): Boolean {
-		if (!Minecraft12110Controls.styled()) return false
-		if (entry is ServerSelectionList.OnlineServerEntry || entry is ServerSelectionList.NetworkServerEntry) return true
-		if (entry !is WorldSelectionList.WorldListEntry) return false
-		val summary = worldSummary.get(entry) as LevelSummary
-		return entryType.get(worldList.get(entry)) == WorldSelectionList.EntryType.SINGLEPLAYER &&
-			summary.primaryActionActive() && summary.primaryActionMessage() === LevelSummary.PLAY_WORLD
-	}
+	private fun playable(entry: ObjectSelectionList.Entry<*>): Boolean =
+		Minecraft12110Controls.styled() &&
+			(entry is ServerSelectionList.OnlineServerEntry || entry is ServerSelectionList.NetworkServerEntry)
 
 	private fun row(entry: LayoutElement) = Area(entry.x, entry.y, entry.width, entry.height)
 

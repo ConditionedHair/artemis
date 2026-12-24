@@ -130,7 +130,7 @@ object ControlPainter {
 
 	fun tooltip(
 		renderer: GuiRenderer,
-		text: String,
+		lines: List<String>,
 		x: Double,
 		y: Double,
 		screenWidth: Double,
@@ -138,13 +138,19 @@ object ControlPainter {
 	) {
 		val menu = renderer.menuRenderer
 		val longest = (screenWidth - TOOLTIP_PADDING * 2).coerceAtLeast(0.0) / TOOLTIP_SCALE
-		val shown = menu.fitText(text, longest)
-		val width = menu.stringWidth(shown) * TOOLTIP_SCALE + TOOLTIP_PADDING * 2
-		val height = menu.fontHeight * TOOLTIP_SCALE + TOOLTIP_PADDING * 2
+		val shown = lines.map { menu.fitText(it, longest) }
+		val lineHeight = menu.fontHeight * TOOLTIP_SCALE
+		val width = (shown.maxOfOrNull(menu::stringWidth) ?: return) * TOOLTIP_SCALE + TOOLTIP_PADDING * 2
+		val height = lineHeight * shown.size + TOOLTIP_PADDING * 2
 		val left = (x + TOOLTIP_OFFSET).coerceAtMost(screenWidth - width).coerceAtLeast(0.0)
 		val top = (y + TOOLTIP_OFFSET).coerceAtMost(screenHeight - height).coerceAtLeast(0.0)
 		menu.surface(left, top, width, height, Theme.CONTROL_RADIUS, Theme.ink, hoverBorder)
-		menu.drawString(shown, left + TOOLTIP_PADDING, top + TOOLTIP_PADDING, TOOLTIP_SCALE, TOOLTIP_SCALE, Theme.text)
+		shown.forEachIndexed { index, line ->
+			menu.drawString(
+				line, left + TOOLTIP_PADDING, top + TOOLTIP_PADDING + lineHeight * index, TOOLTIP_SCALE, TOOLTIP_SCALE,
+				Theme.text,
+			)
+		}
 	}
 
 	private class Fitted(val text: String, val scale: Double, val width: Double)

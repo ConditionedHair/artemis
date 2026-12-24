@@ -38,7 +38,6 @@ internal val injectors: List<Injector> by lazy {
 		PauseScreenInjector,
 		AbstractScrollAreaInjector,
 		AbstractSelectionListInjector,
-		WorldListEntryInjector,
 		OnlineServerEntryInjector,
 		NetworkServerEntryInjector,
 		PackEntryInjector,

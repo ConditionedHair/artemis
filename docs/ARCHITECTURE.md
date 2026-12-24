@@ -43,9 +43,11 @@ Features read the game through `ArtemisClient.platform`, never by checking the v
 | --- | --- |
 | `input: GameInput` | Mouse position and wheel, held keys, bindings, mouse motion and movement policy |
 | `observations: GameObservations` | FPS, position, effects, connection, local player, target distance and status pings |
-| `window: GameWindow` | Fullscreen state, borderless and window restoration |
+| `window: GameWindow` | Fullscreen state, whether the window is active, borderless and window restoration |
+| `worlds: GameWorlds` | The saved worlds, and play, create, edit, delete and recreate |
 | `player`, `enderChestContents`, `items` | Inventory views, the observed Ender Chest and item creation |
 | `renderer`, `font` | Typed drawing |
+| `narrating`, `clipboard`, `playClick` | Whether the narrator is on, the system clipboard and the button sound |
 | Screen, resource pack and texture members | Native screens, display size, packs and dynamic textures |
 
 ```kotlin
@@ -72,6 +74,18 @@ Rules:
 
 - **1.8.9:** `Minecraft189Shapes` fills one vertex buffer. `Minecraft189RenderState.shared` saves GL state once for a whole control and flushes before text and scissor changes. Outside it, each call saves and draws on its own.
 - **1.21.10:** `ShapeBatchRenderState` is one GUI element. Minecraft compares every new element with the earlier ones, so hundreds of small ones cost milliseconds. The renderer submits it before text, images, scissor and layer changes, and at the end of the frame.
+
+## Replaced screens
+
+A few of Minecraft's screens are written once in `core`. Only the worlds screen is so far. See [UI.md](UI.md#worlds-screen).
+
+1. Minecraft opens its screen. A hook at the start of `displayGuiScreen` or `setScreen` passes it to `ArtemisScreen.replacing`.
+2. If `ReplacedScreens.allowed`, an `ArtemisScreen` host opens instead. It draws one `RetainedScreen` in its own render call and passes it input. `ScreenController` is not involved, so this works without a player.
+3. The host keeps Minecraft's original. On each tick, if replacing is no longer allowed, it opens that original, whose Back still reaches the previous screen.
+
+Replacing is not allowed while Styled menus is off, after styling has failed, while the narrator is on, or after `ReplacedScreens.attempt` caught a failure. A failure is logged once with `[Artemis]` and lasts for the session.
+
+`ArtemisScreen` without content is still the host for the Modules screen and HUD editor. `hidesHud` tells them apart, because the HUD stays visible behind those.
 
 ## Add a mod
 

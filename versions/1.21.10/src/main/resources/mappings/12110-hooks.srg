@@ -84,13 +84,13 @@ CL: gpy$c net/minecraft/client/gui/screens/multiplayer/ServerSelectionList$Netwo
 CL: gpy$d net/minecraft/client/gui/screens/multiplayer/ServerSelectionList$OnlineServerEntry
 CL: gqv$c net/minecraft/client/gui/screens/packs/TransferableSelectionList$PackEntry
 CL: gsl net/minecraft/client/gui/screens/worldselection/SelectWorldScreen
-CL: gsr net/minecraft/client/gui/screens/worldselection/WorldSelectionList
 CL: gsr$f net/minecraft/client/gui/screens/worldselection/WorldSelectionList$WorldListEntry
 CL: gtg net/minecraft/client/input/InputWithModifiers
 CL: gti net/minecraft/client/input/MouseButtonEvent
 MD: fzz/j ()V net/minecraft/client/Minecraft/run ()V
 MD: fzz/x ()V net/minecraft/client/Minecraft/tick ()V
 MD: fzz/r ()V net/minecraft/client/Minecraft/destroy ()V
+MD: fzz/a (Lgmj;)V net/minecraft/client/Minecraft/setScreen (Lnet/minecraft/client/gui/screens/Screen;)V
 MD: fzy/a (JILgth;)V net/minecraft/client/KeyboardHandler/keyPress (JILnet/minecraft/client/input/KeyEvent;)V
 MD: hfk/a (Lfzp;Z)V net/minecraft/client/renderer/GameRenderer/render (Lnet/minecraft/client/DeltaTracker;Z)V
 MD: gnq/aZ_ ()V net/minecraft/client/gui/screens/inventory/AbstractContainerScreen/removed ()V
@@ -159,8 +159,6 @@ MD: gdj/a (Lgdd;IIFLgdj$a;)V net/minecraft/client/gui/components/AbstractSelecti
 MD: gdj$a/a (Lgdd;IIZF)V net/minecraft/client/gui/components/AbstractSelectionList$Entry/renderContent (Lnet/minecraft/client/gui/GuiGraphics;IIZF)V
 MD: gdj$a/l ()I net/minecraft/client/gui/components/AbstractSelectionList$Entry/getContentWidth ()I
 MD: gdj$a/n ()I net/minecraft/client/gui/components/AbstractSelectionList$Entry/getContentRight ()I
-MD: gsr$f/a (Lgdd;IIZF)V net/minecraft/client/gui/screens/worldselection/WorldSelectionList$WorldListEntry/renderContent (Lnet/minecraft/client/gui/GuiGraphics;IIZF)V
-MD: gsr$f/a (Lgti;Z)Z net/minecraft/client/gui/screens/worldselection/WorldSelectionList$WorldListEntry/mouseClicked (Lnet/minecraft/client/input/MouseButtonEvent;Z)Z
 MD: gpy$d/a (Lgdd;IIZF)V net/minecraft/client/gui/screens/multiplayer/ServerSelectionList$OnlineServerEntry/renderContent (Lnet/minecraft/client/gui/GuiGraphics;IIZF)V
 MD: gpy$d/a (Lgti;Z)Z net/minecraft/client/gui/screens/multiplayer/ServerSelectionList$OnlineServerEntry/mouseClicked (Lnet/minecraft/client/input/MouseButtonEvent;Z)Z
 MD: gpy$c/a (Lgti;Z)Z net/minecraft/client/gui/screens/multiplayer/ServerSelectionList$NetworkServerEntry/mouseClicked (Lnet/minecraft/client/input/MouseButtonEvent;Z)Z
@@ -178,18 +176,12 @@ MD: gpa/b (Lgdd;IIF)V net/minecraft/client/gui/screens/inventory/PageButton/rend
 MD: gdp/a (Lgtg;)V net/minecraft/client/gui/components/Button/onPress (Lnet/minecraft/client/input/InputWithModifiers;)V
 MD: gpv/c (Z)V net/minecraft/client/gui/screens/multiplayer/JoinMultiplayerScreen/deleteCallback (Z)V
 FD: gdi/e net/minecraft/client/gui/components/AbstractScrollArea/scrolling
-FD: gsr$f/f net/minecraft/client/gui/screens/worldselection/WorldSelectionList$WorldListEntry/summary
-FD: gsr$f/i net/minecraft/client/gui/screens/worldselection/WorldSelectionList$WorldListEntry/worldNameText
-FD: gsr$f/j net/minecraft/client/gui/screens/worldselection/WorldSelectionList$WorldListEntry/idAndLastPlayedText
-FD: gsr$f/k net/minecraft/client/gui/screens/worldselection/WorldSelectionList$WorldListEntry/infoText
-FD: gsr$f/c net/minecraft/client/gui/screens/worldselection/WorldSelectionList$WorldListEntry/list
-FD: gsr/G net/minecraft/client/gui/screens/worldselection/WorldSelectionList/entryType
+FD: gsl/b net/minecraft/client/gui/screens/worldselection/SelectWorldScreen/lastScreen
+FD: gsr$f/g net/minecraft/client/gui/screens/worldselection/WorldSelectionList$WorldListEntry/icon
 FD: gds$a/b net/minecraft/client/gui/components/CommandSuggestions$SuggestionsList/rect
 FD: gds$a/e net/minecraft/client/gui/components/CommandSuggestions$SuggestionsList/offset
 FD: gds$a/f net/minecraft/client/gui/components/CommandSuggestions$SuggestionsList/current
 FD: gds$a/d net/minecraft/client/gui/components/CommandSuggestions$SuggestionsList/suggestionList
 FD: gpa/v net/minecraft/client/gui/screens/inventory/PageButton/isForward
-FD: gsl/f net/minecraft/client/gui/screens/worldselection/SelectWorldScreen/deleteButton
-FD: gsl/w net/minecraft/client/gui/screens/worldselection/SelectWorldScreen/list
 FD: gpv/x net/minecraft/client/gui/screens/multiplayer/JoinMultiplayerScreen/deleteButton
 FD: gpv/a net/minecraft/client/gui/screens/multiplayer/JoinMultiplayerScreen/serverSelectionList

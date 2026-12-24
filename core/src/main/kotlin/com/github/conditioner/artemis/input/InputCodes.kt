@@ -88,7 +88,10 @@ object InputCodes {
 		KEY_UP(200, 265),
 		KEY_DOWN(208, 264),
 		KEY_LEFT(203, 263),
-		KEY_RIGHT(205, 262);
+		KEY_RIGHT(205, 262),
+		KEY_HOME(199, 268),
+		KEY_END(207, 269),
+		KEY_DELETE(211, 261);
 
 		override val displayName: String
 			get() = name

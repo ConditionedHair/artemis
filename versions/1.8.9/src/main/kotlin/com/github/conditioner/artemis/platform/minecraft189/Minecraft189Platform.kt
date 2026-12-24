@@ -11,11 +11,13 @@ import com.github.conditioner.artemis.platform.GameItems
 import com.github.conditioner.artemis.platform.GamePlatform
 import com.github.conditioner.artemis.platform.GamePlayer
 import com.github.conditioner.artemis.platform.GameWindow
+import com.github.conditioner.artemis.platform.GameWorlds
 import com.github.conditioner.artemis.platform.minecraft189.ui.ArtemisScreen
 import com.github.conditioner.artemis.ui.render.FontRenderer
 import com.github.conditioner.artemis.ui.render.GuiRenderer
 import java.awt.image.BufferedImage
 import net.minecraft.client.Minecraft
+import net.minecraft.client.audio.PositionedSoundRecord
 import net.minecraft.client.gui.GuiScreen
 import net.minecraft.client.gui.ScaledResolution
 import net.minecraft.client.renderer.texture.DynamicTexture
@@ -28,6 +30,7 @@ class Minecraft189Platform : GamePlatform() {
 	override val input: GameInput = Minecraft189Input
 	override val observations: GameObservations = Minecraft189GameObservations
 	override val window: GameWindow = Minecraft189Window
+	override val worlds: GameWorlds = Minecraft189Worlds
 	override val items: GameItems = Minecraft189Items
 	override val renderer: GuiRenderer by lazy(LazyThreadSafetyMode.NONE) { Minecraft189Renderer() }
 	override val font: FontRenderer = Minecraft189FontRenderer
@@ -46,6 +49,12 @@ class Minecraft189Platform : GamePlatform() {
 	override val currentScreen: Any?
 		get() = Minecraft.getMinecraft().currentScreen
 
+	override val narrating: Boolean = false
+
+	override var clipboard: String
+		get() = GuiScreen.getClipboardString()
+		set(text) = GuiScreen.setClipboardString(text)
+
 	override fun displayScreen(screen: Any?) {
 		Minecraft.getMinecraft().displayGuiScreen(screen as GuiScreen?)
 	}
@@ -53,6 +62,9 @@ class Minecraft189Platform : GamePlatform() {
 	override fun openClientScreen() {
 		displayScreen(ArtemisScreen())
 	}
+
+	override fun playClick() =
+		Minecraft.getMinecraft().soundHandler.playSound(PositionedSoundRecord.create(ResourceLocation("gui.button.press"), 1f))
 
 	override val scaledWidth: Double
 		get() = ScaledResolution(Minecraft.getMinecraft()).scaledWidth_double

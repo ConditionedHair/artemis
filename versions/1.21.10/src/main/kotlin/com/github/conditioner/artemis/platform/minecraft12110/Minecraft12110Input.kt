@@ -78,7 +78,11 @@ internal object Minecraft12110Input : GameInput {
 
 	override fun keyName(code: Int): String? = KeyMapping.fromCode(code, LWJGL2)?.name?.removePrefix("KEY_")
 
+	var isRepeating = false
+		private set
+
 	fun keyPressed(glfwKey: Int, action: Int) {
+		isRepeating = action == GLFW.GLFW_REPEAT
 		if (action != GLFW.GLFW_RELEASE) KeystrokesInput.press(keyCode(glfwKey), action == GLFW.GLFW_REPEAT)
 	}
 

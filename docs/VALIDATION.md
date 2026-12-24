@@ -19,6 +19,7 @@ All runs were on macOS arm64. Evidence is in the folder named in each row.
 | **Splash screen**, 2026-12-23, `.cache/splash/` | See [Splash screen](#splash-screen) | See the same section |
 | **Styled controls**, 2026-12-23, `.cache/controls/` | See [Styled controls](#styled-controls) | See the same section |
 | **Styled lists and hold to delete**, 2026-12-24, `.cache/controls/stage2/` | See [Styled lists](#styled-lists) | See the same section |
+| **Worlds screen in core**, 2026-12-24, `.cache/worlds/` | See [Worlds screen](#worlds-screen) | See the same section |
 | **Per-frame screen input**, 2026-12-18 | The hook loads and a world starts | The raised menu frame limit |
 
 These runs predate the December 2026 cleanup, which removed the legacy settings view and moved the input, platform and injector code. That cleanup was checked by building both clients and comparing the patched 1.8.9 bytecode with the previous build. On 2026-12-23 both clients also started offline and loaded their resources with no Artemis error in the log (`.cache/cleanup/native/`). **No world was entered and nothing was checked on screen.** Start with input, mouse motion, the Ender Chest view, Reach, the Legacy Animations first-person view and the settings menus.
@@ -74,6 +75,26 @@ The list runs vary by up to 0.7 ms between repeats, so read them only as "under 
 - **Hold to delete, both versions:** a click, a release or slide off at about 0.9 s, Escape and a switched window delete nothing. A full hold deletes the selected world or server, and holding on deletes nothing else. A frozen game does not finish a hold. A failure during a hold deletes nothing. Styled menus off asks as before.
 - **Hold to delete, 1.21.10:** Enter and Space with key repeats delete one server each and join none. The narrator brings back the confirmation. The switched window was simulated by clearing the game's active flag.
 - **Not checked:** a physical mouse or keyboard, LAN rows, a world that needs recovery, Realms upload, click sounds, the mouse cursor shape, the hold fill with Reduce motion on 1.8.9, Windows, Linux and x86_64 macOS.
+
+### Worlds screen
+
+Run on macOS arm64 in copied game folders with throwaway worlds. All input was simulated by a probe, and the 1.8.9 window was marked active by the probe. This replaces the worlds rows above, which describe the hooks that were removed.
+
+| Median frame in a world, middle of 3 alternating runs of 600 frames | Minecraft's, unstyled | `WorldsScreen` |
+| --- | --- | --- |
+| 1.8.9, 3 worlds and 200 worlds | 1.12, 12.04 ms | 1.21, 1.37 ms |
+| 1.21.10, 3 worlds and 200 worlds | 1.94, 2.11 ms | 2.10, 2.32 ms |
+
+- **Playing, both versions:** the row button, the bottom button, a double click and Enter start one world each. A click where the button would be on an unselected row only selects, and two slow clicks do not play.
+- **Forms, both versions:** create, edit or rename, and recreate, each cancelled, return to the same host with the selection kept. Back reaches the title.
+- **Deleting, both versions:** a click, release or slide off at about 0.9 s, a frozen game, Escape, an inactive window, and a search that hides the world delete nothing. A full hold on one of two worlds with the same name removes only its folder, and holding on removes nothing else. Enter and Space with key repeats delete one world and start none, and a Space still held types nothing.
+- **Search, both versions:** typing in the middle, Backspace, Delete, Home, End, Shift selection, select all, copy, cut and paste, a text longer than the field, and any case.
+- **Lists, both versions:** 0 and 200 worlds, wheel, scrollbar, arrow keys, a long name with its tooltip, a Japanese name and language, GUI scales 1 to 4, and resizing with the selection kept.
+- **Unusual worlds:** locked, newer, older and damaged on 1.21.10, with Minecraft's buttons, and warnings on hover for the locked and newer ones. An old-format world on 1.8.9.
+- **Fallback, both versions:** Styled menus off before and while open, and the narrator likewise on 1.21.10. A forced failure while drawing during a hold, and in a click, logs once, opens Minecraft's screen and deletes nothing. So does one in Minecraft's own edit action on 1.21.10.
+- **Others:** the servers, packs, languages and statistics lists were compared by eye. The HUD editor and the Modules menu open, module search types and deletes, and Escape closes them, on both versions.
+- **Offline:** applying the injectors twice to the patched `Minecraft` class of each version changes nothing.
+- **Not checked:** a physical mouse or keyboard, submitting create, edit or recreate, playing a locked, newer or old-format world, click sounds, the mouse cursor shape, Quick Play, Realms, a failed world listing, Windows, Linux and x86_64 macOS.
 
 ## Checked offline only
 

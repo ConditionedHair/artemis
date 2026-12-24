@@ -134,7 +134,7 @@ The crater colour, `#EA68B3`, is the only one that is not in `Theme`.
 | `Slider` | Up to 10 steps have tick marks. The grip turns pink while dragged |
 | `Keycap` | A key binding. `KeycapState.of` puts listening first, then unbound, then conflict |
 | `Tab` | A 1.21.10 screen tab. The chosen one has an accent bar |
-| `Hold` | Delete on the world and server screens. See [Hold to delete](#hold-to-delete) |
+| `Hold` | Delete on the servers and Artemis worlds screens. See [Hold to delete](#hold-to-delete) |
 | `Check`, `Field` | The box of a checkbox and the well of a text field. Minecraft draws the text |
 
 - **Labels:** `ControlText.split` separates the name from the value. A label too long for its button is shortened. One with characters outside the menu font, such as accents or Japanese, uses Minecraft's font.
@@ -147,21 +147,33 @@ The crater colour, `#EA68B3`, is the only one that is not in `Theme`.
 
 ### Lists
 
-`ListPainter` draws what is not a widget: selected rows, scrollbars, the arrows over world, server and pack pictures, ping bars, tooltip panels, the tab bar and command completion. Minecraft still lays out and draws the row's picture and text.
+`ListPainter` draws what is not a widget: selected rows, scrollbars, the arrows over server and pack pictures, ping bars, tooltip panels, the tab bar and command completion. Minecraft still lays out and draws the row's picture and text.
 
-- **Play button:** a selected world or server has one at its right edge. `RowLayout` places it and decides whether a click hits it, and only the part of the row inside the list counts. The first click on a row only selects it. Text keeps clear of the button, except on a LAN row, where a very long name can run under it.
-- **No play button** on a world that needs recovery, or in the 1.21.10 Realms upload list.
+- **Play button:** a selected server, or world on the [worlds screen](#worlds-screen), has one at its right edge. `RowLayout` places it and decides whether a click hits it, and only the part of the row inside the list counts. The first click on a row only selects it. Text keeps clear of the button, except on a LAN row, where a very long name can run under it.
+- **No play button** on a world that needs recovery, in the 1.21.10 Realms upload list, or on Minecraft's own worlds screen.
 - **Arrows:** each `RowArrow` sits in the area Minecraft tests for that click, which differs between servers and packs.
 
 ### Hold to delete
 
-Delete on the world and server screens has no confirmation screen. `HoldToConfirm` runs it after one second of holding.
+Delete on the servers and Artemis worlds screens has no confirmation screen. `HoldToConfirm` runs it after one second of holding.
 
 - Only drawn time counts, and at most 50 ms a frame, so a frozen game never finishes a hold.
 - Releasing, sliding off, leaving the screen, switching window, changing the selection or turning the style off cancels it. An attempt is first judged once its button has been drawn, because 1.8.9 updates hover only then.
 - It finishes on a `TickEvent`, not while drawing, because deleting replaces the screen being drawn.
 - After a cancel the label reads "Hold to delete" until the pointer leaves.
-- On 1.21.10, Enter and Space work too. Repeats of the held key are dropped until it is released, so they cannot press whatever is focused next. With the narrator on, Minecraft's confirmation screen is used.
+- On the worlds screen and on 1.21.10 servers, Enter and Space work too. Repeats of the held key do nothing, so they cannot press whatever is focused next. With the narrator on, Minecraft's confirmation screen is used.
+
+### Worlds screen
+
+`WorldsScreen` opens in place of Minecraft's worlds screen on both versions. It owns the layout, search, selection, scrolling, play button and hold to delete. `GameWorlds` supplies the worlds and carries out the actions. [Replaced screens](ARCHITECTURE.md#replaced-screens) covers how it opens and when Minecraft's screen is used instead.
+
+- A world is identified by its folder everywhere, because names can repeat and positions change after a reload. Reloading or resizing keeps the selection while that folder is still shown.
+- Delete's target is the selected folder, and only while the list and search on screen are up to date. A search that hides the world cancels the hold.
+- Search matches the name or the folder, in any case. The screen opens with search focused. Coming back to it focuses the list, so a key still held after a delete cannot type into search. Up, Down and Enter still reach the list from there.
+- `RowList` draws only visible rows. It handles selection, the play button, a double click within 250 ms, the wheel and the scrollbar.
+- `StyledButton` and `HoldButton` are retained buttons drawn by `ControlPainter`. Buttons use the menu font, and rows, title and search use Minecraft's.
+- `TextField` has a caret, Shift selection, Home, End, Delete, select all, copy, cut and paste, with Control or Command. It has no mouse selection. Settings and the Modules search use the same field.
+- "Search" on 1.8.9, "Loading worlds", "No worlds yet" and "No matches" are English in every language.
 
 ## Menus
 

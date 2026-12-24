@@ -130,7 +130,7 @@ internal object Minecraft189Controls {
 		if (mouseY < KEY_LIST_TOP || mouseY >= platform.scaledHeight - KEY_LIST_FOOTER) return
 		ControlStyle.attempt {
 			ControlPainter.tooltip(
-				platform.renderer, text, mouseX.toDouble(), mouseY.toDouble(), platform.scaledWidth, platform.scaledHeight,
+				platform.renderer, listOf(text), mouseX.toDouble(), mouseY.toDouble(), platform.scaledWidth, platform.scaledHeight,
 			)
 		}
 	}

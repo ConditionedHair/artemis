@@ -8,13 +8,10 @@ import com.github.conditioner.artemis.ui.control.RowArrow
 import com.github.conditioner.artemis.ui.control.RowLayout
 import com.github.conditioner.artemis.ui.render.GuiRenderer
 import net.minecraft.client.Minecraft
-import net.minecraft.client.audio.PositionedSoundRecord
-import net.minecraft.client.gui.FontRenderer
 import net.minecraft.client.gui.Gui
 import net.minecraft.client.gui.GuiClickableScrolledSelectionListProxy
 import net.minecraft.client.gui.GuiMultiplayer
 import net.minecraft.client.gui.GuiScreen
-import net.minecraft.client.gui.GuiSelectWorld
 import net.minecraft.client.gui.GuiSimpleScrolledSelectionListProxy
 import net.minecraft.client.gui.GuiSlot
 import net.minecraft.client.gui.GuiSlotRealmsProxy
@@ -22,7 +19,6 @@ import net.minecraft.client.gui.ServerListEntryLanScan
 import net.minecraft.client.gui.ServerSelectionList
 import net.minecraft.client.renderer.GlStateManager
 import net.minecraft.client.renderer.RenderHelper
-import net.minecraft.util.ResourceLocation
 import org.lwjgl.input.Mouse
 
 internal object Minecraft189Lists {
@@ -31,7 +27,6 @@ internal object Minecraft189Lists {
 	private const val SMALLEST_THUMB = 32
 	private const val THUMB_MARGIN = 8
 	private const val ROW_MARGIN = 2
-	private const val TEXT_MARGIN = 4
 	private const val PING_WIDTH = 10
 	private const val PING_TOP = 176
 	private const val PING_ICON_HEIGHT = 8
@@ -54,8 +49,6 @@ internal object Minecraft189Lists {
 	private val scrolled by lazy { field(GUI_SLOT, "amountScrolled") }
 	private val contentHeight by lazy { method(GUI_SLOT, "getContentHeight", "()I") }
 	private val scrollBarX by lazy { method(GUI_SLOT, "getScrollBarX", "()I") }
-	private val worldList by lazy { field("net/minecraft/client/gui/GuiSelectWorld", "availableWorlds") }
-	private val selectedWorld by lazy { field("net/minecraft/client/gui/GuiSelectWorld", "selectedIndex") }
 	private val serverList by lazy { field("net/minecraft/client/gui/GuiMultiplayer", "serverListSelector") }
 
 	private class PlayButton(val list: GuiSlot, val slot: Int, val row: Area, val visible: Area)
@@ -114,36 +107,17 @@ internal object Minecraft189Lists {
 	fun rowWidth(width: Int, list: Any, slot: Int): Int =
 		if (playable(list, slot)) width - RowLayout.RESERVED else width
 
-	fun drawRowText(screen: Any, font: Any, text: Any, x: Int, y: Int, color: Int, list: Any, slot: Int) {
-		val renderer = font as FontRenderer
-		val full = text as String
-		val shown =
-			if (playable(list, slot)) {
-				renderer.shortened(full, (list as GuiSlot).listWidth - RowLayout.RESERVED - TEXT_MARGIN)
-			} else {
-				full
-			}
-		(screen as Gui).drawString(renderer, shown, x, y, color)
-	}
-
-	private fun FontRenderer.shortened(text: String, space: Int): String =
-		if (getStringWidth(text) <= space) text
-		else trimStringToWidth(text, space - getStringWidth("...")) + "..."
-
 	fun playClicked(screen: Any): Boolean {
 		if (!Mouse.getEventButtonState() || Mouse.getEventButton() != 0) return false
 		val button = drawn ?: return false
-		val gui = screen as GuiScreen
+		val gui = screen as GuiMultiplayer
 		if (!playable(button.list, button.slot)) return false
 		val x = Mouse.getEventX() * gui.width / minecraft.displayWidth
 		val y = gui.height - Mouse.getEventY() * gui.height / minecraft.displayHeight - 1
 		if (!RowLayout.playClicked(button.row, button.visible, x.toDouble(), y.toDouble())) return false
 		drawn = null
-		minecraft.soundHandler.playSound(PositionedSoundRecord.create(ResourceLocation("gui.button.press"), 1f))
-		when (gui) {
-			is GuiSelectWorld -> gui.func_146615_e(button.slot)
-			is GuiMultiplayer -> gui.connectToSelected()
-		}
+		ArtemisClient.platform.playClick()
+		gui.connectToSelected()
 		return true
 	}
 
@@ -256,13 +230,9 @@ internal object Minecraft189Lists {
 
 	private fun playable(list: Any, slot: Int): Boolean {
 		if (!Minecraft189Controls.styled()) return false
-		return when (val screen = minecraft.currentScreen) {
-			is GuiSelectWorld -> worldList.get(screen) === list && selectedWorld.getInt(screen) == slot
-			is GuiMultiplayer ->
-				serverList.get(screen) === list && (list as ServerSelectionList).func_148193_k() == slot &&
-					list.getListEntry(slot) !is ServerListEntryLanScan
-			else -> false
-		}
+		val screen = minecraft.currentScreen as? GuiMultiplayer ?: return false
+		return serverList.get(screen) === list && (list as ServerSelectionList).func_148193_k() == slot &&
+			list.getListEntry(slot) !is ServerListEntryLanScan
 	}
 
 	private fun row(list: GuiSlot, slotY: Int): Area {

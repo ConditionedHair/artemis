@@ -15,7 +15,6 @@ private val rightTop = Area(16, 0, 16, 16)
 private val rightBottom = Area(16, 16, 16, 16)
 
 enum class RowArrow(internal val shape: GlyphShape, internal val clickArea: Area) {
-	JOIN_WORLD(GlyphShape.PLAY, wholePicture),
 	JOIN_SERVER(GlyphShape.PLAY, rightHalf),
 	SERVER_UP(GlyphShape.UP, leftTop),
 	SERVER_DOWN(GlyphShape.DOWN, leftBottom),

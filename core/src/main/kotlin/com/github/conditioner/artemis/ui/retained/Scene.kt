@@ -8,6 +8,10 @@ class Scene(val root: Container) {
 	var focused: Element? = null
 		private set
 
+	var focusShown = false
+		private set
+
+	private val heldKeys = mutableSetOf<KeyMapping>()
 	private var captured: Element? = null
 	private var inputGeneration = 0L
 	private var hovered = emptyList<Element>()
@@ -158,6 +162,7 @@ class Scene(val root: Container) {
 	fun pointerDown(button: Int, x: Double, y: Double): Boolean {
 		validateInput()
 		if (button != 0) return false
+		focusShown = false
 		val generation = inputGeneration
 		pointerMove(x, y)
 		captured?.cancelInput()
@@ -195,7 +200,15 @@ class Scene(val root: Container) {
 		return true
 	}
 
+	fun isHeld(key: KeyMapping): Boolean = key in heldKeys
+
+	fun keyReleased(key: KeyMapping?) {
+		if (key != null) heldKeys.remove(key)
+	}
+
 	fun keyTyped(key: KeyMapping?, char: Char, repeat: Boolean = false): Boolean {
+		if (key != null) heldKeys.add(key)
+		focusShown = true
 		validateInput()
 		if (focused?.keyTyped(key, char, repeat) == true) return true
 		if (key != KeyMapping.KEY_TAB || repeat) return false
@@ -223,6 +236,7 @@ class Scene(val root: Container) {
 
 	fun cancelInput() {
 		inputGeneration++
+		heldKeys.clear()
 		val target = captured
 		captured = null
 		target?.cancelInput()
