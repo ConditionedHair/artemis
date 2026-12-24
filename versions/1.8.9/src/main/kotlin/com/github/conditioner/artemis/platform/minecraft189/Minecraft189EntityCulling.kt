@@ -1,10 +1,8 @@
 package com.github.conditioner.artemis.platform.minecraft189
 
-import com.github.conditioner.artemis.mod.impl.nametag.NametagsMod
-import com.github.conditioner.artemis.mod.impl.optimizations.OptimizationsMod
-import com.github.conditioner.artemis.mod.impl.optimizations.culling.CullingEngine
 import com.github.conditioner.artemis.mod.impl.optimizations.culling.CullingSnapshot
 import com.github.conditioner.artemis.mod.impl.optimizations.culling.CullingWorld
+import com.github.conditioner.artemis.mod.impl.optimizations.culling.EntityCulling
 import net.minecraft.client.Minecraft
 import net.minecraft.client.multiplayer.WorldClient
 import net.minecraft.client.renderer.ActiveRenderInfo
@@ -17,60 +15,42 @@ import net.minecraft.world.chunk.Chunk
 
 internal object Minecraft189EntityCulling {
 	fun beforeEntities(viewer: Entity, partialTicks: Float) {
-		val mod = OptimizationsMod.instance
-		if (mod == null || !mod.entityCullingActive) {
-			CullingEngine.clear()
-			return
+		val world: WorldClient? = Minecraft.getMinecraft().theWorld
+		EntityCulling.begin(world != null) { distance ->
+			val camera = ActiveRenderInfo.projectViewFromEntity(viewer, partialTicks.toDouble())
+			CullingSnapshot(
+				Blocks(world!!),
+				camera.xCoord,
+				camera.yCoord,
+				camera.zCoord,
+				distance,
+				world.loadedEntityList.size + world.loadedTileEntityList.size,
+			)
 		}
-		if (!CullingEngine.wantsSnapshot()) return
-		val world = Minecraft.getMinecraft().theWorld ?: return
-		val camera = ActiveRenderInfo.projectViewFromEntity(viewer, partialTicks.toDouble())
-		val snapshot = CullingSnapshot(
-			Blocks(world),
-			camera.xCoord,
-			camera.yCoord,
-			camera.zCoord,
-			mod.cullingDistanceBlocks,
-			world.loadedEntityList.size + world.loadedTileEntityList.size,
-		)
-		val labels = mod.nametagsThroughWalls.value && NametagsMod.currentStyle()?.hideAll != true
-		for (entity in world.loadedEntityList) {
-			if (alwaysDrawn(entity, viewer, labels)) continue
+		val snapshot = EntityCulling.open ?: return
+		for (entity in world!!.loadedEntityList) {
+			if (alwaysDrawn(entity, viewer)) continue
 			val box = entity.entityBoundingBox ?: continue
 			snapshot.add(entity, box.minX, box.minY, box.minZ, box.maxX, box.maxY, box.maxZ)
 		}
-		if (mod.blockEntityCullingActive) {
+		if (EntityCulling.blockEntitiesActive) {
 			val dispatcher = TileEntityRendererDispatcher.instance
 			for (blockEntity in world.loadedTileEntityList) {
 				if (blockEntity is TileEntityBeacon) continue
 				if (dispatcher.getSpecialRenderer<TileEntity>(blockEntity) == null) continue
 				val pos = blockEntity.pos
-				snapshot.add(
-					blockEntity,
-					pos.x - 1.0,
-					pos.y - 1.0,
-					pos.z - 1.0,
-					pos.x + 2.0,
-					pos.y + 2.0,
-					pos.z + 2.0,
-				)
+				snapshot.addBlock(blockEntity, pos.x, pos.y, pos.z)
 			}
 		}
-		CullingEngine.submit(snapshot)
+		EntityCulling.submit()
 	}
 
-	fun entityVisible(vanilla: Boolean, entity: Entity): Boolean =
-		vanilla && (OptimizationsMod.instance?.entityCullingActive != true || !CullingEngine.isCulled(entity))
-
-	fun blockEntityCulled(blockEntity: TileEntity): Boolean =
-		OptimizationsMod.instance?.blockEntityCullingActive == true && CullingEngine.isCulled(blockEntity)
-
-	private fun alwaysDrawn(entity: Entity, viewer: Entity, labels: Boolean): Boolean =
+	private fun alwaysDrawn(entity: Entity, viewer: Entity): Boolean =
 		entity === viewer ||
 			entity === viewer.ridingEntity ||
 			entity === viewer.riddenByEntity ||
 			entity.ignoreFrustumCheck ||
-			labels && (entity is EntityPlayer || entity.hasCustomName() && entity.alwaysRenderNameTagForRender)
+			EntityCulling.labelsStayVisible && (entity is EntityPlayer || entity.hasCustomName() && entity.alwaysRenderNameTagForRender)
 
 	private class Blocks(private val world: WorldClient) : CullingWorld {
 		private var chunk: Chunk? = null

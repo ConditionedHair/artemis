@@ -11,6 +11,7 @@ import com.github.conditioner.artemis.ui.screen.ReplacedScreens
 import com.github.conditioner.artemis.ui.screen.RetainedScreen
 import com.github.conditioner.artemis.ui.screen.Screen as ClientScreen
 import com.github.conditioner.artemis.ui.screen.ScreenController
+import com.github.conditioner.artemis.ui.screen.ScreenHost
 import com.github.conditioner.artemis.ui.screen.WorldsScreen
 import kotlin.math.roundToInt
 import net.minecraft.client.Minecraft
@@ -23,22 +24,16 @@ import net.minecraft.client.input.MouseButtonEvent
 import net.minecraft.network.chat.Component
 
 internal class ArtemisScreen(
-	private val content: RetainedScreen? = null,
+	content: RetainedScreen? = null,
 	private val original: Screen? = null,
 ) : Screen(Component.literal("Artemis")), ClientScreenBridge {
 	private var wheel = 0.0
+	private val host = ScreenHost(content)
 
-	override val hidesHud = content != null
-
-	init {
-		content?.hosted = true
-	}
+	override val hidesHud = host.hasContent
 
 	private fun input(action: ClientScreen.() -> Unit): Boolean {
-		when {
-			content == null -> ScreenController.inputScreen?.action()
-			Minecraft.getInstance().screen === this -> ReplacedScreens.attempt { content.action() }
-		}
+		host.input(Minecraft.getInstance().screen === this, action)
 		return true
 	}
 
@@ -52,23 +47,15 @@ internal class ArtemisScreen(
 
 	override fun shouldCloseOnEsc(): Boolean = false
 
-	override fun added() {
-		if (content != null) ReplacedScreens.attempt(content::opened)
-	}
+	override fun added() = host.opened()
 
 	override fun tick() {
 		if (original != null && !ReplacedScreens.allowed) Minecraft.getInstance().setScreen(original)
 	}
 
 	override fun render(graphics: GuiGraphics, mouseX: Int, mouseY: Int, partialTick: Float) {
-		if (content == null) return super.render(graphics, mouseX, mouseY, partialTick)
-		ReplacedScreens.attempt {
-			val platform = ArtemisClient.platform as Minecraft12110Platform
-			platform.render(graphics) {
-				platform.renderer.beginScreenLayer()
-				content.renderScreen()
-			}
-		}
+		if (!host.hasContent) return super.render(graphics, mouseX, mouseY, partialTick)
+		host.render { (ArtemisClient.platform as Minecraft12110Platform).render(graphics, it) }
 	}
 
 	override fun keyPressed(event: KeyEvent): Boolean =
@@ -99,13 +86,12 @@ internal class ArtemisScreen(
 	}
 
 	override fun removed() {
-		if (content == null) {
+		if (!host.hasContent) {
 			ScreenController.activeScreens.asReversed().filter { it.capturesGameInput }.forEach(ScreenController::close)
 			return
 		}
 		wheel = 0.0
-		content.cancelInteraction()
-		ReplacedScreens.attempt(content::exit)
+		host.closed()
 	}
 
 	companion object {

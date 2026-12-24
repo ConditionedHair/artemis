@@ -4,7 +4,7 @@ import com.github.conditioner.artemis.injection.Hook
 import com.github.conditioner.artemis.injection.Injector
 import com.github.conditioner.artemis.injection.Modify
 import com.github.conditioner.artemis.injection.callsTo
-import com.github.conditioner.artemis.mod.impl.optimizations.OptimizationsMod
+import com.github.conditioner.artemis.mod.VanillaOverrides
 import org.objectweb.asm.Opcodes.*
 import org.objectweb.asm.tree.*
 
@@ -25,5 +25,5 @@ internal object ChatComponentInjector : Injector() {
 	}
 
 	@JvmStatic
-	fun chatTextShadow(): Boolean = OptimizationsMod.instance?.shouldDrawTextShadow ?: true
+	fun chatTextShadow(): Boolean = VanillaOverrides.chatTextShadow
 }

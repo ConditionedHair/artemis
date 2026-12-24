@@ -1,14 +1,11 @@
 package com.github.conditioner.artemis.platform.minecraft189
 
 import com.github.conditioner.artemis.platform.GameObservations
+import com.github.conditioner.artemis.platform.EnderChestSource
 import com.github.conditioner.artemis.platform.GameInput
 import com.github.conditioner.artemis.platform.ResourcePackInfo
 import com.github.conditioner.artemis.event.EventManager
-import com.github.conditioner.artemis.event.impl.CloseGameEvent
-import com.github.conditioner.artemis.event.impl.ContainerCloseEvent
 import com.github.conditioner.artemis.event.impl.InputEvent
-import com.github.conditioner.artemis.event.impl.TickEvent
-import com.github.conditioner.artemis.platform.GameItemStack
 import com.github.conditioner.artemis.platform.GameItems
 import com.github.conditioner.artemis.platform.GamePlatform
 import com.github.conditioner.artemis.platform.GamePlayer
@@ -40,16 +37,12 @@ class Minecraft189Platform : GamePlatform() {
 	override val player: GamePlayer?
 		get() = Minecraft.getMinecraft().thePlayer?.let(::Minecraft189Player)
 
-	override val enderChestContents: List<GameItemStack?>?
-		get() = Minecraft189EnderChestTracker.contents()
+	override val enderChest: EnderChestSource = Minecraft189EnderChest
 
 	init {
-		EventManager.register<TickEvent> { Minecraft189EnderChestTracker.tick() }
 		EventManager.register<InputEvent> {
 			if (it.action != InputEvent.Action.RELEASE) Minecraft189Splash.dismiss()
 		}
-		EventManager.register<ContainerCloseEvent> { Minecraft189EnderChestTracker.onClose(it.screen) }
-		EventManager.register<CloseGameEvent> { Minecraft189EnderChestTracker.reset() }
 	}
 
 	override val currentScreen: Any?

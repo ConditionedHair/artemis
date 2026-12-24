@@ -23,6 +23,7 @@ All runs were on macOS arm64. Evidence is in the folder named in each row.
 | **Shared hook forms**, 2026-12-24, `.cache/hook-points/` in the main checkout | All 86 patched classes link on a JVM, and every changed instruction is a callback's new arguments or name. On both versions: styled and vanilla menus, the worlds screen and Back, one connection per play click, server deletion only after a full hold, the modules button, the jump tile, reach, the Ender Chest HUD, and entity culling going from 1 to 4 pigs when off. On 1.21.10, holding Enter deletes one server | Custom capes, cached clouds after a world change, command completion, block entity culling by count |
 | **Shared widget and sprite hooks on 1.21.10**, 2026-12-24, `.cache/hook-points/stage2/` in the main checkout | See [Shared widget and sprite hooks](#shared-widget-and-sprite-hooks) | See the same section |
 | **Input, jump, attack and container events**, 2026-12-24, `.cache/hook-points/stage3/` in the main checkout | The patched classes of both versions are identical to the build before. The same scripts gave the same results on both builds: CPS for clicks, holds, repeats, rebinding and an unbound Attack, typing in the Modules search, the jump tile, reach, and the Ender Chest HUD after closing and after leaving the world with the chest open. On 1.8.9, a key or button ends the splash early, and HUD Caching refreshes in the frame after each press or release. In single player, jumps and 1.8.9 attacks from the server thread are ignored. Before this change Reach accepted the server's copy of an attack and measured again. Play connects once per click, and on 1.21.10 holding Enter deletes one server | A physical keyboard and mouse, multiplayer, Windows, Linux, x86_64 macOS |
+| **Rules shared by both versions**, 2026-12-24, `.cache/hook-points/stage4/` in the main checkout | See [Shared rules](#shared-rules) | See the same section |
 | **Per-frame screen input**, 2026-12-18 | The hook loads and a world starts | The raised menu frame limit |
 
 These runs predate the December 2026 cleanup, which removed the legacy settings view and moved the input, platform and injector code. That cleanup was checked by building both clients and comparing the patched 1.8.9 bytecode with the previous build. On 2026-12-23 both clients also started offline and loaded their resources with no Artemis error in the log (`.cache/cleanup/native/`). **No world was entered and nothing was checked on screen.** Start with input, mouse motion, the Ender Chest view, Reach, the Legacy Animations first-person view and the settings menus.
@@ -43,6 +44,25 @@ Checked with temporary probes that read the game's own framebuffer. They are not
 - **1.21.10:** a reload in a world fades in and waxes. A second reload during the ending starts a new animation.
 - **Gaps over 250 ms on 1.8.9:** 395 ms in the mipmap stage while minimised and restored, in a slowed run that also saved screenshots, and up to 361 ms in other screenshot runs. A forced failure draws nothing for 612 ms.
 - **Not checked:** Windows, Linux, x86_64 macOS, fullscreen, a slow disk or first launch, the ending when Quick Play opens a world at startup, and F3+T pressed by hand on 1.21.10, where the reload was called directly.
+
+### Shared rules
+
+The patched classes of both versions are identical to the build before. The same scripts ran on both builds, in copies of the game folder, with temporary probes that are not in the source. Results matched unless noted.
+
+- **Server ping:** a fast server, one that answers after 400 ms, a closed port, an unknown address, and closing during a ping. Calling the shared class directly also covered a pong without an answer, a send that fails and closing while still connecting.
+- **Ender Chest:** open, closed, a renamed chest, reopened with other contents, the Nether, leaving with the chest open, and rejoining.
+- **Worlds and Modules screens:** play, create, edit, recreate, delete, search, resizing while open, and the fallback after a forced failure.
+- **Nametags:** off, on, Hide All, no background, each F1 switch, third person with and without your own label, sneaking, and the survival inventory. Pictures were compared by eye, because two runs of the same build also differ by a few pixels.
+- **Entity Culling:** the type and number of hidden entities and block entities behind a solid wall, with culling, Block Entities and Nametags Through Walls on and off, Hide All on, riding and in spectator mode. 1.8.9 culls in spectator mode and 1.21.10 does not, as before.
+- **Other hooks:** chat text shadow, and on 1.8.9 the chat background, FOV, a cape, dropped items, the old item position, Old Block Hitting and the red armour tint.
+
+| Median frame with 300 pigs in view and Entity Culling on, 3 alternating runs of 600 frames | Before | After |
+| --- | --- | --- |
+| 1.8.9 | 8.56 to 8.64 ms | 8.54 to 8.73 ms |
+| 1.21.10 | 2.16 to 2.30 ms | 2.19 to 2.32 ms |
+
+- **Known, unchanged:** Old Block Hitting still restarts swings after Old Animations is turned off, because `shouldSwingWhileUsing` does not check `enabled`. On 1.8.9 a named armour stand behind a wall is culled even with Nametags Through Walls on.
+- **Not checked:** a second player, a real server, a team with hidden names, culling at corners and doorways, in third person, with double chests, glass, leaves, glowing mobs, beams, leashes, beacons and other tracing distances, a physical keyboard and mouse, Windows, Linux and x86_64 macOS.
 
 ### Styled controls
 
@@ -117,7 +137,7 @@ Two hooks replaced nine 1.21.10 injectors. The builds before and after ran the s
 
 ## Checked offline only
 
-The patched classes pass bytecode verification and patching twice changes nothing, but these have not been checked in-game: Entity Culling (both versions), Particle Culling, Builder Threads, Async Nearby Rebuilds, Fast Visibility Search, Fast Translucent Sorting, Text Mesh Cache, HUD Caching, and the 1.21.10 HUDs and mods other than Frame Rate and Capes.
+The patched classes pass bytecode verification and patching twice changes nothing, but these have not been checked in-game: the Entity Culling cases listed under [Shared rules](#shared-rules), Particle Culling, Builder Threads, Async Nearby Rebuilds, Fast Visibility Search, Fast Translucent Sorting, Text Mesh Cache, HUD Caching, and the 1.21.10 HUDs and mods other than Frame Rate and Capes.
 
 `QuadSorter` matched both vanilla sorts on 7,225 seeded arrays, and the patched sorters matched vanilla's output on thousands of runs.
 

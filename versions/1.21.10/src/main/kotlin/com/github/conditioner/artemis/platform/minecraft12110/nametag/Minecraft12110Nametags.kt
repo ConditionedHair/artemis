@@ -32,7 +32,6 @@ internal object Minecraft12110Nametags {
 
 	private const val FAINT = 0x80 / 255.0
 	private const val BACKGROUND_DEPTH = -0.01f
-	private var inventoryDepth = 0
 	private val pending = WeakHashMap<NameTagFeatureRenderer.Storage, MutableList<Label>>()
 
 	private class Label(
@@ -54,32 +53,24 @@ internal object Minecraft12110Nametags {
 		else -> NametagVisibility.Category.OTHER
 	}
 
-	private fun visible(entity: Entity, style: NametagStyle) =
-		NametagVisibility.visible(style, category(entity), Minecraft.getInstance().options.hideGui)
+	private val hiddenHud get() = Minecraft.getInstance().options.hideGui
 
 	fun guiEnabled(vanilla: Boolean, entity: Entity): Boolean =
-		NametagsMod.currentStyle()?.let { visible(entity, it) } ?: vanilla
+		NametagVisibility.guiEnabled(vanilla, category(entity), hiddenHud)
 
 	fun isCameraEntity(entity: Entity, camera: Entity?): Boolean {
-		if (entity !== camera) return false
 		val client = Minecraft.getInstance()
-		return entity !== client.player || !NametagVisibility.selfVisible(
-			NametagsMod.currentStyle(), !client.options.cameraType.isFirstPerson, inventoryDepth > 0,
-		)
+		return NametagVisibility.hidesAsCamera(entity, camera, client.player, !client.options.cameraType.isFirstPerson)
 	}
 
 	fun nameVisible(vanilla: Boolean, entity: Entity): Boolean =
-		vanilla && NametagsMod.currentStyle()?.let { visible(entity, it) } != false
+		vanilla && NametagVisibility.visible(category(entity), hiddenHud)
 
-	fun inventoryRenderState(renderer: EntityRenderer<*, *>, entity: Entity, partialTick: Float): EntityRenderState {
-		inventoryDepth++
-		try {
+	fun inventoryRenderState(renderer: EntityRenderer<*, *>, entity: Entity, partialTick: Float): EntityRenderState =
+		NametagVisibility.inInventory {
 			@Suppress("UNCHECKED_CAST")
-			return (renderer as EntityRenderer<Entity, *>).createRenderState(entity, partialTick)
-		} finally {
-			inventoryDepth--
+			(renderer as EntityRenderer<Entity, *>).createRenderState(entity, partialTick)
 		}
-	}
 
 	fun submit(
 		storage: NameTagFeatureRenderer.Storage,

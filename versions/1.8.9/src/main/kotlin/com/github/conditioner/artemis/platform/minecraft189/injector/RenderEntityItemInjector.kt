@@ -3,8 +3,7 @@ package com.github.conditioner.artemis.platform.minecraft189.injector
 import com.github.conditioner.artemis.injection.Injector
 import com.github.conditioner.artemis.injection.Hook
 import com.github.conditioner.artemis.injection.Modify
-import com.github.conditioner.artemis.mod.impl.itemphysics.ItemPhysicsInput
-import com.github.conditioner.artemis.mod.impl.itemphysics.ItemPhysicsMod
+import com.github.conditioner.artemis.mod.VanillaOverrides
 import com.github.conditioner.artemis.ui.render.ModelTransform
 import net.minecraft.client.renderer.GlStateManager
 import net.minecraft.entity.Entity
@@ -67,10 +66,9 @@ internal object RenderEntityItemInjector : Injector() {
 		partialTicks: Float,
 	) {
 		val entity = itemEntity as Entity
-		val customTransformApplied = ItemPhysicsMod.instance?.render(
-			transform,
-			ItemPhysicsInput(x, y, z, groundScaleY, bobOffset, entity.onGround, entity.motionX, entity.motionY),
-		) == true
+		val customTransformApplied = VanillaOverrides.transformDroppedItem(
+			transform, x, y, z, groundScaleY, bobOffset, entity.onGround, entity.motionX, entity.motionY,
+		)
 		if (!customTransformApplied) {
 			val entity = itemEntity as EntityItem
 			GlStateManager.translate(x, y + bobOffset + 0.25F * groundScaleY, z)

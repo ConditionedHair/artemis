@@ -30,6 +30,9 @@ class CullingSnapshot(
 		size++
 	}
 
+	fun addBlock(handle: Any, x: Int, y: Int, z: Int) =
+		add(handle, x - 1.0, y - 1.0, z - 1.0, x + 2.0, y + 2.0, z + 2.0)
+
 	internal fun handle(index: Int): Any = handles[index]!!
 
 	internal fun bound(index: Int, component: Int): Double = bounds[index * 6 + component]

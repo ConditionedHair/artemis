@@ -7,6 +7,7 @@ import com.github.conditioner.artemis.input.InputGeneration
 import com.github.conditioner.artemis.mapping.Mappings
 import com.github.conditioner.artemis.mod.HudMod
 import com.github.conditioner.artemis.mod.ModRegistry
+import com.github.conditioner.artemis.mod.impl.inventory.EnderChestTracker
 import com.github.conditioner.artemis.platform.GamePlatform
 import com.github.conditioner.artemis.platform.GameVersion
 import com.github.conditioner.artemis.resource.ImageResources
@@ -52,6 +53,7 @@ object ArtemisClient {
 		IMAGES.forEach(ImageResources::load)
 		EventManager.register(this::onKeyPressed)
 		InputGeneration.registerEvents()
+		EnderChestTracker.registerEvents()
 		ImageResources.registerEvents()
 		ScreenController.registerEvents()
 		HudVisibilityController.registerEvents()

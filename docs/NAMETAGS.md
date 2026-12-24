@@ -20,6 +20,11 @@ The mod does not reveal hidden names.
 
 ## Implementation
 
+`NametagVisibility` in `core` decides which labels show: the off state, Hide All, the F1 switches, your
+own label and the inventory. Each version passes in the entity's category, whether the HUD is hidden, and
+the camera and player. Entities are compared with `===`, because 1.8.9's `Entity.equals` compares ids
+only and the server's copy of the player shares yours.
+
 Settings and style snapshots are in `mod.impl.nametag`, and drawing is in each version's
 `nametag` package. Labels use Minecraft's own font.
 
