@@ -5,12 +5,13 @@ import com.github.conditioner.artemis.platform.MouseMotionTracker
 import com.github.conditioner.artemis.platform.MouseMotionSession
 import com.github.conditioner.artemis.platform.MouseMotionSample
 import com.github.conditioner.artemis.platform.Keybind
+import com.github.conditioner.artemis.event.call
+import com.github.conditioner.artemis.event.impl.InputEvent
 import com.github.conditioner.artemis.input.InputCodes.InputMapping
 import com.github.conditioner.artemis.input.InputCodes.KeyMapping
 import com.github.conditioner.artemis.input.InputCodes.LwjglVersion.LWJGL2
 import com.github.conditioner.artemis.input.InputCodes.LwjglVersion.LWJGL3
 import com.github.conditioner.artemis.input.InputCodes.MouseMapping
-import com.github.conditioner.artemis.mod.impl.keystrokes.KeystrokesInput
 import com.github.conditioner.artemis.platform.GameInput
 import com.github.conditioner.artemis.platform.MovementPolicy
 import com.mojang.blaze3d.platform.InputConstants
@@ -83,7 +84,7 @@ internal object Minecraft12110Input : GameInput {
 
 	fun keyPressed(glfwKey: Int, action: Int) {
 		isRepeating = action == GLFW.GLFW_REPEAT
-		if (action != GLFW.GLFW_RELEASE) KeystrokesInput.press(keyCode(glfwKey), action == GLFW.GLFW_REPEAT)
+		InputEvent(keyCode(glfwKey), action != GLFW.GLFW_RELEASE, isRepeating).call()
 	}
 
 	var isLeftHeld = false
@@ -91,7 +92,7 @@ internal object Minecraft12110Input : GameInput {
 
 	fun buttonPressed(button: Int, action: Int) {
 		if (button == GLFW.GLFW_MOUSE_BUTTON_LEFT) isLeftHeld = action == GLFW.GLFW_PRESS
-		if (action == GLFW.GLFW_PRESS && button in 0..7) KeystrokesInput.press(button - 100)
+		if (button in 0..7) InputEvent(button - 100, action == GLFW.GLFW_PRESS, false).call()
 	}
 
 	fun recordMotion(deltaX: Double, deltaY: Double) = motion.record(deltaX, deltaY)

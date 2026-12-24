@@ -23,7 +23,7 @@ There is no Java agent and no retransformation. Injector registration does not d
 | `mod.settings` | Typed settings and `ModSettingsStore` |
 | `mod.impl.<purpose>` | One package per mod |
 | `platform` | The interfaces and value types each version implements |
-| `input` | Key codes, and `InputGeneration`, a counter bumped on every press and release |
+| `input` | Key codes, and `InputGeneration`, a counter of presses and releases, fed by `InputEvent` |
 | `injection`, `mapping` | Injector API, class transformation and name mapping |
 | `ui.retained`, `ui.screen`, `ui.motion` | Menus, screen lifecycle and animation. See [UI.md](UI.md) |
 | `ui.control` | The look of Minecraft's own controls and lists. `ControlPainter` draws widgets, `ListPainter` the parts of a list, `RowLayout` places the play button, and `HoldToConfirm` times hold to delete and finishes it on a tick, because deleting replaces the screen being drawn. See [UI.md](UI.md#controls) |
@@ -140,6 +140,19 @@ subscription.close()
 ```
 
 Dispatch runs on the calling thread, in registration order, and matches only the exact event class. Registering or closing during dispatch is safe and affects the next call. An ordinary listener failure is printed and delivery continues, while a `VirtualMachineError` escapes.
+
+A hook that reports something raises an event. A hook that asks something calls one `core` function and uses its answer, so events need no way to cancel. Work that runs very often, such as culling checks, sorting, clouds and terrain, keeps direct calls.
+
+| Event | Raised for | Listeners |
+| --- | --- | --- |
+| `InputEvent` | Every key and mouse button Minecraft handles, with the LWJGL 2 number settings use. Code 0 is a key without one | Keystrokes and CPS, `InputGeneration`, the 1.8.9 splash |
+| `PlayerJumpEvent` | Any living entity's jump, except slimes, which override the method | Keystrokes |
+| `PlayerAttackEvent` | An attack | Reach |
+| `ContainerCloseEvent` | A container screen closing | The Ender Chest trackers |
+| `KeyPressEvent`, `KeyReleaseEvent` | Keys only, for screens and shortcuts | `ScreenController`, `ArtemisClient`, Toggle Sprint/Sneak |
+
+- Jumps, and on 1.8.9 attacks, also come from other entities. In single player some arrive on the server thread. Compare the entity with `observations.clientPlayer` by identity (`===`). On 1.8.9 the server's copy of the player has the same entity id, so `==` accepts it too.
+- `KeyPressEvent` is separate from `InputEvent` because the versions raise it at different times. 1.8.9 raises it while a screen is open, and `ScreenController` relies on that. 1.21.10 does not, because `ArtemisScreen` forwards keys itself.
 
 ## Settings files and images
 

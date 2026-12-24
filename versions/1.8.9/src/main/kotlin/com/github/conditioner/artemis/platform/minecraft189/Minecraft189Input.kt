@@ -4,9 +4,9 @@ import com.github.conditioner.artemis.platform.MouseMotionTracker
 import com.github.conditioner.artemis.platform.MouseMotionSession
 import com.github.conditioner.artemis.platform.MouseMotionSample
 import com.github.conditioner.artemis.platform.Keybind
+import com.github.conditioner.artemis.event.call
+import com.github.conditioner.artemis.event.impl.InputEvent
 import com.github.conditioner.artemis.input.InputCodes
-import com.github.conditioner.artemis.input.InputGeneration
-import com.github.conditioner.artemis.mod.impl.keystrokes.KeystrokesInput
 import com.github.conditioner.artemis.platform.GameInput
 import com.github.conditioner.artemis.platform.MovementPolicy
 import net.minecraft.client.Minecraft
@@ -70,22 +70,15 @@ internal object Minecraft189Input : GameInput {
 
 	fun nextMouseEvent(): Boolean {
 		val next = Mouse.next()
-		if (next && Mouse.getEventButton() >= 0) InputGeneration.bump()
-		if (next && Mouse.getEventButtonState()) {
-			Minecraft189Splash.dismiss()
-			val button = Mouse.getEventButton()
-			if (button >= 0) KeystrokesInput.press(button - 100)
+		if (next && Mouse.getEventButton() >= 0) {
+			InputEvent(Mouse.getEventButton() - 100, Mouse.getEventButtonState(), false).call()
 		}
 		return next
 	}
 
 	fun nextKeyboardEvent(): Boolean {
 		val next = Keyboard.next()
-		if (next && Keyboard.getEventKey() != Keyboard.KEY_NONE && !Keyboard.isRepeatEvent()) InputGeneration.bump()
-		if (next && Keyboard.getEventKeyState()) {
-			Minecraft189Splash.dismiss()
-			KeystrokesInput.press(Keyboard.getEventKey(), Keyboard.isRepeatEvent())
-		}
+		if (next) InputEvent(Keyboard.getEventKey(), Keyboard.getEventKeyState(), Keyboard.isRepeatEvent()).call()
 		return next
 	}
 

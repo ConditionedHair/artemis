@@ -4,6 +4,8 @@ import com.github.conditioner.artemis.client.ArtemisClient
 import com.github.conditioner.artemis.platform.Keybind
 import com.github.conditioner.artemis.event.EventManager
 import com.github.conditioner.artemis.event.impl.CloseGameEvent
+import com.github.conditioner.artemis.event.impl.InputEvent
+import com.github.conditioner.artemis.event.impl.PlayerJumpEvent
 import com.github.conditioner.artemis.event.impl.TickEvent
 import java.util.ArrayDeque
 
@@ -19,11 +21,11 @@ object KeystrokesInput {
 			trackPlayer(ArtemisClient.platform.observations.clientPlayer)
 			KeyBindingAccess.snapshot()
 		}
+		EventManager.register<InputEvent> {
+			if (it.action == InputEvent.Action.PRESS) state.press(it.code)
+		}
+		EventManager.register<PlayerJumpEvent> { onJump(it.entity) }
 		EventManager.register<CloseGameEvent> { reset() }
-	}
-
-	fun press(inputCode: Int, repeat: Boolean = false) {
-		state.press(inputCode, repeat)
 	}
 
 	fun cps(key: Keybind): Int = state.cps(key)
@@ -39,7 +41,7 @@ object KeystrokesInput {
 		player = null
 	}
 
-	fun onJump(entity: Any?) {
+	private fun onJump(entity: Any?) {
 		val localPlayer = ArtemisClient.platform.observations.clientPlayer ?: return
 		if (entity !== localPlayer) return
 		trackPlayer(localPlayer)
@@ -66,8 +68,8 @@ internal class KeystrokesInputState(
 	private val clicks = mapOf(Keybind.ATTACK to Clicks(), Keybind.USE to Clicks())
 	private var lastJump: Long? = null
 
-	fun press(inputCode: Int, repeat: Boolean = false) {
-		if (inputCode == 0 || repeat) return
+	fun press(inputCode: Int) {
+		if (inputCode == 0) return
 		val now = clock()
 		for ((key, history) in clicks) {
 			updateBinding(key, history)

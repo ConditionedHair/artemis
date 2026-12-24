@@ -40,7 +40,7 @@ Adapters both versions have: `Platform`, `Input`, `GameObservations`, `Window`, 
 
 - `ArtemisScreen.handleMouseInput` reads presses, releases and drags from the LWJGL event queue with the event's own cursor position.
 - Vanilla calls `currentScreen.handleInput()` only from `runTick`, 20 times a second. `MinecraftInjector` also calls it once per frame in `runGameLoop`, before `checkGLError("Pre render")`. That point is outside the frame's matrix push and framebuffer bind, so a button that starts a world load behaves as it would from `runTick`. Failures use vanilla's `Updating screen events` crash report.
-- `Mouse.next` and `Keyboard.next` in `runTick` and `GuiScreen.handleInput` go through `MinecraftInjector`, so Keystrokes and CPS see every event without consuming any.
+- `Mouse.next` and `Keyboard.next` in `runTick` and `GuiScreen.handleInput` go through `MinecraftInjector`, so `InputEvent` is raised for every key and button without consuming any.
 
 ## 1.8.9 splash
 
@@ -57,7 +57,7 @@ Adapters both versions have: `Platform`, `Input`, `GameObservations`, `Window`, 
 - The engine skips a missing `INVOKE` site silently on 1.8.9. After changing a hook, check that every stage is still counted.
 - Loading frames call `Minecraft.updateDisplay()`, not `Display.update()`. LWJGL reports a resize only once, so a bare update would lose it.
 - `complete()` uploads queued images first. The menu font would otherwise be missing from the first frame of the wordmark, because uploads normally wait for a tick.
-- A key or mouse press during the ending dismisses it and still reaches the screen underneath.
+- A key or mouse press during the ending dismisses it, through `InputEvent`, and still reaches the screen underneath.
 - Reloading resources later shows vanilla's behaviour, with no splash.
 
 On both versions a splash failure is logged once with `[Artemis]`, turns the splash off for the session and never stops loading. 1.8.9 then keeps the last frame drawn, and 1.21.10 shows a plain dark screen, until the title appears.
@@ -94,16 +94,16 @@ Gradle compiles against a named copy of the client and remaps Artemis to runtime
 | --- | --- |
 | `Minecraft.run` HEAD, `tick` RETURN, `destroy` HEAD | Startup, `TickEvent`, and `CloseGameEvent` before the world disconnects |
 | `Minecraft.setScreen` HEAD | Swaps in a [replaced screen](ARCHITECTURE.md#replaced-screens) |
-| `KeyboardHandler.keyPress` HEAD | Keystrokes. Key events are raised only with a player and no screen or overlay. Drops repeats of a key that started a hold |
+| `KeyboardHandler.keyPress` HEAD | `InputEvent`. `KeyPressEvent` and `KeyReleaseEvent` are raised only with a player and no screen or overlay. Drops repeats of a key that started a hold |
 | `KeyboardInput.tick` | Toggle Sprint/Sneak. It adds nothing while vanilla's own Toggle option is on |
-| `MouseHandler.onButton`, `turnPlayer` HEAD | Button presses and raw mouse motion |
-| `LivingEntity.jumpFromGround` HEAD | Keystrokes' jump tile |
-| `MultiPlayerGameMode.attack` HEAD | Reach. Unlike 1.8.9's `Entity.hitByEntity`, it sees every local attack |
+| `MouseHandler.onButton`, `turnPlayer` HEAD | `InputEvent` for buttons, and raw mouse motion |
+| `LivingEntity.jumpFromGround` HEAD | `PlayerJumpEvent` |
+| `MultiPlayerGameMode.attack` HEAD | `PlayerAttackEvent`. Unlike 1.8.9's `Entity.hitByEntity`, it sees every local attack |
 | `GameRenderer.render`, before the GUI flush | HUD drawing, then the splash while a `LoadingOverlay` is open. Also passes the `GuiRenderState` that `ShapeBatchRenderState` needs |
 | `LoadingOverlay.render` | Reports the reload's progress, makes the background Ink and hides the Mojang logo |
 | `LoadingOverlay.drawProgressBar` | Emptied |
 | `LoadingOverlay.tick`, before `Util.getMillis` | `complete()`, reached once the reload is done |
-| `AbstractContainerScreen.removed` HEAD | Last Ender Chest observation |
+| `AbstractContainerScreen.removed` HEAD | `ContainerCloseEvent`, for the last Ender Chest observation |
 | `ChatComponent`, every method | Chat text shadow. The background stays with vanilla's Text Background Opacity |
 | `LivingEntityRenderer.shouldShowName`, `EntityRenderer.extractRenderState`, `InventoryScreen.renderEntityInInventory`, `NameTagFeatureRenderer` and its `Storage` | [Nametags](NAMETAGS.md) |
 | `LevelRenderer`, `EntityRenderer`, `EntityRenderDispatcher`, `BlockEntityRenderDispatcher` | [Entity culling](OPTIMIZATIONS.md#entity-culling) |
@@ -153,7 +153,7 @@ The input adapter converts GLFW codes to the LWJGL 2 numbers that shared code an
 1. Add `versions/<version>` with its verified game, library and mapping inputs, and its Java release in the root `javaReleases` map.
 2. Implement the platform interfaces and a loader. Do not copy core policy or return invented values.
 3. Add it to `GameVersion`, then to each mod's `supportedVersions` as that mod's hooks and adapters work.
-4. Write its own bytecode patches. A 1.8.9 patch does not carry over because a feature has the same name. For a modern version, start with `AbstractWidget.render` and `GuiGraphics.blitSprite`, and compare the game's sprite names with `MenuSprite`.
+4. Write its own bytecode patches. A 1.8.9 patch does not carry over because a feature has the same name. For a modern version, start with `AbstractWidget.render` and `GuiGraphics.blitSprite`, and compare the game's sprite names with `MenuSprite`. Raise `InputEvent`, `PlayerJumpEvent`, `PlayerAttackEvent` and `ContainerCloseEvent` from it. Shared features need nothing else to see input, jumps, attacks and closing containers.
 5. Work through [VALIDATION.md](VALIDATION.md) before claiming support.
 
 The shared-interface pattern follows [Sorus](https://github.com/sorusclient/client/tree/84c9dfee897e016de511c6ac3abe11ee4a065f4c). None of its source is copied.

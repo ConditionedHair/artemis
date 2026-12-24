@@ -3,6 +3,7 @@ package com.github.conditioner.artemis.client
 import com.github.conditioner.artemis.event.EventManager
 import com.github.conditioner.artemis.event.impl.KeyPressEvent
 import com.github.conditioner.artemis.input.InputCodes
+import com.github.conditioner.artemis.input.InputGeneration
 import com.github.conditioner.artemis.mapping.Mappings
 import com.github.conditioner.artemis.mod.HudMod
 import com.github.conditioner.artemis.mod.ModRegistry
@@ -50,6 +51,7 @@ object ArtemisClient {
 		ClientPreferences.restore()
 		IMAGES.forEach(ImageResources::load)
 		EventManager.register(this::onKeyPressed)
+		InputGeneration.registerEvents()
 		ImageResources.registerEvents()
 		ScreenController.registerEvents()
 		HudVisibilityController.registerEvents()
