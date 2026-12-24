@@ -152,15 +152,29 @@ Dispatch runs on the calling thread, in registration order, and matches only the
 `InjectionEngine` implements a Sorus-style API over readable names:
 
 - `@Hook("net/minecraft/…")` names the target class of an `Injector` object.
-- `@Inject("run", "()V", At("HEAD"))` calls a no-argument static callback at a site.
+- `@Inject("run", "()V", At("HEAD"))` calls a static callback at a site. Its `effect` decides what the answer does.
 - `@Modify("clickMouse", "()V")` edits the `MethodNode`. `owner` resolves a member against the vanilla class that declares it.
 - `callback(name, desc)` builds the call to one of the injector's own callbacks, and `hasCallback(method, name)` tells whether an edit was already applied.
+
+| Effect | Allowed at | Callback returns | Result |
+| --- | --- | --- | --- |
+| `NOTIFY` (default) | `HEAD`, `RETURN`, `INVOKE` | Nothing | None |
+| `SKIP` | `HEAD` of a `void` method | `Boolean` | `true` returns from the target |
+| `REPLACE_ARGUMENT` | `HEAD` | The new argument | Stored in argument number `argument`, counted from 1 |
+| `REPLACE_RESULT` | `RETURN` of a method with a result | The new result | Returned instead |
+
+A callback takes nothing, or these in order: the current result (`REPLACE_RESULT` only), the target object (unless the target is static), then as many of the target's arguments as it needs, from the first. `INVOKE` callbacks take nothing. Declare game types as `Any`: the engine casts the answer back. It checks all of this while transforming and names both methods when they do not fit.
+
+Use `@Inject` when one of these effects is enough and `@Modify` for anything else. `Patches.kt` has the helpers both versions' edits share.
 
 Rules for injectors:
 
 - Edits are named `patch<Method>`. Only callbacks are `@JvmStatic`. Their signatures use `Any` and primitives, because the engine reflects on injectors during transformation and must not load a game class. The body casts and delegates to a platform adapter.
 - Edits must be idempotent and must assert the instruction shape they expect.
-- Several edits of one method run in order of their Kotlin function names, so renaming one can reorder them.
+- Several edits of one method run in order of their Kotlin function names, so renaming one can reorder them. `@Modify` edits run before `@Inject` callbacks are added. Callbacks at one method's `HEAD` run in reverse name order, because each is inserted at the start.
+- At `RETURN`, arguments have whatever value the method last stored in them. The compiler may also reuse an argument's slot for another variable, and the game then refuses to load the class. The engine cannot see this, so check the target's bytecode before taking arguments at `RETURN`, and use `@Modify` if a slot is reused.
+- An `@Inject` that matches its method but finds no site fails while transforming, as does `SKIP` on a constructor.
+- `callsTo` compares the class a call names. Pass `calledOn` when the game calls an inherited method through a subclass.
 - The engine writes with `COMPUTE_MAXS`, which does not repair frames. A new branch target needs its own frame.
 - Never load a game class during transformation.
 - A callback for a missing or disabled mod must leave vanilla's behaviour unchanged.

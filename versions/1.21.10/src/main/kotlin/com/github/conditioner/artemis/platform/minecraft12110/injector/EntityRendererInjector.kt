@@ -1,21 +1,23 @@
 package com.github.conditioner.artemis.platform.minecraft12110.injector
 
+import com.github.conditioner.artemis.injection.Hook
+import com.github.conditioner.artemis.injection.Injector
+import com.github.conditioner.artemis.injection.Modify
+import com.github.conditioner.artemis.injection.callsTo
 import com.github.conditioner.artemis.platform.minecraft12110.Minecraft12110EntityCulling
 import com.github.conditioner.artemis.platform.minecraft12110.nametag.Minecraft12110Nametags
 import net.minecraft.world.entity.Entity
 import net.minecraft.world.phys.AABB
-import com.github.conditioner.artemis.injection.Hook
-import com.github.conditioner.artemis.injection.Injector
-import com.github.conditioner.artemis.injection.Modify
 import org.objectweb.asm.Opcodes.*
 import org.objectweb.asm.tree.*
 
 @Hook("net/minecraft/client/renderer/entity/EntityRenderer")
 internal object EntityRendererInjector : Injector() {
+	private const val ENTITY_RENDERER = "net/minecraft/client/renderer/entity/EntityRenderer"
+
 	@Modify("extractRenderState", "(Lnet/minecraft/world/entity/Entity;Lnet/minecraft/client/renderer/entity/state/EntityRenderState;F)V")
 	fun patchExtractRenderState(method: MethodNode) {
-		val show = method.instructions.toArray().filterIsInstance<MethodInsnNode>()
-			.single { it.owner == "hnx" && it.name == "a" && it.desc == "(Lcdv;D)Z" }
+		val show = method.callsTo(hookSymbols, ENTITY_RENDERER, "shouldShowName", "(Lnet/minecraft/world/entity/Entity;D)Z", expected = 1).single()
 		method.instructions.insert(show, InsnList().apply {
 			add(VarInsnNode(ALOAD, 1))
 			add(callback("nametagVisible", "(ZLjava/lang/Object;)Z"))
@@ -25,10 +27,9 @@ internal object EntityRendererInjector : Injector() {
 	@Modify("shouldRender", "(Lnet/minecraft/world/entity/Entity;Lnet/minecraft/client/renderer/culling/Frustum;DDD)Z")
 	fun patchShouldRender(method: MethodNode) {
 		if (hasCallback(method, "cullingCandidate")) return
-		val renderer = "net/minecraft/client/renderer/entity/EntityRenderer"
 		val boxDesc = "(Lnet/minecraft/world/entity/Entity;)Lnet/minecraft/world/phys/AABB;"
-		val owner = hookSymbols[renderer]
-		val name = hookSymbols.method(renderer, "getBoundingBoxForCulling", boxDesc)
+		val owner = hookSymbols[ENTITY_RENDERER]
+		val name = hookSymbols.method(ENTITY_RENDERER, "getBoundingBoxForCulling", boxDesc)
 		val desc = hookSymbols.descriptor(boxDesc)
 		val box = method.instructions.toArray().filterIsInstance<MethodInsnNode>()
 			.first { it.owner == owner && it.name == name && it.desc == desc }

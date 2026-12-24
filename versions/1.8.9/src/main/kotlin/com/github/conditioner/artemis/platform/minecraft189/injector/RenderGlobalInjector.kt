@@ -1,6 +1,8 @@
 package com.github.conditioner.artemis.platform.minecraft189.injector
 
+import com.github.conditioner.artemis.injection.At
 import com.github.conditioner.artemis.injection.Hook
+import com.github.conditioner.artemis.injection.Inject
 import com.github.conditioner.artemis.injection.Injector
 import com.github.conditioner.artemis.injection.Modify
 import com.github.conditioner.artemis.platform.minecraft189.Minecraft189ChunkBuilding
@@ -29,16 +31,6 @@ internal object RenderGlobalInjector : Injector() {
 		"(Ljava/lang/Object;Ljava/lang/Object;ILjava/util/List;Ljava/util/Queue;ZLjava/lang/Object;Ljava/lang/Object;)V"
 
 	private const val CAMERA_VAR = 4
-
-	@Modify("renderEntities", "(Lnet/minecraft/entity/Entity;Lnet/minecraft/client/renderer/culling/ICamera;F)V")
-	fun patchRenderEntities(method: MethodNode) {
-		if (hasCallback(method, "cullingBeforeEntities")) return
-		method.instructions.insert(InsnList().apply {
-			add(VarInsnNode(ALOAD, 1))
-			add(VarInsnNode(FLOAD, 3))
-			add(callback("cullingBeforeEntities", "(Ljava/lang/Object;F)V"))
-		})
-	}
 
 	@Modify("setupTerrain", "(Lnet/minecraft/entity/Entity;DLnet/minecraft/client/renderer/culling/ICamera;IZ)V")
 	fun patchSetupTerrain(method: MethodNode) {
@@ -201,6 +193,7 @@ internal object RenderGlobalInjector : Injector() {
 	fun rebuildNearbyNow(containsCamera: Boolean): Boolean = Minecraft189ChunkBuilding.rebuildNearbyNow(containsCamera)
 
 	@JvmStatic
-	fun cullingBeforeEntities(viewer: Any, partialTicks: Float) =
+	@Inject("renderEntities", "(Lnet/minecraft/entity/Entity;Lnet/minecraft/client/renderer/culling/ICamera;F)V", At("HEAD"))
+	fun cullingBeforeEntities(renderGlobal: Any, viewer: Any, camera: Any, partialTicks: Float) =
 		Minecraft189EntityCulling.beforeEntities(viewer as Entity, partialTicks)
 }

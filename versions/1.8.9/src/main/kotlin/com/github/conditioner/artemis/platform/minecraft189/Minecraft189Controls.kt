@@ -251,12 +251,7 @@ internal object Minecraft189Controls {
 
 private val mappings by lazy { RuntimeMappings.configured(ArtemisClient.mappings) }
 
-internal fun field(owner: String, name: String): Field =
-	Class.forName(mappings[owner].replace('/', '.'))
-		.getDeclaredField(mappings.field(owner, name))
-		.apply { isAccessible = true }
+internal fun field(owner: String, name: String): Field = mappings.findField(owner, name)
 
 internal fun method(owner: String, name: String, desc: String, vararg parameters: Class<*>): Method =
-	Class.forName(mappings[owner].replace('/', '.'))
-		.getDeclaredMethod(mappings.method(owner, name, desc), *parameters)
-		.apply { isAccessible = true }
+	mappings.findMethod(owner, name, desc, *parameters)

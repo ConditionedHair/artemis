@@ -58,31 +58,30 @@ class InjectionEngine(injectors: List<Injector>, private val symbols: RuntimeMap
 		}
 		for (callback in edits) {
 			val inject = callback.getAnnotation(Inject::class.java) ?: continue
-			require(callback.parameterCount == 0 && callback.returnType == Void.TYPE) {
-				"Expected a no-argument Unit callback: $callback"
-			}
 			val static = Modifier.isStatic(callback.modifiers)
 			val callbackOwner = Type.getInternalName(callback.declaringClass)
+			val callbackDescriptor = Type.getMethodDescriptor(callback)
 			val name = symbols.method(owner, inject.name, inject.desc)
 			val descriptor = symbols.descriptor(inject.desc)
+			val target = "$owner.${inject.name}${inject.desc}"
 			for (method in original.filter { it.name == name && it.desc == descriptor }) {
 				if (method.instructions.any {
-						it is MethodInsnNode && it.owner == callbackOwner && it.name == callback.name && it.desc == "()V"
+						it is MethodInsnNode && it.owner == callbackOwner && it.name == callback.name && it.desc == callbackDescriptor
 					}) continue
 				require(static || (method.access and ACC_STATIC == 0 &&
 					(method.name != "<init>" || inject.at.value == "RETURN"))) {
 					"Instance callbacks require an initialized target receiver: $callback"
 				}
+				val callbackSite = CallbackSite(callback, node.name, target, method, inject)
 				val sites = sites(method, inject.at)
-				if (sites.isEmpty()) continue
+				require(sites.isNotEmpty()) { "${type.simpleName}.${callback.name} finds no ${inject.at.value} in $target" }
 				val accessor = if (static) null else receiverAccessor(node, Type.getInternalName(type))
 				for (site in sites) {
-					val call = InsnList()
-					if (accessor != null) {
-						call.add(VarInsnNode(ALOAD, 0))
-						call.add(MethodInsnNode(INVOKESPECIAL, node.name, accessor, "()L${Type.getInternalName(type)};", false))
+					val call = if (accessor == null) callbackSite.instructions() else InsnList().apply {
+						add(VarInsnNode(ALOAD, 0))
+						add(MethodInsnNode(INVOKESPECIAL, node.name, accessor, "()L${Type.getInternalName(type)};", false))
+						add(MethodInsnNode(INVOKEVIRTUAL, callbackOwner, callback.name, callbackDescriptor, false))
 					}
-					call.add(MethodInsnNode(if (static) INVOKESTATIC else INVOKEVIRTUAL, callbackOwner, callback.name, "()V", false))
 					if (inject.at.value == "INVOKE" && inject.at.shift == At.Shift.AFTER) {
 						method.instructions.insert(site, call)
 					} else {

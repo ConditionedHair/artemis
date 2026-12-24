@@ -3,6 +3,7 @@ package com.github.conditioner.artemis.platform.minecraft12110.injector
 import com.github.conditioner.artemis.injection.Hook
 import com.github.conditioner.artemis.injection.Injector
 import com.github.conditioner.artemis.injection.Modify
+import com.github.conditioner.artemis.injection.callsTo
 import com.github.conditioner.artemis.platform.minecraft12110.Minecraft12110Controls
 import org.objectweb.asm.Opcodes.*
 import org.objectweb.asm.tree.*
@@ -16,7 +17,7 @@ internal object CheckboxInjector : Injector() {
 	@Modify("renderWidget", RENDER_WIDGET_DESC)
 	fun patchRenderWidget(method: MethodNode) {
 		if (hasCallback(method, "drawCheckbox")) return
-		val blits = method.callsTo(GUI_GRAPHICS, "blitSprite", BLIT_DESC)
+		val blits = method.callsTo(hookSymbols, GUI_GRAPHICS, "blitSprite", BLIT_DESC)
 		check(blits.size == 1) { "Checkbox.renderWidget draws ${blits.size} sprites, expected one" }
 		method.instructions.insertBefore(blits.single(), VarInsnNode(ALOAD, 0))
 		method.instructions.set(blits.single(), callback("drawCheckbox", "($ANY$ANY${ANY}IIIII$ANY)V"))

@@ -185,3 +185,20 @@ FD: gds$a/d net/minecraft/client/gui/components/CommandSuggestions$SuggestionsLi
 FD: gpa/v net/minecraft/client/gui/screens/inventory/PageButton/isForward
 FD: gpv/x net/minecraft/client/gui/screens/multiplayer/JoinMultiplayerScreen/deleteButton
 FD: gpv/a net/minecraft/client/gui/screens/multiplayer/JoinMultiplayerScreen/serverSelectionList
+CL: gad net/minecraft/client/Options
+CL: gjx net/minecraft/client/gui/render/GuiRenderer
+CL: bes net/minecraft/util/FormattedCharSequence
+FD: gad/y net/minecraft/client/Options/keyShift
+FD: gad/z net/minecraft/client/Options/keySprint
+FD: gaa/r net/minecraft/client/MouseHandler/accumulatedDX
+FD: gaa/s net/minecraft/client/MouseHandler/accumulatedDY
+MD: fzx/f ()Z net/minecraft/client/KeyMapping/isDown ()Z
+MD: fzz/S ()Z net/minecraft/client/Minecraft/renderNames ()Z
+MD: fzz/au ()Lcdv; net/minecraft/client/Minecraft/getCameraEntity ()Lnet/minecraft/world/entity/Entity;
+MD: hnx/a (Lcdv;D)Z net/minecraft/client/renderer/entity/EntityRenderer/shouldShowName (Lnet/minecraft/world/entity/Entity;D)Z
+MD: hnx/b (Lcdv;F)Lhuk; net/minecraft/client/renderer/entity/EntityRenderer/createRenderState (Lnet/minecraft/world/entity/Entity;F)Lnet/minecraft/client/renderer/entity/state/EntityRenderState;
+MD: gjx/a (Lcom/mojang/blaze3d/buffers/GpuBufferSlice;)V net/minecraft/client/gui/render/GuiRenderer/render (Lcom/mojang/blaze3d/buffers/GpuBufferSlice;)V
+MD: gdd/b (Lgda;Lbes;III)V net/minecraft/client/gui/GuiGraphics/drawString (Lnet/minecraft/client/gui/Font;Lnet/minecraft/util/FormattedCharSequence;III)V
+MD: gdd/a (Lgda;Lbes;IIIZ)V net/minecraft/client/gui/GuiGraphics/drawString (Lnet/minecraft/client/gui/Font;Lnet/minecraft/util/FormattedCharSequence;IIIZ)V
+MD: gdd/b (Lgda;Lxx;III)V net/minecraft/client/gui/GuiGraphics/drawString (Lnet/minecraft/client/gui/Font;Lnet/minecraft/network/chat/Component;III)V
+MD: gdd/a (Lgda;Lxx;IIIZ)V net/minecraft/client/gui/GuiGraphics/drawString (Lnet/minecraft/client/gui/Font;Lnet/minecraft/network/chat/Component;IIIZ)V

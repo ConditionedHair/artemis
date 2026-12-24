@@ -20,6 +20,7 @@ All runs were on macOS arm64. Evidence is in the folder named in each row.
 | **Styled controls**, 2026-12-23, `.cache/controls/` | See [Styled controls](#styled-controls) | See the same section |
 | **Styled lists and hold to delete**, 2026-12-24, `.cache/controls/stage2/` | See [Styled lists](#styled-lists) | See the same section |
 | **Worlds screen in core**, 2026-12-24, `.cache/worlds/` | See [Worlds screen](#worlds-screen) | See the same section |
+| **Shared hook forms**, 2026-12-24, `.cache/hook-points/` in the main checkout | All 86 patched classes link on a JVM, and every changed instruction is a callback's new arguments or name. On both versions: styled and vanilla menus, the worlds screen and Back, one connection per play click, server deletion only after a full hold, the modules button, the jump tile, reach, the Ender Chest HUD, and entity culling going from 1 to 4 pigs when off. On 1.21.10, holding Enter deletes one server | Custom capes, cached clouds after a world change, command completion, block entity culling by count |
 | **Per-frame screen input**, 2026-12-18 | The hook loads and a world starts | The raised menu frame limit |
 
 These runs predate the December 2026 cleanup, which removed the legacy settings view and moved the input, platform and injector code. That cleanup was checked by building both clients and comparing the patched 1.8.9 bytecode with the previous build. On 2026-12-23 both clients also started offline and loaded their resources with no Artemis error in the log (`.cache/cleanup/native/`). **No world was entered and nothing was checked on screen.** Start with input, mouse motion, the Ender Chest view, Reach, the Legacy Animations first-person view and the settings menus.
@@ -164,6 +165,7 @@ Both settings stay off by default until this passes.
 
 ## Known limitations
 
+- 1.8.9 can freeze on Save and Quit to Title. Vanilla stops the integrated server when the player disconnects, and if that finishes first, `IntegratedServer.initiateShutdown` waits for a task that never runs. It happened with and without the shared hook forms.
 - Pylon in a Minecraft Launcher install has not been verified.
 - 1.21.10 logs a session token only if Realms rejects it as malformed, because the server's error quotes it.
 - The offline development user cannot join online-mode servers.

@@ -1,29 +1,17 @@
 package com.github.conditioner.artemis.platform.minecraft189.injector
 
+import com.github.conditioner.artemis.injection.At
+import com.github.conditioner.artemis.injection.Effect
 import com.github.conditioner.artemis.injection.Hook
+import com.github.conditioner.artemis.injection.Inject
 import com.github.conditioner.artemis.injection.Injector
-import com.github.conditioner.artemis.injection.Modify
 import com.github.conditioner.artemis.platform.minecraft189.Minecraft189EntityCulling
 import net.minecraft.entity.Entity
-import org.objectweb.asm.Opcodes.*
-import org.objectweb.asm.tree.*
 
 @Hook("net/minecraft/client/renderer/entity/RenderManager")
 internal object RenderManagerInjector : Injector() {
-	@Modify("shouldRender", "(Lnet/minecraft/entity/Entity;Lnet/minecraft/client/renderer/culling/ICamera;DDD)Z")
-	fun patchShouldRender(method: MethodNode) {
-		if (hasCallback(method, "cullingEntityVisible")) return
-		val returns = method.instructions.filter { it.opcode == IRETURN }
-		require(returns.isNotEmpty()) { "No return in ${method.name}${method.desc}" }
-		for (exit in returns) {
-			method.instructions.insertBefore(exit, InsnList().apply {
-				add(VarInsnNode(ALOAD, 1))
-				add(callback("cullingEntityVisible", "(ZLjava/lang/Object;)Z"))
-			})
-		}
-	}
-
 	@JvmStatic
-	fun cullingEntityVisible(vanilla: Boolean, entity: Any): Boolean =
+	@Inject("shouldRender", "(Lnet/minecraft/entity/Entity;Lnet/minecraft/client/renderer/culling/ICamera;DDD)Z", At("RETURN"), Effect.REPLACE_RESULT)
+	fun cullingEntityVisible(vanilla: Boolean, manager: Any, entity: Any): Boolean =
 		Minecraft189EntityCulling.entityVisible(vanilla, entity as Entity)
 }

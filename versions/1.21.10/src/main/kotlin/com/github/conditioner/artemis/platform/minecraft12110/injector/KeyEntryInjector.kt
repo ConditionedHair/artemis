@@ -3,6 +3,7 @@ package com.github.conditioner.artemis.platform.minecraft12110.injector
 import com.github.conditioner.artemis.injection.Hook
 import com.github.conditioner.artemis.injection.Injector
 import com.github.conditioner.artemis.injection.Modify
+import com.github.conditioner.artemis.injection.callsTo
 import com.github.conditioner.artemis.platform.minecraft12110.Minecraft12110Controls
 import org.objectweb.asm.Opcodes.*
 import org.objectweb.asm.tree.*
@@ -10,13 +11,14 @@ import org.objectweb.asm.tree.*
 @Hook("net/minecraft/client/gui/screens/options/controls/KeyBindsList\$KeyEntry")
 internal object KeyEntryInjector : Injector() {
 	private const val KEY_ENTRY = "net/minecraft/client/gui/screens/options/controls/KeyBindsList\$KeyEntry"
+	private const val BUTTON = "net/minecraft/client/gui/components/Button"
 	private const val ABSTRACT_WIDGET = "net/minecraft/client/gui/components/AbstractWidget"
 	private const val ANY = "Ljava/lang/Object;"
 
 	@Modify("renderContent", "(Lnet/minecraft/client/gui/GuiGraphics;IIZF)V")
 	fun patchRenderContent(method: MethodNode) {
 		if (hasCallback(method, "drawKeycap")) return
-		val draws = method.callsTo(ABSTRACT_WIDGET, "render", RENDER_WIDGET_DESC)
+		val draws = method.callsTo(hookSymbols, ABSTRACT_WIDGET, "render", RENDER_WIDGET_DESC, calledOn = BUTTON)
 		check(draws.size == 2) { "KeyEntry.renderContent draws ${draws.size} buttons, expected reset and change" }
 		val fields = method.instructions.toArray().filterIsInstance<FieldInsnNode>()
 		val change = fields.last { method.instructions.indexOf(it) < method.instructions.indexOf(draws[1]) }

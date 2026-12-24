@@ -88,7 +88,7 @@ A world is deleted by `func_146621_a`, its folder. `func_146614_d` is the displa
 
 ## 1.21.10 hooks
 
-Gradle compiles against a named copy of the client and remaps Artemis to runtime names. `patchedClient` applies the injectors to the original class bytes and writes a separate JAR. It fails if a patched class does not call every public static callback of its injector. Targets' obfuscated names are in `12110-hooks.srg`. The `turnPlayer` deltas use runtime field names directly.
+Gradle compiles against a named copy of the client and remaps Artemis to runtime names. `patchedClient` applies the injectors to the original class bytes and writes a separate JAR. It fails if a patched class does not call every public static callback of its injector. Targets' obfuscated names are in `12110-hooks.srg`.
 
 | Target | Purpose |
 | --- | --- |
