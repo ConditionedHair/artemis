@@ -10,7 +10,7 @@ abstract class GamePlatform {
 	abstract val window: GameWindow
 	abstract val worlds: GameWorlds
 	abstract val player: GamePlayer?
-	abstract val enderChestContents: List<GameItemStack?>?
+	abstract val enderChest: EnderChestSource
 	abstract val items: GameItems
 	abstract val renderer: GuiRenderer
 	abstract val font: FontRenderer

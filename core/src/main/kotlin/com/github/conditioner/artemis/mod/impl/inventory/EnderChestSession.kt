@@ -1,24 +1,18 @@
 package com.github.conditioner.artemis.mod.impl.inventory
 
-class EnderChestWindow<T : Any>(
-	val identity: Any,
-	val size: Int,
-	val actualEnderInventory: Boolean,
-	val matchesEnderTitle: Boolean,
-	val slots: () -> List<T?>,
-)
+import com.github.conditioner.artemis.platform.EnderChestWindow
+import com.github.conditioner.artemis.platform.GameItemStack
 
-class EnderChestSession<T : Any>(private val copy: (T) -> T) {
+class EnderChestSession {
 	private var world: Any? = null
 	private var player: Any? = null
 	private var connection: Any? = null
 	private var pendingTicks = 0
 	private var seenWindow: Any? = null
 	private var trackedWindow: Any? = null
-	private var snapshot: List<T?>? = null
 
-	val contents: List<T?>?
-		get() = snapshot?.map { it?.let(copy) }
+	var contents: List<GameItemStack?>? = null
+		private set
 
 	fun retainSession(world: Any?, player: Any?, connection: Any?) {
 		if (
@@ -34,19 +28,19 @@ class EnderChestSession<T : Any>(private val copy: (T) -> T) {
 		pendingTicks = if (enderChest) 20 else 0
 	}
 
-	fun tick(window: EnderChestWindow<T>?) {
+	fun tick(window: EnderChestWindow?) {
 		if (world == null || player == null || connection == null) return
 		if (pendingTicks > 0) pendingTicks--
 		observeWindow(window)
 	}
 
-	fun close(window: EnderChestWindow<T>) {
+	fun close(window: EnderChestWindow) {
 		if (world == null || player == null || connection == null) return
 		observeWindow(window)
 		observeWindow(null)
 	}
 
-	private fun observeWindow(window: EnderChestWindow<T>?) {
+	private fun observeWindow(window: EnderChestWindow?) {
 		if (window == null) {
 			seenWindow = null
 			trackedWindow = null
@@ -64,7 +58,7 @@ class EnderChestSession<T : Any>(private val copy: (T) -> T) {
 		}
 		if (window.identity === trackedWindow && window.size == 27) {
 			val slots = window.slots()
-			if (slots.size == 27) snapshot = slots.map { it?.let(copy) }
+			if (slots.size == 27) contents = slots
 		}
 	}
 
@@ -75,6 +69,6 @@ class EnderChestSession<T : Any>(private val copy: (T) -> T) {
 		pendingTicks = 0
 		seenWindow = null
 		trackedWindow = null
-		snapshot = null
+		contents = null
 	}
 }

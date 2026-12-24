@@ -3,7 +3,7 @@ package com.github.conditioner.artemis.platform.minecraft189.injector
 import com.github.conditioner.artemis.injection.Injector
 import com.github.conditioner.artemis.injection.Hook
 import com.github.conditioner.artemis.injection.Modify
-import com.github.conditioner.artemis.mod.impl.legacyanimations.LegacyAnimationsMod
+import com.github.conditioner.artemis.mod.VanillaOverrides
 import com.github.conditioner.artemis.platform.minecraft189.Minecraft189FirstPersonItemRenderer
 import org.objectweb.asm.Opcodes.*
 import org.objectweb.asm.tree.*
@@ -44,9 +44,6 @@ internal object ItemRendererInjector : Injector() {
 	@JvmStatic
 	fun applyFirstPersonTransform(renderer: Any?, equipProgress: Float, swingProgress: Float) {
 		if (renderer == null) return
-		val nativeRenderer = Minecraft189FirstPersonItemRenderer(renderer)
-		val mod = LegacyAnimationsMod.instance
-		if (mod == null) nativeRenderer.transform(equipProgress, 0.0F)
-		else mod.applyFirstPersonTransform(nativeRenderer, equipProgress, swingProgress)
+		VanillaOverrides.transformHeldItem(Minecraft189FirstPersonItemRenderer(renderer), equipProgress, swingProgress)
 	}
 }

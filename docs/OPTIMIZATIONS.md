@@ -28,6 +28,9 @@ shown only on versions listed in `OptimizationsMod.ENTITY_CULLING_VERSIONS`.
 
 ### Core (`mod/impl/optimizations/culling/`)
 
+- `EntityCulling` holds the rules both versions share: when to open a snapshot, whether labels keep an
+  entity visible, and whether to hide an entity or block entity. If a version says culling is not allowed
+  for the frame, results are cleared and nothing is hidden.
 - `CullingEngine` traces on one daemon thread, at most every 10 ms, using the voxel ray tracer in
   `culling/occlusion/`. That is a Kotlin port of
   [LogisticsCraft/OcclusionCulling](https://github.com/LogisticsCraft/OcclusionCulling) (MIT) at
@@ -39,7 +42,7 @@ shown only on versions listed in `OptimizationsMod.ENTITY_CULLING_VERSIONS`.
   found no differences and equal speed.
 - The render thread offers a `CullingSnapshot` (camera, distance, opaque handles and boxes, and a
   `CullingWorld` for block reads) whenever `wantsSnapshot()` is true. The worker publishes an
-  identity set of hidden handles; gates call `isCulled`.
+  identity set of hidden handles; `EntityCulling` reads it with `isCulled`.
 - Fail-open rules: boxes over 32 blocks on any axis, non-finite boxes, and boxes outside the
   tracer's range are never culled; failed block reads are transparent; a failed pass clears all
   results. With no snapshot for one second (no world, or culling off), results are cleared.
@@ -51,6 +54,8 @@ shown only on versions listed in `OptimizationsMod.ENTITY_CULLING_VERSIONS`.
   `loadedEntityList` and, with Block Entities on, every `loadedTileEntityList` entry that has a
   special renderer. The camera is `ActiveRenderInfo.projectViewFromEntity`, so third person traces
   from the real camera.
+- Culling stays on in spectator mode, unlike 1.21.10. Each version passes its own condition to
+  `EntityCulling.begin`, so the shared rules did not change either one.
 - `RenderManager.shouldRender`, before every return: vanilla's answer AND not culled.
 - `TileEntityRendererDispatcher.renderTileEntity` HEAD: return when culled. Items and inventories
   use `renderTileEntityAt` directly and are unaffected.

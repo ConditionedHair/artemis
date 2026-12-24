@@ -1,6 +1,5 @@
 package com.github.conditioner.artemis.platform.minecraft189.injector
 
-import com.github.conditioner.artemis.client.ArtemisClient
 import com.github.conditioner.artemis.event.call
 import com.github.conditioner.artemis.event.impl.RenderGuiEvent
 import com.github.conditioner.artemis.injection.Injector
@@ -8,9 +7,8 @@ import com.github.conditioner.artemis.injection.Hook
 import com.github.conditioner.artemis.injection.Modify
 import com.github.conditioner.artemis.injection.At
 import com.github.conditioner.artemis.injection.Inject
-import com.github.conditioner.artemis.mod.impl.fieldofview.FieldOfViewMod
+import com.github.conditioner.artemis.mod.VanillaOverrides
 import com.github.conditioner.artemis.perf.FramePhaseHooks
-import com.github.conditioner.artemis.platform.GameVersion
 import net.minecraft.client.Minecraft
 import org.objectweb.asm.Opcodes.*
 import org.objectweb.asm.tree.*
@@ -78,11 +76,7 @@ internal object EntityRendererInjector : Injector() {
 		currentMultiplier: Float,
 		partialTicks: Float,
 	): Float {
-		val mod = FieldOfViewMod.instance
-			?: return FieldOfViewMod.interpolateFov(baseFov, previousMultiplier, currentMultiplier, partialTicks)
-		val sprinting = mod.usesCustomFov &&
-			ArtemisClient.version == GameVersion.ONE_EIGHT_NINE &&
-			Minecraft.getMinecraft().thePlayer?.isSprinting == true
-		return mod.calculateFov(baseFov, previousMultiplier, currentMultiplier, partialTicks, sprinting)
+		val sprinting = Minecraft.getMinecraft().thePlayer?.isSprinting == true
+		return VanillaOverrides.fieldOfView(baseFov, previousMultiplier, currentMultiplier, partialTicks, sprinting)
 	}
 }

@@ -1,10 +1,8 @@
 package com.github.conditioner.artemis.platform.minecraft12110
 
-import com.github.conditioner.artemis.mod.impl.nametag.NametagsMod
-import com.github.conditioner.artemis.mod.impl.optimizations.OptimizationsMod
-import com.github.conditioner.artemis.mod.impl.optimizations.culling.CullingEngine
 import com.github.conditioner.artemis.mod.impl.optimizations.culling.CullingSnapshot
 import com.github.conditioner.artemis.mod.impl.optimizations.culling.CullingWorld
+import com.github.conditioner.artemis.mod.impl.optimizations.culling.EntityCulling
 import net.minecraft.client.Camera
 import net.minecraft.client.Minecraft
 import net.minecraft.client.multiplayer.ClientChunkCache
@@ -21,75 +19,47 @@ import net.minecraft.world.level.chunk.status.ChunkStatus
 import net.minecraft.world.phys.AABB
 
 internal object Minecraft12110EntityCulling {
-	private var open: CullingSnapshot? = null
-
-	private var bypass = true
-
-	private var blockEntities = false
-	private var labels = false
 	private var cameraEntity: Entity? = null
 
 	fun beginFrame(camera: Camera) {
-		open = null
 		cameraEntity = null
-		val mod = OptimizationsMod.instance?.takeIf { it.entityCullingActive }
 		val client = Minecraft.getInstance()
 		val level = client.level
-		bypass = mod == null || level == null || client.player?.isSpectator != false
-		if (mod == null || level == null || bypass) {
-			CullingEngine.clear()
-			return
+		EntityCulling.begin(level != null && client.player?.isSpectator == false) { distance ->
+			cameraEntity = camera.entity
+			val position = camera.position
+			CullingSnapshot(
+				Blocks(level!!.chunkSource, level.minY, level.maxY),
+				position.x,
+				position.y,
+				position.z,
+				distance,
+				level.entityCount.coerceAtLeast(64),
+			)
 		}
-		if (!CullingEngine.wantsSnapshot()) return
-		val position = camera.position
-		cameraEntity = camera.entity
-		blockEntities = mod.blockEntityCullingActive
-		labels = mod.nametagsThroughWalls.value && NametagsMod.currentStyle()?.hideAll != true
-		open = CullingSnapshot(
-			Blocks(level.chunkSource, level.minY, level.maxY),
-			position.x,
-			position.y,
-			position.z,
-			mod.cullingDistanceBlocks,
-			level.entityCount.coerceAtLeast(64),
-		)
 	}
 
 	fun endFrame() {
-		val snapshot = open ?: return
-		open = null
 		cameraEntity = null
-		CullingEngine.submit(snapshot)
+		EntityCulling.submit()
 	}
 
 	fun entityCandidate(entity: Entity, box: AABB) {
-		val snapshot = open ?: return
+		val snapshot = EntityCulling.open ?: return
 		if (alwaysDrawn(entity)) return
 		snapshot.add(entity, box.minX, box.minY, box.minZ, box.maxX, box.maxY, box.maxZ)
 	}
 
-	fun entityVisible(vanilla: Boolean, entity: Entity): Boolean =
-		vanilla && (bypass || OptimizationsMod.instance?.entityCullingActive != true || !CullingEngine.isCulled(entity))
-
 	fun blockEntityCulled(blockEntity: BlockEntity): Boolean {
-		if (bypass || OptimizationsMod.instance?.blockEntityCullingActive != true) return false
-		open?.takeIf { blockEntities }?.let { snapshot ->
+		EntityCulling.open?.takeIf { EntityCulling.blockEntitiesActive }?.let { snapshot ->
 			val renderer = Minecraft.getInstance().blockEntityRenderDispatcher
 				.getRenderer<BlockEntity, BlockEntityRenderState>(blockEntity)
 			if (renderer != null && !renderer.shouldRenderOffScreen()) {
 				val pos = blockEntity.blockPos
-				snapshot.add(
-					blockEntity,
-					pos.x - 1.0,
-					pos.y - 1.0,
-					pos.z - 1.0,
-					pos.x + 2.0,
-					pos.y + 2.0,
-					pos.z + 2.0,
-				)
+				snapshot.addBlock(blockEntity, pos.x, pos.y, pos.z)
 			}
 		}
-		return CullingEngine.isCulled(blockEntity)
+		return EntityCulling.blockEntityHidden(blockEntity)
 	}
 
 	private fun alwaysDrawn(entity: Entity): Boolean {
@@ -99,7 +69,7 @@ internal object Minecraft12110EntityCulling {
 			entity is Guardian && entity.hasActiveAttackTarget() ||
 			entity is EndCrystal && entity.beamTarget != null ||
 			entity is Leashable && entity.leashHolder != null ||
-			labels && (entity is Player || entity.shouldShowName())
+			EntityCulling.labelsStayVisible && (entity is Player || entity.shouldShowName())
 	}
 
 	private class Blocks(

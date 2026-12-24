@@ -19,32 +19,28 @@ import net.minecraft.entity.player.EntityPlayer
 import org.lwjgl.opengl.GL11
 
 internal object Minecraft189Nametags {
-	private var inventoryDepth = 0
-
 	private fun category(entity: Entity) = when (entity) {
 		is EntityPlayer -> NametagVisibility.Category.PLAYER
 		is EntityArmorStand -> NametagVisibility.Category.ARMOR_STAND
 		else -> NametagVisibility.Category.OTHER
 	}
 
-	private fun visible(entity: Entity) = NametagVisibility.visible(
-		NametagsMod.currentStyle(), category(entity), Minecraft.getMinecraft().gameSettings.hideGUI,
-	)
+	private val hiddenHud get() = Minecraft.getMinecraft().gameSettings.hideGUI
+
+	private fun visible(entity: Entity, style: NametagStyle) =
+		NametagVisibility.visible(category(entity), hiddenHud, style)
 
 	fun guiEnabled(vanilla: Boolean, entity: Entity): Boolean =
-		if (NametagsMod.currentStyle() == null) vanilla else visible(entity)
+		NametagVisibility.guiEnabled(vanilla, category(entity), hiddenHud)
 
 	fun isCameraEntity(entity: Entity, camera: Entity?): Boolean {
-		if (entity !== camera) return false
 		val client = Minecraft.getMinecraft()
-		return entity !== client.thePlayer || !NametagVisibility.selfVisible(
-			NametagsMod.currentStyle(), client.gameSettings.thirdPersonView != 0, inventoryDepth > 0,
-		)
+		return NametagVisibility.hidesAsCamera(entity, camera, client.thePlayer, client.gameSettings.thirdPersonView != 0)
 	}
 
 	fun renderSneaking(renderer: Render<*>, entity: EntityLivingBase, x: Double, y: Double, z: Double): Boolean {
 		val style = NametagsMod.currentStyle() ?: return false
-		if (!visible(entity)) return true
+		if (!visible(entity, style)) return true
 		draw(
 			renderer, entity, entity.displayName.formattedText,
 			x, y - if (entity.isChild) entity.height / 2.0 else 0.0, z, style, true,
@@ -54,19 +50,13 @@ internal object Minecraft189Nametags {
 
 	fun renderLabel(renderer: Render<*>, entity: Entity, text: String, x: Double, y: Double, z: Double): Boolean {
 		val style = NametagsMod.currentStyle() ?: return false
-		if (!visible(entity)) return true
+		if (!visible(entity, style)) return true
 		draw(renderer, entity, text, x, y, z, style, false)
 		return true
 	}
 
-	fun renderInventoryEntity(manager: RenderManager, entity: Entity, x: Double, y: Double, z: Double, yaw: Float, partialTicks: Float): Boolean {
-		inventoryDepth++
-		try {
-			return manager.renderEntityWithPosYaw(entity, x, y, z, yaw, partialTicks)
-		} finally {
-			inventoryDepth--
-		}
-	}
+	fun renderInventoryEntity(manager: RenderManager, entity: Entity, x: Double, y: Double, z: Double, yaw: Float, partialTicks: Float): Boolean =
+		NametagVisibility.inInventory { manager.renderEntityWithPosYaw(entity, x, y, z, yaw, partialTicks) }
 
 	private val colorCodes = Regex("(?i)§[0-9a-f]")
 

@@ -1,6 +1,5 @@
 package com.github.conditioner.artemis.platform.minecraft189.ui
 
-import com.github.conditioner.artemis.client.ArtemisClient
 import com.github.conditioner.artemis.input.InputCodes.KeyMapping
 import com.github.conditioner.artemis.input.InputCodes.LwjglVersion.LWJGL2
 import com.github.conditioner.artemis.platform.minecraft189.Minecraft189RenderState
@@ -11,7 +10,7 @@ import com.github.conditioner.artemis.ui.screen.ClientScreenBridge
 import com.github.conditioner.artemis.ui.screen.ReplacedScreens
 import com.github.conditioner.artemis.ui.screen.RetainedScreen
 import com.github.conditioner.artemis.ui.screen.Screen
-import com.github.conditioner.artemis.ui.screen.ScreenController
+import com.github.conditioner.artemis.ui.screen.ScreenHost
 import com.github.conditioner.artemis.ui.screen.WorldsScreen
 import net.minecraft.client.Minecraft
 import net.minecraft.client.gui.GuiScreen
@@ -20,39 +19,26 @@ import org.lwjgl.input.Keyboard
 import org.lwjgl.input.Mouse
 
 internal class ArtemisScreen(
-	private val content: RetainedScreen? = null,
+	content: RetainedScreen? = null,
 	private val original: GuiScreen? = null,
 ) : GuiScreen(), ClientScreenBridge {
 	private var heldButton: Int? = null
-	private var opened = false
+	private val host = ScreenHost(content)
 
-	override val hidesHud = content != null
+	override val hidesHud = host.hasContent
 
-	init {
-		content?.hosted = true
-	}
-
-	private fun input(action: Screen.() -> Unit) {
-		when {
-			content == null -> ScreenController.inputScreen?.action()
-			mc.currentScreen === this -> ReplacedScreens.attempt { content.action() }
-		}
-	}
+	private fun input(action: Screen.() -> Unit) = host.input(mc.currentScreen === this, action)
 
 	override fun initGui() {
-		if (content == null || opened) return
-		opened = true
-		Keyboard.enableRepeatEvents(true)
-		ReplacedScreens.attempt(content::opened)
+		if (host.hasContent) Keyboard.enableRepeatEvents(true)
+		host.opened()
 	}
 
 	override fun onGuiClosed() {
-		if (content == null) return
-		opened = false
+		if (!host.hasContent) return
 		heldButton = null
 		Keyboard.enableRepeatEvents(false)
-		content.cancelInteraction()
-		ReplacedScreens.attempt(content::exit)
+		host.closed()
 	}
 
 	override fun updateScreen() {
@@ -60,21 +46,16 @@ internal class ArtemisScreen(
 	}
 
 	override fun drawScreen(mouseX: Int, mouseY: Int, partialTicks: Float) {
-		if (content == null) return
+		if (!host.hasContent) return
 		drawDefaultBackground()
-		ReplacedScreens.attempt {
-			Minecraft189RenderState.shared {
-				ArtemisClient.platform.renderer.beginScreenLayer()
-				content.renderScreen()
-			}
-		}
+		host.render(Minecraft189RenderState::shared)
 	}
 
 	override fun keyTyped(character: Char, keyCode: Int) {
 	}
 
 	override fun handleKeyboardInput() {
-		if (content == null) return super.handleKeyboardInput()
+		if (!host.hasContent) return super.handleKeyboardInput()
 		val key = KeyMapping.fromCode(Keyboard.getEventKey(), LWJGL2)
 		input {
 			if (Keyboard.getEventKeyState()) keyTyped(key, Keyboard.getEventCharacter(), Keyboard.isRepeatEvent())

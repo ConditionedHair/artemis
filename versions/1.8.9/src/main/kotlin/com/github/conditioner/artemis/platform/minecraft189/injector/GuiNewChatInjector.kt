@@ -3,7 +3,7 @@ package com.github.conditioner.artemis.platform.minecraft189.injector
 import com.github.conditioner.artemis.injection.Injector
 import com.github.conditioner.artemis.injection.Hook
 import com.github.conditioner.artemis.injection.Modify
-import com.github.conditioner.artemis.mod.impl.optimizations.OptimizationsMod
+import com.github.conditioner.artemis.mod.VanillaOverrides
 import org.objectweb.asm.Opcodes.*
 import org.objectweb.asm.tree.*
 
@@ -52,9 +52,8 @@ internal object GuiNewChatInjector : Injector() {
 
 	@get:JvmStatic
 	val chatBackgroundScalar: Int
-		get() = OptimizationsMod.instance?.chatBackgroundScalar ?: 1
+		get() = VanillaOverrides.chatBackgroundScalar
 
 	@JvmStatic
-	fun shouldDrawTextShadow(): Boolean =
-		OptimizationsMod.instance?.shouldDrawTextShadow ?: true
+	fun shouldDrawTextShadow(): Boolean = VanillaOverrides.chatTextShadow
 }

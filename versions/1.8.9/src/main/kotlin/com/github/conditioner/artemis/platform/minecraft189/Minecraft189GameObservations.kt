@@ -3,6 +3,7 @@ package com.github.conditioner.artemis.platform.minecraft189
 import com.github.conditioner.artemis.platform.PingRequest
 import com.github.conditioner.artemis.platform.LatencyConnection
 import com.github.conditioner.artemis.platform.PotionEntry
+import com.github.conditioner.artemis.platform.StatusPing
 import com.github.conditioner.artemis.platform.PositionSample
 import com.github.conditioner.artemis.platform.GameObservations
 import com.github.conditioner.artemis.platform.EffectIcon
@@ -54,5 +55,6 @@ internal object Minecraft189GameObservations : GameObservations {
 
 	override fun effectIcon(index: Int): EffectIcon = Minecraft189Effects.icon(index)
 
-	override fun ping(address: String): PingRequest = Minecraft189StatusPing(address)
+	override fun ping(address: String): PingRequest =
+		StatusPing { Minecraft189StatusConnection.open(address, it) }
 }

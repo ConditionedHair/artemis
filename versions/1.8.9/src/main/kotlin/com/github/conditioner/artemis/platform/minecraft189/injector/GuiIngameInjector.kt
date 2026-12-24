@@ -5,8 +5,7 @@ import com.github.conditioner.artemis.injection.Hook
 import com.github.conditioner.artemis.injection.Inject
 import com.github.conditioner.artemis.injection.Injector
 import com.github.conditioner.artemis.injection.Modify
-import com.github.conditioner.artemis.mod.impl.legacyanimations.LegacyAnimationsMod
-import com.github.conditioner.artemis.mod.impl.optimizations.OptimizationsMod
+import com.github.conditioner.artemis.mod.VanillaOverrides
 import com.github.conditioner.artemis.perf.FramePhaseHooks
 import com.github.conditioner.artemis.platform.minecraft189.hud.LiveOverlayPasses
 import com.github.conditioner.artemis.platform.minecraft189.hud.Minecraft189LayerCache
@@ -118,7 +117,7 @@ internal object GuiIngameInjector : Injector() {
 			capturedGui = null
 			Minecraft189LayerCache.endCapture()
 		}
-		if (OptimizationsMod.instance?.hudCachingActive != true) {
+		if (!VanillaOverrides.cachesHud) {
 			if (vanillaCacheInUse) {
 				vanillaCacheInUse = false
 				Minecraft189LayerCache.release()
@@ -191,11 +190,10 @@ internal object GuiIngameInjector : Injector() {
 
 	@JvmStatic
 	fun updateBlockHitSwing() {
-		val mod = LegacyAnimationsMod.instance ?: return
 		val client = Minecraft.getMinecraft()
 		val player = client.thePlayer ?: return
 		if (
-			mod.shouldSwingWhileUsing(
+			VanillaOverrides.swingsWhileUsing(
 				player.heldItem != null,
 				player.itemInUseCount > 0,
 				client.gameSettings.keyBindAttack.isKeyDown,
@@ -207,10 +205,9 @@ internal object GuiIngameInjector : Injector() {
 	}
 
 	private fun restartSwingIfReady() {
-		val mod = LegacyAnimationsMod.instance ?: return
 		val player = Minecraft.getMinecraft().thePlayer ?: return
 		if (
-			mod.shouldRestartSwing(
+			VanillaOverrides.restartsSwing(
 				player.isSwingInProgress,
 				player.swingProgressInt,
 				player.getActivePotionEffect(Potion.digSpeed)?.amplifier,

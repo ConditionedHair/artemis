@@ -87,7 +87,7 @@ class InventoryHud(private val platform: () -> GamePlatform = { ArtemisClient.pl
 	}
 
 	internal fun slots(): List<GameItemStack?> {
-		val source = if (enderChest) platform().enderChestContents
+		val source = if (enderChest) EnderChestTracker.contents
 		else platform().player?.inventory?.storageSlots
 		val selected = if (showPreview && source.orEmpty().all { it == null }) examples else source.orEmpty()
 		return List(InventoryLayout.SIZE) { selected.getOrNull(it) }

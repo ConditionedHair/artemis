@@ -22,7 +22,7 @@ Both modules use the same layout and names. Put a new file where its counterpart
 | `platform/<version>/injector/<Target>Injector.kt` | One object per hooked class |
 | `platform/<version>/nametag/`, `ui/` | Native nametags and `ArtemisScreen`, the native screen that hosts client screens |
 
-Adapters both versions have: `Platform`, `Input`, `GameObservations`, `Window`, `Renderer`, `FontRenderer`, `Items`, `Effects`, `ResourcePacks`, `StatusPing`, `EnderChestTracker`, `EntityCulling`, `TranslucentSorting`, `Nametags`, `Splash`, `Controls`, `Lists` and `Deletion`.
+Adapters both versions have: `Platform`, `Input`, `GameObservations`, `Window`, `Renderer`, `FontRenderer`, `Items`, `Effects`, `ResourcePacks`, `StatusConnection`, `EnderChest`, `EntityCulling`, `TranslucentSorting`, `Nametags`, `Splash`, `Controls`, `Lists` and `Deletion`.
 
 - Adapters are `internal`, and an `object` unless they wrap a game object or hold per-instance state. Only the platform class is public.
 - `injector/` holds only injectors. Loader code goes in `launch/`, and feature logic goes in adapters.
@@ -31,7 +31,7 @@ Adapters both versions have: `Platform`, `Input`, `GameObservations`, `Window`, 
 
 ## What belongs where
 
-- **Core:** mod definitions, metadata, settings, HUD layout, statistics, input timing and any policy that can be written without a game class. This includes nametag visibility, Ender Chest snapshots and the FOV calculation.
+- **Core:** mod definitions, metadata, settings, HUD layout, statistics, input timing and any policy that can be written without a game class. This includes nametag visibility, Ender Chest tracking, server pings, culling decisions and what `VanillaOverrides` returns.
 - **Version:** reading game state, drawing, bytecode patches, protocol classes and native optimisations.
 - `supportedVersions` lives in each mod's own descriptor. There is no version-owned catalogue.
 - `MovementPolicy` is evaluated when the game consumes movement, not at the end of the tick, so a key released earlier in the tick still counts.
@@ -151,9 +151,10 @@ The input adapter converts GLFW codes to the LWJGL 2 numbers that shared code an
 ## Add a version
 
 1. Add `versions/<version>` with its verified game, library and mapping inputs, and its Java release in the root `javaReleases` map.
-2. Implement the platform interfaces and a loader. Do not copy core policy or return invented values.
-3. Add it to `GameVersion`, then to each mod's `supportedVersions` as that mod's hooks and adapters work.
-4. Write its own bytecode patches. A 1.8.9 patch does not carry over because a feature has the same name. For a modern version, start with `AbstractWidget.render` and `GuiGraphics.blitSprite`, and compare the game's sprite names with `MenuSprite`. Raise `InputEvent`, `PlayerJumpEvent`, `PlayerAttackEvent` and `ContainerCloseEvent` from it. Shared features need nothing else to see input, jumps, attacks and closing containers.
-5. Work through [VALIDATION.md](VALIDATION.md) before claiming support.
+2. Implement the platform interfaces and a loader. Do not copy core policy or return invented values. For the Ender Chest HUD and pings, supply only an `EnderChestSource` and a `StatusConnection`.
+3. For a hook that replaces one vanilla value, such as chat text shadow or a cape texture, call `VanillaOverrides`. The [table of shared rules](ARCHITECTURE.md#platform-seam) lists what else is ready to call.
+4. Add it to `GameVersion`, then to each mod's `supportedVersions` as that mod's hooks and adapters work.
+5. Write its own bytecode patches. A 1.8.9 patch does not carry over because a feature has the same name. For a modern version, start with `AbstractWidget.render` and `GuiGraphics.blitSprite`, and compare the game's sprite names with `MenuSprite`. Raise `InputEvent`, `PlayerJumpEvent`, `PlayerAttackEvent` and `ContainerCloseEvent` from it. Shared features need nothing else to see input, jumps, attacks and closing containers.
+6. Work through [VALIDATION.md](VALIDATION.md) before claiming support.
 
 The shared-interface pattern follows [Sorus](https://github.com/sorusclient/client/tree/84c9dfee897e016de511c6ac3abe11ee4a065f4c). None of its source is copied.

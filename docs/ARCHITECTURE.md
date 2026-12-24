@@ -45,7 +45,7 @@ Features read the game through `ArtemisClient.platform`, never by checking the v
 | `observations: GameObservations` | FPS, position, effects, connection, local player, target distance and status pings |
 | `window: GameWindow` | Fullscreen state, whether the window is active, borderless and window restoration |
 | `worlds: GameWorlds` | The saved worlds, and play, create, edit, delete and recreate |
-| `player`, `enderChestContents`, `items` | Inventory views, the observed Ender Chest and item creation |
+| `player`, `enderChest: EnderChestSource`, `items` | Inventory views, the open Ender Chest window and item creation |
 | `renderer`, `font` | Typed drawing |
 | `narrating`, `clipboard`, `playClick` | Whether the narrator is on, the system clipboard and the button sound |
 | Screen, resource pack and texture members | Native screens, display size, packs and dynamic textures |
@@ -68,6 +68,21 @@ Rules:
 - `isFullscreen` is the state Minecraft requested, not the native window state. On 1.8.9 Pylon makes fullscreen borderless itself, so `enterBorderless` does nothing there.
 - `displayWidth` and `displayHeight` are pixels. Scaled sizes are `Double`.
 
+Where both versions need the same rule, `core` decides and the version supplies the facts:
+
+| `core` type | Decides | Each version supplies |
+| --- | --- | --- |
+| `platform.StatusPing` | The thread, timing and completion of a server ping. Every way it can end closes the connection once | A `StatusConnection`: connect, send, tick and close |
+| `EnderChestTracker` | When to look, keep and forget Ender Chest contents | An `EnderChestSource`, and on 1.8.9 the targeted block |
+| `ui.screen.ScreenHost` | Opening, closing, input and the fallback of a native screen that shows a client screen | A Minecraft screen that calls it |
+| `NametagVisibility` | Which labels show, including your own and in the inventory | The entity's category and the current view |
+| `EntityCulling` | When to take a snapshot and whether an entity or block entity is hidden | The snapshot, the block lookup and what must always be drawn |
+| `VanillaOverrides` | What the remaining single-value hooks return while a mod is off, on or missing | The vanilla values |
+
+- An injector never names a mod. It calls an event, an adapter or one of these.
+- `StatusPing` takes its connector as a function because it starts its thread while it is being constructed. A subclass would not be ready yet.
+- `StatusPing` is not cancelled while it is still connecting. If it is closed then, the connection is closed as soon as it exists.
+
 `GuiRenderer.drawTriangleStrip` draws one filled strip in a single colour. It falls back to `drawTriangle`, and both versions override it.
 
 `ShapeMesh` turns rounded rectangles, discs and strips into triangles for both versions, with more corner steps at larger radii. Consecutive shapes are collected and drawn together, because separate ones are too slow to style a full options screen:
@@ -80,7 +95,7 @@ Rules:
 A few of Minecraft's screens are written once in `core`. Only the worlds screen is so far. See [UI.md](UI.md#worlds-screen).
 
 1. Minecraft opens its screen. A hook at the start of `displayGuiScreen` or `setScreen` passes it to `ArtemisScreen.replacing`.
-2. If `ReplacedScreens.allowed`, an `ArtemisScreen` host opens instead. It draws one `RetainedScreen` in its own render call and passes it input. `ScreenController` is not involved, so this works without a player.
+2. If `ReplacedScreens.allowed`, an `ArtemisScreen` host opens instead. It draws one `RetainedScreen` in its own render call and passes it input. `ScreenController` is not involved, so this works without a player. `ScreenHost` holds this behaviour for both versions.
 3. The host keeps Minecraft's original. On each tick, if replacing is no longer allowed, it opens that original, whose Back still reaches the previous screen.
 
 Replacing is not allowed while Styled menus is off, after styling has failed, while the narrator is on, or after `ReplacedScreens.attempt` caught a failure. A failure is logged once with `[Artemis]` and lasts for the session.
@@ -148,7 +163,7 @@ A hook that reports something raises an event. A hook that asks something calls 
 | `InputEvent` | Every key and mouse button Minecraft handles, with the LWJGL 2 number settings use. Code 0 is a key without one | Keystrokes and CPS, `InputGeneration`, the 1.8.9 splash |
 | `PlayerJumpEvent` | Any living entity's jump, except slimes, which override the method | Keystrokes |
 | `PlayerAttackEvent` | An attack | Reach |
-| `ContainerCloseEvent` | A container screen closing | The Ender Chest trackers |
+| `ContainerCloseEvent` | A container screen closing | `EnderChestTracker` |
 | `KeyPressEvent`, `KeyReleaseEvent` | Keys only, for screens and shortcuts | `ScreenController`, `ArtemisClient`, Toggle Sprint/Sneak |
 
 - Jumps, and on 1.8.9 attacks, also come from other entities. In single player some arrive on the server thread. Compare the entity with `observations.clientPlayer` by identity (`===`). On 1.8.9 the server's copy of the player has the same entity id, so `==` accepts it too.

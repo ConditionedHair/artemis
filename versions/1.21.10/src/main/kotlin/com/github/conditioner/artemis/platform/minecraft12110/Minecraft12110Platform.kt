@@ -1,11 +1,7 @@
 package com.github.conditioner.artemis.platform.minecraft12110
 
-import com.github.conditioner.artemis.event.EventManager
-import com.github.conditioner.artemis.event.impl.CloseGameEvent
-import com.github.conditioner.artemis.event.impl.ContainerCloseEvent
-import com.github.conditioner.artemis.event.impl.TickEvent
+import com.github.conditioner.artemis.platform.EnderChestSource
 import com.github.conditioner.artemis.platform.GameInput
-import com.github.conditioner.artemis.platform.GameItemStack
 import com.github.conditioner.artemis.platform.GameItems
 import com.github.conditioner.artemis.platform.GameObservations
 import com.github.conditioner.artemis.platform.GamePlatform
@@ -46,14 +42,7 @@ class Minecraft12110Platform : GamePlatform() {
 	override val player: GamePlayer?
 		get() = minecraft.player?.let(::Minecraft12110Player)
 
-	override val enderChestContents: List<GameItemStack?>?
-		get() = Minecraft12110EnderChestTracker.contents()
-
-	init {
-		EventManager.register<TickEvent> { Minecraft12110EnderChestTracker.tick() }
-		EventManager.register<ContainerCloseEvent> { Minecraft12110EnderChestTracker.onClose(it.screen) }
-		EventManager.register<CloseGameEvent> { Minecraft12110EnderChestTracker.reset() }
-	}
+	override val enderChest: EnderChestSource = Minecraft12110EnderChest
 
 	override val currentScreen: Any?
 		get() = minecraft.screen

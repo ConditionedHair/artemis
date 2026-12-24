@@ -6,6 +6,7 @@ import com.github.conditioner.artemis.platform.LatencyConnection
 import com.github.conditioner.artemis.platform.PingRequest
 import com.github.conditioner.artemis.platform.PositionSample
 import com.github.conditioner.artemis.platform.PotionEntry
+import com.github.conditioner.artemis.platform.StatusPing
 import net.minecraft.client.Minecraft
 import net.minecraft.world.level.Level
 
@@ -57,5 +58,6 @@ internal object Minecraft12110GameObservations : GameObservations {
 
 	override fun effectIcon(index: Int): EffectIcon? = Minecraft12110Effects.icon(index)
 
-	override fun ping(address: String): PingRequest = Minecraft12110StatusPing(address)
+	override fun ping(address: String): PingRequest =
+		StatusPing { Minecraft12110StatusConnection.open(address, it) }
 }

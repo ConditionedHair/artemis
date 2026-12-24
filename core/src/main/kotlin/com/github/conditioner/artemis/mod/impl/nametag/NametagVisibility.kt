@@ -3,7 +3,9 @@ package com.github.conditioner.artemis.mod.impl.nametag
 object NametagVisibility {
 	enum class Category { PLAYER, ARMOR_STAND, OTHER }
 
-	fun visible(style: NametagStyle?, category: Category, hiddenHud: Boolean): Boolean {
+	private var inventoryDepth = 0
+
+	fun visible(category: Category, hiddenHud: Boolean, style: NametagStyle? = NametagsMod.currentStyle()): Boolean {
 		if (style == null) return true
 		if (style.hideAll) return false
 		if (!hiddenHud) return true
@@ -14,7 +16,31 @@ object NametagVisibility {
 		}
 	}
 
-	fun selfVisible(style: NametagStyle?, thirdPerson: Boolean, inventory: Boolean): Boolean =
-		style != null && !style.hideAll && if (inventory) style.showInInventory else style.showSelf && thirdPerson
+	fun guiEnabled(
+		vanilla: Boolean,
+		category: Category,
+		hiddenHud: Boolean,
+		style: NametagStyle? = NametagsMod.currentStyle(),
+	): Boolean = if (style == null) vanilla else visible(category, hiddenHud, style)
 
+	fun hidesAsCamera(
+		entity: Any,
+		camera: Any?,
+		player: Any?,
+		thirdPerson: Boolean,
+		style: () -> NametagStyle? = NametagsMod::currentStyle,
+	): Boolean = entity === camera && (entity !== player || !selfVisible(style(), thirdPerson))
+
+	fun <T> inInventory(action: () -> T): T {
+		inventoryDepth++
+		try {
+			return action()
+		} finally {
+			inventoryDepth--
+		}
+	}
+
+	private fun selfVisible(style: NametagStyle?, thirdPerson: Boolean): Boolean =
+		style != null && !style.hideAll &&
+			if (inventoryDepth > 0) style.showInInventory else style.showSelf && thirdPerson
 }

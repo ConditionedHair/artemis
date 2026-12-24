@@ -14,7 +14,7 @@ import com.github.conditioner.artemis.injection.Injector
 import com.github.conditioner.artemis.injection.Modify
 import com.github.conditioner.artemis.input.InputCodes
 import com.github.conditioner.artemis.platform.minecraft189.LoadingStage
-import com.github.conditioner.artemis.platform.minecraft189.Minecraft189EnderChestTracker
+import com.github.conditioner.artemis.platform.minecraft189.Minecraft189EnderChest
 import com.github.conditioner.artemis.platform.minecraft189.Minecraft189Input
 import com.github.conditioner.artemis.platform.minecraft189.Minecraft189Splash
 import com.github.conditioner.artemis.platform.minecraft189.ui.ArtemisScreen
@@ -129,7 +129,7 @@ internal object MinecraftInjector : Injector() {
 	@JvmStatic
 	@Inject("rightClickMouse", "()V", At("HEAD"))
 	fun onUse() {
-		Minecraft189EnderChestTracker.onUse()
+		Minecraft189EnderChest.onUse()
 	}
 
 	@JvmStatic

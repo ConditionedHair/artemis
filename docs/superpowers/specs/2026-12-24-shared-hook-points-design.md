@@ -1,6 +1,6 @@
 # Shared hook points
 
-Status: approved 2026-12-24. Stage 1: [plan](../plans/2026-12-24-shared-hook-points-stage-1.md). Stage 2: [plan](../plans/2026-12-24-shared-hook-points-stage-2.md). Stage 3: [plan](../plans/2026-12-24-shared-hook-points-stage-3.md).
+Status: approved 2026-12-24. Stage 1: [plan](../plans/2026-12-24-shared-hook-points-stage-1.md). Stage 2: [plan](../plans/2026-12-24-shared-hook-points-stage-2.md). Stage 3: [plan](../plans/2026-12-24-shared-hook-points-stage-3.md). Stage 4: [plan](../plans/2026-12-24-shared-hook-points-stage-4.md).
 
 ## Intent
 

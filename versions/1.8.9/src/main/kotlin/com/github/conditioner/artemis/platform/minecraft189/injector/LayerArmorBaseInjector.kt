@@ -3,7 +3,7 @@ package com.github.conditioner.artemis.platform.minecraft189.injector
 import com.github.conditioner.artemis.injection.Injector
 import com.github.conditioner.artemis.injection.Hook
 import com.github.conditioner.artemis.injection.Modify
-import com.github.conditioner.artemis.mod.impl.legacyanimations.LegacyAnimationsMod
+import com.github.conditioner.artemis.mod.VanillaOverrides
 import org.objectweb.asm.Opcodes.*
 import org.objectweb.asm.tree.*
 
@@ -20,6 +20,5 @@ internal object LayerArmorBaseInjector : Injector() {
 	}
 
 	@JvmStatic
-	fun shouldCombineTextures(): Boolean =
-		LegacyAnimationsMod.instance?.shouldCombineTextures ?: false
+	fun shouldCombineTextures(): Boolean = VanillaOverrides.combinesArmorTextures
 }
