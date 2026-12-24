@@ -109,22 +109,26 @@ Gradle compiles against a named copy of the client and remaps Artemis to runtime
 | `LevelRenderer`, `EntityRenderer`, `EntityRenderDispatcher`, `BlockEntityRenderDispatcher` | [Entity culling](OPTIMIZATIONS.md#entity-culling) |
 | `VertexSorting.lambda$byDistance$2` | [Translucent sorting](OPTIMIZATIONS.md#fast-translucent-sorting) |
 | `AbstractClientPlayer.getSkin`, `CapeLayer.submit` | [Capes](CAPES.md) |
-| `AbstractButton`, `AbstractSliderButton`, `LockIconButton`: `renderWidget` HEAD | [Controls](UI.md#controls). The adapter also requests the mouse cursor, because returning early skips vanilla's request |
-| `SpriteIconButton$CenteredIcon.renderWidget`, after the background | Replaces the language and accessibility icons |
-| `Checkbox.renderWidget` | Replaces the box sprite |
-| `EditBox.renderWidget`, after `isBordered` | The well only |
+| `AbstractWidget.render`, around its `renderWidget` call | Draws lock, page, tab, language and accessibility buttons, and records which widget is being drawn |
+| `GuiGraphics.blitSprite(RenderPipeline, ResourceLocation, IIIII)` HEAD | Replaces the sprites in `core`'s `MenuSprite`: checkboxes, text fields, scrollbars, pack and server arrows, ping bars and the tooltip panel |
+| `AbstractButton`, `AbstractSliderButton`: `renderWidget` HEAD | [Controls](UI.md#controls). The adapter also requests the mouse cursor, because returning early skips vanilla's request |
 | `KeyBindsList$KeyEntry.renderContent` | Keycaps, and no red conflict bar |
 | `PauseScreen.createPauseMenu` RETURN | The Artemis modules button, left out when it does not fit |
-| `AbstractScrollArea.renderScrollbar`, `AbstractSelectionList`: `renderSelection`, `renderItem` | [Lists](UI.md#lists): scrollbar, selection and play button |
-| `OnlineServerEntry`, `PackEntry`: `renderContent` | Arrows, ping bars, and text kept clear of the play button |
+| `AbstractSelectionList`: `renderSelection`, `renderItem` | [Lists](UI.md#lists): selection and play button |
+| `OnlineServerEntry.renderContent` | Text kept clear of the play button |
 | `OnlineServerEntry`, `NetworkServerEntry`: `mouseClicked` HEAD | A click on the play button becomes a double click |
-| `TabButton.renderWidget`, `TabNavigationBar.render` | Tabs, their dark bar and the line below |
-| `TooltipRenderUtil.renderTooltipBackground` HEAD | The tooltip panel, unless the item brings its own frame |
+| `TabNavigationBar.render` | The dark bar behind tabs and the line below |
 | `CommandSuggestions.renderUsage`, `CommandSuggestions$SuggestionsList.render` | Command completion |
-| `PageButton.renderWidget` HEAD | Page arrows |
 | `Button.onPress` HEAD | Starts [hold to delete](UI.md#hold-to-delete) |
 
 `NameTagFeatureRenderer.render` is patched at HEAD because vanilla's frame at the final return declares every local dead.
+
+`Minecraft12110Widgets` holds what the widget and sprite hooks share:
+
+- Widgets nest, so the ones being drawn are a stack: a list is current again after each of its rows' buttons. The stack is cleared each frame in case a draw threw.
+- Multi-line fields use the same sprite as `EditBox`, so a field's well also depends on the current widget. Multi-line fields stay vanilla.
+- An item with its own tooltip frame uses other sprite names and keeps both. The frame of a normal tooltip is left out only if Artemis drew the panel.
+- `AbstractButton` and `AbstractSliderButton` need their own hooks, because some subclasses do more after `super.renderWidget`. `OptionInstanceSliderButton` applies render distance, simulation distance and biome blend there, 600 ms after the last change, and `TextAndIcon` draws its icon.
 
 `Minecraft12110Splash` starts a new animation for each `LoadingOverlay`, so F3+T and pack changes show it too. Vanilla keeps its own overlay timing.
 
@@ -149,7 +153,7 @@ The input adapter converts GLFW codes to the LWJGL 2 numbers that shared code an
 1. Add `versions/<version>` with its verified game, library and mapping inputs, and its Java release in the root `javaReleases` map.
 2. Implement the platform interfaces and a loader. Do not copy core policy or return invented values.
 3. Add it to `GameVersion`, then to each mod's `supportedVersions` as that mod's hooks and adapters work.
-4. Write its own bytecode patches. A 1.8.9 patch does not carry over because a feature has the same name.
+4. Write its own bytecode patches. A 1.8.9 patch does not carry over because a feature has the same name. For a modern version, start with `AbstractWidget.render` and `GuiGraphics.blitSprite`, and compare the game's sprite names with `MenuSprite`.
 5. Work through [VALIDATION.md](VALIDATION.md) before claiming support.
 
 The shared-interface pattern follows [Sorus](https://github.com/sorusclient/client/tree/84c9dfee897e016de511c6ac3abe11ee4a065f4c). None of its source is copied.

@@ -4,13 +4,14 @@ import com.github.conditioner.artemis.client.ArtemisClient
 import com.github.conditioner.artemis.ui.control.Area
 import com.github.conditioner.artemis.ui.control.ControlStyle
 import com.github.conditioner.artemis.ui.control.ListPainter
-import com.github.conditioner.artemis.ui.control.RowArrow
+import com.github.conditioner.artemis.ui.control.MenuSprite
 import com.github.conditioner.artemis.ui.control.RowLayout
 import com.github.conditioner.artemis.ui.render.GuiRenderer
 import com.mojang.blaze3d.pipeline.RenderPipeline
 import com.mojang.blaze3d.platform.cursor.CursorTypes
 import net.minecraft.client.gui.Font
 import net.minecraft.client.gui.GuiGraphics
+import net.minecraft.client.gui.components.AbstractScrollArea
 import net.minecraft.client.gui.components.AbstractSelectionList
 import net.minecraft.client.gui.components.ObjectSelectionList
 import net.minecraft.client.gui.components.tabs.TabNavigationBar
@@ -23,10 +24,7 @@ import net.minecraft.resources.ResourceLocation
 internal object Minecraft12110Lists {
 	private const val POPUP = "net/minecraft/client/gui/components/CommandSuggestions\$SuggestionsList"
 	private const val FOCUSED = -1
-	private const val HIGHLIGHTED = "_highlighted"
-	private const val PING = "server_list/ping_"
-	private const val PINGING = "server_list/pinging_"
-	private const val TOOLTIP_PADDING = 4
+	private const val TOOLTIP_INSET = 8.0
 	private const val POPUP_ROW = 12
 	private const val SELECTED_TEXT = -256
 
@@ -41,25 +39,27 @@ internal object Minecraft12110Lists {
 	private var drawn: PlayButton? = null
 	private var popupDrawn = false
 
-	fun drawScrollSprite(
-		graphics: Any,
-		pipeline: Any,
-		sprite: Any,
-		x: Int,
-		y: Int,
-		width: Int,
-		height: Int,
-		area: Any,
-	) {
-		val bar = Area(x, y, width, height)
-		val done =
-			when ((sprite as ResourceLocation).path) {
-				"widget/scroller_background" -> draw(graphics) { ListPainter.scrollTrack(it, bar) }
-				"widget/scroller" -> draw(graphics) { ListPainter.scrollThumb(it, bar, scrolling.getBoolean(area)) }
-				else -> false
-			}
-		if (!done) blit(graphics, pipeline, sprite, x, y, width, height)
-	}
+	fun drawScrollTrack(graphics: Any, bar: Area): Boolean = draw(graphics) { ListPainter.scrollTrack(it, bar) }
+
+	fun drawScrollThumb(area: AbstractScrollArea, graphics: Any, bar: Area): Boolean =
+		draw(graphics) { ListPainter.scrollThumb(it, bar, scrolling.getBoolean(area)) }
+
+	fun drawArrow(graphics: Any, sprite: MenuSprite.Arrow, area: Area): Boolean =
+		draw(graphics) { ListPainter.arrow(it, area.x, area.y, sprite.arrow, sprite.hovered) }
+
+	fun drawPing(graphics: Any, sprite: MenuSprite.Ping, area: Area): Boolean =
+		draw(graphics) { ListPainter.ping(it, area.x, area.y, sprite.lit, sprite.failed) }
+
+	fun drawTooltip(graphics: Any, sprite: Area): Boolean =
+		draw(graphics) {
+			ListPainter.panel(
+				it,
+				Area(
+					sprite.x + TOOLTIP_INSET, sprite.y + TOOLTIP_INSET,
+					sprite.width - TOOLTIP_INSET * 2, sprite.height - TOOLTIP_INSET * 2,
+				),
+			)
+		}
 
 	fun drawSelection(graphics: Any, entry: Any, color: Int): Boolean =
 		draw(graphics) {
@@ -86,36 +86,6 @@ internal object Minecraft12110Lists {
 	fun beforePlay(edge: Int, entry: Any): Int =
 		if (hasPlay(entry as ObjectSelectionList.Entry<*>)) edge - RowLayout.RESERVED else edge
 
-	fun drawSprite(graphics: Any, pipeline: Any, sprite: Any, x: Int, y: Int, width: Int, height: Int) {
-		val path = (sprite as ResourceLocation).path
-		val left = x.toDouble()
-		val top = y.toDouble()
-		val arrow = arrow(path.removeSuffix(HIGHLIGHTED))
-		val done =
-			when {
-				arrow != null ->
-					draw(graphics) { ListPainter.arrow(it, left, top, arrow, hovered = path.endsWith(HIGHLIGHTED)) }
-				path == "server_list/unreachable" || path == "server_list/incompatible" ->
-					draw(graphics) { ListPainter.ping(it, left, top, 0, failed = true) }
-				path.startsWith(PING) || path.startsWith(PINGING) ->
-					draw(graphics) { ListPainter.ping(it, left, top, path.substringAfterLast('_').toInt(), failed = false) }
-				else -> false
-			}
-		if (!done) blit(graphics, pipeline, sprite, x, y, width, height)
-	}
-
-	private fun arrow(path: String): RowArrow? =
-		when (path) {
-			"server_list/join" -> RowArrow.JOIN_SERVER
-			"server_list/move_up" -> RowArrow.SERVER_UP
-			"server_list/move_down" -> RowArrow.SERVER_DOWN
-			"transferable_list/select" -> RowArrow.PACK_ON
-			"transferable_list/unselect" -> RowArrow.PACK_OFF
-			"transferable_list/move_up" -> RowArrow.PACK_UP
-			"transferable_list/move_down" -> RowArrow.PACK_DOWN
-			else -> null
-		}
-
 	fun drawTabBar(bar: Any, graphics: Any) {
 		val shape = (bar as TabNavigationBar).rectangle
 		draw(graphics) { ListPainter.tabBar(it, Area(0, shape.top(), (graphics as GuiGraphics).guiWidth(), shape.height())) }
@@ -139,16 +109,6 @@ internal object Minecraft12110Lists {
 			pipeline as RenderPipeline, texture as ResourceLocation, x, y, u, v, width, height, textureWidth, textureHeight,
 		)
 	}
-
-	fun drawTooltip(graphics: Any, x: Int, y: Int, width: Int, height: Int): Boolean =
-		draw(graphics) {
-			ListPainter.panel(
-				it,
-				Area(
-					x - TOOLTIP_PADDING, y - TOOLTIP_PADDING, width + TOOLTIP_PADDING * 2, height + TOOLTIP_PADDING * 2,
-				),
-			)
-		}
 
 	fun drawPopup(popup: Any, graphics: Any) {
 		popupDrawn =
@@ -193,9 +153,6 @@ internal object Minecraft12110Lists {
 	private fun row(entry: LayoutElement) = Area(entry.x, entry.y, entry.width, entry.height)
 
 	private fun visible(list: AbstractSelectionList<*>) = Area(list.x, list.y, list.width, list.height)
-
-	private fun blit(graphics: Any, pipeline: Any, sprite: ResourceLocation, x: Int, y: Int, width: Int, height: Int) =
-		(graphics as GuiGraphics).blitSprite(pipeline as RenderPipeline, sprite, x, y, width, height)
 
 	private fun draw(graphics: Any, paint: (GuiRenderer) -> Unit): Boolean {
 		if (!Minecraft12110Controls.styled()) return false

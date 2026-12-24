@@ -1,6 +1,6 @@
 # Shared hook points
 
-Status: approved 2026-12-24. Stage 1: [plan](../plans/2026-12-24-shared-hook-points-stage-1.md).
+Status: approved 2026-12-24. Stage 1: [plan](../plans/2026-12-24-shared-hook-points-stage-1.md). Stage 2: [plan](../plans/2026-12-24-shared-hook-points-stage-2.md).
 
 ## Intent
 
@@ -129,7 +129,7 @@ There are no unit tests. For every stage:
 
 | Stage | In game |
 | --- | --- |
-| 2 | The 1.21.10 rows of [Styled controls](../../VALIDATION.md#styled-controls) and [Styled lists](../../VALIDATION.md#styled-lists). Drag GUI scale and confirm it applies. Multi-line fields, item tooltips with their own frame, container screens, and Realms buttons if an account is available. A forced failure in each hook |
+| 2 | The 1.21.10 rows of [Styled controls](../../VALIDATION.md#styled-controls) and [Styled lists](../../VALIDATION.md#styled-lists). Drag Render Distance and confirm it applies. Multi-line fields, item tooltips with their own frame, container screens, and Realms buttons if an account is available. A forced failure in each hook |
 | 2 | Median frame time in a world and on Video Settings, off and on, at most 0.5 ms more, as before |
 | 3 | Keystrokes, CPS, reach, the jump tile, splash dismissal on 1.8.9, typing in the Modules screen on both |
 | 4 | [Nametags](../../NAMETAGS.md), Ender Chest contents after closing and after changing world, ping to a reachable and an unreachable server, culling with labels on and off, the worlds screen and its fallback |

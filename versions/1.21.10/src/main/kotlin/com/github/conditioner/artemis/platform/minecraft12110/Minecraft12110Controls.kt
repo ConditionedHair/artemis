@@ -2,6 +2,7 @@ package com.github.conditioner.artemis.platform.minecraft12110
 
 import com.github.conditioner.artemis.client.ArtemisClient
 import com.github.conditioner.artemis.platform.minecraft12110.injector.hookSymbols
+import com.github.conditioner.artemis.ui.control.Area
 import com.github.conditioner.artemis.ui.control.Control
 import com.github.conditioner.artemis.ui.control.ControlBox
 import com.github.conditioner.artemis.ui.control.ControlPainter
@@ -12,7 +13,6 @@ import com.github.conditioner.artemis.ui.control.HoldToConfirm
 import com.github.conditioner.artemis.ui.control.KeycapState
 import com.github.conditioner.artemis.ui.retained.GlyphShape
 import com.github.conditioner.artemis.ui.screen.ModulesButton
-import com.mojang.blaze3d.pipeline.RenderPipeline
 import com.mojang.blaze3d.platform.cursor.CursorTypes
 import java.lang.reflect.Field
 import java.lang.reflect.Method
@@ -25,6 +25,7 @@ import net.minecraft.client.gui.components.AbstractWidget
 import net.minecraft.client.gui.components.Button
 import net.minecraft.client.gui.components.Checkbox
 import net.minecraft.client.gui.components.CycleButton
+import net.minecraft.client.gui.components.EditBox
 import net.minecraft.client.gui.components.LockIconButton
 import net.minecraft.client.gui.components.SpriteIconButton
 import net.minecraft.client.gui.components.TabButton
@@ -33,12 +34,12 @@ import net.minecraft.client.gui.components.events.GuiEventListener
 import net.minecraft.client.gui.screens.DemoIntroScreen
 import net.minecraft.client.gui.screens.Screen
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen
+import net.minecraft.client.gui.screens.inventory.PageButton
 import net.minecraft.client.gui.screens.options.controls.KeyBindsScreen
 import net.minecraft.network.chat.CommonComponents
 import net.minecraft.network.chat.Component
 import net.minecraft.network.chat.FontDescription
 import net.minecraft.network.chat.contents.TranslatableContents
-import net.minecraft.resources.ResourceLocation
 import net.minecraft.util.ARGB
 
 internal object Minecraft12110Controls {
@@ -124,36 +125,23 @@ internal object Minecraft12110Controls {
 		return drawn
 	}
 
-	fun drawLock(widget: Any, graphics: Any): Boolean {
-		if (!styled()) return false
-		return ControlStyle.attempt {
-			val button = widget as LockIconButton
+	fun drawLock(button: LockIconButton, graphics: Any): Boolean =
+		styled() && ControlStyle.attempt {
 			val shape = if (button.isLocked) GlyphShape.LOCK else GlyphShape.UNLOCK
 			draw(button, graphics as GuiGraphics, Control.Icon(shape, button.isLocked))
 		}
+
+	fun drawIcon(button: SpriteIconButton, graphics: Any): Boolean {
+		if (!styled()) return false
+		var replaced = false
+		ControlStyle.attempt { replaced = iconShape(button) != null }
+		return replaced && drawButton(button, graphics)
 	}
 
-	fun replacesIcon(widget: Any): Boolean = styled() && iconShape(widget as SpriteIconButton) != null
-
-	fun drawCheckbox(
-		graphics: Any,
-		pipeline: Any,
-		sprite: Any,
-		x: Int,
-		y: Int,
-		width: Int,
-		height: Int,
-		color: Int,
-		widget: Any,
-	) {
-		val target = graphics as GuiGraphics
-		val drawn =
-			styled() && ControlStyle.attempt {
-				val checkbox = widget as Checkbox
-				draw(checkbox, target, Control.Check(checkbox.selected()), box(checkbox, x, y, width, height))
-			}
-		if (!drawn) target.blitSprite(pipeline as RenderPipeline, sprite as ResourceLocation, x, y, width, height, color)
-	}
+	fun drawCheckbox(checkbox: Checkbox, graphics: Any, sprite: Area): Boolean =
+		styled() && ControlStyle.attempt {
+			draw(checkbox, graphics as GuiGraphics, Control.Check(checkbox.selected()), box(checkbox, sprite))
+		}
 
 	fun drawKeycap(
 		button: Any,
@@ -172,30 +160,21 @@ internal object Minecraft12110Controls {
 		}
 	}
 
-	fun drawFieldWell(widget: Any, graphics: Any): Boolean {
-		if (!styled()) return false
-		return ControlStyle.attempt {
-			val field = widget as AbstractWidget
-			val box = box(field, field.x, field.y, field.width, field.height)
-			draw(field, graphics as GuiGraphics, Control.Field, box.copy(focused = field.isFocused))
+	fun drawField(field: EditBox, graphics: Any, sprite: Area): Boolean =
+		styled() && ControlStyle.attempt {
+			draw(field, graphics as GuiGraphics, Control.Field, box(field, sprite).copy(focused = field.isFocused))
 		}
-	}
 
-	fun drawTab(widget: Any, graphics: Any): Boolean {
-		if (!styled()) return false
-		val tab = widget as TabButton
-		return ControlStyle.attempt {
+	fun drawTab(tab: TabButton, graphics: Any): Boolean =
+		styled() && ControlStyle.attempt {
 			draw(tab, graphics as GuiGraphics, Control.Tab(tab.message.string, tab.isSelected))
 		}
-	}
 
-	fun drawPage(widget: Any, graphics: Any): Boolean {
-		if (!styled()) return false
-		return ControlStyle.attempt {
-			val shape = if (pageForward.getBoolean(widget)) GlyphShape.CHEVRON else GlyphShape.BACK
-			draw(widget as AbstractWidget, graphics as GuiGraphics, Control.Icon(shape))
+	fun drawPage(button: PageButton, graphics: Any): Boolean =
+		styled() && ControlStyle.attempt {
+			val shape = if (pageForward.getBoolean(button)) GlyphShape.CHEVRON else GlyphShape.BACK
+			draw(button, graphics as GuiGraphics, Control.Icon(shape))
 		}
-	}
 
 	fun addModulesButton(screen: Any, disconnectButton: Any?) {
 		val above = disconnectButton as? Button ?: return
@@ -213,18 +192,18 @@ internal object Minecraft12110Controls {
 		widget: AbstractWidget,
 		graphics: GuiGraphics,
 		control: Control,
-		box: ControlBox = box(widget, widget.x, widget.y, widget.width, widget.height),
+		box: ControlBox = box(widget, Area(widget.x, widget.y, widget.width, widget.height)),
 	) {
 		val platform = ArtemisClient.platform as Minecraft12110Platform
 		platform.render(graphics) { ControlPainter.draw(platform.renderer, widget, box, control) }
 	}
 
-	private fun box(widget: AbstractWidget, x: Int, y: Int, width: Int, height: Int) =
+	private fun box(widget: AbstractWidget, area: Area) =
 		ControlBox(
-			x = x.toDouble(),
-			y = y.toDouble(),
-			width = width.toDouble(),
-			height = height.toDouble(),
+			x = area.x,
+			y = area.y,
+			width = area.width,
+			height = area.height,
 			hovered = widget.isHovered,
 			focused = widget.isFocused && minecraft.lastInputType.isKeyboard,
 			pressed = isPressed(widget),
