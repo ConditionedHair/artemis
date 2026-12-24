@@ -2,6 +2,7 @@ package com.github.conditioner.artemis.platform.minecraft12110
 
 import com.github.conditioner.artemis.event.EventManager
 import com.github.conditioner.artemis.event.impl.CloseGameEvent
+import com.github.conditioner.artemis.event.impl.ContainerCloseEvent
 import com.github.conditioner.artemis.event.impl.TickEvent
 import com.github.conditioner.artemis.platform.GameInput
 import com.github.conditioner.artemis.platform.GameItemStack
@@ -50,6 +51,7 @@ class Minecraft12110Platform : GamePlatform() {
 
 	init {
 		EventManager.register<TickEvent> { Minecraft12110EnderChestTracker.tick() }
+		EventManager.register<ContainerCloseEvent> { Minecraft12110EnderChestTracker.onClose(it.screen) }
 		EventManager.register<CloseGameEvent> { Minecraft12110EnderChestTracker.reset() }
 	}
 

@@ -391,7 +391,7 @@ and `release()`; `GuiRenderer.layerCache` is `null` by default and `Minecraft189
 `HudCachePolicy` (core) decides `LIVE`, `REFRESH` or `REUSE` per `HudLayer` (`VANILLA`,
 `ARTEMIS`), shared as `HudCaching.policy`. A layer refreshes when the interval `1 / rate` has
 elapsed, the display size or GUI scale changed, `InputGeneration` moved (bumped on every key or
-mouse-button press and release in `Minecraft189Input`, not on key repeat, wheel or motion), the
+mouse-button press and release through `InputEvent`, not on key repeat, wheel or motion), the
 current screen's identity changed, or the layer was invalidated. The HUD editor forces `LIVE`. A
 settings change made through a menu refreshes on close (the screen changes); others show within one
 interval.

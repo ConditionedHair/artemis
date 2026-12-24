@@ -5,6 +5,8 @@ import com.github.conditioner.artemis.platform.GameInput
 import com.github.conditioner.artemis.platform.ResourcePackInfo
 import com.github.conditioner.artemis.event.EventManager
 import com.github.conditioner.artemis.event.impl.CloseGameEvent
+import com.github.conditioner.artemis.event.impl.ContainerCloseEvent
+import com.github.conditioner.artemis.event.impl.InputEvent
 import com.github.conditioner.artemis.event.impl.TickEvent
 import com.github.conditioner.artemis.platform.GameItemStack
 import com.github.conditioner.artemis.platform.GameItems
@@ -43,6 +45,10 @@ class Minecraft189Platform : GamePlatform() {
 
 	init {
 		EventManager.register<TickEvent> { Minecraft189EnderChestTracker.tick() }
+		EventManager.register<InputEvent> {
+			if (it.action != InputEvent.Action.RELEASE) Minecraft189Splash.dismiss()
+		}
+		EventManager.register<ContainerCloseEvent> { Minecraft189EnderChestTracker.onClose(it.screen) }
 		EventManager.register<CloseGameEvent> { Minecraft189EnderChestTracker.reset() }
 	}
 

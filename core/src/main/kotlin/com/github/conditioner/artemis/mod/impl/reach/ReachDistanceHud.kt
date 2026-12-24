@@ -60,7 +60,7 @@ class ReachDistanceHud : HudMod(), ModDescriptor by Companion {
 	fun onPlayerAttack(event: PlayerAttackEvent) {
 		val attacker = event.attacker ?: return
 		val observations = ArtemisClient.platform.observations
-		if (attacker != observations.clientPlayer) return
+		if (attacker !== observations.clientPlayer) return
 		val distance = observations.targetDistance ?: return
 		reach = Maths.round(distance * 100.0) / 100.0
 	}
