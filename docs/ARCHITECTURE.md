@@ -167,6 +167,8 @@ A callback takes nothing, or these in order: the current result (`REPLACE_RESULT
 
 Use `@Inject` when one of these effects is enough and `@Modify` for anything else. `Patches.kt` has the helpers both versions' edits share.
 
+Prefer one hook that many classes pass through over one hook for each class. `MenuSprite` in `core` decides which of the game's sprites becomes which drawing, so a version only needs to report the sprite and the widget being drawn.
+
 Rules for injectors:
 
 - Edits are named `patch<Method>`. Only callbacks are `@JvmStatic`. Their signatures use `Any` and primitives, because the engine reflects on injectors during transformation and must not load a game class. The body casts and delegates to a platform adapter.

@@ -21,6 +21,7 @@ All runs were on macOS arm64. Evidence is in the folder named in each row.
 | **Styled lists and hold to delete**, 2026-12-24, `.cache/controls/stage2/` | See [Styled lists](#styled-lists) | See the same section |
 | **Worlds screen in core**, 2026-12-24, `.cache/worlds/` | See [Worlds screen](#worlds-screen) | See the same section |
 | **Shared hook forms**, 2026-12-24, `.cache/hook-points/` in the main checkout | All 86 patched classes link on a JVM, and every changed instruction is a callback's new arguments or name. On both versions: styled and vanilla menus, the worlds screen and Back, one connection per play click, server deletion only after a full hold, the modules button, the jump tile, reach, the Ender Chest HUD, and entity culling going from 1 to 4 pigs when off. On 1.21.10, holding Enter deletes one server | Custom capes, cached clouds after a world change, command completion, block entity culling by count |
+| **Shared widget and sprite hooks on 1.21.10**, 2026-12-24, `.cache/hook-points/stage2/` in the main checkout | See [Shared widget and sprite hooks](#shared-widget-and-sprite-hooks) | See the same section |
 | **Per-frame screen input**, 2026-12-18 | The hook loads and a world starts | The raised menu frame limit |
 
 These runs predate the December 2026 cleanup, which removed the legacy settings view and moved the input, platform and injector code. That cleanup was checked by building both clients and comparing the patched 1.8.9 bytecode with the previous build. On 2026-12-23 both clients also started offline and loaded their resources with no Artemis error in the log (`.cache/cleanup/native/`). **No world was entered and nothing was checked on screen.** Start with input, mouse motion, the Ender Chest view, Reach, the Legacy Animations first-person view and the settings menus.
@@ -96,6 +97,22 @@ Run on macOS arm64 in copied game folders with throwaway worlds. All input was s
 - **Others:** the servers, packs, languages and statistics lists were compared by eye. The HUD editor and the Modules menu open, module search types and deletes, and Escape closes them, on both versions.
 - **Offline:** applying the injectors twice to the patched `Minecraft` class of each version changes nothing.
 - **Not checked:** a physical mouse or keyboard, submitting create, edit or recreate, playing a locked, newer or old-format world, click sounds, the mouse cursor shape, Quick Play, Realms, a failed world listing, Windows, Linux and x86_64 macOS.
+
+### Shared widget and sprite hooks
+
+Two hooks replaced nine 1.21.10 injectors. The builds before and after ran the same scripts in copied game folders, with a still title background. All input was simulated.
+
+| Median frame, middle of 3 alternating runs of 600 frames | Before, off and on | After, off and on |
+| --- | --- | --- |
+| In a world with no screen | 2.29, 2.26 ms | 2.15, 2.16 ms |
+| Video Settings | 1.98, 2.22 ms | 1.98, 2.14 ms |
+
+- **Bytecode:** all 34 patched classes link on a JVM. Apart from the nine classes that are vanilla again and the two new targets, only `OnlineServerEntry` changed: its seven sprite calls are vanilla's. The 1.8.9 classes are identical.
+- **Pictures:** 32 screens, and six more of the pack and server arrows, match the build before. The only differences also appear between runs of that build: a blinking caret, the title fade, and small colour steps in the blurred world. The screens include multi-line fields, an item with its own tooltip frame, container screens, and Styled menus off.
+- **Use:** checkboxes, the scrollbar thumb, page arrows, tabs, the difficulty lock, the language and accessibility buttons, and pack and server arrows do what they did before. Render Distance keeps its old value while dragged and changes after the delay. GUI Scale changes at once.
+- **Failures:** one forced in a tab, an icon button, a checkbox and the tooltip panel logs once and gives vanilla drawing, including the tooltip's background and frame.
+- **Nesting:** in key binds, video settings, servers and a multi-line field, the current widget was the scrolled one each time its scrollbar was drawn.
+- **Not checked:** Realms buttons, which need an account, a physical mouse, the mouse cursor shape, resource packs that replace these sprites, Windows, Linux and x86_64 macOS.
 
 ## Checked offline only
 

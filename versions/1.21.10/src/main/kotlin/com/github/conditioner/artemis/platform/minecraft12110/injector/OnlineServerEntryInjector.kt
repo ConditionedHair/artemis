@@ -18,7 +18,6 @@ internal object OnlineServerEntryInjector : Injector() {
 	@Modify("renderContent", RENDER_CONTENT_DESC)
 	fun patchRenderContent(method: MethodNode) {
 		if (hasCallback(method, "beforePlay")) return
-		method.redirectSprites(expected = 7, callback("drawSprite", SPRITE_CALLBACK_DESC))
 		listOf("getContentWidth", "getContentRight").forEach { edge ->
 			method.instructions.insert(
 				method.callsTo(hookSymbols, SELECTION_ENTRY, edge, "()I", expected = 1, calledOn = SERVER_ENTRY).single(),
@@ -32,10 +31,6 @@ internal object OnlineServerEntryInjector : Injector() {
 
 	@JvmStatic
 	fun beforePlay(edge: Int, entry: Any): Int = Minecraft12110Lists.beforePlay(edge, entry)
-
-	@JvmStatic
-	fun drawSprite(graphics: Any, pipeline: Any, sprite: Any, x: Int, y: Int, width: Int, height: Int) =
-		Minecraft12110Lists.drawSprite(graphics, pipeline, sprite, x, y, width, height)
 
 	@JvmStatic
 	@Inject("mouseClicked", MOUSE_CLICKED_DESC, At("HEAD"), Effect.REPLACE_ARGUMENT, argument = 2)
