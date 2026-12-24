@@ -8,10 +8,12 @@ import com.github.conditioner.artemis.ui.control.ControlPainter
 import com.github.conditioner.artemis.ui.control.ControlRole
 import com.github.conditioner.artemis.ui.control.ControlStyle
 import com.github.conditioner.artemis.ui.control.ControlText
+import com.github.conditioner.artemis.ui.control.HoldToConfirm
 import com.github.conditioner.artemis.ui.control.KeycapState
 import com.github.conditioner.artemis.ui.retained.GlyphShape
 import com.github.conditioner.artemis.ui.screen.ModulesButton
 import java.lang.reflect.Field
+import java.lang.reflect.Method
 import net.minecraft.client.Minecraft
 import net.minecraft.client.gui.GuiButton
 import net.minecraft.client.gui.GuiButtonRealmsProxy
@@ -42,7 +44,6 @@ internal object Minecraft189Controls {
 	private const val KEY_LIST_FOOTER = 32
 	private const val GUI = "net/minecraft/client/gui"
 
-	private val mappings by lazy { RuntimeMappings.configured(ArtemisClient.mappings) }
 	private val buttonHeight by lazy { field("$GUI/GuiButton", "height") }
 	private val listButtonOn by lazy { field("$GUI/GuiListButton", "field_175216_o") }
 	private val listButtonName by lazy { field("$GUI/GuiListButton", "localizationStr") }
@@ -54,6 +55,7 @@ internal object Minecraft189Controls {
 	private val soundSliderValue by lazy { field("$GUI/GuiScreenOptionsSounds\$Button", "field_146156_o") }
 	private val soundSliderName by lazy { field("$GUI/GuiScreenOptionsSounds\$Button", "field_146152_s") }
 	private val soundSliderDragging by lazy { field("$GUI/GuiScreenOptionsSounds\$Button", "field_146155_p") }
+	private val pageForward by lazy { field("$GUI/GuiScreenBook\$NextPageButton", "field_146151_o") }
 	private val textFieldWidth by lazy { field("$GUI/GuiTextField", "width") }
 	private val textFieldHeight by lazy { field("$GUI/GuiTextField", "height") }
 	private val textFieldEnabled by lazy { field("$GUI/GuiTextField", "isEnabled") }
@@ -82,9 +84,6 @@ internal object Minecraft189Controls {
 		val widget = button as GuiButton
 		if (!widget.visible) return true
 		return ControlStyle.attempt {
-			val left = widget.xPosition
-			val top = widget.yPosition
-			val hovered = mouseX in left until left + widget.buttonWidth && mouseY in top until top + buttonHeight.getInt(widget)
 			val control =
 				if (widget is GuiLockIconButton) {
 					val locked = widget.func_175230_c()
@@ -92,8 +91,24 @@ internal object Minecraft189Controls {
 				} else {
 					Control.Icon(GlyphShape.GLOBE)
 				}
-			draw(widget, box(widget, hovered), control)
+			draw(widget, box(widget, isUnder(widget, mouseX, mouseY)), control)
 		}
+	}
+
+	@JvmStatic
+	fun drawPage(button: Any, mouseX: Int, mouseY: Int): Boolean {
+		val widget = button as GuiButton
+		if (!styled() || !widget.visible) return false
+		return ControlStyle.attempt {
+			val shape = if (pageForward.getBoolean(widget)) GlyphShape.CHEVRON else GlyphShape.BACK
+			draw(widget, box(widget, isUnder(widget, mouseX, mouseY)), Control.Icon(shape))
+		}
+	}
+
+	private fun isUnder(widget: GuiButton, mouseX: Int, mouseY: Int): Boolean {
+		val left = widget.xPosition
+		val top = widget.yPosition
+		return mouseX in left until left + widget.buttonWidth && mouseY in top until top + buttonHeight.getInt(widget)
 	}
 
 	@JvmStatic
@@ -115,7 +130,7 @@ internal object Minecraft189Controls {
 		if (mouseY < KEY_LIST_TOP || mouseY >= platform.scaledHeight - KEY_LIST_FOOTER) return
 		ControlStyle.attempt {
 			ControlPainter.tooltip(
-				platform.renderer, text, mouseX.toDouble(), mouseY.toDouble(), platform.scaledWidth, platform.scaledHeight,
+				platform.renderer, listOf(text), mouseX.toDouble(), mouseY.toDouble(), platform.scaledWidth, platform.scaledHeight,
 			)
 		}
 	}
@@ -181,6 +196,7 @@ internal object Minecraft189Controls {
 				val part = skinPart.get(button) as EnumPlayerModelParts
 				Control.Switch(part.func_179326_d().formattedText, part in Minecraft.getMinecraft().gameSettings.modelParts)
 			}
+			Minecraft189Deletion.isDelete(button) -> HoldToConfirm.control(button, button.displayString, button.isMouseOver)
 			else -> push(button)
 		}
 
@@ -231,9 +247,16 @@ internal object Minecraft189Controls {
 		}
 		return Control.Keycap(GameSettings.getKeyDisplayString(code), state)
 	}
-
-	private fun field(owner: String, name: String): Field =
-		Class.forName(mappings[owner].replace('/', '.'))
-			.getDeclaredField(mappings.field(owner, name))
-			.apply { isAccessible = true }
 }
+
+private val mappings by lazy { RuntimeMappings.configured(ArtemisClient.mappings) }
+
+internal fun field(owner: String, name: String): Field =
+	Class.forName(mappings[owner].replace('/', '.'))
+		.getDeclaredField(mappings.field(owner, name))
+		.apply { isAccessible = true }
+
+internal fun method(owner: String, name: String, desc: String, vararg parameters: Class<*>): Method =
+	Class.forName(mappings[owner].replace('/', '.'))
+		.getDeclaredMethod(mappings.method(owner, name, desc), *parameters)
+		.apply { isAccessible = true }

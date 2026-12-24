@@ -8,6 +8,9 @@ internal object Minecraft12110Window : GameWindow {
 	override val isFullscreen: Boolean
 		get() = Minecraft.getInstance().window.isFullscreen
 
+	override val isActive: Boolean
+		get() = Minecraft.getInstance().isWindowActive
+
 	override val bounds: WindowBounds
 		get() = Minecraft.getInstance().window.let { WindowBounds(it.x, it.y, it.screenWidth, it.screenHeight) }
 

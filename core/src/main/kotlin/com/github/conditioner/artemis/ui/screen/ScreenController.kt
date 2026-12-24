@@ -4,6 +4,7 @@ import com.github.conditioner.artemis.client.ArtemisClient
 import com.github.conditioner.artemis.event.EventManager
 import com.github.conditioner.artemis.event.impl.RenderGuiEvent
 import com.github.conditioner.artemis.event.impl.KeyPressEvent
+import com.github.conditioner.artemis.event.impl.KeyReleaseEvent
 import com.github.conditioner.artemis.mod.impl.optimizations.OptimizationsMod
 import com.github.conditioner.artemis.ui.hud.HudOverlayScreen
 import com.github.conditioner.artemis.ui.hud.HudPass
@@ -22,6 +23,7 @@ object ScreenController {
 	fun registerEvents() {
 		EventManager.register(this::render)
 		EventManager.register(this::keyPressed)
+		EventManager.register(this::keyReleased)
 	}
 
 	var renderer: GuiRenderer
@@ -131,5 +133,9 @@ object ScreenController {
 
 	fun keyPressed(event: KeyPressEvent) {
 		inputScreen?.keyTyped(event.key, event.character, event.isRepeatEvent)
+	}
+
+	fun keyReleased(event: KeyReleaseEvent) {
+		inputScreen?.keyReleased(event.key)
 	}
 }

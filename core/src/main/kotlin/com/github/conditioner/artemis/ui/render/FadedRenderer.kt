@@ -13,8 +13,10 @@ class FadedRenderer(val base: GuiRenderer) : GuiRenderer() {
 		if (alpha >= 1.0) color
 		else Color(color.red, color.green, color.blue, (color.alpha * alpha).roundToInt())
 
+	private val menu by lazy(LazyThreadSafetyMode.NONE) { FadedRenderer(base.menuRenderer) }
+
 	override val menuRenderer: GuiRenderer
-		get() = this
+		get() = if (base.menuRenderer === base) this else menu.also { it.alpha = alpha }
 
 	override fun beginScreenLayer() = base.beginScreenLayer()
 

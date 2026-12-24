@@ -72,6 +72,10 @@ sealed interface Control {
 
 	class Check(val checked: Boolean) : Control
 
+	class Hold(val label: String, val progress: Double) : Control
+
+	class Tab(val label: String, val selected: Boolean) : Control
+
 	object Field : Control
 }
 

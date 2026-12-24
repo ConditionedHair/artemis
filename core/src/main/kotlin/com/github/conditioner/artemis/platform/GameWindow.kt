@@ -2,6 +2,7 @@ package com.github.conditioner.artemis.platform
 
 interface GameWindow {
 	val isFullscreen: Boolean
+	val isActive: Boolean
 	val bounds: WindowBounds
 
 	fun enterBorderless()

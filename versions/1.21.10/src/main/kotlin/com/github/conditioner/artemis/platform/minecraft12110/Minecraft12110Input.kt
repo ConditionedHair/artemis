@@ -78,11 +78,19 @@ internal object Minecraft12110Input : GameInput {
 
 	override fun keyName(code: Int): String? = KeyMapping.fromCode(code, LWJGL2)?.name?.removePrefix("KEY_")
 
+	var isRepeating = false
+		private set
+
 	fun keyPressed(glfwKey: Int, action: Int) {
+		isRepeating = action == GLFW.GLFW_REPEAT
 		if (action != GLFW.GLFW_RELEASE) KeystrokesInput.press(keyCode(glfwKey), action == GLFW.GLFW_REPEAT)
 	}
 
+	var isLeftHeld = false
+		private set
+
 	fun buttonPressed(button: Int, action: Int) {
+		if (button == GLFW.GLFW_MOUSE_BUTTON_LEFT) isLeftHeld = action == GLFW.GLFW_PRESS
 		if (action == GLFW.GLFW_PRESS && button in 0..7) KeystrokesInput.press(button - 100)
 	}
 

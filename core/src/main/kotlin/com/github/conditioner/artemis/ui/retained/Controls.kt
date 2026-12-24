@@ -1,5 +1,6 @@
 package com.github.conditioner.artemis.ui.retained
 
+import com.github.conditioner.artemis.client.ArtemisClient
 import com.github.conditioner.artemis.input.InputCodes.KeyMapping
 import com.github.conditioner.artemis.ui.motion.Animated
 import com.github.conditioner.artemis.ui.motion.Motion
@@ -7,13 +8,22 @@ import com.github.conditioner.artemis.ui.motion.MotionToken
 import com.github.conditioner.artemis.ui.render.GuiRenderer
 import java.awt.Color
 import java.util.Locale
+import kotlin.math.abs
 
 internal fun GuiRenderer.fitText(text: String, width: Double): String {
 	if (stringWidth(text) <= width) return text
 	if (stringWidth("...") > width) return ""
-	var end = text.length
-	while (end > 0 && stringWidth(text.take(end) + "...") > width) end--
-	return text.take(end) + "..."
+	return text.take(fitLength(text, width - stringWidth("..."))) + "..."
+}
+
+internal fun GuiRenderer.fitLength(text: String, width: Double): Int {
+	var fits = 0
+	var tooLong = text.length + 1
+	while (tooLong - fits > 1) {
+		val middle = (fits + tooLong) / 2
+		if (stringWidth(text.take(middle)) <= width) fits = middle else tooLong = middle
+	}
+	return fits
 }
 
 class Text(var text: String = "") : Element() {
@@ -441,14 +451,36 @@ class Choice<T>(
 }
 
 class TextField(
-	var value: String = "",
+	value: String = "",
 	var placeholder: String = "",
 	var onValueChange: (String) -> Unit = {},
 ) : Element() {
+	var value: String = value
+		set(next) {
+			field = next
+			caret = next.length
+			anchor = caret
+		}
+
 	var maxLength = 256
 	var onSubmit: () -> Unit = {}
 
 	var leadingInset = 6.0
+	var outlined = false
+
+	private var caret = value.length
+	private var anchor = caret
+	private var first = 0
+	private var measure: (String) -> Double = { 0.0 }
+
+	private val selectionStart: Int
+		get() = minOf(caret, anchor)
+
+	private val selectionEnd: Int
+		get() = maxOf(caret, anchor)
+
+	private val space: Double
+		get() = measuredWidth - leadingInset - 6
 
 	init {
 		focusable = true
@@ -459,41 +491,111 @@ class TextField(
 	override fun intrinsicSize(renderer: GuiRenderer) = 160.0 to 24.0
 
 	override fun draw(renderer: GuiRenderer) {
+		if (outlined) borderColor = if (focused) Theme.accent else Theme.border
 		surface(renderer, background ?: Theme.control)
-		if (focused) rectangle(renderer, 4.0, measuredHeight - 2, (measuredWidth - 8.0).coerceAtLeast(0.0), 1.0, Theme.accent)
-		var display =
-			if (value.isEmpty() && !focused) placeholder else value + if (focused) "|" else ""
-		while (
-			display.isNotEmpty() && renderer.stringWidth(display) > measuredWidth - leadingInset - 6
-			) display = display.drop(1)
-		label(
-			renderer,
-			display,
-			leadingInset,
-			(measuredHeight - renderer.fontHeight) / 2,
-			if (value.isEmpty()) Theme.muted else Theme.text,
-		)
+		if (focused && !outlined) {
+			rectangle(renderer, 4.0, measuredHeight - 2, (measuredWidth - 8.0).coerceAtLeast(0.0), 1.0, Theme.accent)
+		}
+		measure = { renderer.stringWidth(it).toDouble() }
+		revealCaret()
+		val top = (measuredHeight - renderer.fontHeight) / 2
+		val shown = value.drop(first).let { it.take(renderer.fitLength(it, space)) }
+		if (focused && anchor != caret) {
+			val from = xOf(selectionStart)
+			val end = xOf(selectionEnd.coerceAtMost(first + shown.length))
+			rectangle(renderer, from, top - 1, end - from, renderer.fontHeight + 1.0, Theme.cardOnBorder)
+		}
+		if (value.isNotEmpty()) {
+			label(renderer, shown, leadingInset, top)
+		} else if (!focused) {
+			label(renderer, renderer.fitText(placeholder, space), leadingInset, top, Theme.muted)
+		}
+		if (focused) rectangle(renderer, xOf(caret), top - 1, 1.0, renderer.fontHeight + 1.0, Theme.text)
 	}
 
-	override fun pointerDown(button: Int, x: Double, y: Double) = button == 0
+	private fun xOf(index: Int): Double = leadingInset + measure(value.substring(first, index.coerceAtLeast(first)))
 
-	override fun keyTyped(key: KeyMapping?, char: Char, repeat: Boolean): Boolean {
-		val next =
-			when {
-				key == KeyMapping.KEY_TAB || key == KeyMapping.KEY_ESCAPE -> return false
-				key == KeyMapping.KEY_ENTER -> {
-					onSubmit()
-					return true
-				}
-				key == KeyMapping.KEY_BACKSPACE -> value.dropLast(1)
-				!char.isISOControl() && char != '\u0000' && value.length < maxLength -> value + char
-				else -> return false
+	private fun revealCaret() {
+		first = first.coerceAtMost(caret)
+		while (first < caret && measure(value.substring(first, caret)) > space) first++
+		while (first > 0 && measure(value.substring(first - 1)) <= space) first--
+	}
+
+	override fun pointerDown(button: Int, x: Double, y: Double): Boolean {
+		if (button != 0) return false
+		val local = (x - left) / worldScaleX
+		moveTo((first..value.length).minByOrNull { abs(xOf(it) - local) } ?: value.length, select = false)
+		return true
+	}
+
+	private fun held(vararg keys: KeyMapping): Boolean = scene?.let { keys.any(it::isHeld) } == true
+
+	private fun moveTo(index: Int, select: Boolean): Boolean {
+		caret = index.coerceIn(0, value.length)
+		if (!select) anchor = caret
+		return true
+	}
+
+	private fun replaceSelection(text: String): Boolean {
+		val room = maxLength - (value.length - (selectionEnd - selectionStart))
+		val inserted = text.filterNot(Char::isISOControl).take(room.coerceAtLeast(0))
+		val position = selectionStart + inserted.length
+		val next = value.replaceRange(selectionStart, selectionEnd, inserted)
+		val changed = next != value
+		value = next
+		moveTo(position, select = false)
+		if (changed) onValueChange(next)
+		return true
+	}
+
+	private fun erase(offset: Int): Boolean {
+		if (anchor == caret) anchor = (caret + offset).coerceIn(0, value.length)
+		return replaceSelection("")
+	}
+
+	private fun copySelection() {
+		if (anchor != caret) ArtemisClient.platform.clipboard = value.substring(selectionStart, selectionEnd)
+	}
+
+	private fun shortcut(key: KeyMapping?): Boolean {
+		when (key) {
+			KeyMapping.KEY_A -> {
+				anchor = 0
+				caret = value.length
 			}
-		if (next != value) {
-			value = next
-			onValueChange(value)
+			KeyMapping.KEY_C -> copySelection()
+			KeyMapping.KEY_X -> {
+				copySelection()
+				if (anchor != caret) replaceSelection("")
+			}
+			KeyMapping.KEY_V -> replaceSelection(ArtemisClient.platform.clipboard)
+			else -> return false
 		}
 		return true
+	}
+
+	override fun keyTyped(key: KeyMapping?, char: Char, repeat: Boolean): Boolean {
+		val select = held(KeyMapping.KEY_LSHIFT, KeyMapping.KEY_RSHIFT)
+		val command =
+			held(KeyMapping.KEY_LCONTROL, KeyMapping.KEY_RCONTROL, KeyMapping.KEY_LMETA, KeyMapping.KEY_RMETA) &&
+				!held(KeyMapping.KEY_LALT, KeyMapping.KEY_RALT)
+		return when {
+			key == KeyMapping.KEY_TAB || key == KeyMapping.KEY_ESCAPE -> false
+			key == KeyMapping.KEY_ENTER -> {
+				if (!repeat) onSubmit()
+				true
+			}
+			key == KeyMapping.KEY_BACKSPACE -> erase(-1)
+			key == KeyMapping.KEY_DELETE -> erase(1)
+			key == KeyMapping.KEY_LEFT -> moveTo(caret - 1, select)
+			key == KeyMapping.KEY_RIGHT -> moveTo(caret + 1, select)
+			key == KeyMapping.KEY_HOME -> moveTo(0, select)
+			key == KeyMapping.KEY_END -> moveTo(value.length, select)
+			key == KeyMapping.KEY_UP || key == KeyMapping.KEY_DOWN -> false
+			command -> shortcut(key)
+			char.isISOControl() -> false
+			else -> replaceSelection(char.toString())
+		}
 	}
 }
 

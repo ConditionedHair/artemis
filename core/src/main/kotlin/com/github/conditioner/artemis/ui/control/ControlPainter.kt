@@ -16,6 +16,25 @@ import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.roundToInt
 import kotlin.math.sin
+import kotlin.math.sqrt
+
+internal val accentHover = Color(0xd6ccff)
+
+internal fun GuiRenderer.surface(
+	x: Double,
+	y: Double,
+	width: Double,
+	height: Double,
+	radius: Double,
+	fill: Color,
+	border: Color,
+) {
+	drawRoundedRectangle(x, y, width, height, radius, border)
+	drawRoundedRectangle(
+		x + Theme.STROKE, y + Theme.STROKE, width - Theme.STROKE * 2, height - Theme.STROKE * 2,
+		radius - Theme.STROKE, fill,
+	)
+}
 
 object ControlPainter {
 	private const val PUSH_SCALE = 0.8
@@ -60,6 +79,10 @@ object ControlPainter {
 	private const val CHECK_RADIUS = 3.5
 	private const val CHECK_GLYPH = 9.0
 	private const val RING_STEPS = 5
+	private const val CORNER_STEPS = 6
+	private const val TAB_BAR = 1.5
+	private const val TAB_RADIUS = 2.0
+	private const val FOCUS_INSET = 4.0
 
 	private const val TOOLTIP_PADDING = 7.0
 	private const val TOOLTIP_OFFSET = 6.0
@@ -67,7 +90,6 @@ object ControlPainter {
 	private val hoverBorder = Theme.cardOnBorder
 	private val disabledBorder = Color(0x22222b)
 	private val disabledText = Color(0x8a8798)
-	private val primaryHover = Color(0xd6ccff)
 	private val dangerInk = Color(0x2b1113)
 	private val conflictBorder = Color(0x8e3440)
 	private val listeningFill = Color(0x2a1723)
@@ -76,6 +98,8 @@ object ControlPainter {
 	private val notch = Color(0x6c6980)
 	private val crescentLit = Color(0xb5b2c3)
 	private val crater = Color(0xcfc6f5)
+	private val holdFill = Color(0x8e3440)
+	private val holdInk = Color(0xedebf5)
 
 	private class Crater(val x: Double, val y: Double, val radius: Double)
 
@@ -106,7 +130,7 @@ object ControlPainter {
 
 	fun tooltip(
 		renderer: GuiRenderer,
-		text: String,
+		lines: List<String>,
 		x: Double,
 		y: Double,
 		screenWidth: Double,
@@ -114,29 +138,19 @@ object ControlPainter {
 	) {
 		val menu = renderer.menuRenderer
 		val longest = (screenWidth - TOOLTIP_PADDING * 2).coerceAtLeast(0.0) / TOOLTIP_SCALE
-		val shown = menu.fitText(text, longest)
-		val width = menu.stringWidth(shown) * TOOLTIP_SCALE + TOOLTIP_PADDING * 2
-		val height = menu.fontHeight * TOOLTIP_SCALE + TOOLTIP_PADDING * 2
+		val shown = lines.map { menu.fitText(it, longest) }
+		val lineHeight = menu.fontHeight * TOOLTIP_SCALE
+		val width = (shown.maxOfOrNull(menu::stringWidth) ?: return) * TOOLTIP_SCALE + TOOLTIP_PADDING * 2
+		val height = lineHeight * shown.size + TOOLTIP_PADDING * 2
 		val left = (x + TOOLTIP_OFFSET).coerceAtMost(screenWidth - width).coerceAtLeast(0.0)
 		val top = (y + TOOLTIP_OFFSET).coerceAtMost(screenHeight - height).coerceAtLeast(0.0)
 		menu.surface(left, top, width, height, Theme.CONTROL_RADIUS, Theme.ink, hoverBorder)
-		menu.drawString(shown, left + TOOLTIP_PADDING, top + TOOLTIP_PADDING, TOOLTIP_SCALE, TOOLTIP_SCALE, Theme.text)
-	}
-
-	private fun GuiRenderer.surface(
-		x: Double,
-		y: Double,
-		width: Double,
-		height: Double,
-		radius: Double,
-		fill: Color,
-		border: Color,
-	) {
-		drawRoundedRectangle(x, y, width, height, radius, border)
-		drawRoundedRectangle(
-			x + Theme.STROKE, y + Theme.STROKE, width - Theme.STROKE * 2, height - Theme.STROKE * 2,
-			radius - Theme.STROKE, fill,
-		)
+		shown.forEachIndexed { index, line ->
+			menu.drawString(
+				line, left + TOOLTIP_PADDING, top + TOOLTIP_PADDING + lineHeight * index, TOOLTIP_SCALE, TOOLTIP_SCALE,
+				Theme.text,
+			)
+		}
 	}
 
 	private class Fitted(val text: String, val scale: Double, val width: Double)
@@ -156,6 +170,8 @@ object ControlPainter {
 				is Control.Slider -> slider(control)
 				is Control.Keycap -> keycap(control)
 				is Control.Check -> check(control)
+				is Control.Hold -> hold(control)
+				is Control.Tab -> tab(control)
 				Control.Field -> field()
 			}
 		}
@@ -172,6 +188,46 @@ object ControlPainter {
 				MoonshotMark.draw(renderer, left, box.y + (box.height - MARK_SIZE) / 2 + drop, MARK_SIZE)
 			}
 			text(label, left + markWidth, box.y + box.height / 2 + drop, look.ink)
+		}
+
+		private fun hold(control: Control.Hold) {
+			val progress = control.progress.coerceIn(0.0, 1.0)
+			if (progress <= 0.0 || !box.enabled) {
+				push(Control.Push(control.label, ControlRole.DANGER))
+				return
+			}
+			surface(Look(Theme.dangerFill, Theme.dangerBorder, holdInk))
+			renderer.drawTriangleStrip(holdOutline(progress), holdFill)
+			val label = fit(control.label, PUSH_SCALE, box.width - PUSH_PADDING * 2)
+			text(label, box.x + (box.width - label.width) / 2, box.y + box.height / 2 + drop, holdInk)
+		}
+
+		private fun holdOutline(progress: Double): List<Pair<Double, Double>> {
+			val width = box.width - Theme.STROKE * 2
+			val height = box.height - Theme.STROKE * 2
+			val radius = Theme.CONTROL_RADIUS - Theme.STROKE
+			val end = width * progress
+			val corner = (0..CORNER_STEPS).map { radius * (1 - cos(PI / 2 * it / CORNER_STEPS)) }
+			val columns = (corner + corner.map { width - it }).filter { it < end }.sorted() + end
+			return columns.flatMap { column ->
+				val inside = (radius - minOf(column, width - column)).coerceAtLeast(0.0)
+				val cut = radius - sqrt((radius * radius - inside * inside).coerceAtLeast(0.0))
+				val x = box.x + Theme.STROKE + column
+				listOf(x to box.y + Theme.STROKE + cut, x to box.y + Theme.STROKE + height - cut)
+			}
+		}
+
+		private fun tab(control: Control.Tab) {
+			val ink = if (control.selected) Theme.text else Motion.mix(Theme.muted, Theme.text, hover)
+			val label = fit(control.label, PUSH_SCALE, box.width - PUSH_PADDING * 2)
+			text(label, box.x + (box.width - label.width) / 2, box.y + box.height / 2, if (box.enabled) ink else disabledText)
+			ListPainter.tabLine(renderer, box.x, bottom, box.width)
+			if (control.selected) {
+				renderer.drawRectangle(box.x, bottom - TAB_BAR, box.width, TAB_BAR, valueColor)
+			}
+			if (box.focused) {
+				ring(box.x + FOCUS_INSET, box.y + FOCUS_INSET, box.width - FOCUS_INSET * 2, box.height - FOCUS_INSET * 2, TAB_RADIUS)
+			}
 		}
 
 		private fun icon(control: Control.Icon) {
@@ -293,7 +349,7 @@ object ControlPainter {
 			if (box.focused) ring(box.x, top, CHECK_SIZE, CHECK_SIZE, CHECK_RADIUS)
 			val fill =
 				when {
-					control.checked && box.enabled -> Motion.mix(Theme.accent, primaryHover, hover)
+					control.checked && box.enabled -> Motion.mix(Theme.accent, accentHover, hover)
 					control.checked -> Theme.disabled
 					box.enabled -> Motion.mix(Theme.control, Theme.hover, hover)
 					else -> Theme.surface
@@ -336,7 +392,7 @@ object ControlPainter {
 			return when (role) {
 				ControlRole.STANDARD -> standardLook()
 				ControlRole.PRIMARY -> {
-					val fill = Motion.mix(Theme.accent, primaryHover, hover)
+					val fill = Motion.mix(Theme.accent, accentHover, hover)
 					Look(fill, fill, Theme.accentInk)
 				}
 				ControlRole.DANGER ->

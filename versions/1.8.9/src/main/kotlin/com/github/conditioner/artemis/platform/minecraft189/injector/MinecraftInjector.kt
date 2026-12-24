@@ -16,11 +16,15 @@ import com.github.conditioner.artemis.platform.minecraft189.LoadingStage
 import com.github.conditioner.artemis.platform.minecraft189.Minecraft189EnderChestTracker
 import com.github.conditioner.artemis.platform.minecraft189.Minecraft189Input
 import com.github.conditioner.artemis.platform.minecraft189.Minecraft189Splash
+import com.github.conditioner.artemis.platform.minecraft189.ui.ArtemisScreen
 import net.minecraft.client.Minecraft
 import net.minecraft.crash.CrashReport
 import net.minecraft.util.ReportedException
 import org.lwjgl.input.Keyboard
+import org.objectweb.asm.Opcodes.ALOAD
+import org.objectweb.asm.Opcodes.ASTORE
 import org.objectweb.asm.Opcodes.BIPUSH
+import org.objectweb.asm.Opcodes.CHECKCAST
 import org.objectweb.asm.Opcodes.ICONST_0
 import org.objectweb.asm.Opcodes.INVOKESTATIC
 import org.objectweb.asm.Opcodes.IRETURN
@@ -28,10 +32,13 @@ import org.objectweb.asm.Opcodes.PUTFIELD
 import org.objectweb.asm.Opcodes.RETURN
 import org.objectweb.asm.Type
 import org.objectweb.asm.tree.FieldInsnNode
+import org.objectweb.asm.tree.InsnList
 import org.objectweb.asm.tree.InsnNode
 import org.objectweb.asm.tree.IntInsnNode
 import org.objectweb.asm.tree.MethodInsnNode
 import org.objectweb.asm.tree.MethodNode
+import org.objectweb.asm.tree.TypeInsnNode
+import org.objectweb.asm.tree.VarInsnNode
 
 @Hook("net/minecraft/client/Minecraft")
 internal object MinecraftInjector : Injector() {
@@ -43,6 +50,23 @@ internal object MinecraftInjector : Injector() {
 	fun start() {
 		ArtemisClient.initialize("1.8.9", clientMappings)
 	}
+
+	@Modify("displayGuiScreen", "(Lnet/minecraft/client/gui/GuiScreen;)V")
+	fun patchDisplayGuiScreen(method: MethodNode) {
+		if (hasCallback(method, "replaceScreen")) return
+		method.requireInstructionFirst("Minecraft.displayGuiScreen")
+		method.instructions.insert(
+			InsnList().apply {
+				add(VarInsnNode(ALOAD, 1))
+				add(callback("replaceScreen", "(Ljava/lang/Object;)Ljava/lang/Object;"))
+				add(TypeInsnNode(CHECKCAST, hookSymbols["net/minecraft/client/gui/GuiScreen"]))
+				add(VarInsnNode(ASTORE, 1))
+			},
+		)
+	}
+
+	@JvmStatic
+	fun replaceScreen(screen: Any?): Any? = ArtemisScreen.replacing(screen)
 
 	@Modify("drawSplashScreen", "(Lnet/minecraft/client/renderer/texture/TextureManager;)V")
 	fun patchDrawSplashScreen(method: MethodNode) {

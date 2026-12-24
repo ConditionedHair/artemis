@@ -27,4 +27,6 @@ abstract class Screen protected constructor(val capturesGameInput: Boolean) :
 		open fun mouseReleased(button: Int, mouseX: Double, mouseY: Double) {}
 
 		open fun keyTyped(key: InputCodes.KeyMapping?, character: Char, repeatEvent: Boolean) {}
+
+		open fun keyReleased(key: InputCodes.KeyMapping?) {}
 	}

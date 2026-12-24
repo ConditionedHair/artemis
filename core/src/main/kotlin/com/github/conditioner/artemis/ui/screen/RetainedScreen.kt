@@ -9,12 +9,20 @@ abstract class RetainedScreen(capturesGameInput: Boolean = true) : Screen(captur
 	protected val root = Box()
 	protected val scene = Scene(root)
 	private var built = false
+	var hosted = false
+
+	private val receivesInput: Boolean
+		get() = capturesGameInput && (hosted || ScreenController.inputScreen === this)
 
 	protected abstract fun buildContent()
 
 	protected open fun updateContent(width: Double, height: Double) {}
 
-	protected fun afterRender() {}
+	protected open fun afterRender() {}
+
+	open fun opened() {}
+
+	fun isHeld(key: InputCodes.KeyMapping): Boolean = scene.isHeld(key)
 
 	final override fun preRender() {}
 
@@ -29,7 +37,7 @@ abstract class RetainedScreen(capturesGameInput: Boolean = true) : Screen(captur
 		updateContent(root.width, root.height)
 		scene.render(ScreenController.renderer)
 		afterRender()
-		if (capturesGameInput && ScreenController.inputScreen === this) {
+		if (receivesInput) {
 			scene.pointerMove(ArtemisClient.platform.input.mouseX, ArtemisClient.platform.input.mouseY)
 			val wheel = ArtemisClient.platform.input.pollMouseWheel()
 			if (wheel != 0) scene.scroll(wheel / 120.0, ArtemisClient.platform.input.mouseX, ArtemisClient.platform.input.mouseY)
@@ -48,9 +56,11 @@ abstract class RetainedScreen(capturesGameInput: Boolean = true) : Screen(captur
 		scene.pointerUp(button, mouseX, mouseY)
 	}
 
-	internal fun cancelInteraction() {
+	fun cancelInteraction() {
 		scene.cancelInput()
 	}
+
+	final override fun keyReleased(key: InputCodes.KeyMapping?) = scene.keyReleased(key)
 
 	override fun keyTyped(key: InputCodes.KeyMapping?, character: Char, repeatEvent: Boolean) {
 		if (

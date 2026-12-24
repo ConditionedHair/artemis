@@ -20,6 +20,9 @@ enum class GlyphShape {
 	LOCK,
 	UNLOCK,
 	CHECK,
+	PLAY,
+	UP,
+	DOWN,
 }
 
 object Glyphs {
@@ -139,6 +142,16 @@ object Glyphs {
 			GlyphShape.CHECK -> {
 				l(3.5, 8.5, 6.5, 11.5)
 				l(6.5, 11.5, 12.5, 4.5)
+			}
+			GlyphShape.PLAY ->
+				renderer.drawTriangle(x + 4.5 * u, y + 2.5 * u, x + 13.5 * u, y + 8 * u, x + 4.5 * u, y + 13.5 * u, color)
+			GlyphShape.UP -> {
+				l(3.5, 10.0, 8.0, 5.5)
+				l(8.0, 5.5, 12.5, 10.0)
+			}
+			GlyphShape.DOWN -> {
+				l(3.5, 6.0, 8.0, 10.5)
+				l(8.0, 10.5, 12.5, 6.0)
 			}
 		}
 	}
