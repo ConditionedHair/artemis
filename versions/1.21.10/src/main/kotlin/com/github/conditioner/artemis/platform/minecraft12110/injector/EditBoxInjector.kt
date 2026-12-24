@@ -3,6 +3,7 @@ package com.github.conditioner.artemis.platform.minecraft12110.injector
 import com.github.conditioner.artemis.injection.Hook
 import com.github.conditioner.artemis.injection.Injector
 import com.github.conditioner.artemis.injection.Modify
+import com.github.conditioner.artemis.injection.callsTo
 import com.github.conditioner.artemis.platform.minecraft12110.Minecraft12110Controls
 import org.objectweb.asm.Opcodes.*
 import org.objectweb.asm.tree.*
@@ -14,7 +15,7 @@ internal object EditBoxInjector : Injector() {
 	@Modify("renderWidget", RENDER_WIDGET_DESC)
 	fun patchRenderWidget(method: MethodNode) {
 		if (hasCallback(method, "drawFieldWell")) return
-		val jump = method.callsTo(EDIT_BOX, "isBordered", "()Z").singleOrNull()?.next as? JumpInsnNode
+		val jump = method.callsTo(hookSymbols, EDIT_BOX, "isBordered", "()Z").singleOrNull()?.next as? JumpInsnNode
 		check(jump?.opcode == IFEQ) { "EditBox.renderWidget no longer skips its background with one check" }
 		method.instructions.insert(jump, InsnList().apply {
 			add(VarInsnNode(ALOAD, 0))

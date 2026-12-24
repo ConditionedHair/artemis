@@ -1,32 +1,22 @@
 package com.github.conditioner.artemis.platform.minecraft12110.injector
 
+import com.github.conditioner.artemis.injection.At
+import com.github.conditioner.artemis.injection.Effect
 import com.github.conditioner.artemis.injection.Hook
+import com.github.conditioner.artemis.injection.Inject
 import com.github.conditioner.artemis.injection.Injector
 import com.github.conditioner.artemis.injection.Modify
+import com.github.conditioner.artemis.injection.callsTo
 import com.github.conditioner.artemis.platform.minecraft12110.Minecraft12110Lists
 import org.objectweb.asm.Opcodes.*
 import org.objectweb.asm.tree.*
 
 @Hook("net/minecraft/client/gui/components/AbstractSelectionList")
 internal object AbstractSelectionListInjector : Injector() {
-	@Modify("renderSelection", "(Lnet/minecraft/client/gui/GuiGraphics;L$SELECTION_ENTRY;I)V")
-	fun patchRenderSelection(method: MethodNode) {
-		if (hasCallback(method, "drawSelection")) return
-		method.requireInstructionFirst()
-		method.instructions.insert(
-			returnIf {
-				add(VarInsnNode(ALOAD, 1))
-				add(VarInsnNode(ALOAD, 2))
-				add(VarInsnNode(ILOAD, 3))
-				add(callback("drawSelection", "($ANY${ANY}I)Z"))
-			},
-		)
-	}
-
 	@Modify("renderItem", "(Lnet/minecraft/client/gui/GuiGraphics;IIFL$SELECTION_ENTRY;)V")
 	fun patchRenderItem(method: MethodNode) {
 		if (hasCallback(method, "drawPlay")) return
-		val content = method.callsTo(SELECTION_ENTRY, "renderContent", RENDER_CONTENT_DESC, expected = 1).single()
+		val content = method.callsTo(hookSymbols, SELECTION_ENTRY, "renderContent", RENDER_CONTENT_DESC, expected = 1).single()
 		method.instructions.insert(
 			content,
 			InsnList().apply {
@@ -41,7 +31,8 @@ internal object AbstractSelectionListInjector : Injector() {
 	}
 
 	@JvmStatic
-	fun drawSelection(graphics: Any, entry: Any, color: Int): Boolean =
+	@Inject("renderSelection", "(Lnet/minecraft/client/gui/GuiGraphics;L$SELECTION_ENTRY;I)V", At("HEAD"), Effect.SKIP)
+	fun drawSelection(list: Any, graphics: Any, entry: Any, color: Int): Boolean =
 		Minecraft12110Lists.drawSelection(graphics, entry, color)
 
 	@JvmStatic

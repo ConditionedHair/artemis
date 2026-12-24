@@ -1,28 +1,19 @@
 package com.github.conditioner.artemis.platform.minecraft12110.injector
 
 import com.github.conditioner.artemis.event.call
-import com.github.conditioner.artemis.mod.ModRegistry
 import com.github.conditioner.artemis.event.impl.PlayerAttackEvent
-import com.github.conditioner.artemis.mod.impl.reach.ReachDistanceHud
+import com.github.conditioner.artemis.injection.At
 import com.github.conditioner.artemis.injection.Hook
+import com.github.conditioner.artemis.injection.Inject
 import com.github.conditioner.artemis.injection.Injector
-import com.github.conditioner.artemis.injection.Modify
-import org.objectweb.asm.Opcodes.*
-import org.objectweb.asm.tree.*
+import com.github.conditioner.artemis.mod.ModRegistry
+import com.github.conditioner.artemis.mod.impl.reach.ReachDistanceHud
 
 @Hook("net/minecraft/client/multiplayer/MultiPlayerGameMode")
 internal object MultiPlayerGameModeInjector : Injector() {
-	@Modify("attack", "(Lnet/minecraft/world/entity/player/Player;Lnet/minecraft/world/entity/Entity;)V")
-	fun patchAttack(method: MethodNode) {
-		method.instructions.insert(InsnList().apply {
-			add(VarInsnNode(ALOAD, 2))
-			add(VarInsnNode(ALOAD, 1))
-			add(callback("attack", "(Ljava/lang/Object;Ljava/lang/Object;)V"))
-		})
-	}
-
 	@JvmStatic
-	fun attack(victim: Any, attacker: Any) {
+	@Inject("attack", "(Lnet/minecraft/world/entity/player/Player;Lnet/minecraft/world/entity/Entity;)V", At("HEAD"))
+	fun attack(mode: Any, attacker: Any, victim: Any) {
 		if (ModRegistry.findMods<ReachDistanceHud>().isNotEmpty()) PlayerAttackEvent(victim, attacker).call()
 	}
 }

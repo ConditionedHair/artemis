@@ -1,6 +1,9 @@
 package com.github.conditioner.artemis.platform.minecraft189.injector
 
+import com.github.conditioner.artemis.injection.At
+import com.github.conditioner.artemis.injection.Effect
 import com.github.conditioner.artemis.injection.Hook
+import com.github.conditioner.artemis.injection.Inject
 import com.github.conditioner.artemis.injection.Injector
 import com.github.conditioner.artemis.injection.Modify
 import com.github.conditioner.artemis.platform.minecraft189.hud.Minecraft189LayerCache
@@ -27,26 +30,6 @@ internal object GlStateManagerInjector : Injector() {
 		})
 	}
 
-	@Modify("blendFunc", "(II)V")
-	fun patchBlendFunc(method: MethodNode) {
-		if (hasCallback(method, "redirectBlendFunc")) return
-		require(method.access and ACC_STATIC != 0 && method.desc == "(II)V") {
-			"GlStateManager.blendFunc is no longer static (II)V"
-		}
-		val head = method.instructions.firstOrNull { it.opcode >= 0 || it is FrameNode }
-		require(head != null && head !is FrameNode) { "GlStateManager.blendFunc now starts with a frame or no code" }
-		val vanilla = LabelNode()
-		method.instructions.insert(InsnList().apply {
-			add(VarInsnNode(ILOAD, 0))
-			add(VarInsnNode(ILOAD, 1))
-			add(callback("redirectBlendFunc", "(II)Z"))
-			add(JumpInsnNode(IFEQ, vanilla))
-			add(InsnNode(RETURN))
-			add(vanilla)
-			add(FrameNode(F_SAME, 0, null, 0, null))
-		})
-	}
-
 	@JvmStatic
 	fun captureSrcAlpha(factor: Int): Int = if (Minecraft189LayerCache.capturing) GL11.GL_ONE else factor
 
@@ -54,6 +37,7 @@ internal object GlStateManagerInjector : Injector() {
 	fun captureDstAlpha(factor: Int): Int = if (Minecraft189LayerCache.capturing) GL11.GL_ONE_MINUS_SRC_ALPHA else factor
 
 	@JvmStatic
+	@Inject("blendFunc", "(II)V", At("HEAD"), Effect.SKIP)
 	fun redirectBlendFunc(source: Int, destination: Int): Boolean {
 		if (!Minecraft189LayerCache.capturing) return false
 		GlStateManager.tryBlendFuncSeparate(source, destination, GL11.GL_ONE, GL11.GL_ONE_MINUS_SRC_ALPHA)

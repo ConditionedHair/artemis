@@ -1,36 +1,34 @@
 package com.github.conditioner.artemis.platform.minecraft12110.injector
 
+import com.github.conditioner.artemis.injection.At
 import com.github.conditioner.artemis.injection.Hook
+import com.github.conditioner.artemis.injection.Inject
 import com.github.conditioner.artemis.injection.Injector
 import com.github.conditioner.artemis.injection.Modify
+import com.github.conditioner.artemis.injection.callsTo
+import com.github.conditioner.artemis.injection.redirect
 import com.github.conditioner.artemis.platform.minecraft12110.Minecraft12110Lists
-import org.objectweb.asm.Opcodes.*
 import org.objectweb.asm.tree.*
 
 @Hook("net/minecraft/client/gui/components/CommandSuggestions\$SuggestionsList")
 internal object SuggestionsListInjector : Injector() {
+	private const val RENDER_DESC = "(Lnet/minecraft/client/gui/GuiGraphics;II)V"
 	private const val TEXT_DESC = "(Lnet/minecraft/client/gui/Font;Ljava/lang/String;III)V"
 
-	@Modify("render", "(Lnet/minecraft/client/gui/GuiGraphics;II)V")
+	@Modify("render", RENDER_DESC)
 	fun patchRender(method: MethodNode) {
-		if (hasCallback(method, "drawPopup")) return
+		if (hasCallback(method, "drawText")) return
 		method.redirect(
-			method.callsTo(GUI_GRAPHICS, "fill", "(IIIII)V", expected = 5), callback("fill", "(${ANY}IIIII)V"),
+			method.callsTo(hookSymbols, GUI_GRAPHICS, "fill", "(IIIII)V", expected = 5), callback("fill", "(${ANY}IIIII)V"),
 		)
 		method.redirect(
-			method.callsTo(GUI_GRAPHICS, "drawString", TEXT_DESC, expected = 1),
+			method.callsTo(hookSymbols, GUI_GRAPHICS, "drawString", TEXT_DESC, expected = 1),
 			callback("drawText", "($ANY$ANY${ANY}III)V"),
-		)
-		method.instructions.insert(
-			InsnList().apply {
-				add(VarInsnNode(ALOAD, 0))
-				add(VarInsnNode(ALOAD, 1))
-				add(callback("drawPopup", "($ANY$ANY)V"))
-			},
 		)
 	}
 
 	@JvmStatic
+	@Inject("render", RENDER_DESC, At("HEAD"))
 	fun drawPopup(popup: Any, graphics: Any) = Minecraft12110Lists.drawPopup(popup, graphics)
 
 	@JvmStatic

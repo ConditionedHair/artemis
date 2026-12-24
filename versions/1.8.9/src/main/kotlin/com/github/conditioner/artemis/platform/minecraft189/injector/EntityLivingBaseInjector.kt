@@ -1,10 +1,11 @@
 package com.github.conditioner.artemis.platform.minecraft189.injector
 
-import com.github.conditioner.artemis.injection.Injector
+import com.github.conditioner.artemis.injection.At
 import com.github.conditioner.artemis.injection.Hook
+import com.github.conditioner.artemis.injection.Inject
+import com.github.conditioner.artemis.injection.Injector
 import com.github.conditioner.artemis.injection.Modify
 import com.github.conditioner.artemis.mod.impl.keystrokes.KeystrokesInput
-import org.objectweb.asm.Opcodes
 import org.objectweb.asm.Opcodes.*
 import org.objectweb.asm.tree.*
 
@@ -31,20 +32,8 @@ internal object EntityLivingBaseInjector : Injector() {
 		)
 	}
 
-	@Modify("jump", "()V")
-	fun patchJump(method: MethodNode) {
-		method.instructions.filter { it.opcode == Opcodes.RETURN }.forEach {
-			method.instructions.insertBefore(
-				it,
-				InsnList().apply {
-					add(VarInsnNode(Opcodes.ALOAD, 0))
-					add(callback("onJump", "(Ljava/lang/Object;)V"))
-				}
-			)
-		}
-	}
-
 	@JvmStatic
+	@Inject("jump", "()V", At("RETURN"))
 	fun onJump(entity: Any?) {
 		KeystrokesInput.onJump(entity)
 	}

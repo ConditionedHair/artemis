@@ -1,6 +1,8 @@
 package com.github.conditioner.artemis.platform.minecraft189.injector
 
+import com.github.conditioner.artemis.injection.At
 import com.github.conditioner.artemis.injection.Hook
+import com.github.conditioner.artemis.injection.Inject
 import com.github.conditioner.artemis.injection.Injector
 import com.github.conditioner.artemis.injection.Modify
 import com.github.conditioner.artemis.platform.minecraft189.Minecraft189CloudCache
@@ -43,22 +45,15 @@ internal object RenderGlobalCloudInjector : Injector() {
 		})
 	}
 
-	@Modify("loadRenderers", "()V")
-	fun patchLoadRenderers(method: MethodNode) {
-		if (hasCallback(method, "releaseCachedClouds")) return
-		method.instructions.insert(callback("releaseCachedClouds", "()V"))
-	}
-
-	@Modify("setWorldAndLoadRenderers", "(Lnet/minecraft/client/multiplayer/WorldClient;)V")
-	fun patchSetWorldAndLoadRenderers(method: MethodNode) {
-		if (hasCallback(method, "releaseCachedClouds")) return
-		method.instructions.insert(callback("releaseCachedClouds", "()V"))
-	}
-
 	@JvmStatic
 	fun renderCachedClouds(world: Any?, texture: Any?, partialTicks: Float, pass: Int, cloudTicks: Int): Boolean =
 		Minecraft189CloudCache.render(world as WorldClient?, texture as ResourceLocation?, partialTicks, pass, cloudTicks)
 
 	@JvmStatic
-	fun releaseCachedClouds() = Minecraft189CloudCache.release()
+	@Inject("loadRenderers", "()V", At("HEAD"))
+	fun releaseOnReload() = Minecraft189CloudCache.release()
+
+	@JvmStatic
+	@Inject("setWorldAndLoadRenderers", "(Lnet/minecraft/client/multiplayer/WorldClient;)V", At("HEAD"))
+	fun releaseOnWorldChange() = Minecraft189CloudCache.release()
 }

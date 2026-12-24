@@ -3,6 +3,7 @@ package com.github.conditioner.artemis.platform.minecraft189.injector
 import com.github.conditioner.artemis.injection.Hook
 import com.github.conditioner.artemis.injection.Injector
 import com.github.conditioner.artemis.injection.Modify
+import com.github.conditioner.artemis.injection.callsTo
 import com.github.conditioner.artemis.platform.minecraft189.Minecraft189Lists
 import org.objectweb.asm.Opcodes.*
 import org.objectweb.asm.tree.*
@@ -18,7 +19,7 @@ internal object GuiSlotInjector : Injector() {
 	@Modify("drawScreen", "(IIF)V")
 	fun patchDrawScreen(method: MethodNode) {
 		if (hasCallback(method, "drawScrollbar")) return
-		val range = method.callsTo(GUI_SLOT, "func_148135_f", "()I", expected = 1).single()
+		val range = method.callsTo(hookSymbols, GUI_SLOT, "func_148135_f", "()I", expected = 1).single()
 		method.instructions.insert(
 			range,
 			InsnList().apply {
@@ -31,12 +32,12 @@ internal object GuiSlotInjector : Injector() {
 	@Modify("drawSelectionBox", "(IIII)V")
 	fun patchDrawSelectionBox(method: MethodNode) {
 		if (hasCallback(method, "drawSelection")) return
-		val selected = method.callsTo(GUI_SLOT, "isSelected", "(I)Z", expected = 1).single()
+		val selected = method.callsTo(hookSymbols, GUI_SLOT, "isSelected", "(I)Z", expected = 1).single()
 		val index = selected.previous as? VarInsnNode
 		require(index?.opcode == ILOAD && index.`var` == SLOT && (selected.next as? JumpInsnNode)?.opcode == IFEQ) {
 			"GuiSlot.drawSelectionBox no longer checks isSelected with its slot"
 		}
-		val draw = method.callsTo(GUI_SLOT, "drawSlot", "(IIIIII)V", expected = 1).single()
+		val draw = method.callsTo(hookSymbols, GUI_SLOT, "drawSlot", "(IIIIII)V", expected = 1).single()
 		val arguments = generateSequence(draw.previous) { it.previous }.filterIsInstance<VarInsnNode>().take(6).toList()
 		require(arguments.map { it.`var` } == listOf(MOUSE_Y, MOUSE_X, SLOT_Y + 1, SLOT_Y, 1, SLOT)) {
 			"GuiSlot.drawSelectionBox passes different variables to drawSlot"

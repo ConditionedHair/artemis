@@ -1,6 +1,9 @@
 package com.github.conditioner.artemis.platform.minecraft189.injector
 
+import com.github.conditioner.artemis.injection.At
+import com.github.conditioner.artemis.injection.Effect
 import com.github.conditioner.artemis.injection.Hook
+import com.github.conditioner.artemis.injection.Inject
 import com.github.conditioner.artemis.injection.Injector
 import com.github.conditioner.artemis.injection.Modify
 import com.github.conditioner.artemis.platform.minecraft189.Minecraft189Controls
@@ -33,18 +36,6 @@ internal object GuiIngameMenuInjector : Injector() {
 		)
 	}
 
-	@Modify("actionPerformed", "(Lnet/minecraft/client/gui/GuiButton;)V")
-	fun patchActionPerformed(method: MethodNode) {
-		if (hasCallback(method, "openModules")) return
-		method.requireInstructionFirst("GuiIngameMenu.actionPerformed")
-		method.instructions.insert(
-			returnIf {
-				add(VarInsnNode(ALOAD, 1))
-				add(callback("openModules", "(Ljava/lang/Object;)Z"))
-			},
-		)
-	}
-
 	@JvmStatic
 	fun addModulesButton(buttons: Any, width: Int, height: Int) {
 		@Suppress("UNCHECKED_CAST")
@@ -56,7 +47,8 @@ internal object GuiIngameMenuInjector : Injector() {
 	}
 
 	@JvmStatic
-	fun openModules(button: Any): Boolean {
+	@Inject("actionPerformed", "(Lnet/minecraft/client/gui/GuiButton;)V", At("HEAD"), Effect.SKIP)
+	fun openModules(screen: Any, button: Any): Boolean {
 		if ((button as GuiButton).id != Minecraft189Controls.MODULES_BUTTON) return false
 		ModulesButton.open()
 		return true

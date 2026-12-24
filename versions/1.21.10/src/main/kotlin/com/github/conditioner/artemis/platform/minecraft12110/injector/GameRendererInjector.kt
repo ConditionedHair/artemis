@@ -6,6 +6,7 @@ import com.github.conditioner.artemis.event.impl.RenderGuiEvent
 import com.github.conditioner.artemis.injection.Hook
 import com.github.conditioner.artemis.injection.Injector
 import com.github.conditioner.artemis.injection.Modify
+import com.github.conditioner.artemis.injection.callsTo
 import com.github.conditioner.artemis.platform.minecraft12110.Minecraft12110Platform
 import com.github.conditioner.artemis.platform.minecraft12110.Minecraft12110Splash
 import net.minecraft.client.Minecraft
@@ -19,12 +20,14 @@ internal object GameRendererInjector : Injector() {
 	@Modify("render", "(Lnet/minecraft/client/DeltaTracker;Z)V")
 	fun patchRender(method: MethodNode) {
 		val calls = method.instructions.toArray().filterIsInstance<MethodInsnNode>()
-		val begin = calls.single { it.owner == "gdd" && it.name == "<init>" }
+		val begin = calls.single { it.owner == hookSymbols[GUI_GRAPHICS] && it.name == "<init>" }
 		val elements = begin.previous as FieldInsnNode
 		check(elements.opcode == GETFIELD && begin.desc.endsWith("${elements.desc})V")) { "Expected GameRenderer to pass its GuiRenderState" }
 		val store = generateSequence(begin.next) { it.next }.first { it.opcode >= 0 } as VarInsnNode
 		check(store.opcode == ASTORE) { "Expected GameRenderer to save the new GuiGraphics" }
-		val flush = calls.single { it.owner == "gjx" && it.name == "a" && it.desc == "(Lcom/mojang/blaze3d/buffers/GpuBufferSlice;)V" }
+		val flush = method.callsTo(
+			hookSymbols, "net/minecraft/client/gui/render/GuiRenderer", "render", "(Lcom/mojang/blaze3d/buffers/GpuBufferSlice;)V", expected = 1,
+		).single()
 		check(method.instructions.indexOf(store) < method.instructions.indexOf(flush))
 		method.instructions.insertBefore(flush, InsnList().apply {
 			add(VarInsnNode(ALOAD, store.`var`))

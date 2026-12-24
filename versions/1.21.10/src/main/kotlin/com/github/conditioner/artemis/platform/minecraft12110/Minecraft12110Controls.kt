@@ -296,12 +296,7 @@ internal object Minecraft12110Controls {
 		}
 }
 
-internal fun field(owner: String, name: String): Field =
-	Class.forName(hookSymbols[owner].replace('/', '.'))
-		.getDeclaredField(hookSymbols.field(owner, name))
-		.apply { isAccessible = true }
+internal fun field(owner: String, name: String): Field = hookSymbols.findField(owner, name)
 
 internal fun method(owner: String, name: String, desc: String, vararg parameters: Class<*>): Method =
-	Class.forName(hookSymbols[owner].replace('/', '.'))
-		.getDeclaredMethod(hookSymbols.method(owner, name, desc), *parameters)
-		.apply { isAccessible = true }
+	hookSymbols.findMethod(owner, name, desc, *parameters)

@@ -1,22 +1,14 @@
 package com.github.conditioner.artemis.platform.minecraft12110.injector
 
-import com.github.conditioner.artemis.mod.impl.keystrokes.KeystrokesInput
+import com.github.conditioner.artemis.injection.At
 import com.github.conditioner.artemis.injection.Hook
+import com.github.conditioner.artemis.injection.Inject
 import com.github.conditioner.artemis.injection.Injector
-import com.github.conditioner.artemis.injection.Modify
-import org.objectweb.asm.Opcodes.*
-import org.objectweb.asm.tree.*
+import com.github.conditioner.artemis.mod.impl.keystrokes.KeystrokesInput
 
 @Hook("net/minecraft/world/entity/LivingEntity")
 internal object LivingEntityInjector : Injector() {
-	@Modify("jumpFromGround", "()V")
-	fun patchJumpFromGround(method: MethodNode) {
-		method.instructions.insert(InsnList().apply {
-			add(VarInsnNode(ALOAD, 0))
-			add(callback("jump", "(Ljava/lang/Object;)V"))
-		})
-	}
-
 	@JvmStatic
+	@Inject("jumpFromGround", "()V", At("HEAD"))
 	fun jump(entity: Any) = KeystrokesInput.onJump(entity)
 }

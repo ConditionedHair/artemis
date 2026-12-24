@@ -1,27 +1,15 @@
 package com.github.conditioner.artemis.platform.minecraft189.injector
 
-import com.github.conditioner.artemis.injection.Injector
+import com.github.conditioner.artemis.injection.At
 import com.github.conditioner.artemis.injection.Hook
-import com.github.conditioner.artemis.injection.Modify
+import com.github.conditioner.artemis.injection.Inject
+import com.github.conditioner.artemis.injection.Injector
 import com.github.conditioner.artemis.platform.minecraft189.Minecraft189EnderChestTracker
-import org.objectweb.asm.Opcodes
-import org.objectweb.asm.tree.InsnList
-import org.objectweb.asm.tree.MethodNode
-import org.objectweb.asm.tree.VarInsnNode
 
 @Hook("net/minecraft/client/gui/inventory/GuiContainer")
 internal object GuiContainerInjector : Injector() {
-	@Modify("onGuiClosed", "()V")
-	fun patchOnGuiClosed(method: MethodNode) {
-		method.instructions.insert(
-			InsnList().apply {
-				add(VarInsnNode(Opcodes.ALOAD, 0))
-				add(callback("onClose", "(Ljava/lang/Object;)V"))
-			}
-		)
-	}
-
 	@JvmStatic
+	@Inject("onGuiClosed", "()V", At("HEAD"))
 	fun onClose(screen: Any) {
 		Minecraft189EnderChestTracker.onClose(screen)
 	}
