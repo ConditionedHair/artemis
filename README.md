@@ -2,12 +2,26 @@
 
 A source-built **Kotlin/JVM Minecraft client mod**.
 
+![Minecraft 1.8.9 with the Artemis FPS, CPS, coordinates, keystrokes, potion and armour HUDs](docs/images/hud-1.8.9.webp)
+
 | Target | Loader | Java (game) | Status |
 | --- | --- | --- | --- |
 | **Minecraft 1.8.9** | LaunchWrapper (vanilla, no OptiFine) | Java 8 (x64, or arm64 on macOS) | Supported |
 | **Minecraft 1.21.10** | Locally patched vanilla client (no Fabric) | Java 21+ | Experimental |
 
 Original client credit: **Danterus** ([upstream publisher](https://github.com/LynithDev)).
+
+## Screenshots
+
+| Modules | Module settings |
+| --- | --- |
+| ![Modules menu with a toggle and settings link on each module card](docs/images/modules.webp) | ![Keystrokes settings beside a live preview](docs/images/module-settings.webp) |
+
+| HUD editor | Minecraft 1.21.10 |
+| --- | --- |
+| ![HUD editor with its grid, outlined HUDs and toolbar](docs/images/hud-editor.webp) | ![Artemis HUDs above a lake in Minecraft 1.21.10](docs/images/hud-1.21.10.webp) |
+
+The first three show 1.8.9. HUD positions, colours and backgrounds are all configurable.
 
 ## Requirements
 

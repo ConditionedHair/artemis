@@ -2,6 +2,8 @@
 
 Every HUD is off by default. Enable it in Modules, then move and resize it in the HUD editor (Right Shift). Several follow [EvergreenHUD](https://github.com/Polyfrost/EvergreenHUD) in behaviour and defaults. They are independent implementations, with no OneConfig or Compose dependency.
 
+![HUD editor on 1.8.9, with the grid on and each HUD outlined](images/hud-editor.webp)
+
 ## Common behaviour
 
 - **Size:** one scale factor, `scaledWidth / 450`, applies to both axes, so elements keep their proportions at any aspect ratio. Positions are relative to the screen.
@@ -70,6 +72,8 @@ Use the **Value only** mode for a complete format, such as `#fps FPS | 1% #low1`
 - **Style**, **Show Title**, **Slot Bounds** and **Item Decorations** set the look. Each Artemis screen starts its own depth layer, so items never cover menus.
 
 ## Keystrokes (`KeystrokesDisplay`)
+
+![Keystrokes settings on 1.8.9, with row order, click counter and a live preview](images/module-settings.webp)
 
 Follows your bindings, including keys rebound to mouse buttons, and stays live while a screen is open. Unbound keys show `NONE`.
 
