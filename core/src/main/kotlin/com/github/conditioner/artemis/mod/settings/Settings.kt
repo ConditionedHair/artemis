@@ -14,6 +14,8 @@ class Settings internal constructor(private val ownerName: () -> String?) {
 	fun defaults(): Map<String, Any?> =
 		declared.values.associateTo(LinkedHashMap()) { it.key to it.defaultStored() }
 
+	fun reset(kept: Set<Setting<*>>) = declared.values.filter { it !in kept }.forEach { it.reset() }
+
 	fun migrate(migration: (SettingValues) -> SettingValues) {
 		this.migration = migration
 	}

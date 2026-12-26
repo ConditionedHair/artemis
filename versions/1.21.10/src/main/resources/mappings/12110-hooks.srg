@@ -50,40 +50,10 @@ CL: glz net/minecraft/client/gui/screens/LoadingOverlay
 CL: bal net/minecraft/server/packs/resources/ReloadInstance
 CL: ag net/minecraft/Util
 CL: bdo net/minecraft/util/ARGB
-CL: com/mojang/blaze3d/pipeline/RenderPipeline com/mojang/blaze3d/pipeline/RenderPipeline
-CL: gac$g net/minecraft/client/OptionInstance$IntRangeBase
-CL: gac$i net/minecraft/client/OptionInstance$OptionInstanceSliderButton
-CL: gdd$b net/minecraft/client/gui/GuiGraphics$ScissorStack
-CL: gdf net/minecraft/client/gui/components/AbstractButton
-CL: gdk net/minecraft/client/gui/components/AbstractSliderButton
-CL: gdn net/minecraft/client/gui/components/AbstractWidget
-CL: gdw net/minecraft/client/gui/components/CycleButton
-CL: gew net/minecraft/client/gui/components/SpriteIconButton
-CL: ggw net/minecraft/client/gui/components/events/GuiEventListener
-CL: gju net/minecraft/client/gui/navigation/ScreenRectangle
-CL: gmf net/minecraft/client/gui/screens/PauseScreen
-CL: gmj net/minecraft/client/gui/screens/Screen
-CL: gqo$c net/minecraft/client/gui/screens/options/controls/KeyBindsList$KeyEntry
 CL: fzx net/minecraft/client/KeyMapping
-CL: gdi net/minecraft/client/gui/components/AbstractScrollArea
-CL: gdj net/minecraft/client/gui/components/AbstractSelectionList
-CL: gdj$a net/minecraft/client/gui/components/AbstractSelectionList$Entry
-CL: gdp net/minecraft/client/gui/components/Button
-CL: gds net/minecraft/client/gui/components/CommandSuggestions
-CL: gds$a net/minecraft/client/gui/components/CommandSuggestions$SuggestionsList
-CL: ghf net/minecraft/client/gui/components/tabs/TabNavigationBar
-CL: gpa net/minecraft/client/gui/screens/inventory/PageButton
-CL: gpv net/minecraft/client/gui/screens/multiplayer/JoinMultiplayerScreen
-CL: gpy$c net/minecraft/client/gui/screens/multiplayer/ServerSelectionList$NetworkServerEntry
-CL: gpy$d net/minecraft/client/gui/screens/multiplayer/ServerSelectionList$OnlineServerEntry
-CL: gsl net/minecraft/client/gui/screens/worldselection/SelectWorldScreen
-CL: gsr$f net/minecraft/client/gui/screens/worldselection/WorldSelectionList$WorldListEntry
-CL: gtg net/minecraft/client/input/InputWithModifiers
-CL: gti net/minecraft/client/input/MouseButtonEvent
 MD: fzz/j ()V net/minecraft/client/Minecraft/run ()V
 MD: fzz/x ()V net/minecraft/client/Minecraft/tick ()V
 MD: fzz/r ()V net/minecraft/client/Minecraft/destroy ()V
-MD: fzz/a (Lgmj;)V net/minecraft/client/Minecraft/setScreen (Lnet/minecraft/client/gui/screens/Screen;)V
 MD: fzy/a (JILgth;)V net/minecraft/client/KeyboardHandler/keyPress (JILnet/minecraft/client/input/KeyEvent;)V
 MD: hfk/a (Lfzp;Z)V net/minecraft/client/renderer/GameRenderer/render (Lnet/minecraft/client/DeltaTracker;Z)V
 MD: gnq/aZ_ ()V net/minecraft/client/gui/screens/inventory/AbstractContainerScreen/removed ()V
@@ -114,60 +84,6 @@ MD: glz/a (Lgdd;IIIIF)V net/minecraft/client/gui/screens/LoadingOverlay/drawProg
 MD: bal/b ()F net/minecraft/server/packs/resources/ReloadInstance/getActualProgress ()F
 MD: ag/c ()J net/minecraft/Util/getMillis ()J
 MD: bdo/a (F)I net/minecraft/util/ARGB/white (F)I
-MD: gdf/b (Lgdd;IIF)V net/minecraft/client/gui/components/AbstractButton/renderWidget (Lnet/minecraft/client/gui/GuiGraphics;IIF)V
-MD: gdk/b (Lgdd;IIF)V net/minecraft/client/gui/components/AbstractSliderButton/renderWidget (Lnet/minecraft/client/gui/GuiGraphics;IIF)V
-MD: gdn/a (Lgdd;IIF)V net/minecraft/client/gui/components/AbstractWidget/render (Lnet/minecraft/client/gui/GuiGraphics;IIF)V
-MD: gdn/b (Lgdd;IIF)V net/minecraft/client/gui/components/AbstractWidget/renderWidget (Lnet/minecraft/client/gui/GuiGraphics;IIF)V
-MD: gqo$c/a (Lgdd;IIZF)V net/minecraft/client/gui/screens/options/controls/KeyBindsList$KeyEntry/renderContent (Lnet/minecraft/client/gui/GuiGraphics;IIZF)V
-MD: gdd/a (Lcom/mojang/blaze3d/pipeline/RenderPipeline;Lamj;IIIII)V net/minecraft/client/gui/GuiGraphics/blitSprite (Lcom/mojang/blaze3d/pipeline/RenderPipeline;Lnet/minecraft/resources/ResourceLocation;IIIII)V
-MD: gdd$b/b ()Lgju; net/minecraft/client/gui/GuiGraphics$ScissorStack/peek ()Lnet/minecraft/client/gui/navigation/ScreenRectangle;
-MD: gac$g/d ()I net/minecraft/client/OptionInstance$IntRangeBase/minInclusive ()I
-MD: gac$g/b ()I net/minecraft/client/OptionInstance$IntRangeBase/maxInclusive ()I
-MD: gmf/H ()V net/minecraft/client/gui/screens/PauseScreen/createPauseMenu ()V
-MD: gmj/c (Lggw;)Lggw; net/minecraft/client/gui/screens/Screen/addRenderableWidget (Lnet/minecraft/client/gui/components/events/GuiEventListener;)Lnet/minecraft/client/gui/components/events/GuiEventListener;
-FD: gqo$c/d net/minecraft/client/gui/screens/options/controls/KeyBindsList$KeyEntry/key
-FD: gqo$c/i net/minecraft/client/gui/screens/options/controls/KeyBindsList$KeyEntry/hasCollision
-FD: gqo$c/f net/minecraft/client/gui/screens/options/controls/KeyBindsList$KeyEntry/changeButton
-FD: gdd/d net/minecraft/client/gui/GuiGraphics/scissorStack
-FD: gdd/g net/minecraft/client/gui/GuiGraphics/guiRenderState
-FD: gac$i/l net/minecraft/client/OptionInstance$OptionInstanceSliderButton/values
-FD: gdk/d net/minecraft/client/gui/components/AbstractSliderButton/value
-FD: gdk/q net/minecraft/client/gui/components/AbstractSliderButton/dragging
-FD: gdw/c net/minecraft/client/gui/components/CycleButton/name
-FD: gdw/d net/minecraft/client/gui/components/CycleButton/index
-FD: gdw/m net/minecraft/client/gui/components/CycleButton/values
-FD: gdw/q net/minecraft/client/gui/components/CycleButton/displayOnlyValue
-FD: gew/a net/minecraft/client/gui/components/SpriteIconButton/sprite
-FD: gew/b net/minecraft/client/gui/components/SpriteIconButton/spriteWidth
-FD: gdn/k net/minecraft/client/gui/components/AbstractWidget/alpha
-FD: gmf/G net/minecraft/client/gui/screens/PauseScreen/disconnectButton
-FD: gmj/p net/minecraft/client/gui/screens/Screen/height
-MD: gdj/a (Lgdd;Lgdj$a;I)V net/minecraft/client/gui/components/AbstractSelectionList/renderSelection (Lnet/minecraft/client/gui/GuiGraphics;Lnet/minecraft/client/gui/components/AbstractSelectionList$Entry;I)V
-MD: gdj/a (Lgdd;IIFLgdj$a;)V net/minecraft/client/gui/components/AbstractSelectionList/renderItem (Lnet/minecraft/client/gui/GuiGraphics;IIFLnet/minecraft/client/gui/components/AbstractSelectionList$Entry;)V
-MD: gdj$a/a (Lgdd;IIZF)V net/minecraft/client/gui/components/AbstractSelectionList$Entry/renderContent (Lnet/minecraft/client/gui/GuiGraphics;IIZF)V
-MD: gdj$a/l ()I net/minecraft/client/gui/components/AbstractSelectionList$Entry/getContentWidth ()I
-MD: gdj$a/n ()I net/minecraft/client/gui/components/AbstractSelectionList$Entry/getContentRight ()I
-MD: gpy$d/a (Lgdd;IIZF)V net/minecraft/client/gui/screens/multiplayer/ServerSelectionList$OnlineServerEntry/renderContent (Lnet/minecraft/client/gui/GuiGraphics;IIZF)V
-MD: gpy$d/a (Lgti;Z)Z net/minecraft/client/gui/screens/multiplayer/ServerSelectionList$OnlineServerEntry/mouseClicked (Lnet/minecraft/client/input/MouseButtonEvent;Z)Z
-MD: gpy$c/a (Lgti;Z)Z net/minecraft/client/gui/screens/multiplayer/ServerSelectionList$NetworkServerEntry/mouseClicked (Lnet/minecraft/client/input/MouseButtonEvent;Z)Z
-MD: gdd/a (Lcom/mojang/blaze3d/pipeline/RenderPipeline;Lamj;IIFFIIII)V net/minecraft/client/gui/GuiGraphics/blit (Lcom/mojang/blaze3d/pipeline/RenderPipeline;Lnet/minecraft/resources/ResourceLocation;IIFFIIII)V
-MD: gdd/a (IIIII)V net/minecraft/client/gui/GuiGraphics/fill (IIIII)V
-MD: gdd/b (Lgda;Ljava/lang/String;III)V net/minecraft/client/gui/GuiGraphics/drawString (Lnet/minecraft/client/gui/Font;Ljava/lang/String;III)V
-MD: ghf/a (Lgdd;IIF)V net/minecraft/client/gui/components/tabs/TabNavigationBar/render (Lnet/minecraft/client/gui/GuiGraphics;IIF)V
-MD: gds$a/a (Lgdd;II)V net/minecraft/client/gui/components/CommandSuggestions$SuggestionsList/render (Lnet/minecraft/client/gui/GuiGraphics;II)V
-MD: gds/a (Lgdd;)V net/minecraft/client/gui/components/CommandSuggestions/renderUsage (Lnet/minecraft/client/gui/GuiGraphics;)V
-MD: gdp/a (Lgtg;)V net/minecraft/client/gui/components/Button/onPress (Lnet/minecraft/client/input/InputWithModifiers;)V
-MD: gpv/c (Z)V net/minecraft/client/gui/screens/multiplayer/JoinMultiplayerScreen/deleteCallback (Z)V
-FD: gdi/e net/minecraft/client/gui/components/AbstractScrollArea/scrolling
-FD: gsl/b net/minecraft/client/gui/screens/worldselection/SelectWorldScreen/lastScreen
-FD: gsr$f/g net/minecraft/client/gui/screens/worldselection/WorldSelectionList$WorldListEntry/icon
-FD: gds$a/b net/minecraft/client/gui/components/CommandSuggestions$SuggestionsList/rect
-FD: gds$a/e net/minecraft/client/gui/components/CommandSuggestions$SuggestionsList/offset
-FD: gds$a/f net/minecraft/client/gui/components/CommandSuggestions$SuggestionsList/current
-FD: gds$a/d net/minecraft/client/gui/components/CommandSuggestions$SuggestionsList/suggestionList
-FD: gpa/v net/minecraft/client/gui/screens/inventory/PageButton/isForward
-FD: gpv/x net/minecraft/client/gui/screens/multiplayer/JoinMultiplayerScreen/deleteButton
-FD: gpv/a net/minecraft/client/gui/screens/multiplayer/JoinMultiplayerScreen/serverSelectionList
 CL: gad net/minecraft/client/Options
 CL: gjx net/minecraft/client/gui/render/GuiRenderer
 CL: bes net/minecraft/util/FormattedCharSequence

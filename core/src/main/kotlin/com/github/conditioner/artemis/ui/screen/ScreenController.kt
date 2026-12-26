@@ -2,9 +2,9 @@ package com.github.conditioner.artemis.ui.screen
 
 import com.github.conditioner.artemis.client.ArtemisClient
 import com.github.conditioner.artemis.event.EventManager
-import com.github.conditioner.artemis.event.impl.RenderGuiEvent
 import com.github.conditioner.artemis.event.impl.KeyPressEvent
 import com.github.conditioner.artemis.event.impl.KeyReleaseEvent
+import com.github.conditioner.artemis.event.impl.RenderGuiEvent
 import com.github.conditioner.artemis.mod.impl.optimizations.OptimizationsMod
 import com.github.conditioner.artemis.ui.hud.HudOverlayScreen
 import com.github.conditioner.artemis.ui.hud.HudPass
@@ -51,16 +51,16 @@ object ScreenController {
 		get() = screens.lastOrNull { it.capturesGameInput }
 
 	fun show(screen: Screen) {
-		if (screen.capturesGameInput) (inputScreen as? RetainedScreen)?.cancelInteraction()
+		if (screen.capturesGameInput) inputScreen?.cancelInteraction()
 		screens.add(screen)
-		screen.init()
+		screen.opened()
 		inputScreenNeedsUpdate = true
 	}
 
 	fun close(screen: Screen?) {
-		if (screen != null && screens.remove(screen)) {
-			(screen as? RetainedScreen)?.cancelInteraction()
-			screen.exit()
+		if (screen == null) return
+		if (screens.remove(screen)) {
+			screen.closed()
 			inputScreenNeedsUpdate = true
 		}
 	}
@@ -82,23 +82,20 @@ object ScreenController {
 	fun render(event: RenderGuiEvent) {
 		if (inputScreenNeedsUpdate) synchronizeInputScreen()
 		for (screen in activeScreens) {
-			val previous = renderingRenderer
-			try {
-				val installed = checkNotNull(installedRenderer) { "GUI renderer has not been installed" }
-				renderingRenderer =
-					if (screen is MenuScreen || screen is HudEditorScreen) installed.menuRenderer
-					else installed
-				renderer.beginScreenLayer()
-				if (screen is HudOverlayScreen) renderHud(screen) else renderPass(screen)
-			} finally {
-				renderingRenderer = previous
-			}
+			draw(screen) { if (screen is HudOverlayScreen) renderHud(screen) else screen.renderScreen() }
 		}
 	}
 
-	private fun renderPass(screen: Screen) {
-		screen.preRender()
-		screen.renderScreen()
+	private fun draw(screen: Screen, render: () -> Unit) {
+		val previous = renderingRenderer
+		try {
+			val installed = checkNotNull(installedRenderer) { "GUI renderer has not been installed" }
+			renderingRenderer = if (screen.usesMenuFont) installed.menuRenderer else installed
+			renderer.beginScreenLayer()
+			render()
+		} finally {
+			renderingRenderer = previous
+		}
 	}
 
 	private fun renderHud(screen: HudOverlayScreen) {
@@ -106,7 +103,7 @@ object ScreenController {
 		if (cache == null) {
 			releaseHudCache()
 			screen.pass = HudPass.ALL
-			renderPass(screen)
+			screen.renderScreen()
 			return
 		}
 		hudCacheInUse = true
@@ -115,10 +112,10 @@ object ScreenController {
 		try {
 			cache.draw(HudLayer.ARTEMIS, decision) {
 				screen.pass = HudPass.CACHED
-				renderPass(screen)
+				screen.renderScreen()
 			}
 			screen.pass = HudPass.LIVE
-			renderPass(screen)
+			screen.renderScreen()
 		} finally {
 			screen.pass = HudPass.ALL
 		}

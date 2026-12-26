@@ -7,7 +7,6 @@ import com.github.conditioner.artemis.platform.GameObservations
 import com.github.conditioner.artemis.platform.GamePlatform
 import com.github.conditioner.artemis.platform.GamePlayer
 import com.github.conditioner.artemis.platform.GameWindow
-import com.github.conditioner.artemis.platform.GameWorlds
 import com.github.conditioner.artemis.platform.ResourcePackInfo
 import com.github.conditioner.artemis.platform.minecraft12110.ui.ArtemisScreen
 import com.github.conditioner.artemis.ui.render.FontRenderer
@@ -16,14 +15,11 @@ import com.mojang.blaze3d.platform.NativeImage
 import java.awt.image.BufferedImage
 import java.util.Locale
 import net.minecraft.client.Minecraft
-import net.minecraft.client.NarratorStatus
 import net.minecraft.client.gui.GuiGraphics
 import net.minecraft.client.gui.render.state.GuiRenderState
 import net.minecraft.client.gui.screens.Screen
 import net.minecraft.client.renderer.texture.DynamicTexture
-import net.minecraft.client.resources.sounds.SimpleSoundInstance
 import net.minecraft.resources.ResourceLocation
-import net.minecraft.sounds.SoundEvents
 
 class Minecraft12110Platform : GamePlatform() {
 	private val minecraft: Minecraft
@@ -34,7 +30,6 @@ class Minecraft12110Platform : GamePlatform() {
 	override val input: GameInput = Minecraft12110Input
 	override val observations: GameObservations = Minecraft12110GameObservations
 	override val window: GameWindow = Minecraft12110Window
-	override val worlds: GameWorlds = Minecraft12110Worlds
 	override val items: GameItems = Minecraft12110Items
 	override val renderer: GuiRenderer = nativeRenderer
 	override val font: FontRenderer = Minecraft12110FontRenderer(nativeRenderer)
@@ -46,9 +41,6 @@ class Minecraft12110Platform : GamePlatform() {
 
 	override val currentScreen: Any?
 		get() = minecraft.screen
-
-	override val narrating: Boolean
-		get() = minecraft.options.narrator().get() != NarratorStatus.OFF
 
 	override var clipboard: String
 		get() = minecraft.keyboardHandler.clipboard
@@ -62,10 +54,6 @@ class Minecraft12110Platform : GamePlatform() {
 
 	override fun openClientScreen() {
 		if (minecraft.screen !is ArtemisScreen) minecraft.setScreen(ArtemisScreen())
-	}
-
-	override fun playClick() {
-		minecraft.soundManager.play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1f))
 	}
 
 	override val scaledWidth: Double
@@ -119,11 +107,4 @@ class Minecraft12110Platform : GamePlatform() {
 
 	fun render(graphics: GuiGraphics, elements: GuiRenderState, action: () -> Unit) =
 		nativeRenderer.render(graphics, elements, action)
-
-	fun render(graphics: GuiGraphics, action: () -> Unit) =
-		nativeRenderer.render(graphics, guiRenderState.get(graphics) as GuiRenderState, action)
-
-	private companion object {
-		val guiRenderState by lazy { field("net/minecraft/client/gui/GuiGraphics", "guiRenderState") }
-	}
 }

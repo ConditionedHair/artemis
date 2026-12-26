@@ -9,7 +9,6 @@ import com.github.conditioner.artemis.injection.Modify
 import com.github.conditioner.artemis.injection.callsTo
 import com.github.conditioner.artemis.platform.minecraft12110.Minecraft12110Platform
 import com.github.conditioner.artemis.platform.minecraft12110.Minecraft12110Splash
-import com.github.conditioner.artemis.platform.minecraft12110.Minecraft12110Widgets
 import net.minecraft.client.Minecraft
 import net.minecraft.client.gui.GuiGraphics
 import net.minecraft.client.gui.render.state.GuiRenderState
@@ -40,7 +39,6 @@ internal object GameRendererInjector : Injector() {
 
 	@JvmStatic
 	fun render(graphics: Any, elements: Any) {
-		Minecraft12110Widgets.startFrame()
 		val platform = ArtemisClient.platform as Minecraft12110Platform
 		val game = Minecraft.getInstance()
 		if (game.player != null && game.overlay == null) {

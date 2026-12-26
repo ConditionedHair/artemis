@@ -1,18 +1,24 @@
 package com.github.conditioner.artemis.ui.settings.control
 
 import com.github.conditioner.artemis.mod.settings.Setting
-import com.github.conditioner.artemis.ui.retained.Element
-import com.github.conditioner.artemis.ui.retained.TextField
+import com.github.conditioner.artemis.ui.callback.Updated
+import com.github.conditioner.artemis.ui.component.Component
+import com.github.conditioner.artemis.ui.component.configure
+import com.github.conditioner.artemis.ui.component.impl.TextField
 
 abstract class ParsedTextSettingControl<T>(text: String, private val setting: Setting<T>) :
 	SettingsContent(text) {
 	protected abstract fun parse(text: String): T?
 
-	override fun createView(width: Double): Element {
-		val field = TextField(setting.value.toString()) { next -> parse(next)?.let { setting.value = it } }
-		field.onUpdate = { if (!field.focused) field.value = setting.value.toString() }
-		return settingRow(text, width, field)
-	}
+	override fun createView(width: Double): Component<*> =
+		settingRow(
+			text,
+			width,
+			TextField(setting.value.toString()).configure {
+				onChange { next -> parse(next)?.let { setting.value = it } }
+				on<Updated> { if (!focused) value = setting.value.toString() }
+			},
+		)
 }
 
 class TextSettingControl(text: String, setting: Setting<String>) :

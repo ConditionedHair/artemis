@@ -2,10 +2,10 @@ package com.github.conditioner.artemis.ui.splash
 
 import com.github.conditioner.artemis.ui.motion.Motion
 import com.github.conditioner.artemis.ui.render.GuiRenderer
-import com.github.conditioner.artemis.ui.retained.Theme
+import com.github.conditioner.artemis.ui.theme.colorScheme
+import com.github.conditioner.artemis.util.faded
 import java.awt.Color
 import kotlin.math.cos
-import kotlin.math.roundToInt
 import kotlin.math.sin
 
 internal object WaxingMoon {
@@ -30,21 +30,21 @@ internal object WaxingMoon {
 		phase: Double,
 		craters: Double,
 		presence: Double = 1.0,
+		lit: Color = colorScheme.moon,
 	) {
 		if (radius <= 0.0 || presence <= 0.0) return
-		fun emerging(color: Color) = Motion.mix(Theme.ink, color, presence)
+		fun emerging(color: Color) = Motion.mix(colorScheme.ink, color, presence)
 		val terminator = 1 - 2 * phase
-		if (phase > 0.0) renderer.drawTriangleStrip(side(x, y, radius, terminator, 1.0), emerging(Theme.moon))
+		if (phase > 0.0) renderer.drawTriangleStrip(side(x, y, radius, terminator, 1.0), emerging(lit))
 		if (craters > 0.0) {
-			val tint = emerging(craterColor)
-			val faded = Color(tint.red, tint.green, tint.blue, (255 * craters.coerceAtMost(1.0)).roundToInt())
+			val tint = emerging(craterColor).faded(craters)
 			for (crater in craterLayout) {
 				renderer.drawArc(
-					x + crater.dx * radius, y + crater.dy * radius, crater.radius * radius, 0, 360, faded,
+					x + crater.dx * radius, y + crater.dy * radius, crater.radius * radius, 0, 360, tint,
 				)
 			}
 		}
-		if (phase < 1.0) renderer.drawTriangleStrip(side(x, y, radius, -1.0, terminator), emerging(Theme.raised))
+		if (phase < 1.0) renderer.drawTriangleStrip(side(x, y, radius, -1.0, terminator), emerging(colorScheme.raised))
 	}
 
 	private fun side(x: Double, y: Double, radius: Double, from: Double, to: Double): List<Pair<Double, Double>> =

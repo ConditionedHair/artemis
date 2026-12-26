@@ -5,11 +5,10 @@ import com.github.conditioner.artemis.ui.motion.Motion
 import com.github.conditioner.artemis.ui.render.FadedRenderer
 import com.github.conditioner.artemis.ui.render.GuiRenderer
 import com.github.conditioner.artemis.ui.render.MoonshotMark
-import com.github.conditioner.artemis.ui.retained.Theme
-import java.awt.Color
+import com.github.conditioner.artemis.ui.theme.colorScheme
+import com.github.conditioner.artemis.util.faded
 import kotlin.math.cos
 import kotlin.math.exp
-import kotlin.math.roundToInt
 import kotlin.math.sin
 
 class SplashAnimation(private val fadeInMillis: Double = 0.0) {
@@ -70,7 +69,7 @@ class SplashAnimation(private val fadeInMillis: Double = 0.0) {
 		val scene = FadedRenderer(renderer)
 		scene.alpha = opacity
 		val stage = Stage(width, height)
-		scene.drawRectangle(0.0, 0.0, width, height, Theme.ink)
+		scene.drawRectangle(0.0, 0.0, width, height, colorScheme.ink)
 		drawStars(scene, width, height, stage.scale, elapsed)
 		drawRing(scene, stage, elapsed, ending)
 		if (ending != null && (Motion.reduced || ending >= MARK_START)) {
@@ -115,7 +114,7 @@ class SplashAnimation(private val fadeInMillis: Double = 0.0) {
 					star.x / SCENE_WIDTH * width,
 					star.y / SCENE_HEIGHT * height,
 					star.radius * scale,
-					Theme.text.withOpacity(0.32 + twinkle),
+					colorScheme.text.faded(0.32 + twinkle),
 				)
 			}
 		)
@@ -140,7 +139,7 @@ class SplashAnimation(private val fadeInMillis: Double = 0.0) {
 				centerX + cos(angle) * inner to centerY + sin(angle) * inner,
 			)
 		}
-		renderer.drawTriangleStrip(points, Theme.line.withOpacity(visible))
+		renderer.drawTriangleStrip(points, colorScheme.line.faded(visible))
 	}
 
 	private fun drawMoon(renderer: GuiRenderer, stage: Stage, elapsed: Double, ending: Double?) {
@@ -214,8 +213,5 @@ class SplashAnimation(private val fadeInMillis: Double = 0.0) {
 		)
 
 		fun millisBetween(from: Long, to: Long): Double = (to - from) / 1_000_000.0
-
-		fun Color.withOpacity(opacity: Double) =
-			Color(red, green, blue, (255 * opacity.coerceIn(0.0, 1.0)).roundToInt())
 	}
 }

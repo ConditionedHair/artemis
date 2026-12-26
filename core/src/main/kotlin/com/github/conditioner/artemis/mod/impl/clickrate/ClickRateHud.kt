@@ -1,16 +1,16 @@
 package com.github.conditioner.artemis.mod.impl.clickrate
 
-import com.github.conditioner.artemis.platform.Keybind
-import com.github.conditioner.artemis.platform.GameVersion
 import com.github.conditioner.artemis.event.EventManager
 import com.github.conditioner.artemis.event.impl.RenderGuiEvent
 import com.github.conditioner.artemis.mod.HudMod
 import com.github.conditioner.artemis.mod.ModDescriptor
 import com.github.conditioner.artemis.mod.impl.keystrokes.KeystrokesInput
-import com.github.conditioner.artemis.ui.element.ElementGroup
-import com.github.conditioner.artemis.ui.element.text.MultiTextElement
+import com.github.conditioner.artemis.platform.GameVersion
+import com.github.conditioner.artemis.platform.Keybind
 import com.github.conditioner.artemis.ui.hud.HudElements
+import com.github.conditioner.artemis.ui.hud.HudTag
 import com.github.conditioner.artemis.ui.hud.TagPosition
+import com.github.conditioner.artemis.ui.render.Canvas
 import com.github.conditioner.artemis.ui.settings.control.ChoiceSettingControl
 import com.github.conditioner.artemis.ui.settings.control.ColorSettingControl
 import com.github.conditioner.artemis.ui.settings.control.SliderSettingControl
@@ -21,13 +21,7 @@ import java.awt.Color
 
 class ClickRateHud : HudMod(), ModDescriptor by Companion {
 	val mode =
-		settings.choice("mode", TagPosition.NONE) {
-			when (it) {
-				TagPosition.BEFORE -> "CPS: 6"
-				TagPosition.AFTER -> "6 CPS"
-				TagPosition.NONE -> "Value only"
-			}
-		}
+		settings.choice("mode", TagPosition.NONE) { label.example(it, "6") }
 	val button = settings.choice("button", 2, "Left (Attack)", "Right (Use)", "Both")
 	val divider = settings.string("divider", " | ")
 	val hideAfter = settings.double("hideAfter", 0.0)
@@ -77,34 +71,22 @@ class ClickRateHud : HudMod(), ModDescriptor by Companion {
 		)
 	}
 
-	override fun buildContent(group: ElementGroup) {
+	override fun Canvas.render() {
 		val display = display
 		if (!display.visible) return
-		HudElements.addBackground(this, group)
-		if (mode.value == TagPosition.NONE) {
-			group.addChild(
-				MultiTextElement(
-					0.0, 0.0, 1.0, 1.0, Color.WHITE,
-					HudElements.text(cps, display.text, HudElements.TEXT_PADDING, HudElements.TEXT_PADDING),
-				)
-			)
-		} else {
-			HudElements.addCenteredValue(
-				this, group, display.text, mode.value == TagPosition.BEFORE, tag, cps, "CPS: ", " CPS",
-			)
-		}
+		drawBackground()
+		drawTagged(label, mode.value, display.text, tag, cps)
 	}
 
 	override val width: Double
-		get() = HudElements.textWidth(
-			if (mode.value == TagPosition.NONE) display.text
-			else HudElements.valueText(mode.value == TagPosition.BEFORE, display.text, "CPS: ", " CPS")
-		)
+		get() = HudElements.textWidth(label.join(mode.value, display.text))
 
 	override val height: Double
 		get() = HudElements.textHeight()
 
 	companion object : ModDescriptor {
+		private val label = HudTag("CPS: ", " CPS")
+
 		override val id = "CPSDisplay"
 		override val displayName = "CPS"
 		override val description = "Clicks per second for each mouse button."

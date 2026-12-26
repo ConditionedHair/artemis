@@ -8,14 +8,12 @@ abstract class GamePlatform {
 	abstract val input: GameInput
 	abstract val observations: GameObservations
 	abstract val window: GameWindow
-	abstract val worlds: GameWorlds
 	abstract val player: GamePlayer?
 	abstract val enderChest: EnderChestSource
 	abstract val items: GameItems
 	abstract val renderer: GuiRenderer
 	abstract val font: FontRenderer
 	abstract val currentScreen: Any?
-	abstract val narrating: Boolean
 	abstract var clipboard: String
 	abstract val scaledWidth: Double
 	abstract val scaledHeight: Double
@@ -25,8 +23,6 @@ abstract class GamePlatform {
 	abstract fun displayScreen(screen: Any?)
 
 	abstract fun openClientScreen()
-
-	abstract fun playClick()
 
 	abstract fun defaultResourcePack(): ResourcePackInfo
 

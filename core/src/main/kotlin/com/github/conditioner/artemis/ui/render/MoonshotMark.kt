@@ -3,10 +3,10 @@ package com.github.conditioner.artemis.ui.render
 import com.github.conditioner.artemis.ui.chrome.MenuFontMetrics
 import com.github.conditioner.artemis.ui.motion.Easings
 import com.github.conditioner.artemis.ui.motion.Motion
-import com.github.conditioner.artemis.ui.retained.Theme
+import com.github.conditioner.artemis.ui.theme.colorScheme
+import com.github.conditioner.artemis.util.faded
 import java.awt.Color
 import kotlin.math.cos
-import kotlin.math.roundToInt
 import kotlin.math.sin
 
 object MoonshotMark {
@@ -31,22 +31,22 @@ object MoonshotMark {
 		size: Double,
 		elapsedMillis: Double = SETTLED,
 		timeScale: Double = 1.0,
-		moon: Color = Theme.moon,
+		moon: Color = colorScheme.moon,
 		drawMoon: Boolean = true,
 	) {
 		if (size <= 0.0) return
 		val unit = size / 48.0
 		val t = if (elapsedMillis == SETTLED) SETTLED else elapsedMillis * timeScale
 		if (size < 20.0) {
-			renderer.drawTriangle(x + 24 * unit, y + 3 * unit, x + 44 * unit, y + 45 * unit, x + 24 * unit, y + 35 * unit, Theme.moonlight)
-			renderer.drawTriangle(x + 24 * unit, y + 3 * unit, x + 24 * unit, y + 35 * unit, x + 4 * unit, y + 45 * unit, Theme.moonlight)
+			renderer.drawTriangle(x + 24 * unit, y + 3 * unit, x + 44 * unit, y + 45 * unit, x + 24 * unit, y + 35 * unit, colorScheme.moonlight)
+			renderer.drawTriangle(x + 24 * unit, y + 3 * unit, x + 24 * unit, y + 35 * unit, x + 4 * unit, y + 45 * unit, colorScheme.moonlight)
 			if (drawMoon) renderer.drawDiscs(listOf(GuiRenderer.Disc(x + 41 * unit, y + 9 * unit, 7 * unit, moon)))
 			return
 		}
 		val orbit = Motion.segment(t, 480.0, 600.0, Easings.standard)
 		if (orbit > 0.0) drawOrbit(renderer, x, y, unit, orbit, moon)
-		facet(renderer, x, y, unit, t, 0.0, -1.0, leftFoot, Theme.moonlight)
-		facet(renderer, x, y, unit, t, 70.0, 1.0, rightFoot, Theme.violet)
+		facet(renderer, x, y, unit, t, 0.0, -1.0, leftFoot, colorScheme.moonlight)
+		facet(renderer, x, y, unit, t, 70.0, 1.0, rightFoot, colorScheme.violet)
 		if (!drawMoon) return
 		val moonScale = Motion.segment(t, 380.0, 420.0, Easings.spring)
 		if (moonScale > 0.0) {
@@ -80,7 +80,7 @@ object MoonshotMark {
 			val ry = (px - cx) * sin(angle) + (py - cy) * cos(angle) + cy + dy
 			x + rx * unit to y + ry * unit
 		}
-		val tinted = Color(color.red, color.green, color.blue, (color.alpha * fade.coerceIn(0.0, 1.0)).roundToInt())
+		val tinted = color.faded(fade)
 		renderer.drawTriangle(
 			placed[0].first, placed[0].second,
 			placed[1].first, placed[1].second,
@@ -98,7 +98,7 @@ object MoonshotMark {
 		moon: Color,
 	) {
 		val steps = 48
-		val color = Color(moon.red, moon.green, moon.blue, (moon.alpha * 0.75).roundToInt())
+		val color = moon.faded(0.75)
 		val radius = maxOf(0.45 * unit, 0.35)
 		val discs = ArrayList<GuiRenderer.Disc>()
 		for (step in 0..(steps * fraction.coerceIn(0.0, 1.0)).toInt()) {
@@ -117,8 +117,8 @@ object MoonshotMark {
 		y: Double,
 		scale: Double,
 		elapsedMillis: Double = SETTLED,
-		color: Color = Theme.text,
-		moon: Color = Theme.moon,
+		color: Color = colorScheme.text,
+		moon: Color = colorScheme.moon,
 	): Double {
 		val word = "artemis"
 		val bold = if (scale >= 1.6) 0.25 * scale else 0.0
@@ -129,7 +129,7 @@ object MoonshotMark {
 			if (fade <= 0.0) return@forEachIndexed
 			val pen = x + renderer.stringWidth(word.take(index)) * scale
 			val top = y + 4.0 * scale * (1 - rise)
-			val tint = Color(color.red, color.green, color.blue, (color.alpha * fade).roundToInt())
+			val tint = color.faded(fade)
 			if (letter == 'i' && atlas) {
 				val s = MenuFontMetrics.SCALE
 				val glyphTop = 10.0 - 58 * s

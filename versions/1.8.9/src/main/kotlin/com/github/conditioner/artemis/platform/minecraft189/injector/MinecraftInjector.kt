@@ -7,7 +7,6 @@ import com.github.conditioner.artemis.event.impl.KeyPressEvent
 import com.github.conditioner.artemis.event.impl.KeyReleaseEvent
 import com.github.conditioner.artemis.event.impl.TickEvent
 import com.github.conditioner.artemis.injection.At
-import com.github.conditioner.artemis.injection.Effect
 import com.github.conditioner.artemis.injection.Hook
 import com.github.conditioner.artemis.injection.Inject
 import com.github.conditioner.artemis.injection.Injector
@@ -17,7 +16,6 @@ import com.github.conditioner.artemis.platform.minecraft189.LoadingStage
 import com.github.conditioner.artemis.platform.minecraft189.Minecraft189EnderChest
 import com.github.conditioner.artemis.platform.minecraft189.Minecraft189Input
 import com.github.conditioner.artemis.platform.minecraft189.Minecraft189Splash
-import com.github.conditioner.artemis.platform.minecraft189.ui.ArtemisScreen
 import net.minecraft.client.Minecraft
 import net.minecraft.crash.CrashReport
 import net.minecraft.util.ReportedException
@@ -45,10 +43,6 @@ internal object MinecraftInjector : Injector() {
 	fun start() {
 		ArtemisClient.initialize("1.8.9", clientMappings)
 	}
-
-	@JvmStatic
-	@Inject("displayGuiScreen", "(Lnet/minecraft/client/gui/GuiScreen;)V", At("HEAD"), Effect.REPLACE_ARGUMENT, argument = 1)
-	fun replaceScreen(game: Any, screen: Any?): Any? = ArtemisScreen.replacing(screen)
 
 	@Modify("drawSplashScreen", "(Lnet/minecraft/client/renderer/texture/TextureManager;)V")
 	fun patchDrawSplashScreen(method: MethodNode) {

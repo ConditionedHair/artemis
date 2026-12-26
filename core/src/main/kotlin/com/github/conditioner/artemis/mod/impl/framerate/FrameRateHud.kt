@@ -1,6 +1,5 @@
 package com.github.conditioner.artemis.mod.impl.framerate
 
-import com.github.conditioner.artemis.platform.GameVersion
 import com.github.conditioner.artemis.client.ArtemisClient
 import com.github.conditioner.artemis.event.EventManager
 import com.github.conditioner.artemis.event.impl.RenderGuiEvent
@@ -10,13 +9,13 @@ import com.github.conditioner.artemis.mod.ModDescriptor
 import com.github.conditioner.artemis.perf.FramePhaseCsv
 import com.github.conditioner.artemis.perf.FramePhases
 import com.github.conditioner.artemis.perf.GuiDrawCalls
-import com.github.conditioner.artemis.ui.element.ElementGroup
-import com.github.conditioner.artemis.ui.element.text.MultiTextElement
-import com.github.conditioner.artemis.ui.element.text.TextElement
+import com.github.conditioner.artemis.platform.GameVersion
+import com.github.conditioner.artemis.ui.component.Component
+import com.github.conditioner.artemis.ui.component.impl.Label
 import com.github.conditioner.artemis.ui.hud.HudElements
+import com.github.conditioner.artemis.ui.hud.HudTag
 import com.github.conditioner.artemis.ui.hud.TagPosition
-import com.github.conditioner.artemis.ui.retained.Element
-import com.github.conditioner.artemis.ui.retained.Text
+import com.github.conditioner.artemis.ui.render.Canvas
 import com.github.conditioner.artemis.ui.settings.control.BooleanSettingControl
 import com.github.conditioner.artemis.ui.settings.control.ChoiceSettingControl
 import com.github.conditioner.artemis.ui.settings.control.ColorSettingControl
@@ -31,13 +30,7 @@ import java.awt.Color
 class FrameRateHud : HudMod(), ModDescriptor by Companion {
 	val smoothFps = settings.booleanAsInt("smoothFps", false)
 	val mode =
-		settings.choice("mode", TagPosition.BEFORE) {
-			when (it) {
-				TagPosition.BEFORE -> "FPS: 60"
-				TagPosition.AFTER -> "60 FPS"
-				TagPosition.NONE -> "Value only"
-			}
-		}
+		settings.choice("mode", TagPosition.BEFORE) { label.example(it, "60") }
 	val format = settings.string("format", "#fps")
 	val updateRate = settings.double("updateRate", 1.0)
 	val accuracy = settings.choice("accuracy", 0, *(0..8).map { it.toString() }.toTypedArray())
@@ -119,42 +112,15 @@ class FrameRateHud : HudMod(), ModDescriptor by Companion {
 
 	private fun diagnostics() = FrameDiagnostics(FramePhases.latest, GuiDrawCalls.lastTotal)
 
-	private val tag: String
-		get() =
-			when (mode.value) {
-				TagPosition.BEFORE -> "FPS: "
-				TagPosition.AFTER -> " FPS"
-				TagPosition.NONE -> ""
-			}
-
-	override fun buildContent(group: ElementGroup) {
+	override fun Canvas.render() {
 		val display = display
 		if (!display.visible) return
-		HudElements.addBackground(this, group)
-		val font = ArtemisClient.platform.font
-		val x = (width - font.stringWidth(tag + display.text)) / 2
-		val y = (height - font.fontHeight) / 2
-		val tagElement = HudElements.text(tagStyle, tag, x, y)
-		val valueElement =
-			display.color?.let {
-				TextElement(display.text, x, y, 1.0, 1.0, it)
-			} ?: HudElements.text(fpsStyle, display.text, x, y)
-		val tagFirst = mode.value == TagPosition.BEFORE
-		group.addChild(
-			MultiTextElement(
-				0.0,
-				0.0,
-				1.0,
-				1.0,
-				Color.WHITE,
-				if (tagFirst) tagElement else valueElement,
-				if (tagFirst) valueElement else tagElement,
-			)
-		)
+		drawBackground()
+		drawTagged(label, mode.value, display.text, tagStyle, fpsStyle, display.color)
 	}
 
 	override val width: Double
-		get() = HudElements.textWidth(tag + display.text)
+		get() = HudElements.textWidth(label.join(mode.value, display.text))
 
 	override val height: Double
 		get() = HudElements.textHeight()
@@ -188,6 +154,8 @@ class FrameRateHud : HudMod(), ModDescriptor by Companion {
 	}
 
 	companion object : ModDescriptor {
+		private val label = HudTag("FPS: ", " FPS")
+
 		override val id = "FPSDisplay"
 		override val displayName = "FPS"
 		override val description = "Frame rate, with optional smoothing."
@@ -195,7 +163,7 @@ class FrameRateHud : HudMod(), ModDescriptor by Companion {
 
 		private fun hint(label: String) =
 			object : SettingsContent(label) {
-				override fun createView(width: Double): Element = Text(text)
+				override fun createView(width: Double): Component<*> = Label(text)
 			}
 	}
 }

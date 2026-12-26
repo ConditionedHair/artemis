@@ -1,14 +1,11 @@
 package com.github.conditioner.artemis.mod.impl.mousestrokes
 
 import com.github.conditioner.artemis.client.ArtemisClient
-import com.github.conditioner.artemis.platform.GameVersion
 import com.github.conditioner.artemis.mod.HudMod
 import com.github.conditioner.artemis.mod.ModDescriptor
 import com.github.conditioner.artemis.mod.settings.Labeled
-import com.github.conditioner.artemis.ui.element.DrawableElement
-import com.github.conditioner.artemis.ui.element.ElementGroup
-import com.github.conditioner.artemis.ui.hud.HudElements
-import com.github.conditioner.artemis.ui.screen.ScreenController
+import com.github.conditioner.artemis.platform.GameVersion
+import com.github.conditioner.artemis.ui.render.Canvas
 import com.github.conditioner.artemis.ui.render.GuiRenderer
 import com.github.conditioner.artemis.ui.settings.control.BooleanSettingControl
 import com.github.conditioner.artemis.ui.settings.control.ChoiceSettingControl
@@ -16,6 +13,7 @@ import com.github.conditioner.artemis.ui.settings.control.ColorSettingControl
 import com.github.conditioner.artemis.ui.settings.control.SliderSettingControl
 import com.github.conditioner.artemis.ui.settings.section.SettingsGroup
 import com.github.conditioner.artemis.ui.settings.section.SettingsSection
+import com.github.conditioner.artemis.util.withAlpha
 import java.awt.Color
 import kotlin.math.ceil
 import kotlin.math.hypot
@@ -83,51 +81,50 @@ class MouseStrokesHud : HudMod(), ModDescriptor by Companion {
 			sensitivity.value, range.value, snakeMillis.value)
 	}
 
-	override fun buildContent(group: ElementGroup) {
+	override fun Canvas.render() {
 		updateMotion()
-		HudElements.addBackground(this, group)
-		group.addChild(object : DrawableElement(0.0, 0.0, 1.0, 1.0, Color.WHITE) {
-			override val width get() = this@MouseStrokesHud.width
-			override val height get() = this@MouseStrokesHud.height
+		drawBackground()
+		discs(strokes())
+	}
 
-			override fun render(left: Double, top: Double, xScale: Double, yScale: Double, color: Color) {
-				val snake = style.value == Style.SNAKE
-				val radius = width * (if (snake) thickness else dotRadius).value / (if (snake) 200 else 100)
-				val headRadius = width * this@MouseStrokesHud.headRadius.value / 100
-				val inset = if (snake && snakeHead.value) maxOf(radius, headRadius) else radius
-				val usable = (width / 2 - inset).coerceAtLeast(0.0)
-				val discs = ArrayList<GuiRenderer.Disc>()
-				fun dot(x: Double, y: Double, r: Double, paint: Color) {
-					val multiplied = com.github.conditioner.artemis.util.ColorMath.multiply(color, paint)
-					if (multiplied.alpha == 0) return
-					discs.add(GuiRenderer.Disc(left + width / 2 * xScale + x * usable * xScale,
-						top + height / 2 * yScale + y * usable * yScale, r * xScale, multiplied))
+	private fun strokes(): List<GuiRenderer.Disc> {
+		val snake = style.value == Style.SNAKE
+		val radius = width * (if (snake) thickness else dotRadius).value / (if (snake) 200 else 100)
+		val headRadius = width * headRadius.value / 100
+		val inset = if (snake && snakeHead.value) maxOf(radius, headRadius) else radius
+		val usable = (width / 2 - inset).coerceAtLeast(0.0)
+		val discs = ArrayList<GuiRenderer.Disc>()
+		fun dot(x: Double, y: Double, radius: Double, color: Color) {
+			if (color.alpha != 0) discs.add(GuiRenderer.Disc(width / 2 + x * usable, height / 2 + y * usable, radius, color))
+		}
+		val foreground = stroke.resolve()
+		val points = if (showPreview) preview else motion.points
+		if (snake) {
+			val lifetime = snakeMillis.value.coerceIn(100.0, 3000.0) * 1_000_000
+			for (i in 1 until points.size) {
+				val a = points[i - 1]
+				val b = points[i]
+				val steps = trailSteps(a, b, usable, radius, points.size - 1)
+				for (step in 0 until steps) {
+					val t = step.toDouble() / steps
+					val opacity =
+						if (showPreview) (i + t) / points.size
+						else (1.0 - (now - a.time - (b.time - a.time) * t) / lifetime).coerceIn(0.0, 1.0)
+					dot(
+						a.x + (b.x - a.x) * t,
+						a.y + (b.y - a.y) * t,
+						radius,
+						foreground.withAlpha((foreground.alpha * opacity).toInt()),
+					)
 				}
-				val foreground = stroke.resolve()
-				val points = if (showPreview) preview else motion.points
-				if (snake) {
-					val lifetime = snakeMillis.value.coerceIn(100.0, 3000.0) * 1_000_000
-					for (i in 1 until points.size) {
-						val a = points[i - 1]
-						val b = points[i]
-						val steps = trailSteps(a, b, usable, radius, points.size - 1)
-						for (step in 0 until steps) {
-							val t = step.toDouble() / steps
-							val opacity = if (showPreview) (i + t) / points.size else
-								(1.0 - (now - a.time - (b.time - a.time) * t) / lifetime).coerceIn(0.0, 1.0)
-							dot(a.x + (b.x - a.x) * t, a.y + (b.y - a.y) * t, radius,
-								HudElements.withAlpha(foreground, (foreground.alpha * opacity).toInt()))
-						}
-					}
-				}
-				val x = if (showPreview) preview.last().x else motion.x
-				val y = if (showPreview) preview.last().y else motion.y
-				if (!snake) dot(x, y, radius, foreground)
-				else if (snakeHead.value) dot(x, y, headRadius, head.resolve())
-				if (middleDot.value) dot(0.0, 0.0, width * middleRadius.value / 100, middle.resolve())
-				ScreenController.renderer.drawDiscs(discs)
 			}
-		})
+		}
+		val x = if (showPreview) preview.last().x else motion.x
+		val y = if (showPreview) preview.last().y else motion.y
+		if (!snake) dot(x, y, radius, foreground)
+		else if (snakeHead.value) dot(x, y, headRadius, head.resolve())
+		if (middleDot.value) dot(0.0, 0.0, width * middleRadius.value / 100, middle.resolve())
+		return discs
 	}
 
 	override val drawsLive get() = true

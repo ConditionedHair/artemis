@@ -28,7 +28,6 @@ internal class Minecraft12110Renderer private constructor(
 		var graphics: GuiGraphics? = null
 		var elements: GuiRenderState? = null
 		var scissor: ScreenRectangle? = null
-		var outerScissor: ScreenRectangle? = null
 		var shapes: ShapeBatchRenderState? = null
 
 		fun flush() {
@@ -50,7 +49,6 @@ internal class Minecraft12110Renderer private constructor(
 		check(frame.graphics == null) { "Nested Artemis GUI frames are not supported" }
 		frame.graphics = graphics
 		frame.elements = elements
-		frame.outerScissor = activeScissor(graphics)
 		try {
 			action()
 		} finally {
@@ -61,7 +59,6 @@ internal class Minecraft12110Renderer private constructor(
 				frame.graphics = null
 				frame.elements = null
 				frame.shapes = null
-				frame.outerScissor = null
 			}
 		}
 	}
@@ -122,7 +119,7 @@ internal class Minecraft12110Renderer private constructor(
 		val right = if (width > 0.0) ceil(x + width).toInt() else left
 		val bottom = if (height > 0.0) ceil(y + height).toInt() else top
 		graphics.enableScissor(left, top, right, bottom)
-		frame.scissor = activeScissor(graphics)
+		frame.scissor = ScreenRectangle(left, top, right - left, bottom - top).transformAxisAligned(Matrix3x2f(graphics.pose()))
 	}
 
 	override fun disableScissor() {
@@ -241,7 +238,7 @@ internal class Minecraft12110Renderer private constructor(
 
 	private inline fun paint(color: Color, add: ShapeMesh.() -> Unit) {
 		val batch =
-			frame.shapes ?: ShapeBatchRenderState(Matrix3x2f(graphics.pose()), frame.scissor ?: frame.outerScissor)
+			frame.shapes ?: ShapeBatchRenderState(Matrix3x2f(graphics.pose()), frame.scissor)
 				.also { frame.shapes = it }
 		batch.color = color.rgb
 		batch.add()
@@ -335,12 +332,6 @@ internal class Minecraft12110Renderer private constructor(
 	}
 
 	private companion object {
-		const val SCISSOR_STACK = "net/minecraft/client/gui/GuiGraphics\$ScissorStack"
-		val scissorStack by lazy { field("net/minecraft/client/gui/GuiGraphics", "scissorStack") }
-		val peekScissor by lazy { method(SCISSOR_STACK, "peek", "()Lnet/minecraft/client/gui/navigation/ScreenRectangle;") }
-
-		fun activeScissor(graphics: GuiGraphics) = peekScissor.invoke(scissorStack.get(graphics)) as ScreenRectangle?
-
 		const val FALLBACK_DROP = 2.5
 		val hotbarSprite: ResourceLocation = ResourceLocation.withDefaultNamespace("hud/hotbar")
 	}

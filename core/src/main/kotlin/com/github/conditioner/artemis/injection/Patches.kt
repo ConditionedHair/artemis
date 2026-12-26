@@ -36,14 +36,3 @@ fun MethodNode.callsTo(
 	require(expected == null || calls.size == expected) { "${this.name} calls $calledOn.$name ${calls.size} times, expected $expected" }
 	return calls
 }
-
-fun MethodNode.redirect(
-	calls: List<MethodInsnNode>,
-	replacement: MethodInsnNode,
-	extraArguments: InsnList.() -> Unit = {},
-) {
-	for (call in calls) {
-		instructions.insertBefore(call, InsnList().apply(extraArguments))
-		instructions.set(call, replacement.clone(emptyMap()))
-	}
-}

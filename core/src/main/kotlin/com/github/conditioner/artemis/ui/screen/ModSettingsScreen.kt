@@ -3,24 +3,35 @@ package com.github.conditioner.artemis.ui.screen
 import com.github.conditioner.artemis.mod.ConfigurableMod
 import com.github.conditioner.artemis.mod.HudMod
 import com.github.conditioner.artemis.mod.settings.ModSettingsStore
-import com.github.conditioner.artemis.ui.element.ElementGroup
+import com.github.conditioner.artemis.ui.callback.Clicked
+import com.github.conditioner.artemis.ui.callback.Closed
+import com.github.conditioner.artemis.ui.callback.Opened
+import com.github.conditioner.artemis.ui.callback.Updated
+import com.github.conditioner.artemis.ui.component.BoundingBox
+import com.github.conditioner.artemis.ui.component.Component
+import com.github.conditioner.artemis.ui.component.configure
+import com.github.conditioner.artemis.ui.component.impl.Block
+import com.github.conditioner.artemis.ui.component.impl.Button
+import com.github.conditioner.artemis.ui.component.impl.Icon
+import com.github.conditioner.artemis.ui.component.impl.Label
+import com.github.conditioner.artemis.ui.component.impl.Paragraph
+import com.github.conditioner.artemis.ui.component.impl.Scroll
+import com.github.conditioner.artemis.ui.layout.Direction
+import com.github.conditioner.artemis.ui.layout.Gap
+import com.github.conditioner.artemis.ui.layout.StackLayout
 import com.github.conditioner.artemis.ui.motion.Animated
 import com.github.conditioner.artemis.ui.motion.MotionToken
+import com.github.conditioner.artemis.ui.render.Canvas
+import com.github.conditioner.artemis.ui.render.GlyphShape
+import com.github.conditioner.artemis.ui.render.Glyphs
 import com.github.conditioner.artemis.ui.render.GuiRenderer
 import com.github.conditioner.artemis.ui.render.UiIcon
-import com.github.conditioner.artemis.ui.retained.Box
-import com.github.conditioner.artemis.ui.retained.Button
-import com.github.conditioner.artemis.ui.retained.Column
-import com.github.conditioner.artemis.ui.retained.Element
-import com.github.conditioner.artemis.ui.retained.GlyphShape
-import com.github.conditioner.artemis.ui.retained.Glyphs
-import com.github.conditioner.artemis.ui.retained.Icon
-import com.github.conditioner.artemis.ui.retained.Paragraph
-import com.github.conditioner.artemis.ui.retained.Scroll
-import com.github.conditioner.artemis.ui.retained.Text
-import com.github.conditioner.artemis.ui.retained.Theme
 import com.github.conditioner.artemis.ui.settings.control.BooleanSettingControl
 import com.github.conditioner.artemis.ui.settings.section.SettingsGroup
+import com.github.conditioner.artemis.ui.settings.section.SettingsSection
+import com.github.conditioner.artemis.ui.style.ComponentStyles
+import com.github.conditioner.artemis.ui.theme.Theme
+import com.github.conditioner.artemis.ui.theme.colorScheme
 import java.awt.Color
 
 class ModSettingsScreen(
@@ -28,250 +39,182 @@ class ModSettingsScreen(
 	skipAnimation: Boolean,
 	private val onBack: (() -> Unit)? = null,
 ) : MenuScreen(skipAnimation) {
-	override fun closeMenu() = animateClose { onBack?.invoke() }
+	private val preview = mod as? HudMod
 
 	private val sections =
 		buildList {
 			if (mod is HudMod) add(SettingsGroup(BooleanSettingControl("Locked", mod.locked)))
 			addAll(mod.settingsSections)
 		}
-	private val rows = mutableListOf<Pair<Element, Animated>>()
-	private var started = false
 
-	override fun buildMenu() {
-		buildHeader()
-		val preview = mod as? HudMod
-		val scroll =
-			panel.add(
-				Scroll().apply {
-					x = 14.0
-					y = HEADER + 8.0
-					width = PANEL_WIDTH - 28.0 - 6.0 - if (preview != null) PREVIEW_WIDTH else 0.0
-					height = PANEL_HEIGHT - y - 10.0
-				}
+	private val rows = mutableListOf<Animated>()
+
+	init {
+		on<Opened> { playRows() }
+		on<Closed> { ModSettingsStore.save(mod) }
+	}
+
+	override fun closeMenu() = animateClose { onBack?.invoke() }
+
+	override fun content(): List<Component<*>> =
+		listOfNotNull(header(), divider(), settings(), preview?.let(::previewPane))
+
+	private fun header() =
+		Block(StackLayout()).configure {
+			bounds = BoundingBox(width = PANEL_WIDTH, height = HEADER)
+			children(
+				BackButton(if (onBack != null) "Back" else "Close").configure {
+					bounds = BoundingBox(14.0, 12.0, 58.0, 22.0)
+					on<Clicked> { closeMenu() }
+				},
+				Block(StackLayout()).configure {
+					bounds = BoundingBox(80.0, 12.0, 22.0, 22.0)
+					style {
+						backgroundColor = colorScheme.violet
+						borderRadius = 6.0
+					}
+					children(Icon(UiIcon.forModule(mod.id)).configure { bounds = BoundingBox(4.0, 4.0, 14.0, 14.0) })
+				},
+				Label(mod.displayName).configure {
+					bounds = BoundingBox(110.0, 11.0, TITLE_WIDTH)
+					style { fontSize = 1.25 }
+				},
+				Label(mod.description.ifEmpty { "Module settings" }).configure {
+					bounds = BoundingBox(110.0, 27.0, TITLE_WIDTH)
+					style {
+						fontSize = 0.7
+						color = colorScheme.muted
+					}
+				},
+				Button("Reset").configure {
+					bounds = BoundingBox(PANEL_WIDTH - 14.0 - 52.0, 12.0, 52.0, 22.0)
+					on<Clicked> { reset() }
+				},
 			)
-		val column =
-			scroll.add(
-				Column().apply {
-					width = scroll.width
-					gap = SEPARATION
-				}
-			)
-		for (section in sections) {
-			val view = section.createView(scroll.width)
-			val appear = Animated(1.0, MotionToken.ENTER)
-			view.onUpdate.let { previous ->
-				view.onUpdate = {
-					previous?.invoke()
-					view.opacity = appear.value.coerceIn(0.0, 1.0)
-					view.offsetY = 3.0 * (1 - appear.value)
-				}
-			}
-			rows.add(view to appear)
-			column.add(view)
 		}
-		if (preview != null) buildPreview(preview)
-	}
 
-	private fun buildHeader() {
-		panel.add(
-			BackButton(if (onBack != null) "Back" else "Close") { closeMenu() }
-				.apply {
-					x = 14.0
-					y = 12.0
-					width = 58.0
-					height = 22.0
-				}
-		)
-		panel.add(
-			Box().apply {
-				x = 80.0
-				y = 12.0
-				width = 22.0
-				height = 22.0
-				cornerRadius = 6.0
-				background = Theme.violet
-				add(Icon(UiIcon.forModule(mod.id)).apply { x = 4.0; y = 4.0; width = 14.0; height = 14.0 })
-			}
-		)
-		panel.add(
-			Text(mod.displayName).apply {
-				x = 110.0
-				y = 11.0
-				scale = 1.25
-				width = (PANEL_WIDTH - 110.0 - 80.0) / scale
-			}
-		)
-		panel.add(
-			Text(mod.description.ifEmpty { "Module settings" }).apply {
-				x = 110.0
-				y = 27.0
-				scale = 0.7
-				color = Theme.muted
-				width = (PANEL_WIDTH - 110.0 - 80.0) / scale
-			}
-		)
-		panel.add(
-			Button("Reset") { reset() }
-				.apply {
-					x = PANEL_WIDTH - 14.0 - 52.0
-					y = 12.0
-					width = 52.0
-					height = 22.0
-				}
-		)
-		panel.add(
-			Box().apply {
-				y = HEADER
-				width = PANEL_WIDTH
-				height = Theme.STROKE
-				background = Theme.border
-			}
-		)
-	}
+	private fun divider() =
+		Block().configure {
+			bounds = BoundingBox(y = HEADER, width = PANEL_WIDTH, height = Theme.STROKE)
+			style { backgroundColor = colorScheme.border }
+		}
 
-	private fun buildPreview(hud: HudMod) {
-		val paneX = PANEL_WIDTH - PREVIEW_WIDTH
-		panel.add(
-			Box().apply {
-				x = paneX
-				y = HEADER + Theme.STROKE
-				width = PREVIEW_WIDTH - Theme.STROKE
-				height = PANEL_HEIGHT - HEADER - Theme.STROKE * 2
-				background = Theme.ink
-				cornerRadius = Theme.PANEL_RADIUS
+	private fun settings() =
+		Scroll().configure {
+			val contentWidth = PANEL_WIDTH - 28.0 - 6.0 - if (preview != null) PREVIEW_WIDTH else 0.0
+			bounds = BoundingBox(14.0, HEADER + 8.0, contentWidth, PANEL_HEIGHT - HEADER - 18.0)
+			children(
+				Block().configure {
+					bounds.width = contentWidth
+					layout {
+						direction = Direction.VERTICAL
+						gap = Gap(SEPARATION)
+					}
+					children(sections.map { section(it, contentWidth) })
+				}
+			)
+		}
+
+	private fun section(section: SettingsSection, width: Double) =
+		section.createView(width).configure {
+			val appear = Animated(1.0, MotionToken.ENTER)
+			rows.add(appear)
+			on<Updated> {
+				opacity = appear.value
+				offsetY = 3.0 * (1 - appear.value)
 			}
-		)
-		panel.add(
-			Box().apply {
-				x = paneX
-				y = HEADER + Theme.STROKE
-				width = 12.0
-				height = PANEL_HEIGHT - HEADER - Theme.STROKE * 2
-				background = Theme.ink
-			}
-		)
-		panel.add(
-			Box().apply {
-				x = paneX
-				y = HEADER
-				width = Theme.STROKE
-				height = PANEL_HEIGHT - HEADER
-				background = Theme.border
-			}
-		)
-		panel.add(
-			Text("LIVE PREVIEW").apply {
-				x = paneX + 10.0
-				y = HEADER + 9.0
-				scale = 0.62
-				color = Theme.muted
-			}
-		)
-		panel.add(
-			HudPreview(hud).apply {
-				x = paneX + 10.0
-				y = HEADER + 22.0
-				width = PREVIEW_WIDTH - 20.0
-				height = PANEL_HEIGHT - HEADER - 22.0 - 40.0
-			}
-		)
-		panel.add(
-			Paragraph("Drag it into place in the HUD editor. Changes save when you close.", 0.6, 3).apply {
-				x = paneX + 10.0
-				y = PANEL_HEIGHT - 32.0
-				width = PREVIEW_WIDTH - 20.0
-			}
-		)
-	}
+		}
+
+	private fun previewPane(hud: HudMod) =
+		Block(StackLayout()).configure {
+			bounds = BoundingBox(PANEL_WIDTH - PREVIEW_WIDTH, HEADER, PREVIEW_WIDTH, PANEL_HEIGHT - HEADER)
+			val inside = PANEL_HEIGHT - HEADER - Theme.STROKE * 2
+			children(
+				Block().configure {
+					bounds = BoundingBox(0.0, Theme.STROKE, PREVIEW_WIDTH - Theme.STROKE, inside)
+					style {
+						backgroundColor = colorScheme.ink
+						borderRadius = Theme.PANEL_RADIUS
+					}
+				},
+				Block().configure {
+					bounds = BoundingBox(0.0, Theme.STROKE, 12.0, inside)
+					style { backgroundColor = colorScheme.ink }
+				},
+				Block().configure {
+					bounds = BoundingBox(width = Theme.STROKE, height = PANEL_HEIGHT - HEADER)
+					style { backgroundColor = colorScheme.border }
+				},
+				Label("LIVE PREVIEW").configure {
+					bounds = BoundingBox(10.0, 9.0)
+					style {
+						fontSize = 0.62
+						color = colorScheme.muted
+					}
+				},
+				HudPreview(hud).configure {
+					bounds = BoundingBox(10.0, 22.0, PREVIEW_WIDTH - 20.0, PANEL_HEIGHT - HEADER - 22.0 - 40.0)
+				},
+				Paragraph("Drag it into place in the HUD editor. Changes save when you close.", 3).configure {
+					bounds = BoundingBox(10.0, PANEL_HEIGHT - HEADER - 32.0, PREVIEW_WIDTH - 20.0)
+					style { fontSize = 0.6 }
+				},
+			)
+		}
 
 	private fun reset() {
-		val kept = setOf("enabled", "position", "scale", "locked")
-		for ((key, value) in mod.settings.defaults()) {
-			if (key !in kept) mod.settings.values[key] = value
-		}
+		mod.resetOptions()
 		ModSettingsStore.save(mod)
 		playRows()
 	}
 
-	private fun playRows() {
-		rows.forEachIndexed { index, (_, appear) ->
-			appear.play(0.0, 1.0, MotionToken.STANDARD, index * 30L)
-		}
-	}
+	private fun playRows() =
+		rows.forEachIndexed { index, appear -> appear.play(0.0, 1.0, MotionToken.STANDARD, index * 30L) }
 
-	override fun onEntrance() {
-		if (started) playRows()
-	}
-
-	override fun updateMenu() {
-		if (!started) {
-			started = true
-			playRows()
-		}
-	}
-
-	override fun exit() {
-		ModSettingsStore.save(mod)
-	}
-
-	private class BackButton(label: String, onClick: () -> Unit) : Button(label, onClick) {
-		override fun draw(renderer: GuiRenderer) {
-			super.draw(renderer)
-			Glyphs.draw(renderer, GlyphShape.BACK, left + 4.0 * worldScaleX, top + (measuredHeight - 10.0) / 2 * worldScaleY, 10.0 * worldScaleX, Theme.text)
+	private class BackButton(label: String) : Button(label) {
+		override fun render(renderer: GuiRenderer) {
+			super.render(renderer)
+			Glyphs.draw(
+				renderer,
+				GlyphShape.BACK,
+				left + 4.0 * worldScale,
+				top + (measuredHeight - 10.0) / 2 * worldScale,
+				10.0 * worldScale,
+				colorScheme.text,
+			)
 		}
 
 		override fun caption() = "   $text"
 	}
 
-	private class HudPreview(private val hud: HudMod) : Element() {
-		private val canvas =
-			object : Screen(false) {
-				override fun renderScreen() {
-					render()
-				}
-			}
-		private var group: ElementGroup? = null
-		private var fit = 1.0
-
-		init {
-			onUpdate = {
-				ScreenController.withBaseRenderer {
-					canvas.preRender()
-					val previous = hud.showPreview
-					hud.showPreview = true
-					try {
-						if (hud.width > 0.0 && hud.height > 0.0) {
-							val built = ElementGroup(0.0, 0.0, 1.0, 1.0, Color.WHITE)
-							hud.buildContent(built)
-							canvas.addChild(built)
-							group = built
-							fit = minOf((measuredWidth - 12.0) / hud.width, (measuredHeight - 12.0) / hud.height, 1.6)
-						} else group = null
-					} finally {
-						hud.showPreview = previous
-					}
-				}
-			}
-		}
-
-		override fun draw(renderer: GuiRenderer) {
-			val radius = Theme.CARD_RADIUS * worldScaleX
+	private class HudPreview(private val hud: HudMod) : Component<ComponentStyles>() {
+		override fun render(renderer: GuiRenderer) {
+			val radius = Theme.CARD_RADIUS * worldScale
 			renderer.drawRoundedRectangle(left, top, right - left, bottom - top, radius, GRASS)
 			renderer.drawRoundedRectangle(left, top, right - left, (bottom - top) * 0.42, radius, SKY)
 			renderer.drawRectangle(left, top + (bottom - top) * 0.42 - radius, right - left, radius, SKY)
-			val built = group ?: return
-			val scale = fit * worldScaleX
-			built.localX = left + ((right - left) - hud.width * scale) / 2
-			built.localY = top + ((bottom - top) - hud.height * scale) / 2
-			built.localScaleX = scale
-			built.localScaleY = scale
-			ScreenController.withBaseRenderer { canvas.renderScreen() }
+			val previous = hud.showPreview
+			hud.showPreview = true
+			try {
+				ScreenController.withBaseRenderer { hud.withLayout(::drawHud) }
+			} finally {
+				hud.showPreview = previous
+			}
 		}
 
-		companion object {
-			private val SKY = Color(0x7fa6e8)
-			private val GRASS = Color(0x5e7f3a)
+		private fun drawHud() {
+			val width = hud.width
+			val height = hud.height
+			if (width <= 0.0 || height <= 0.0) return
+			val fit = minOf((measuredWidth - 12.0) / width, (measuredHeight - 12.0) / height, 1.6) * worldScale
+			val x = left + ((right - left) - width * fit) / 2
+			val y = top + ((bottom - top) - height * fit) / 2
+			hud.draw(Canvas(ScreenController.renderer, x, y, fit))
+		}
+
+		private companion object {
+			val SKY = Color(0x7fa6e8)
+			val GRASS = Color(0x5e7f3a)
 		}
 	}
 
@@ -279,5 +222,6 @@ class ModSettingsScreen(
 		const val SEPARATION = 10.0
 		private const val HEADER = 44.0
 		private const val PREVIEW_WIDTH = 150.0
+		private const val TITLE_WIDTH = PANEL_WIDTH - 110.0 - 80.0
 	}
 }

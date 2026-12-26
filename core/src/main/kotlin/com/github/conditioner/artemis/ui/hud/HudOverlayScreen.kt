@@ -2,11 +2,10 @@ package com.github.conditioner.artemis.ui.hud
 
 import com.github.conditioner.artemis.mod.HudMod
 import com.github.conditioner.artemis.mod.ModRegistry
-import com.github.conditioner.artemis.ui.element.ElementGroup
+import com.github.conditioner.artemis.ui.render.Canvas
 import com.github.conditioner.artemis.ui.screen.HudEditorScreen
 import com.github.conditioner.artemis.ui.screen.Screen
 import com.github.conditioner.artemis.ui.screen.ScreenController
-import java.awt.Color
 
 enum class HudPass {
 	ALL,
@@ -24,33 +23,23 @@ fun HudMod.inPass(pass: HudPass): Boolean =
 class HudOverlayScreen : Screen(false) {
 	var pass: HudPass = HudPass.ALL
 
+	override fun init() = Unit
+
 	override fun renderScreen() {
 		val editingLayout = ScreenController.isScreenOpen<HudEditorScreen>()
 		ModRegistry.findMods<HudMod>().forEach { mod ->
 			if (firstRender) mod.beginRender()
 			mod.showPreview = editingLayout
-			if (mod.enabled.value && mod.inPass(pass)) addHudModule(mod)
+			if (mod.enabled.value && mod.inPass(pass)) mod.withLayout { draw(mod) }
 		}
 		firstRender = false
-		render()
 	}
 
-	private fun addHudModule(mod: HudMod) {
+	private fun draw(mod: HudMod) {
 		if (mod.width <= 0.0 || mod.height <= 0.0) return
-		val scale = mod.scale.value
-		val scaleX = scale * (mod.realWidth / mod.width)
-		val scaleY = scale * (mod.realHeight / mod.height)
 		val position = mod.position.value
-		val moduleGroup =
-			ElementGroup(
-				position.absoluteX(mod),
-				position.absoluteY(mod),
-				scaleX,
-				scaleY,
-				Color.WHITE,
-			)
-		addChild(moduleGroup)
-		mod.buildContent(moduleGroup)
+		val scale = mod.scale.value * (mod.realWidth / mod.width)
+		mod.draw(Canvas(ScreenController.renderer, position.absoluteX(mod), position.absoluteY(mod), scale))
 	}
 
 	companion object {

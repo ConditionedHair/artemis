@@ -4,12 +4,10 @@ import com.github.conditioner.artemis.event.call
 import com.github.conditioner.artemis.event.impl.KeyPressEvent
 import com.github.conditioner.artemis.event.impl.KeyReleaseEvent
 import com.github.conditioner.artemis.injection.At
-import com.github.conditioner.artemis.injection.Effect
 import com.github.conditioner.artemis.injection.Hook
 import com.github.conditioner.artemis.injection.Inject
 import com.github.conditioner.artemis.injection.Injector
 import com.github.conditioner.artemis.input.InputCodes
-import com.github.conditioner.artemis.platform.minecraft12110.Minecraft12110Deletion
 import com.github.conditioner.artemis.platform.minecraft12110.Minecraft12110Input
 import net.minecraft.client.Minecraft
 import net.minecraft.client.input.KeyEvent
@@ -17,10 +15,6 @@ import org.lwjgl.glfw.GLFW
 
 @Hook("net/minecraft/client/KeyboardHandler")
 internal object KeyboardHandlerInjector : Injector() {
-	@JvmStatic
-	@Inject("keyPress", "(JILnet/minecraft/client/input/KeyEvent;)V", At("HEAD"), Effect.SKIP)
-	fun dropsRepeat(handler: Any, window: Long, action: Int, event: Any): Boolean = Minecraft12110Deletion.dropsRepeat((event as KeyEvent).key, action)
-
 	@JvmStatic
 	@Inject("keyPress", "(JILnet/minecraft/client/input/KeyEvent;)V", At("HEAD"))
 	fun keyPress(handler: Any, window: Long, action: Int, event: Any) {

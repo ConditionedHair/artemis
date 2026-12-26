@@ -1,15 +1,13 @@
 package com.github.conditioner.artemis.mod.impl.potions
 
-import com.github.conditioner.artemis.platform.PotionEntry
-import com.github.conditioner.artemis.platform.GameVersion
 import com.github.conditioner.artemis.client.ArtemisClient
-import com.github.conditioner.artemis.mod.HudMod
+import com.github.conditioner.artemis.mod.HudLayout
+import com.github.conditioner.artemis.mod.MeasuredHud
 import com.github.conditioner.artemis.mod.ModDescriptor
-import com.github.conditioner.artemis.mod.settings.ColorStyle
-import com.github.conditioner.artemis.ui.element.DrawableElement
-import com.github.conditioner.artemis.ui.element.ElementGroup
-import com.github.conditioner.artemis.ui.element.ImageElement
-import com.github.conditioner.artemis.ui.hud.HudElements
+import com.github.conditioner.artemis.mod.settings.Labeled
+import com.github.conditioner.artemis.platform.GameVersion
+import com.github.conditioner.artemis.platform.PotionEntry
+import com.github.conditioner.artemis.ui.render.Canvas
 import com.github.conditioner.artemis.ui.render.FontRenderer
 import com.github.conditioner.artemis.ui.settings.control.BooleanSettingControl
 import com.github.conditioner.artemis.ui.settings.control.ChoiceSettingControl
@@ -25,13 +23,57 @@ class PotionEffectsHud
 		private val active: () -> List<PotionEntry>,
 		private val dummy: () -> List<PotionEntry>,
 		private val font: () -> FontRenderer,
-	) : HudMod(), ModDescriptor by Companion {
+	) : MeasuredHud(), ModDescriptor by Companion {
 		constructor() :
 			this(
 				{ ArtemisClient.platform.observations.activeEffects },
 				{ ArtemisClient.platform.observations.previewEffects },
 				{ ArtemisClient.platform.font },
 			)
+
+		enum class Mode(override val label: String) : Labeled {
+			FULL("Full"),
+			SINGLE_LINE("Single Line"),
+			STACKED("Stacked"),
+		}
+
+		enum class Direction(override val label: String) : Labeled {
+			VERTICAL("Vertical"),
+			HORIZONTAL("Horizontal"),
+		}
+
+		enum class Alignment(override val label: String) : Labeled {
+			LEFT("Left"),
+			CENTER("Center"),
+			RIGHT("Right");
+
+			internal fun offset(available: Double, size: Double): Double =
+				when (this) {
+					LEFT -> 0.0
+					CENTER -> (available - size) / 2
+					RIGHT -> available - size
+				}
+		}
+
+		enum class Sorting(override val label: String) : Labeled {
+			NATIVE("Native"),
+			NAME("Name"),
+			DURATION("Duration"),
+			AMPLIFIER("Amplifier"),
+			BENEFICIAL_FIRST("Beneficial First"),
+			NONAMBIENT_FIRST("Nonambient First"),
+		}
+
+		enum class Numerals(override val label: String) : Labeled {
+			ROMAN("Roman"),
+			ARABIC("Arabic"),
+		}
+
+		enum class NameCase(override val label: String) : Labeled {
+			ORIGINAL("Original"),
+			UPPER("UPPER"),
+			LOWER("lower"),
+		}
 
 		inner class TextFormat(prefix: String) {
 			val bold = settings.booleanAsInt(prefix + "Bold", false)
@@ -57,23 +99,13 @@ class PotionEffectsHud
 		val nonAmbient = settings.booleanAsInt("nonAmbient", true)
 		val finite = settings.booleanAsInt("finite", true)
 		val permanent = settings.booleanAsInt("permanent", true)
-		val layoutMode = settings.choice("layout", 0, "Full", "Single Line", "Stacked")
-		val direction = settings.choice("direction", 0, "Vertical", "Horizontal")
-		val alignment = settings.choice("alignment", 0, "Left", "Center", "Right")
-		val sorting =
-			settings.choice(
-				"sorting",
-				0,
-				"Native",
-				"Name",
-				"Duration",
-				"Amplifier",
-				"Beneficial First",
-				"Nonambient First",
-			)
+		val layoutMode = settings.choice("layout", Mode.FULL)
+		val direction = settings.choice("direction", Direction.VERTICAL)
+		val alignment = settings.choice("alignment", Alignment.LEFT)
+		val sorting = settings.choice("sorting", Sorting.NATIVE)
 		val reversed = settings.booleanAsInt("reversed", false)
-		val amplifierStyle = settings.choice("amplifierStyle", 0, "Roman", "Arabic")
-		val nameCase = settings.choice("nameCase", 0, "Original", "UPPER", "lower")
+		val amplifierStyle = settings.choice("amplifierStyle", Numerals.ROMAN)
+		val nameCase = settings.choice("nameCase", NameCase.ORIGINAL)
 		val blinkIcon = settings.booleanAsInt("blinkIcon", false)
 		val blinkName = settings.booleanAsInt("blinkName", false)
 		val blinkDuration = settings.booleanAsInt("blinkDuration", false)
@@ -135,7 +167,7 @@ class PotionEffectsHud
 		internal fun options() =
 			PotionLayout.Options(
 				mode = layoutMode.value,
-				horizontal = direction.value == 1,
+				direction = direction.value,
 				alignment = alignment.value,
 				spacing = spacing.value.coerceIn(0.0, 10.0),
 				iconSpacing = iconSpacing.value.coerceIn(0.0, 10.0),
@@ -145,7 +177,7 @@ class PotionEffectsHud
 				name = showName.value,
 				duration = showDuration.value,
 				amplifier = showAmplifier.value,
-				arabic = amplifierStyle.value == 1,
+				numerals = amplifierStyle.value,
 				customName = customName.value,
 				case = nameCase.value,
 				nameFormatting = nameFormat.codes(),
@@ -158,71 +190,44 @@ class PotionEffectsHud
 				permanent = permanent.value,
 			)
 
-		private fun layout(): PotionLayout.Layout {
-			val entries = PotionLayout.select(active(), showPreview, dummy)
+		override fun measure(): HudLayout {
 			val font = font()
-			return PotionLayout.layout(entries, options(), font.fontHeight.toDouble()) {
-				font.stringWidth(it).toDouble()
+			val metrics = PotionLayout.TextMetrics(font.fontHeight.toDouble()) { font.stringWidth(it).toDouble() }
+			val layout = PotionLayout.layout(PotionLayout.select(active(), showPreview, dummy), options(), metrics)
+			if (layout.rows.isEmpty()) return HudLayout.EMPTY
+			return HudLayout(layout.width, layout.height) {
+				drawBackground()
+				drawRows(layout.rows)
 			}
 		}
 
-		override fun buildContent(group: ElementGroup) {
-			val layout = layout()
-			if (layout.rows.isEmpty()) return
-			HudElements.addBackground(this, group)
+		private fun Canvas.drawRows(rows: List<PotionLayout.Row>) {
 			val now = System.currentTimeMillis()
-			for ((index, row) in layout.rows.withIndex()) {
-				val hidden =
-					PotionLayout.blinkHidden(
-						row.effect,
-						blinkThreshold.value,
-						now,
-						showPreview,
-					)
-				row.icon?.let { icon ->
-					val texture = icon.icon
-					if (texture != null && !(hidden && blinkIcon.value)) {
-						drawStatusIcon(group, texture, icon.x, icon.y, "icon$index")
-					}
-				}
-				fun text(part: PotionLayout.Part?, style: ColorStyle, blink: Boolean) {
-					if (part != null && !(hidden && blink)) {
-						group.addChild(
-							HudElements.text(style, part.text, part.x, part.y)
-								as DrawableElement
-						)
-					}
-				}
-				text(row.name, nameStyle, blinkName.value)
-				text(row.duration, durationStyle, blinkDuration.value)
+			for (row in rows) {
+				val hidden = PotionLayout.blinkHidden(row.effect, blinkThreshold.value, now, showPreview)
+				fun shown(part: PotionLayout.Part?, blink: Boolean) = part?.takeUnless { hidden && blink }
+				shown(row.icon, blinkIcon.value)?.let { part -> part.icon?.let { drawStatusIcon(it, part.x, part.y) } }
+				shown(row.name, blinkName.value)?.let { text(it.text, it.x, it.y, nameStyle) }
+				shown(row.duration, blinkDuration.value)?.let { text(it.text, it.x, it.y, durationStyle) }
 			}
 		}
 
-		private fun drawStatusIcon(group: ElementGroup, icon: Int, x: Double, y: Double, id: String) {
+		private fun Canvas.drawStatusIcon(icon: Int, x: Double, y: Double) {
 			val region = ArtemisClient.platform.observations.effectIcon(icon) ?: return
-			group.addChild(
-				ImageElement(
-					region.texture,
-					x,
-					y,
-					18.0,
-					18.0,
-					region.x,
-					region.y,
-					region.width,
-					region.height,
-					region.textureWidth,
-					region.textureHeight,
-					Color.WHITE,
-				)
+			image(
+				region.texture,
+				x,
+				y,
+				18.0,
+				18.0,
+				region.x,
+				region.y,
+				region.width,
+				region.height,
+				region.textureWidth,
+				region.textureHeight,
 			)
 		}
-
-		override val width: Double
-			get() = layout().width
-
-		override val height: Double
-			get() = layout().height
 
 		companion object : ModDescriptor {
 			override val id = "PotionDisplay"

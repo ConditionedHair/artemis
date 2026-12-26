@@ -1,12 +1,12 @@
 package com.github.conditioner.artemis.mod.impl.keystrokes
 
-import com.github.conditioner.artemis.platform.Keybind
-import com.github.conditioner.artemis.platform.GameVersion
-import com.github.conditioner.artemis.mod.HudMod
+import com.github.conditioner.artemis.mod.HudLayout
+import com.github.conditioner.artemis.mod.MeasuredHud
 import com.github.conditioner.artemis.mod.ModDescriptor
-import com.github.conditioner.artemis.mod.settings.Setting
 import com.github.conditioner.artemis.mod.settings.Labeled
-import com.github.conditioner.artemis.ui.element.ElementGroup
+import com.github.conditioner.artemis.mod.settings.Setting
+import com.github.conditioner.artemis.platform.GameVersion
+import com.github.conditioner.artemis.platform.Keybind
 import com.github.conditioner.artemis.ui.settings.control.BooleanSettingControl
 import com.github.conditioner.artemis.ui.settings.control.ChoiceSettingControl
 import com.github.conditioner.artemis.ui.settings.control.ColorSettingControl
@@ -15,7 +15,7 @@ import com.github.conditioner.artemis.ui.settings.section.SettingsGroup
 import com.github.conditioner.artemis.ui.settings.section.SettingsSection
 import java.awt.Color
 
-class KeystrokesHud : HudMod(), ModDescriptor by Companion {
+class KeystrokesHud : MeasuredHud(), ModDescriptor by Companion {
 	enum class ClickCounter(override val label: String) : Labeled {
 		NONE("None"),
 		SMALL("Small"),
@@ -92,14 +92,23 @@ class KeystrokesHud : HudMod(), ModDescriptor by Companion {
 		KeystrokesInput.registerEvents()
 	}
 
-	private fun layout(): List<KeystrokesLayout.Tile> =
-		KeystrokesLayout.tiles(
-			rowOrder.value.filter { rowShown.getValue(it).value },
-			keyGap.value.coerceIn(0.0, 10.0),
-			spaceHeight.value.coerceIn(4.0, 24.0),
-		)
+	override fun measure(): HudLayout {
+		val tiles =
+			KeystrokesLayout.tiles(
+				rowOrder.value.filter { rowShown.getValue(it).value },
+				keyGap.value.coerceIn(0.0, 10.0),
+				spaceHeight.value.coerceIn(4.0, 24.0),
+			)
+		if (tiles.isEmpty()) return HudLayout.EMPTY
+		return HudLayout(tiles.maxOf { it.x + it.width }, tiles.maxOf { it.y + it.height }) {
+			updateFades()
+			for (tile in tiles) at(tile.x, tile.y) {
+				KeystrokeTile(tile, fades.getValue(tile.key)).draw(this@KeystrokesHud, this)
+			}
+		}
+	}
 
-	override fun buildContent(group: ElementGroup) {
+	private fun updateFades() {
 		val now = System.nanoTime()
 		val perTick = perTick.value
 		for (key in Keybind.entries) {
@@ -119,15 +128,7 @@ class KeystrokesHud : HudMod(), ModDescriptor by Companion {
 					textFadeOut.value,
 				)
 		}
-		for (tile in layout()) KeystrokeTile(tile, fades.getValue(tile.key))
-			.buildContent(this, group)
 	}
-
-	override val width: Double
-		get() = layout().maxOfOrNull { it.x + it.width } ?: 0.0
-
-	override val height: Double
-		get() = layout().maxOfOrNull { it.y + it.height } ?: 0.0
 
 	companion object : ModDescriptor {
 		override val id = "KeystrokesDisplay"

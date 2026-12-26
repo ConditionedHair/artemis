@@ -1,20 +1,16 @@
 package com.github.conditioner.artemis.mod.impl.armor
 
-import com.github.conditioner.artemis.platform.GameVersion
 import com.github.conditioner.artemis.client.ArtemisClient
-import com.github.conditioner.artemis.mod.HudMod
+import com.github.conditioner.artemis.mod.HudLayout
+import com.github.conditioner.artemis.mod.MeasuredHud
 import com.github.conditioner.artemis.mod.ModDescriptor
 import com.github.conditioner.artemis.mod.ScreenPosition
 import com.github.conditioner.artemis.mod.settings.Labeled
 import com.github.conditioner.artemis.mod.settings.SettingValues
 import com.github.conditioner.artemis.platform.GameItemStack
 import com.github.conditioner.artemis.platform.GamePlatform
-import com.github.conditioner.artemis.ui.element.DrawableElement
-import com.github.conditioner.artemis.ui.element.ElementGroup
-import com.github.conditioner.artemis.ui.element.HotbarElement
-import com.github.conditioner.artemis.ui.element.ItemElement
-import com.github.conditioner.artemis.ui.element.text.TextElement
-import com.github.conditioner.artemis.ui.hud.HudElements
+import com.github.conditioner.artemis.platform.GameVersion
+import com.github.conditioner.artemis.ui.render.Canvas
 import com.github.conditioner.artemis.ui.settings.control.BooleanSettingControl
 import com.github.conditioner.artemis.ui.settings.control.ChoiceSettingControl
 import com.github.conditioner.artemis.ui.settings.control.ColorSettingControl
@@ -27,7 +23,7 @@ import kotlin.math.ceil
 import kotlin.math.roundToInt
 
 class ArmorHud(private val platform: () -> GamePlatform = { ArtemisClient.platform }) :
-	HudMod({ ScreenPosition(0.71, 1.0, ScreenPosition.Anchor.BOTTOM_LEFT) }),
+	MeasuredHud({ ScreenPosition(0.71, 1.0, ScreenPosition.Anchor.BOTTOM_LEFT) }),
 	ModDescriptor by Companion {
 	enum class Style(override val label: String) : Labeled {
 		CUSTOM("Custom"),
@@ -47,6 +43,14 @@ class ArmorHud(private val platform: () -> GamePlatform = { ArtemisClient.platfo
 		ITEM_COUNT("Item Count"),
 	}
 
+	enum class TextPosition(override val label: String, internal val beforeIcon: Boolean, internal val stacked: Boolean) :
+		Labeled {
+		LEFT("Left", beforeIcon = true, stacked = false),
+		RIGHT("Right", beforeIcon = false, stacked = false),
+		ABOVE("Above", beforeIcon = true, stacked = true),
+		BELOW("Below", beforeIcon = false, stacked = true),
+	}
+
 	val armorSchema = settings.int("armorSchema", 0)
 	val style = settings.choice("style", Style.CUSTOM)
 	val padding = settings.double("padding", 5.0)
@@ -58,7 +62,7 @@ class ArmorHud(private val platform: () -> GamePlatform = { ArtemisClient.platfo
 	val arrowCount = settings.booleanAsInt("arrowCount", true)
 	val heldCount = settings.booleanAsInt("heldCount", false)
 	val extraInfo = settings.choice("extraInfo", ExtraInfo.NONE)
-	val textPosition = settings.choice("textPosition", 1, "Left", "Right", "Above", "Below")
+	val textPosition = settings.choice("textPosition", TextPosition.RIGHT)
 	val dynamicColor = settings.booleanAsInt("dynamicColor", false)
 	val fullDurability = settings.colorStyle("full", Color.WHITE)
 	val emptyDurability = settings.colorStyle("empty", Color(255, 85, 85))
@@ -116,14 +120,14 @@ class ArmorHud(private val platform: () -> GamePlatform = { ArtemisClient.platfo
 			}
 		}
 
-	internal data class Entry(
+	private class Entry(
 		val stack: GameItemStack,
 		val text: String,
 		val count: String?,
 		val color: Color?,
 	)
 
-	internal fun entries(): List<Entry> {
+	private fun entries(): List<Entry> {
 		val inventory = platform().player?.inventory
 		val equipped = inventory?.equippedArmor.orEmpty()
 		val slots = (3 downTo 0).map { equipped.getOrNull(it) } + inventory?.mainHand
@@ -179,68 +183,37 @@ class ArmorHud(private val platform: () -> GamePlatform = { ArtemisClient.platfo
 		}
 	}
 
-	private fun layout(entries: List<Entry>): ArmorLayout.Result =
-		ArmorLayout.measure(
-			entries.map {
-				if (it.text.isEmpty()) 0.0 else platform().font.stringWidth(it.text).toDouble()
-			},
-			if (entries.any { it.text.isNotEmpty() }) platform().font.fontHeight.toDouble()
-			else 0.0,
-			direction.value == Direction.HORIZONTAL,
-			style.value == Style.VANILLA,
-			padding.value.coerceIn(0.0, 20.0).roundToInt().toDouble(),
-			textPosition.value,
-		)
-
-	override fun buildContent(group: ElementGroup) {
-		val entries = entries()
-		if (entries.isEmpty()) return
-		val layout = layout(entries)
-		if (style.value == Style.CUSTOM) HudElements.addBackground(this, group)
-		else
-			group.addChild(
-				HotbarElement(
-					layout.stripX,
-					layout.stripY,
-					entries.size,
-					direction.value != Direction.HORIZONTAL,
-				)
-			)
-		entries.forEachIndexed { i, entry ->
-			val slot = layout.slots[i]
-			group.addChild(
-				ItemElement(
-					slot.iconX,
-					slot.iconY,
-					entry.stack.renderHandle,
-					decorations.value,
-					entry.count,
-				)
-			)
-			if (entry.text.isNotEmpty()) {
-				val label =
-					if (entry.color == null)
-						HudElements.text(text, entry.text, slot.textX, slot.textY)
-							as DrawableElement
-					else
-						TextElement(
-							entry.text,
-							slot.textX,
-							slot.textY,
-							1.0,
-							1.0,
-							entry.color,
-						)
-				group.addChild(label)
+	private fun layout(entries: List<Entry>): ArmorLayout.Result {
+		val font = platform().font
+		val labels = entries.map { if (it.text.isEmpty()) 0.0 else font.stringWidth(it.text).toDouble() }
+		val textHeight = font.fontHeight.toDouble()
+		val horizontal = direction.value == Direction.HORIZONTAL
+		return when (style.value) {
+			Style.VANILLA -> ArmorLayout.hotbar(labels, textHeight, horizontal, textPosition.value)
+			Style.CUSTOM -> {
+				val gap = padding.value.coerceIn(0.0, 20.0).roundToInt().toDouble()
+				ArmorLayout.spaced(labels, textHeight, horizontal, gap, textPosition.value)
 			}
 		}
 	}
 
-	override val width: Double
-		get() = layout(entries()).width
+	override fun measure(): HudLayout {
+		val entries = entries()
+		if (entries.isEmpty()) return HudLayout.EMPTY
+		val layout = layout(entries)
+		return HudLayout(layout.width, layout.height) {
+			if (style.value == Style.CUSTOM) drawBackground()
+			else hotbar(layout.stripX, layout.stripY, entries.size, direction.value == Direction.VERTICAL)
+			entries.zip(layout.slots).forEach { (entry, slot) -> drawEntry(entry, slot) }
+		}
+	}
 
-	override val height: Double
-		get() = layout(entries()).height
+	private fun Canvas.drawEntry(entry: Entry, slot: ArmorLayout.Placement) {
+		item(entry.stack.renderHandle, slot.iconX, slot.iconY, decorations.value, entry.count)
+		if (entry.text.isEmpty()) return
+		if (entry.color == null) text(entry.text, slot.textX, slot.textY, text)
+		else text(entry.text, slot.textX, slot.textY, entry.color)
+	}
 
 	companion object : ModDescriptor {
 		override val id = "ArmorDisplay"

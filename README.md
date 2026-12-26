@@ -127,7 +127,7 @@ These start offline. Add `-PclientLogin=microsoft` to sign in, which online-mode
 - [ARCHITECTURE.md](docs/ARCHITECTURE.md): modules, seams, mods, settings, events and hooks
 - [MULTIVERSION.md](docs/MULTIVERSION.md): version layout, hooks and adding a version
 - [BUILDING.md](docs/BUILDING.md): tasks, inputs, runtimes and login
-- [UI.md](docs/UI.md): retained menus, motion and the HUD editor
+- [UI.md](docs/UI.md): the menu engine, motion and the HUD editor
 - [HUDS.md](docs/HUDS.md), [NAMETAGS.md](docs/NAMETAGS.md), [CAPES.md](docs/CAPES.md): what each mod does
 - [OPTIMIZATIONS.md](docs/OPTIMIZATIONS.md), [RENDERER.md](docs/RENDERER.md): performance features and the 1.8.9 terrain renderer
 - [VALIDATION.md](docs/VALIDATION.md): manual checks and known limitations
