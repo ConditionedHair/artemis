@@ -6,7 +6,7 @@ import com.github.conditioner.artemis.injection.Inject
 import com.github.conditioner.artemis.injection.Injector
 import com.github.conditioner.artemis.injection.Modify
 import com.github.conditioner.artemis.platform.minecraft12110.Minecraft12110Splash
-import com.github.conditioner.artemis.ui.retained.Theme
+import com.github.conditioner.artemis.ui.theme.colorScheme
 import org.objectweb.asm.Opcodes.*
 import org.objectweb.asm.tree.*
 
@@ -37,7 +37,7 @@ internal object LoadingOverlayInjector : Injector() {
 		for (background in backgrounds) {
 			method.instructions.insert(background, InsnList().apply {
 				add(InsnNode(POP))
-				add(LdcInsnNode(Theme.ink.rgb))
+				add(LdcInsnNode(colorScheme.ink.rgb))
 			})
 		}
 	}

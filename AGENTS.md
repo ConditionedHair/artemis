@@ -178,7 +178,7 @@ Review does not replace `./gradlew build` or appropriate manual verification.
 
 Use when:
 
-- Designing or reshaping a shared interface: `GuiRenderer`, `Scene`, `GamePlatform`,
+- Designing or reshaping a shared interface: `GuiRenderer`, `Component`, `GamePlatform`,
   `GameInput`, `GameObservations`,
   `ModSettingsStore`, `EventManager`, or any new cross-module seam.
 - Deciding where native `minecraft189` types stop and shared feature code begins.

@@ -27,6 +27,9 @@ object ArtemisClient {
 	lateinit var version: GameVersion
 		private set
 
+	val initialized: Boolean
+		get() = ::version.isInitialized
+
 	@Volatile
 	var mappings: Mappings? = null
 		private set

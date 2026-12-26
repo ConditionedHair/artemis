@@ -9,5 +9,10 @@ abstract class ConfigurableMod : Mod() {
 
 	val enabled: Setting<Boolean> = settings.boolean("enabled", false)
 
+	protected open val keptOnReset: Set<Setting<*>>
+		get() = setOf(enabled)
+
+	fun resetOptions() = settings.reset(keptOnReset)
+
 	open val settingsSections: List<SettingsSection> = emptyList()
 }

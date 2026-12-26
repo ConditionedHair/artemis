@@ -17,13 +17,11 @@ All runs were on macOS arm64. Evidence is in the folder named in each row.
 | **Microsoft login**, 2026-12-23, `.cache/microsoft-login/` | 1.8.9: real sign-in, single player, reused login, no token in the log or process list. 1.21.10: fabricated account only. A rejected login fails the task | A real 1.21.10 sign-in, an expired login, online servers, the IntelliJ configurations, Windows and Linux |
 | **Capes**, 2026-12-23, `.cache/capes/native/` | See [CAPES.md](CAPES.md#verification) | Other players on a server |
 | **Splash screen**, 2026-12-23, `.cache/splash/` | See [Splash screen](#splash-screen) | See the same section |
-| **Styled controls**, 2026-12-23, `.cache/controls/` | See [Styled controls](#styled-controls) | See the same section |
-| **Styled lists and hold to delete**, 2026-12-24, `.cache/controls/stage2/` | See [Styled lists](#styled-lists) | See the same section |
-| **Worlds screen in core**, 2026-12-24, `.cache/worlds/` | See [Worlds screen](#worlds-screen) | See the same section |
-| **Shared hook forms**, 2026-12-24, `.cache/hook-points/` in the main checkout | All 86 patched classes link on a JVM, and every changed instruction is a callback's new arguments or name. On both versions: styled and vanilla menus, the worlds screen and Back, one connection per play click, server deletion only after a full hold, the modules button, the jump tile, reach, the Ender Chest HUD, and entity culling going from 1 to 4 pigs when off. On 1.21.10, holding Enter deletes one server | Custom capes, cached clouds after a world change, command completion, block entity culling by count |
-| **Shared widget and sprite hooks on 1.21.10**, 2026-12-24, `.cache/hook-points/stage2/` in the main checkout | See [Shared widget and sprite hooks](#shared-widget-and-sprite-hooks) | See the same section |
-| **Input, jump, attack and container events**, 2026-12-24, `.cache/hook-points/stage3/` in the main checkout | The patched classes of both versions are identical to the build before. The same scripts gave the same results on both builds: CPS for clicks, holds, repeats, rebinding and an unbound Attack, typing in the Modules search, the jump tile, reach, and the Ender Chest HUD after closing and after leaving the world with the chest open. On 1.8.9, a key or button ends the splash early, and HUD Caching refreshes in the frame after each press or release. In single player, jumps and 1.8.9 attacks from the server thread are ignored. Before this change Reach accepted the server's copy of an attack and measured again. Play connects once per click, and on 1.21.10 holding Enter deletes one server | A physical keyboard and mouse, multiplayer, Windows, Linux, x86_64 macOS |
+| **Shared hook forms**, 2026-12-24, `.cache/hook-points/` in the main checkout | All 86 patched classes link on a JVM, and every changed instruction is a callback's new arguments or name. On both versions: the jump tile, reach, the Ender Chest HUD, and entity culling going from 1 to 4 pigs when off. | Custom capes, cached clouds after a world change, block entity culling by count |
+| **Input, jump, attack and container events**, 2026-12-24, `.cache/hook-points/stage3/` in the main checkout | The patched classes of both versions are identical to the build before. The same scripts gave the same results on both builds: CPS for clicks, holds, repeats, rebinding and an unbound Attack, typing in the Modules search, the jump tile, reach, and the Ender Chest HUD after closing and after leaving the world with the chest open. On 1.8.9, a key or button ends the splash early, and HUD Caching refreshes in the frame after each press or release. In single player, jumps and 1.8.9 attacks from the server thread are ignored. Before this change Reach accepted the server's copy of an attack and measured again. | A physical keyboard and mouse, multiplayer, Windows, Linux, x86_64 macOS |
 | **Rules shared by both versions**, 2026-12-24, `.cache/hook-points/stage4/` in the main checkout | See [Shared rules](#shared-rules) | See the same section |
+| **Component UI engine**, 2026-12-25, `.cache/zabu-engine/` | See [Component UI engine](#component-ui-engine) | See the same section |
+| **Canvas HUDs, and vanilla menus restored**, 2026-12-26, `.cache/remove-replacements/game/` | See [Canvas HUDs and vanilla menus](#canvas-huds-and-vanilla-menus) | See the same section |
 | **Per-frame screen input**, 2026-12-18 | The hook loads and a world starts | The raised menu frame limit |
 
 These runs predate the December 2026 cleanup, which removed the legacy settings view and moved the input, platform and injector code. That cleanup was checked by building both clients and comparing the patched 1.8.9 bytecode with the previous build. On 2026-12-23 both clients also started offline and loaded their resources with no Artemis error in the log (`.cache/cleanup/native/`). **No world was entered and nothing was checked on screen.** Start with input, mouse motion, the Ender Chest view, Reach, the Legacy Animations first-person view and the settings menus.
@@ -51,7 +49,6 @@ The patched classes of both versions are identical to the build before. The same
 
 - **Server ping:** a fast server, one that answers after 400 ms, a closed port, an unknown address, and closing during a ping. Calling the shared class directly also covered a pong without an answer, a send that fails and closing while still connecting.
 - **Ender Chest:** open, closed, a renamed chest, reopened with other contents, the Nether, leaving with the chest open, and rejoining.
-- **Worlds and Modules screens:** play, create, edit, recreate, delete, search, resizing while open, and the fallback after a forced failure.
 - **Nametags:** off, on, Hide All, no background, each F1 switch, third person with and without your own label, sneaking, and the survival inventory. Pictures were compared by eye, because two runs of the same build also differ by a few pixels.
 - **Entity Culling:** the type and number of hidden entities and block entities behind a solid wall, with culling, Block Entities and Nametags Through Walls on and off, Hide All on, riding and in spectator mode. 1.8.9 culls in spectator mode and 1.21.10 does not, as before.
 - **Other hooks:** chat text shadow, and on 1.8.9 the chat background, FOV, a cape, dropped items, the old item position, Old Block Hitting and the red armour tint.
@@ -64,76 +61,53 @@ The patched classes of both versions are identical to the build before. The same
 - **Known, unchanged:** Old Block Hitting still restarts swings after Old Animations is turned off, because `shouldSwingWhileUsing` does not check `enabled`. On 1.8.9 a named armour stand behind a wall is culled even with Nametags Through Walls on.
 - **Not checked:** a second player, a real server, a team with hidden names, culling at corners and doorways, in third person, with double chests, glass, leaves, glowing mobs, beams, leashes, beacons and other tracing distances, a physical keyboard and mouse, Windows, Linux and x86_64 macOS.
 
-### Styled controls
+### Component UI engine
 
-Checked with temporary probes that sent mouse and keyboard events through the game's own handlers, in copies of the game folder. They are not in the source.
+The zabu-style components in `ui.component` replaced `ui.retained`, and every menu and the HUD editor moved to them. The builds before and after ran the same scripts in copied game folders on macOS arm64, with temporary probes that are not in the source. All input was simulated. Every patched Minecraft class is identical to a build of the commit before.
 
-| Median frame on Video Settings in a world, 3 alternating runs of 600 frames | Off | On |
-| --- | --- | --- |
-| 1.8.9 | 1.09 to 1.10 ms | 1.41 to 1.54 ms |
-| 1.21.10 | 1.73 to 1.84 ms | 1.99 to 2.05 ms |
+- **Menus, both versions:** the Modules menu, its categories, search, card hover, toggles and Tab order, and the FPS, Armor, Keystrokes (1.8.9) and Optimizations (1.21.10) settings are pixel-identical inside the panel, including scrolling, keyboard changes, slider drags, swatches, colour bars and Reset. The saved settings files are the same afterwards.
+- **HUD editor, both versions:** selecting, nudging, dragging, snapping, Grid, Snap, Reset, locking, removing, opening settings and Done match. On 1.8.9, resizing by a handle gives the same scale. One intended difference on 1.8.9: a dock button no longer keeps its hover highlight when a drag starts elsewhere.
+- **Not checked:** resizing by a handle on 1.21.10, which runs the same core code, the reversed directions, `Align.END` and `Justify.END`, frame times, a physical mouse or keyboard, Windows, Linux and x86_64 macOS.
 
-- **Both versions:** title, pause, options, video, sound, skin, controls, create world, worlds and servers screens. Dragging sliders, clicking switches and cycles, and values kept after reopening. Rebinding, a conflict, unbinding, a mouse button and Reset. Typing in fields. French and Japanese. Reduce motion. A forced failure logs once and gives vanilla controls. Beacon, villager and creative screens stay vanilla, as do Achievements on 1.8.9. The modules button opens the catalogue, which closes back to the game.
-- **1.21.10 only:** Tab focus, tooltips, the title fade, clipping in scrolled lists, checkboxes and the command block field.
-- **Also redrawn by the shape batching, on both versions:** the HUD, Modules screen and splash.
-  - **1.8.9:** the HUD and Modules screen were compared by eye. The splash was drawn on a fixed clock by the build before this change and by this one: 35 frames from the first crescent to the fade are pixel-identical, also with Reduce motion and after a resize while loading. The ending leaves the GL state it found. Real launches show the moon, logo and fade to the styled title screen, with no `[Artemis]` failure.
-  - **1.21.10:** the HUD, Modules screen and splash were compared by eye.
-- **Not checked:** click sounds, the narrator and the mouse cursor shape, VSync clicked by hand (it blocks a hidden test window with the style off too), the demo intro, server dialogs, online servers, Realms, Windows, Linux and x86_64 macOS. The timing predates the last review fixes, which did not touch drawing.
+### Canvas HUDs and vanilla menus
 
-### Styled lists
+HUDs, the HUD editor and the settings preview moved from `ui.element` to `Canvas`, and everything that restyled or replaced Minecraft's screens was removed. The builds before and after ran the same scripts in copied game folders on macOS arm64, with a temporary probe that is not in the source. All input was simulated.
 
-Checked like the styled controls, with throwaway worlds and local fake servers. All input was simulated.
+- **HUDs, both versions:** every HUD in four mixes of settings, scale and corner radius, in the world and as previews in the editor. Text, items and layout match. The differences are single pixels on rounded corners, the live FPS value, the enchantment glint, and the order of effects in Native sorting, which follows the game's own unordered map.
+- **HUD editor, both versions:** selecting, nudging, dragging, snapping, Grid, Snap, locking, removing, Reset and Done end with the same saved settings. On 1.21.10 the pictures differ only on rounded corners. On 1.8.9 the generated world differs behind the editor, so its pictures were not compared exactly.
+- **Settings preview:** a HUD whose preview differs in size from its live content is now centred. Before, Armor without armour on spilled out of the preview panel, and Coordinates sat 7 pixels off.
+- **Vanilla screens:** options, controls, language, worlds, servers, sound, video and packs open as Minecraft's own classes on both versions. On 1.8.9 they are pixel-identical to the build before with Styled menus off. On 1.21.10 the moving background prevents an exact comparison. Right Shift and Escape still open and close the HUD editor.
+- **Not checked:** chroma, a real Ender Chest in the Inventory HUD, HUD Caching, frame times, death and disconnected screens, a physical mouse or keyboard, Windows, Linux and x86_64 macOS.
 
-| Median frame, middle of 3 alternating runs of 600 frames | Off | On |
-| --- | --- | --- |
-| 1.8.9 worlds, servers, packs | 1.29, 1.54, 2.09 ms | 1.40, 1.80, 1.91 ms |
-| 1.21.10 worlds, servers, packs | 2.26, 2.36, 2.35 ms | 2.34, 2.07, 2.28 ms |
-| 1.21.10 command completion, create world tabs | 1.55, 1.81 ms | 1.50, 1.92 ms |
+### Measured HUD layouts
 
-The list runs vary by up to 0.7 ms between repeats, so read them only as "under the 0.5 ms limit".
+Armor, Potions, Coordinates, Keystrokes and Resource Pack moved to `MeasuredHud`, and the potion and armour layout maths was split up with enums in place of option numbers. A temporary harness, not in the source, drew the old and new `core` through a recording renderer with a fake platform.
 
-- **Both versions:** world, server, pack, language and statistics lists. The play button starts a world or joins a server once, and a click where it would be on an unselected row only selects. Turning packs on and off and reordering them, dragging the scrollbar, long names, page arrows, five ping levels and a failed ping. Japanese. A forced failure inside `ListPainter` logs once and gives vanilla lists. Styled menus off gives vanilla lists.
-- **1.8.9 only:** a double click on a world, and a row cut by the list edge.
-- **1.21.10 only:** tabs, command completion and usage lines, tooltips, older and newer server versions, the high-contrast pack.
-- **Hold to delete, both versions:** a click, a release or slide off at about 0.9 s, Escape and a switched window delete nothing. A full hold deletes the selected world or server, and holding on deletes nothing else. A frozen game does not finish a hold. A failure during a hold deletes nothing. Styled menus off asks as before.
-- **Hold to delete, 1.21.10:** Enter and Space with key repeats delete one server each and join none. The narrator brings back the confirmation. The switched window was simulated by clearing the game's active flag.
-- **Not checked:** a physical mouse or keyboard, LAN rows, a world that needs recovery, Realms upload, click sounds, the mouse cursor shape, the hold fill with Reduce motion on 1.8.9, Windows, Linux and x86_64 macOS.
+- **Same drawing:** 4,000 random cases of settings, positions, scales and content for each of the five HUDs, drawn by the overlay and directly with and without preview content, gave identical sizes and renderer calls to six decimals. The settings were given as stored indexes, so saved choices still mean the same.
+- **Less work:** Armor and Potions read their content once per draw, down from up to 13 times.
+- **Not checked:** either game, chroma, blinking, key fades, per-tick keys, the settings preview panel and frame times.
 
-### Worlds screen
+### Split HUD editor
 
-Run on macOS arm64 in copied game folders with throwaway worlds. All input was simulated by a probe, and the 1.8.9 window was marked active by the probe. This replaces the worlds rows above, which describe the hooks that were removed.
+`HudEditorScreen` was split into `ui.hud.editor`. The same kind of temporary harness replayed 300 random sessions, 21,756 frames, through the old and new editors: grabbing, moving, resizing, nudging, Shift, Escape, the dock and the toolbar, with Snap and Grid on and off.
 
-| Median frame in a world, middle of 3 alternating runs of 600 frames | Minecraft's, unstyled | `WorldsScreen` |
-| --- | --- | --- |
-| 1.8.9, 3 worlds and 200 worlds | 1.12, 12.04 ms | 1.21, 1.37 ms |
-| 1.21.10, 3 worlds and 200 worlds | 1.94, 2.11 ms | 2.10, 2.32 ms |
+- **Same behaviour:** every frame gave the same positions, anchors, scales, locks, preferences and renderer calls, to two millionths. The one difference is the order the four resize handles are drawn in, which only shows if they overlap.
+- **Not checked:** either game and a physical mouse or keyboard. If a HUD is exactly midway between two snap edges, the old choice depended on hash order and the new one takes the first.
 
-- **Playing, both versions:** the row button, the bottom button, a double click and Enter start one world each. A click where the button would be on an unselected row only selects, and two slow clicks do not play.
-- **Forms, both versions:** create, edit or rename, and recreate, each cancelled, return to the same host with the selection kept. Back reaches the title.
-- **Deleting, both versions:** a click, release or slide off at about 0.9 s, a frozen game, Escape, an inactive window, and a search that hides the world delete nothing. A full hold on one of two worlds with the same name removes only its folder, and holding on removes nothing else. Enter and Space with key repeats delete one world and start none, and a Space still held types nothing.
-- **Search, both versions:** typing in the middle, Backspace, Delete, Home, End, Shift selection, select all, copy, cut and paste, a text longer than the field, and any case.
-- **Lists, both versions:** 0 and 200 worlds, wheel, scrollbar, arrow keys, a long name with its tooltip, a Japanese name and language, GUI scales 1 to 4, and resizing with the selection kept.
-- **Unusual worlds:** locked, newer, older and damaged on 1.21.10, with Minecraft's buttons, and warnings on hover for the locked and newer ones. An old-format world on 1.8.9.
-- **Fallback, both versions:** Styled menus off before and while open, and the narrator likewise on 1.21.10. A forced failure while drawing during a hold, and in a click, logs once, opens Minecraft's screen and deletes nothing. So does one in Minecraft's own edit action on 1.21.10.
-- **Others:** the servers, packs, languages and statistics lists were compared by eye. The HUD editor and the Modules menu open, module search types and deletes, and Escape closes them, on both versions.
-- **Offline:** applying the injectors twice to the patched `Minecraft` class of each version changes nothing.
-- **Not checked:** a physical mouse or keyboard, submitting create, edit or recreate, playing a locked, newer or old-format world, click sounds, the mouse cursor shape, Quick Play, Realms, a failed world listing, Windows, Linux and x86_64 macOS.
+### Shared tags, colours and reset
 
-### Shared widget and sprite hooks
+The FPS, CPS and Reach HUDs share `HudTag`, colour copies moved to `util/Colors.kt`, and both Resets moved onto the mods. The same kind of temporary harness compared `core` with the build before.
 
-Two hooks replaced nine 1.21.10 injectors. The builds before and after ran the same scripts in copied game folders, with a still title background. All input was simulated.
+- **Same drawing:** random settings for the FPS, CPS, Reach and Ping HUDs, the Modules menu, the settings of every mod except Inventory and Mouse Strokes, the splash with and without its fade, and 200 HUD editor sessions. Whether the live FPS HUD is hidden by its quality range depends on real frame times and varied between runs of the same build, so only cases drawn by both were compared.
+- **One intended change:** Reset in the Nametags settings now restores Scale. It was skipped because it shares a key with the HUD scale.
+- **Not checked:** either game, chroma colours, and Mouse Strokes.
 
-| Median frame, middle of 3 alternating runs of 600 frames | Before, off and on | After, off and on |
-| --- | --- | --- |
-| In a world with no screen | 2.29, 2.26 ms | 2.15, 2.16 ms |
-| Video Settings | 1.98, 2.22 ms | 1.98, 2.14 ms |
+### Split Modules screen
 
-- **Bytecode:** all 34 patched classes link on a JVM. Apart from the nine classes that are vanilla again and the two new targets, only `OnlineServerEntry` changed: its seven sprite calls are vanilla's. The 1.8.9 classes are identical.
-- **Pictures:** 32 screens, and six more of the pack and server arrows, match the build before. The only differences also appear between runs of that build: a blinking caret, the title fade, and small colour steps in the blurred world. The screens include multi-line fields, an item with its own tooltip frame, container screens, and Styled menus off.
-- **Use:** checkboxes, the scrollbar thumb, page arrows, tabs, the difficulty lock, the language and accessibility buttons, and pack and server arrows do what they did before. Render Distance keeps its old value while dragged and changes after the delay. GUI Scale changes at once.
-- **Failures:** one forced in a tab, an icon button, a checkbox and the tooltip panel logs once and gives vanilla drawing, including the tooltip's background and frame.
-- **Nesting:** in key binds, video settings, servers and a multi-line field, the current widget was the scrolled one each time its scrollbar was drawn.
-- **Not checked:** Realms buttons, which need an account, a physical mouse, the mouse cursor shape, resource packs that replace these sprites, Windows, Linux and x86_64 macOS.
+`ModCatalogScreen` was split into `ui.screen.catalog`. The same kind of temporary harness replayed 300 random sessions, 26,873 frames, through the old and new screens: categories, cards, toggles, settings and back, search, scrolling, Tab, Enter, Escape, Reduce motion and Edit HUD layout, at three window sizes, in and out of a world.
+
+- **Same behaviour:** every frame made the same renderer calls and left the same modules enabled.
+- **Not checked:** either game and a physical mouse or keyboard.
 
 ## Checked offline only
 
@@ -144,7 +118,7 @@ The patched classes pass bytecode verification and patching twice changes nothin
 ## Smoke test, both versions
 
 1. Launch and watch the splash: the moon waxes without going back, becomes the logo, and fades to the title screen. On 1.8.9, click during the ending and check the click lands. Resize once while loading.
-2. Check that the title screen, menus and options show Artemis controls, and that Styled menus off restores vanilla. Read the log for mapping, transformation and linkage errors.
+2. Check that the title screen, menus and options look like vanilla. Read the log for mapping, transformation and linkage errors.
 3. Enter a temporary world and press Right Shift. Enable a mod, change a setting and move a HUD. Restart and check all three were kept.
 4. Close the menu with Escape and check that game input resumes.
 5. Toggle several mods in one session. Each should take effect at once, and vanilla should return when it is off.

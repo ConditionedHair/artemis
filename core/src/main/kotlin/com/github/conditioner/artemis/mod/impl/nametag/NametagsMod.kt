@@ -4,7 +4,6 @@ import com.github.conditioner.artemis.platform.GameVersion
 import com.github.conditioner.artemis.mod.ConfigurableMod
 import com.github.conditioner.artemis.mod.ModCategory
 import com.github.conditioner.artemis.mod.ModDescriptor
-import com.github.conditioner.artemis.mod.settings.ColorStyle
 import com.github.conditioner.artemis.mod.settings.Setting
 import com.github.conditioner.artemis.ui.settings.control.BooleanSettingControl
 import com.github.conditioner.artemis.ui.settings.control.ColorSettingControl
@@ -72,10 +71,10 @@ class NametagsMod : ConfigurableMod(), ModDescriptor by Companion {
 			verticalOffset = verticalOffset.clamped(-1.0, 2.0, 0.0),
 			textShadow = textShadow.value,
 			customTextColor = customTextColor.value,
-			textColor = opaque(text),
+			textColor = text.base(),
 			textAlpha = text.alpha.value.coerceIn(0, 255) / 255.0,
 			background = background.value,
-			backgroundColor = opaque(backgroundStyle),
+			backgroundColor = backgroundStyle.base(),
 			backgroundAlpha = backgroundStyle.alpha.value.coerceIn(0, 255) / 255.0,
 			padding = padding.clamped(0.0, 8.0, 1.0),
 			cornerRadius = cornerRadius.clamped(0.0, 8.0, 0.0),
@@ -89,11 +88,6 @@ class NametagsMod : ConfigurableMod(), ModDescriptor by Companion {
 
 	private fun Setting<Double>.clamped(min: Double, max: Double, fallback: Double): Double =
 		value.let { if (it.isFinite()) it.coerceIn(min, max) else fallback }
-
-	private fun opaque(style: ColorStyle): Color =
-		if (style.chroma.value)
-			Color(Color.HSBtoRGB((System.currentTimeMillis() % 4000) / 4000f, 0.8f, 0.8f))
-		else style.color.value
 
 	companion object : ModDescriptor {
 		override val id = "Nametags"

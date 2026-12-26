@@ -1,17 +1,17 @@
 package com.github.conditioner.artemis.mod.impl.coordinates
 
-import com.github.conditioner.artemis.platform.PositionSample
-import com.github.conditioner.artemis.platform.GameVersion
 import com.github.conditioner.artemis.client.ArtemisClient
 import com.github.conditioner.artemis.event.EventManager
 import com.github.conditioner.artemis.event.impl.TickEvent
-import com.github.conditioner.artemis.mod.HudMod
+import com.github.conditioner.artemis.mod.HudLayout
+import com.github.conditioner.artemis.mod.MeasuredHud
 import com.github.conditioner.artemis.mod.ModDescriptor
 import com.github.conditioner.artemis.mod.settings.ColorStyle
 import com.github.conditioner.artemis.mod.settings.Labeled
-import com.github.conditioner.artemis.ui.element.ElementGroup
-import com.github.conditioner.artemis.ui.element.text.MultiTextElement
+import com.github.conditioner.artemis.platform.GameVersion
+import com.github.conditioner.artemis.platform.PositionSample
 import com.github.conditioner.artemis.ui.hud.HudElements
+import com.github.conditioner.artemis.ui.render.Canvas
 import com.github.conditioner.artemis.ui.settings.control.BooleanSettingControl
 import com.github.conditioner.artemis.ui.settings.control.ChoiceSettingControl
 import com.github.conditioner.artemis.ui.settings.control.ColorSettingControl
@@ -22,7 +22,7 @@ import com.github.conditioner.artemis.ui.settings.section.SettingsSection
 import java.awt.Color
 import java.util.Locale
 
-class CoordinatesHud : HudMod(), ModDescriptor by Companion {
+class CoordinatesHud : MeasuredHud(), ModDescriptor by Companion {
 	enum class Layout(override val label: String) : Labeled {
 		VERTICAL("Vertical"),
 		HORIZONTAL("Horizontal"),
@@ -95,55 +95,48 @@ class CoordinatesHud : HudMod(), ModDescriptor by Companion {
 		EventManager.register(this::updateCoords)
 	}
 
-	private val entries get() = (if (showPreview) PositionSample.PREVIEW else sample).entries(this)
-	private val horizontal get() = layout.value == Layout.HORIZONTAL
-	private val aligned get() = !horizontal && showDirection.value && alignDirection.value
-	private fun textWidth(text: String) = ArtemisClient.platform.font.stringWidth(text).toDouble()
+	override fun measure(): HudLayout {
+		val entries = (if (showPreview) PositionSample.PREVIEW else sample).entries(this)
+		if (entries.isEmpty()) return HudLayout.EMPTY
+		return if (layout.value == Layout.HORIZONTAL) row(entries) else column(entries)
+	}
 
-	override fun buildContent(group: ElementGroup) {
-		val entries = entries
-		if (entries.isEmpty()) return
-		HudElements.addBackground(this, group)
-		val directionX = entries.maxOf { textWidth(it.main) }
-		var x = HudElements.TEXT_PADDING
-		for ((index, entry) in entries.withIndex()) {
-			val y = HudElements.TEXT_PADDING + if (horizontal) 0.0 else index * (ArtemisClient.platform.font.fontHeight + 2.0)
-			val label = if (perAxisColors.value) axisStyles.getValue(entry.axis) else tag
-			val parts = mutableListOf(
-				HudElements.text(label, entry.label, 0.0, 0.0),
-				HudElements.text(gps, entry.value, 0.0, 0.0),
-			)
-			if (!aligned) parts.add(HudElements.text(gps, entry.direction, 0.0, 0.0))
-			group.addChild(MultiTextElement(x, y, 1.0, 1.0, Color.WHITE, *parts.toTypedArray()))
-			if (aligned && entry.direction.isNotEmpty()) {
-				group.addChild(MultiTextElement(x + directionX, y, 1.0, 1.0, Color.WHITE,
-					HudElements.text(gps, entry.direction, 0.0, 0.0)))
-			}
-			if (horizontal) {
-				x += textWidth(entry.text)
-				if (index < entries.lastIndex) {
-					group.addChild(MultiTextElement(x, y, 1.0, 1.0, Color.WHITE,
-						HudElements.text(gps, ", ", 0.0, 0.0)))
-					x += textWidth(", ")
-				}
+	private fun measureText(text: String) = ArtemisClient.platform.font.stringWidth(text).toDouble()
+
+	private fun row(entries: List<PositionEntry>): HudLayout {
+		val width = measureText(entries.joinToString(", ") { it.text }) + HudElements.TEXT_PADDING * 2
+		return HudLayout(width, HudElements.textHeight()) {
+			drawBackground()
+			val y = HudElements.TEXT_PADDING
+			var x = HudElements.TEXT_PADDING
+			for ((index, entry) in entries.withIndex()) {
+				text(entry.direction, drawLabelled(entry, x, y), y, gps)
+				x += measureText(entry.text)
+				if (index < entries.lastIndex) x = text(", ", x, y, gps)
 			}
 		}
 	}
 
-	override val width: Double
-		get() {
-			val entries = entries
-			if (entries.isEmpty()) return 0.0
-			val contentWidth = when {
-				horizontal -> textWidth(entries.joinToString(", ") { it.text })
-				aligned -> entries.maxOf { textWidth(it.main) } + entries.maxOf { textWidth(it.direction) }
-				else -> entries.maxOf { textWidth(it.text) }
+	private fun column(entries: List<PositionEntry>): HudLayout {
+		val aligned = showDirection.value && alignDirection.value
+		val directionX = entries.maxOf { measureText(it.main) }
+		val contentWidth =
+			if (aligned) directionX + entries.maxOf { measureText(it.direction) } else entries.maxOf { measureText(it.text) }
+		return HudLayout(contentWidth + HudElements.TEXT_PADDING * 2, HudElements.textHeight(entries.size)) {
+			drawBackground()
+			val x = HudElements.TEXT_PADDING
+			for ((index, entry) in entries.withIndex()) {
+				val y = HudElements.TEXT_PADDING + index * (textHeight + 2.0)
+				val end = drawLabelled(entry, x, y)
+				text(entry.direction, if (aligned) x + directionX else end, y, gps)
 			}
-			return contentWidth + HudElements.TEXT_PADDING * 2
 		}
+	}
 
-	override val height: Double
-		get() = entries.size.let { if (it == 0) 0.0 else HudElements.textHeight(if (horizontal) 1 else it) }
+	private fun Canvas.drawLabelled(entry: PositionEntry, x: Double, y: Double): Double {
+		val label = if (perAxisColors.value) axisStyles.getValue(entry.axis) else tag
+		return text(entry.value, text(entry.label, x, y, label), y, gps)
+	}
 
 	fun updateCoords(event: TickEvent) {
 		sample = ArtemisClient.platform.observations.position ?: PositionSample()

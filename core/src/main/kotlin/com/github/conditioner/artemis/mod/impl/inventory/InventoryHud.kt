@@ -1,6 +1,5 @@
 package com.github.conditioner.artemis.mod.impl.inventory
 
-import com.github.conditioner.artemis.platform.GameVersion
 import com.github.conditioner.artemis.client.ArtemisClient
 import com.github.conditioner.artemis.mod.HudMod
 import com.github.conditioner.artemis.mod.ModDescriptor
@@ -8,13 +7,8 @@ import com.github.conditioner.artemis.mod.ScreenPosition
 import com.github.conditioner.artemis.mod.settings.Labeled
 import com.github.conditioner.artemis.platform.GameItemStack
 import com.github.conditioner.artemis.platform.GamePlatform
-import com.github.conditioner.artemis.ui.element.ContainerBackgroundElement
-import com.github.conditioner.artemis.ui.element.DrawableElement
-import com.github.conditioner.artemis.ui.element.ElementGroup
-import com.github.conditioner.artemis.ui.element.ItemElement
-import com.github.conditioner.artemis.ui.element.RectangleElement
-import com.github.conditioner.artemis.ui.element.RoundedRectangleElement
-import com.github.conditioner.artemis.ui.hud.HudElements
+import com.github.conditioner.artemis.platform.GameVersion
+import com.github.conditioner.artemis.ui.render.Canvas
 import com.github.conditioner.artemis.ui.settings.control.BooleanSettingControl
 import com.github.conditioner.artemis.ui.settings.control.ChoiceSettingControl
 import com.github.conditioner.artemis.ui.settings.control.ColorSettingControl
@@ -93,25 +87,27 @@ class InventoryHud(private val platform: () -> GamePlatform = { ArtemisClient.pl
 		return List(InventoryLayout.SIZE) { selected.getOrNull(it) }
 	}
 
-	override fun buildContent(group: ElementGroup) {
-		if (vanilla) group.addChild(ContainerBackgroundElement(
-			platform().resourceLocation("minecraft:textures/gui/container/generic_54.png"), titled,
-		)) else HudElements.addBackground(this, group)
-		if (titled) group.addChild(HudElements.text(
-			text, if (enderChest) "Ender Chest" else "Inventory", 8.0, 6.0,
-		) as DrawableElement)
+	override fun Canvas.render() {
+		if (vanilla) drawContainer() else drawBackground()
+		if (titled) text(if (enderChest) "Ender Chest" else "Inventory", 8.0, 6.0, text)
 		val bounds = !vanilla && slotBounds.value
 		val radius = slotRadius.value.coerceIn(0.0, 8.0)
 		val color = slot.resolve()
 		slots().forEachIndexed { index, stack ->
 			val cell = InventoryLayout.slot(index, vanilla, titled)
-			if (bounds) group.addChild(if (radius == 0.0)
-				RectangleElement(cell.x, cell.y, 16.0, 16.0, color)
-			else RoundedRectangleElement(cell.x, cell.y, 16.0, 16.0, radius, color))
-			if (stack != null) group.addChild(ItemElement(
-				cell.x, cell.y, stack.renderHandle, decorations.value,
-			))
+			if (bounds) rectangle(cell.x, cell.y, 16.0, 16.0, color, radius)
+			if (stack != null) item(stack.renderHandle, cell.x, cell.y, decorations.value)
 		}
+	}
+
+	private fun Canvas.drawContainer() {
+		val texture = platform().resourceLocation("minecraft:textures/gui/container/generic_54.png")
+		val header = if (titled) 17.0 else 7.0
+		fun strip(y: Double, v: Double, height: Double) =
+			image(texture, 0.0, y, 176.0, height, 0.0, v, 176.0, height, 256.0, 256.0)
+		strip(0.0, 0.0, header)
+		strip(header, 17.0, 54.0)
+		strip(header + 54.0, 215.0, 7.0)
 	}
 
 	override val width get() = InventoryLayout.WIDTH

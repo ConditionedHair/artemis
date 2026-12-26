@@ -1,15 +1,13 @@
 package com.github.conditioner.artemis.mod.impl.latency
 
-import com.github.conditioner.artemis.platform.GameVersion
 import com.github.conditioner.artemis.client.ArtemisClient
 import com.github.conditioner.artemis.event.EventManager
 import com.github.conditioner.artemis.event.impl.TickEvent
 import com.github.conditioner.artemis.mod.HudMod
 import com.github.conditioner.artemis.mod.ModDescriptor
-import com.github.conditioner.artemis.ui.element.ElementGroup
-import com.github.conditioner.artemis.ui.element.text.TextElement
-import com.github.conditioner.artemis.ui.element.text.MultiTextElement
+import com.github.conditioner.artemis.platform.GameVersion
 import com.github.conditioner.artemis.ui.hud.HudElements
+import com.github.conditioner.artemis.ui.render.Canvas
 import com.github.conditioner.artemis.ui.settings.control.BooleanSettingControl
 import com.github.conditioner.artemis.ui.settings.control.ColorSettingControl
 import com.github.conditioner.artemis.ui.settings.control.SettingsLabel
@@ -52,16 +50,13 @@ class LatencyHud : HudMod(), ModDescriptor by Companion {
 	private val text: String
 		get() = state.text(format.value, singleplayer, showPreview)
 
-	override fun buildContent(group: ElementGroup) {
+	override fun Canvas.render() {
 		if (!showPreview && singleplayer && !showInSinglePlayer.value) return
-		HudElements.addBackground(this, group)
+		drawBackground()
 		val current = if (showPreview) null else if (singleplayer) 0L else state.ping
-		val x = HudElements.TEXT_PADDING
-		val y = HudElements.TEXT_PADDING
-		val value = if (colorByValue.value && current != null)
-			TextElement(text, x, y, 1.0, 1.0, LatencyColor.forPing(current, ping.alpha.value))
-		else HudElements.text(ping, text, x, y)
-		group.addChild(MultiTextElement(0.0, 0.0, 1.0, 1.0, Color.WHITE, value))
+		val inset = HudElements.TEXT_PADDING
+		if (colorByValue.value && current != null) text(text, inset, inset, LatencyColor.forPing(current, ping.alpha.value))
+		else text(text, inset, inset, ping)
 	}
 
 	fun updatePing(event: TickEvent) {

@@ -17,7 +17,7 @@ There is no Java agent and no retransformation. Injector registration does not d
 
 | Package | Owns |
 | --- | --- |
-| `client` | `ArtemisClient` startup, and `ClientPreferences` (reduce motion, styled menus, HUD editor snap and grid), saved as `Interface` |
+| `client` | `ArtemisClient` startup, and `ClientPreferences` (reduce motion, HUD editor snap and grid), saved as `Interface` |
 | `event` | `EventManager` and event types |
 | `mod` | `ModRegistry`, `ModDescriptor`, `ConfigurableMod`, `HudMod` |
 | `mod.settings` | Typed settings and `ModSettingsStore` |
@@ -25,12 +25,12 @@ There is no Java agent and no retransformation. Injector registration does not d
 | `platform` | The interfaces and value types each version implements |
 | `input` | Key codes, and `InputGeneration`, a counter of presses and releases, fed by `InputEvent` |
 | `injection`, `mapping` | Injector API, class transformation and name mapping |
-| `ui.retained`, `ui.screen`, `ui.motion` | Menus, screen lifecycle and animation. See [UI.md](UI.md) |
-| `ui.control` | The look of Minecraft's own controls and lists. `ControlPainter` draws widgets, `ListPainter` the parts of a list, `RowLayout` places the play button, and `HoldToConfirm` times hold to delete and finishes it on a tick, because deleting replaces the screen being drawn. See [UI.md](UI.md#controls) |
-| `ui.settings` | Settings rows and sections built on the retained elements |
+| `ui.component`, `ui.layout`, `ui.style`, `ui.theme`, `ui.callback` | The menu engine: components, layouts, styles, themes and events. See [UI.md](UI.md) |
+| `ui.screen`, `ui.motion` | Screens, their lifecycle, and animation |
+| `ui.settings` | Settings rows and sections built from components |
 | `ui.splash` | The loading screen animation. See [UI.md](UI.md#splash) |
-| `ui.element`, `ui.hud` | Frame-built HUD drawing, HUD composition and visibility |
-| `ui.render` | `GuiRenderer`, `FontRenderer`, `ShapeMesh`, icons and the `LayerCache` seam |
+| `ui.hud` | HUD composition and visibility |
+| `ui.render` | `GuiRenderer`, `Canvas`, `FontRenderer`, `ShapeMesh`, icons and the `LayerCache` seam |
 | `cape` | Cape lookup, decoding and texture lifetime |
 | `perf` | Frame phase timing, GUI submission counts and CSV capture |
 | `resource` | `ImageResources`: decoding and queued texture uploads |
@@ -43,11 +43,10 @@ Features read the game through `ArtemisClient.platform`, never by checking the v
 | --- | --- |
 | `input: GameInput` | Mouse position and wheel, held keys, bindings, mouse motion and movement policy |
 | `observations: GameObservations` | FPS, position, effects, connection, local player, target distance and status pings |
-| `window: GameWindow` | Fullscreen state, whether the window is active, borderless and window restoration |
-| `worlds: GameWorlds` | The saved worlds, and play, create, edit, delete and recreate |
+| `window: GameWindow` | Fullscreen state, borderless and window restoration |
 | `player`, `enderChest: EnderChestSource`, `items` | Inventory views, the open Ender Chest window and item creation |
 | `renderer`, `font` | Typed drawing |
-| `narrating`, `clipboard`, `playClick` | Whether the narrator is on, the system clipboard and the button sound |
+| `clipboard` | The system clipboard |
 | Screen, resource pack and texture members | Native screens, display size, packs and dynamic textures |
 
 ```kotlin
@@ -74,7 +73,6 @@ Where both versions need the same rule, `core` decides and the version supplies 
 | --- | --- | --- |
 | `platform.StatusPing` | The thread, timing and completion of a server ping. Every way it can end closes the connection once | A `StatusConnection`: connect, send, tick and close |
 | `EnderChestTracker` | When to look, keep and forget Ender Chest contents | An `EnderChestSource`, and on 1.8.9 the targeted block |
-| `ui.screen.ScreenHost` | Opening, closing, input and the fallback of a native screen that shows a client screen | A Minecraft screen that calls it |
 | `NametagVisibility` | Which labels show, including your own and in the inventory | The entity's category and the current view |
 | `EntityCulling` | When to take a snapshot and whether an entity or block entity is hidden | The snapshot, the block lookup and what must always be drawn |
 | `VanillaOverrides` | What the remaining single-value hooks return while a mod is off, on or missing | The vanilla values |
@@ -85,22 +83,14 @@ Where both versions need the same rule, `core` decides and the version supplies 
 
 `GuiRenderer.drawTriangleStrip` draws one filled strip in a single colour. It falls back to `drawTriangle`, and both versions override it.
 
-`ShapeMesh` turns rounded rectangles, discs and strips into triangles for both versions, with more corner steps at larger radii. Consecutive shapes are collected and drawn together, because separate ones are too slow to style a full options screen:
+`ShapeMesh` turns rounded rectangles, discs and strips into triangles for both versions, with more corner steps at larger radii. Shapes that can be drawn together are:
 
-- **1.8.9:** `Minecraft189Shapes` fills one vertex buffer. `Minecraft189RenderState.shared` saves GL state once for a whole control and flushes before text and scissor changes. Outside it, each call saves and draws on its own.
+- **1.8.9:** `Minecraft189Shapes` fills one vertex buffer. `Minecraft189RenderState.shared` saves GL state once for a batch of discs. Outside it, each call saves and draws on its own.
 - **1.21.10:** `ShapeBatchRenderState` is one GUI element. Minecraft compares every new element with the earlier ones, so hundreds of small ones cost milliseconds. The renderer submits it before text, images, scissor and layer changes, and at the end of the frame.
 
-## Replaced screens
+## Native host screen
 
-A few of Minecraft's screens are written once in `core`. Only the worlds screen is so far. See [UI.md](UI.md#worlds-screen).
-
-1. Minecraft opens its screen. A hook at the start of `displayGuiScreen` or `setScreen` passes it to `ArtemisScreen.replacing`.
-2. If `ReplacedScreens.allowed`, an `ArtemisScreen` host opens instead. It draws one `RetainedScreen` in its own render call and passes it input. `ScreenController` is not involved, so this works without a player. `ScreenHost` holds this behaviour for both versions.
-3. The host keeps Minecraft's original. On each tick, if replacing is no longer allowed, it opens that original, whose Back still reaches the previous screen.
-
-Replacing is not allowed while Styled menus is off, after styling has failed, while the narrator is on, or after `ReplacedScreens.attempt` caught a failure. A failure is logged once with `[Artemis]` and lasts for the session.
-
-`ArtemisScreen` without content is still the host for the Modules screen and HUD editor. `hidesHud` tells them apart, because the HUD stays visible behind those.
+Artemis screens draw with the HUD, from `RenderGuiEvent`, so they need a world. While one takes input, `ScreenController` opens the version's `ArtemisScreen`, an empty Minecraft screen that frees the mouse and forwards input to `ScreenController.inputScreen`. It implements `ClientScreenBridge`, which keeps the HUD visible behind it.
 
 ## Add a mod
 
@@ -136,6 +126,33 @@ class ExampleMod : ConfigurableMod(), ModDescriptor by Companion {
 }
 ```
 
+A `HudMod` gives its `width` and `height` and draws itself on a [`Canvas`](UI.md#canvas), where (0, 0) is its top left corner:
+
+```kotlin
+override fun Canvas.render() {
+    drawBackground()
+    val end = text("FPS: ", 4.0, 4.0, tag)
+    text(fps.toString(), end, 4.0, value)
+}
+```
+
+When the size depends on the content, extend `MeasuredHud` instead and return the size and the drawing together:
+
+```kotlin
+override fun measure(): HudLayout {
+    val lines = lines()
+    if (lines.isEmpty()) return HudLayout.EMPTY
+    return HudLayout(lines.maxOf(HudElements::textWidth), HudElements.textHeight(lines.size)) {
+        drawBackground()
+        lines.forEachIndexed { index, line -> text(line, 4.0, 4.0 + index * (textHeight + 2.0), value) }
+    }
+}
+```
+
+`withLayout` holds one measured layout for a whole draw, so positioning, the background and the content share it. Anything that draws a HUD must call `draw` inside `withLayout`. Outside it, `width` and `height` measure again each time.
+
+`HudOverlayScreen` calls it every frame and the settings preview calls it with `showPreview` set. `drawTagged` centres a value with a `HudTag` before or after it, and `HudTag.join` gives the same text for measuring.
+
 Then add `register(ExampleMod, ::ExampleMod)` to `ModRegistry.registerMods`, in display order. A mod is only constructed on a version its descriptor lists. Constructors do not install hooks: native hooks go in each supported version's injectors, which look the mod up when the game calls them.
 
 - **Settings before sections.** Declare settings first, because `settingsSections` refers to them. Declaring a key twice fails at construction.
@@ -144,6 +161,8 @@ Then add `register(ExampleMod, ::ExampleMod)` to `ModRegistry.registerMods`, in 
 - `colorStyle("text", …)` declares `textColor`, `textAlpha` and `textChroma`. `custom` covers other storable types, and `mapped` covers a value stored in another form, such as `rowOrder`.
 - `Settings.migrate` registers a rewrite that runs whenever loaded values are assigned.
 - `ConfigurableMod` declares `enabled`. `HudMod` adds `position`, `scale`, `locked`, `background` and `backgroundRadius`.
+- Reset in a mod's settings calls `resetOptions()`, which restores everything outside `keptOnReset`: `enabled`, and for a HUD its position, scale and lock. The HUD editor's Reset calls `resetLayout()`, which restores only position and scale.
+- `util/Colors.kt` has `withAlpha`, `opaque`, `faded` and `rainbow`. Use them instead of rebuilding a `Color` from its channels.
 - A control only some versions support takes `supportedVersions`.
 
 ## Events
@@ -195,7 +214,7 @@ A callback takes nothing, or these in order: the current result (`REPLACE_RESULT
 
 Use `@Inject` when one of these effects is enough and `@Modify` for anything else. `Patches.kt` has the helpers both versions' edits share.
 
-Prefer one hook that many classes pass through over one hook for each class. `MenuSprite` in `core` decides which of the game's sprites becomes which drawing, so a version only needs to report the sprite and the widget being drawn.
+Prefer one hook that many classes pass through over one hook for each class.
 
 Rules for injectors:
 

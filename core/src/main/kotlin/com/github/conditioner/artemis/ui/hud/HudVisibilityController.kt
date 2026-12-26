@@ -25,7 +25,7 @@ object HudVisibilityController {
 	}
 
 	fun allowsHud(nativeScreen: Any?): Boolean =
-		nativeScreen == null || (nativeScreen is ClientScreenBridge && !nativeScreen.hidesHud)
+		nativeScreen == null || nativeScreen is ClientScreenBridge
 
 	private fun hideHud() {
 		ScreenController.activeScreens

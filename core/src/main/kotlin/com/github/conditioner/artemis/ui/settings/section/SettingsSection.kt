@@ -1,7 +1,7 @@
 package com.github.conditioner.artemis.ui.settings.section
 
-import com.github.conditioner.artemis.ui.retained.Element
+import com.github.conditioner.artemis.ui.component.Component
 
 interface SettingsSection {
-	fun createView(width: Double): Element
+	fun createView(width: Double): Component<*>
 }

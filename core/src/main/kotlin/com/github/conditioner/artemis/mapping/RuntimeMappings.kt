@@ -47,14 +47,6 @@ class RuntimeMappings private constructor(
 			?: if (obfuscate && (!readableFallback || configured?.getClassMappingFromObf(symbols.classes.getValue(readableOwner)) != null)) mapped else name
 	}
 
-	fun findField(owner: String, name: String): java.lang.reflect.Field =
-		loadClass(owner).getDeclaredField(field(owner, name)).apply { isAccessible = true }
-
-	fun findMethod(owner: String, name: String, desc: String, vararg parameters: Class<*>): java.lang.reflect.Method =
-		loadClass(owner).getDeclaredMethod(method(owner, name, desc), *parameters).apply { isAccessible = true }
-
-	private fun loadClass(owner: String): Class<*> = Class.forName(get(owner).replace('/', '.'))
-
 	private data class Method(val owner: String, val name: String, val descriptor: String)
 
 	private data class Field(val owner: String, val name: String)

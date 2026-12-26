@@ -1,7 +1,7 @@
 package com.github.conditioner.artemis.ui.render
 
+import com.github.conditioner.artemis.util.faded
 import java.awt.Color
-import kotlin.math.roundToInt
 
 class FadedRenderer(val base: GuiRenderer) : GuiRenderer() {
 	var alpha = 1.0
@@ -9,9 +9,7 @@ class FadedRenderer(val base: GuiRenderer) : GuiRenderer() {
 			field = value.coerceIn(0.0, 1.0)
 		}
 
-	private fun fade(color: Color): Color =
-		if (alpha >= 1.0) color
-		else Color(color.red, color.green, color.blue, (color.alpha * alpha).roundToInt())
+	private fun fade(color: Color): Color = if (alpha >= 1.0) color else color.faded(alpha)
 
 	private val menu by lazy(LazyThreadSafetyMode.NONE) { FadedRenderer(base.menuRenderer) }
 

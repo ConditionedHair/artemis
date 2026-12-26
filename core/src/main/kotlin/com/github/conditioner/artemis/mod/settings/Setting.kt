@@ -16,6 +16,10 @@ open class Setting<T>
 				owner.values[key] = encode(value)
 			}
 
+		fun reset() {
+			owner.values[key] = createStored()
+		}
+
 		internal fun defaultStored(): Any? = createStored()
 
 		operator fun getValue(thisRef: Any?, property: KProperty<*>): T = value
