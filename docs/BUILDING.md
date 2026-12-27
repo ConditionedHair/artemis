@@ -15,6 +15,7 @@ The root `build.gradle.kts` holds what every module shares: group, version, Java
 | Task | Purpose |
 | --- | --- |
 | `build` | Compile everything, check formatting and package `Artemis.jar`. |
+| `:launcher:run` | Open the [launcher](LAUNCHER.md). |
 | `formatKotlin`, `checkKotlinFormat` | ktlint whitespace rules with tabs. `build` runs the check. |
 | `:core:build` | Build core alone, with no game downloads. |
 | `:versions:1.8.9:clientJar` | Package only `build/libs/Artemis.jar`. |
@@ -60,7 +61,7 @@ Java is never installed automatically. x86_64 is accepted everywhere and arm64 o
 
 ### Microsoft login
 
-`-PclientLogin=microsoft` wraps `runClient` with [DevLogin](https://github.com/covers1624/DevLogin) 0.1.0.5, checked against a pinned SHA-256. Any value other than `offline` or `microsoft` fails the build. The IntelliJ configurations sign in by default. Their **(Offline)** variants pass `offline`, which is also the command-line default.
+`-PclientLogin=microsoft` wraps `runClient` with [DevLogin](https://github.com/covers1624/DevLogin), whose version and SHA-256 are pinned in `gradle.properties`. The [launcher](LAUNCHER.md) uses the same copy. Any value other than `offline` or `microsoft` fails the build. The IntelliJ configurations sign in by default. Their **(Offline)** variants pass `offline`, which is also the command-line default.
 
 The first launch prints a code and opens `https://www.microsoft.com/link`. Sign in there with an account that owns Minecraft. Later launches reuse the login, and `-PclientProfile=<name>` keeps a second account. A failed login fails the task and never falls back to offline.
 
@@ -71,6 +72,6 @@ DevLogin replaces the identity arguments inside the game's JVM, so the token nev
 
 ## Repository
 
-Track `core/`, `versions/`, `gradle/` (with the wrapper JAR), `tools/`, `.run/`, `.github/`, `docs/`, `design/` and the root build files. `.gitignore` excludes caches, game files, worlds, logs and IDE state. Keep personal Java paths in `~/.gradle/gradle.properties`.
+Track `core/`, `launcher/`, `versions/`, `gradle/` (with the wrapper JAR), `tools/`, `.run/`, `.github/`, `docs/`, `design/` and the root build files. `.gitignore` excludes caches, game files, worlds, logs and IDE state. Keep personal Java paths in `~/.gradle/gradle.properties`.
 
 The GitHub workflow builds every module, runs `patchedClient` and uploads only the 1.8.9 `Artemis.jar`. It never uploads the patched 1.21.10 client and does not launch Minecraft. No redistribution licence was identified for the original client-derived code, so do not add a permissive licence without establishing the rights.

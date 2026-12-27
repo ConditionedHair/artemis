@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Artemis</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Albert+Sans:wght@400;500;600;700&amp;family=Jersey+10&amp;display=swap">
+<link rel="stylesheet" href="launcher.css">
+<script type="module" src="launcher.js"></script>
+</head>
+<body>
+<template id="launcher">
+<div class="{{ rootClass }}" ref="{{ rootRef }}">
+<canvas class="al-canvas" ref="{{ canvasRef }}" role="img" aria-label="Your Minecraft character standing on a floating stone platform in front of a large moon"></canvas>
+<show-if value="{{ failed }}"><p class="al-fail">The 3D scene needs WebGL 2. Turn on hardware acceleration in your browser, then reload.</p></show-if>
+<header class="{{ topClass }}">
+<h1 class="al-brand"><svg width="32" height="32" viewBox="0 0 48 48" aria-hidden="true"><path d="M4.5 30C8 17 24 9 35.5 10.5" fill="none" stroke="#FF7AC6" stroke-width=".9" stroke-linecap="round" stroke-opacity=".75"></path><path d="M24 4L24 33L5.5 43.5Z" fill="#B9A8FF"></path><path d="M24 4L42.5 43.5L24 33Z" fill="#7B61FF"></path><circle cx="40.5" cy="9.5" r="5" fill="#FF7AC6"></circle></svg><span>artemis</span></h1>
+<nav class="al-nav" aria-label="Launcher">
+<button type="button" class="{{ navHome }}" onClick="{{ goHome }}">Play</button>
+<button type="button" class="{{ navMods }}" onClick="{{ goMods }}">Mods<span class="al-count">{{ enabledCount }}</span></button>
+<button type="button" class="{{ navSkin }}" onClick="{{ goSkin }}">Skin</button>
+</nav>
+<button type="button" class="{{ calmClass }}" role="switch" aria-checked="{{ calm }}" onClick="{{ toggleCalm }}"><span>Reduce motion</span><span class="al-switch"><i></i></span></button>
+<show-if value="{{ signedIn }}"><button type="button" class="{{ meClass }}" aria-label="Your account" onClick="{{ goAccount }}"><canvas class="al-face" width="8" height="8" ref="{{ faceRef }}" aria-hidden="true"></canvas><span>{{ playerName }}</span></button></show-if>
+<show-if value="{{ signedOut }}"><button type="button" class="al-me out" onClick="{{ goAccount }}">Sign in</button></show-if>
+</header>
+<div class="{{ versionsClass }}" role="group" aria-label="Minecraft version">
+<for-each list="{{ versions }}" as="v">
+<button type="button" class="{{ v.className }}" aria-pressed="{{ v.active }}" onClick="{{ v.pick }}"><b>{{ v.name }}</b><span>{{ v.note }}</span></button>
+</for-each>
+</div>
+<p class="{{ hintClass }}">Drag to spin. Tap your character for a move.</p>
+<div class="{{ goClass }}">
+<button type="button" class="al-play" onClick="{{ start }}"><span>{{ playLabel }}</span><svg viewBox="0 0 96 96" fill="none" stroke="currentColor" stroke-width="7" aria-hidden="true"><path d="M12 48h72M70 34l14 14-14 14M20 16c20 8 32 18 36 32-4 14-16 24-36 32M14 30l12 18-12 18"></path></svg></button>
+</div>
+<aside class="{{ modsClass }}" aria-label="Mods">
+<div class="al-head"><div><h2>Mods</h2><p>{{ modsSummary }}</p></div><button type="button" class="al-close" aria-label="Close mods" onClick="{{ goHome }}"><svg width="18" height="18" viewBox="0 0 18 18" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 3l12 12M15 3L3 15"></path></svg></button></div>
+<div class="al-tabs" role="group" aria-label="Filter mods">
+<for-each list="{{ categories }}" as="c"><button type="button" class="{{ c.className }}" aria-pressed="{{ c.active }}" onClick="{{ c.pick }}">{{ c.name }}</button></for-each>
+</div>
+<div class="al-list">
+<for-each list="{{ mods }}" as="m">
+<button type="button" class="{{ m.className }}" role="switch" aria-checked="{{ m.on }}" disabled="{{ m.locked }}" onClick="{{ m.toggle }}"><span class="al-icon"><svg width="23" height="23" viewBox="0 0 96 96" fill="none" stroke="currentColor" stroke-width="7" aria-hidden="true"><path d="{{ m.path }}"></path></svg></span><span><strong>{{ m.name }}</strong><small>{{ m.text }}</small></span><span class="{{ m.switchClass }}"><i></i></span></button>
+</for-each>
+</div>
+</aside>
+<aside class="{{ skinClass }}" aria-label="Skin">
+<div class="al-head"><div><h2>Skin</h2><p>{{ skinName }}</p></div><button type="button" class="al-close" aria-label="Close skin" onClick="{{ goHome }}"><svg width="18" height="18" viewBox="0 0 18 18" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 3l12 12M15 3L3 15"></path></svg></button></div>
+<div class="al-body">
+<label class="al-drop"><input type="file" accept="image/png" aria-label="Choose a skin PNG" onChange="{{ chooseSkin }}"><span><b>Drop a skin to try it on</b><em>It only changes the character here, not your account</em></span></label>
+<show-if value="{{ skinError }}"><p class="al-note bad" role="alert">{{ skinError }}</p></show-if>
+<div class="al-row"><span>Arms</span><div class="al-seg" role="group" aria-label="Arm width"><button type="button" class="{{ classicClass }}" onClick="{{ setClassic }}">Classic</button><button type="button" class="{{ slimClass }}" onClick="{{ setSlim }}">Slim</button></div></div>
+<button type="button" class="{{ outerClass }}" role="switch" aria-checked="{{ outer }}" onClick="{{ toggleOuter }}"><span>Outer layer</span><span class="al-switch"><i></i></span></button>
+<div><h3 class="al-sub">Moves</h3><div class="al-moves"><button type="button" onClick="{{ doWave }}">Wave</button><button type="button" onClick="{{ doJump }}">Jump</button><button type="button" onClick="{{ doBow }}">Draw bow</button></div></div>
+<show-if value="{{ customSkin }}"><button type="button" class="al-quiet" onClick="{{ resetSkin }}">{{ resetLabel }}</button></show-if>
+</div>
+</aside>
+<aside class="{{ accountClass }}" aria-label="Account">
+<div class="al-head"><div><h2>{{ accountTitle }}</h2></div><button type="button" class="al-close" aria-label="Close account" onClick="{{ goHome }}"><svg width="18" height="18" viewBox="0 0 18 18" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 3l12 12M15 3L3 15"></path></svg></button></div>
+<div class="al-body">
+<show-if value="{{ authStart }}">
+<show-if value="{{ authError }}"><p class="al-note bad" role="alert">{{ authError }}</p></show-if>
+<p class="al-text">Use the Microsoft account that owns Minecraft. You sign in on Microsoft’s site, so Artemis never sees your password.</p>
+<button type="button" class="al-main" disabled="{{ connecting }}" onClick="{{ beginSignIn }}">{{ signInLabel }}</button>
+</show-if>
+<show-if value="{{ authWaiting }}">
+<ol class="al-steps"><li>Go to <strong>microsoft.com/link</strong>. It should already be open in your browser.</li><li>Enter this code and approve the sign-in. Microsoft’s page may name a different app, because Artemis signs in through DevLogin.</li></ol>
+<div class="al-code"><output aria-label="Sign-in code">{{ code }}</output><button type="button" class="al-quiet" onClick="{{ copyCode }}">{{ copyLabel }}</button></div>
+<button type="button" class="al-link" onClick="{{ openPage }}">Open microsoft.com/link again</button>
+<p class="al-wait" role="status"><i></i><span>Waiting for Microsoft</span></p>
+<button type="button" class="al-quiet" onClick="{{ stopSignIn }}">Cancel</button>
+</show-if>
+<show-if value="{{ signedIn }}">
+<div class="al-who"><canvas class="al-face big" width="8" height="8" ref="{{ bigFaceRef }}" aria-hidden="true"></canvas><div><b>{{ playerName }}</b><p>Microsoft account</p></div></div>
+<p class="al-text">Artemis shares this login with your development builds. Signing out here signs those out too.</p>
+<button type="button" class="al-quiet" onClick="{{ goSkin }}">Try on a skin</button>
+<button type="button" class="al-quiet" onClick="{{ switchAccount }}">Use a different account</button>
+<button type="button" class="al-quiet" onClick="{{ signOut }}">Sign out</button>
+</show-if>
+<button type="button" class="{{ phoneCalmClass }}" role="switch" aria-checked="{{ calm }}" onClick="{{ toggleCalm }}"><span>Reduce motion</span><span class="al-switch"><i></i></span></button>
+</div>
+</aside>
+<show-if value="{{ tip }}"><div class="al-tip" style="{{ tipStyle }}">{{ tip }}</div></show-if>
+<show-if value="{{ loading }}"><div class="al-load"><div><p role="status">{{ stageText }}</p><div class="al-pct">{{ percent }}</div></div><show-if value="{{ cancellable }}"><button type="button" class="al-quiet" onClick="{{ cancel }}">Cancel</button></show-if></div></show-if>
+<show-if value="{{ done }}"><div class="al-done"><h2>Minecraft {{ version }}</h2><p>The game is open. This screen returns to the launcher when you quit.</p></div></show-if>
+<show-if value="{{ alert }}"><div class="al-alert" role="alert"><p>{{ alert }}</p><button type="button" class="al-quiet" onClick="{{ dismissAlert }}">Dismiss</button></div></show-if>
+<show-if value="{{ dragging }}"><div class="al-over">Drop to wear this skin</div></show-if>
+</div>
+</template>
+</body>
+</html>

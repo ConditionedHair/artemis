@@ -23,35 +23,41 @@ import com.github.conditioner.artemis.mod.settings.ModSettingsStore
 import com.github.conditioner.artemis.platform.GameVersion
 
 object ModRegistry {
+	private class Registration(val descriptor: ModDescriptor, val create: () -> Mod)
+
+	private val catalogue =
+		listOf(
+			Registration(ArmorHud, ::ArmorHud),
+			Registration(ClickRateHud, ::ClickRateHud),
+			Registration(FieldOfViewMod, ::FieldOfViewMod),
+			Registration(FrameRateHud, ::FrameRateHud),
+			Registration(CoordinatesHud, ::CoordinatesHud),
+			Registration(ItemPhysicsMod, ::ItemPhysicsMod),
+			Registration(InventoryHud, ::InventoryHud),
+			Registration(KeystrokesHud, ::KeystrokesHud),
+			Registration(MouseStrokesHud, ::MouseStrokesHud),
+			Registration(LegacyAnimationsMod, ::LegacyAnimationsMod),
+			Registration(OptimizationsMod, ::OptimizationsMod),
+			Registration(LatencyHud, ::LatencyHud),
+			Registration(PotionEffectsHud, ::PotionEffectsHud),
+			Registration(ReachDistanceHud, ::ReachDistanceHud),
+			Registration(ResourcePackHud, ::ResourcePackHud),
+			Registration(NametagsMod, ::NametagsMod),
+			Registration(CapesMod, ::CapesMod),
+			Registration(ToggleMovementMod, ::ToggleMovementMod),
+			Registration(BorderlessWindowMod, ::BorderlessWindowMod),
+		)
+
 	private val registered = mutableListOf<Mod>()
+
+	val descriptors: List<ModDescriptor>
+		get() = catalogue.map { it.descriptor }
 
 	val mods: List<Mod>
 		get() = registered
 
 	fun registerMods(version: GameVersion) {
-		fun register(descriptor: ModDescriptor, create: () -> Mod) {
-			if (version in descriptor.supportedVersions) registered.add(create())
-		}
-
-		register(ArmorHud, ::ArmorHud)
-		register(ClickRateHud, ::ClickRateHud)
-		register(FieldOfViewMod, ::FieldOfViewMod)
-		register(FrameRateHud, ::FrameRateHud)
-		register(CoordinatesHud, ::CoordinatesHud)
-		register(ItemPhysicsMod, ::ItemPhysicsMod)
-		register(InventoryHud, ::InventoryHud)
-		register(KeystrokesHud, ::KeystrokesHud)
-		register(MouseStrokesHud, ::MouseStrokesHud)
-		register(LegacyAnimationsMod, ::LegacyAnimationsMod)
-		register(OptimizationsMod, ::OptimizationsMod)
-		register(LatencyHud, ::LatencyHud)
-		register(PotionEffectsHud, ::PotionEffectsHud)
-		register(ReachDistanceHud, ::ReachDistanceHud)
-		register(ResourcePackHud, ::ResourcePackHud)
-		register(NametagsMod, ::NametagsMod)
-		register(CapesMod, ::CapesMod)
-		register(ToggleMovementMod, ::ToggleMovementMod)
-		register(BorderlessWindowMod, ::BorderlessWindowMod)
+		catalogue.filter { version in it.descriptor.supportedVersions }.mapTo(registered) { it.create() }
 	}
 
 	inline fun <reified T : Mod> findMods(): List<T> = mods.filterIsInstance<T>()

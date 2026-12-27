@@ -43,6 +43,14 @@ This compiles every module, checks formatting and writes the installable 1.8.9 J
 
 A build does not launch Minecraft. [VALIDATION.md](docs/VALIDATION.md) lists what has and has not been checked in-game.
 
+## Launch
+
+```bash
+./gradlew :launcher:run
+```
+
+This opens a 3D launcher that signs in with Microsoft, switches mods and starts either version from this checkout. See [LAUNCHER.md](docs/LAUNCHER.md).
+
 ## Install on Minecraft 1.8.9
 
 1. Create a Minecraft 1.8.9 profile that runs **Java 8** with main class `net.minecraft.launchwrapper.Launch`.
