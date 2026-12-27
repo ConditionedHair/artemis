@@ -18,7 +18,11 @@ abstract class HudMod(
 	val background: ColorStyle = settings.colorStyle("background", Color.BLACK, alpha = 128)
 	val backgroundRadius: Setting<Double> = settings.double("backgroundRadius", 4.0)
 
-	val locked: Setting<Boolean> = settings.boolean("locked", false)
+	val locked: Setting<Boolean> = settings.boolean("locked", false, "Locked")
+
+	init {
+		settings.group()
+	}
 
 	var showPreview = false
 

@@ -9,13 +9,6 @@ import com.github.conditioner.artemis.platform.GameVersion
 import com.github.conditioner.artemis.platform.PotionEntry
 import com.github.conditioner.artemis.ui.render.Canvas
 import com.github.conditioner.artemis.ui.render.FontRenderer
-import com.github.conditioner.artemis.ui.settings.control.BooleanSettingControl
-import com.github.conditioner.artemis.ui.settings.control.ChoiceSettingControl
-import com.github.conditioner.artemis.ui.settings.control.ColorSettingControl
-import com.github.conditioner.artemis.ui.settings.control.SliderSettingControl
-import com.github.conditioner.artemis.ui.settings.control.TextSettingControl
-import com.github.conditioner.artemis.ui.settings.section.SettingsGroup
-import com.github.conditioner.artemis.ui.settings.section.SettingsSection
 import java.awt.Color
 
 class PotionEffectsHud
@@ -75,10 +68,10 @@ class PotionEffectsHud
 			LOWER("lower"),
 		}
 
-		inner class TextFormat(prefix: String) {
-			val bold = settings.booleanAsInt(prefix + "Bold", false)
-			val italic = settings.booleanAsInt(prefix + "Italic", false)
-			val underline = settings.booleanAsInt(prefix + "Underline", false)
+		inner class TextFormat(prefix: String, title: String) {
+			val bold = settings.booleanAsInt(prefix + "Bold", false, "Bold $title")
+			val italic = settings.booleanAsInt(prefix + "Italic", false, "Italic $title")
+			val underline = settings.booleanAsInt(prefix + "Underline", false, "Underline $title")
 
 			fun codes() = buildString {
 				if (bold.value) append("§l")
@@ -87,82 +80,56 @@ class PotionEffectsHud
 			}
 		}
 
-		val nameStyle = settings.colorStyle("name", Color.WHITE)
-		val durationStyle = settings.colorStyle("duration", Color.WHITE)
-		val showIcon = settings.booleanAsInt("showIcon", true)
-		val showName = settings.booleanAsInt("showName", true)
-		val showDuration = settings.booleanAsInt("showDuration", true)
-		val showAmplifier = settings.booleanAsInt("showAmplifier", true)
-		val beneficial = settings.booleanAsInt("beneficial", true)
-		val harmful = settings.booleanAsInt("harmful", true)
-		val ambient = settings.booleanAsInt("ambient", true)
-		val nonAmbient = settings.booleanAsInt("nonAmbient", true)
-		val finite = settings.booleanAsInt("finite", true)
-		val permanent = settings.booleanAsInt("permanent", true)
-		val layoutMode = settings.choice("layout", Mode.FULL)
-		val direction = settings.choice("direction", Direction.VERTICAL)
-		val alignment = settings.choice("alignment", Alignment.LEFT)
-		val sorting = settings.choice("sorting", Sorting.NATIVE)
-		val reversed = settings.booleanAsInt("reversed", false)
-		val amplifierStyle = settings.choice("amplifierStyle", Numerals.ROMAN)
-		val nameCase = settings.choice("nameCase", NameCase.ORIGINAL)
-		val blinkIcon = settings.booleanAsInt("blinkIcon", false)
-		val blinkName = settings.booleanAsInt("blinkName", false)
-		val blinkDuration = settings.booleanAsInt("blinkDuration", false)
-		val nameFormat = TextFormat("name")
-		val durationFormat = TextFormat("duration")
-		val spacing = settings.double("spacing", 2.0)
-		val iconSpacing = settings.double("iconSpacing", 3.0)
-		val blinkThreshold = settings.double("blinkThreshold", 10.0)
-		val customName = settings.string("customName", "#effect")
+		val layoutMode = settings.choice("layout", Mode.FULL, "Layout")
+		val direction = settings.choice("direction", Direction.VERTICAL, "List Direction")
+		val alignment = settings.choice("alignment", Alignment.LEFT, "Text Alignment")
+		val spacing = settings.double("spacing", 2.0, "Effect Spacing", 0.0..10.0)
+		val iconSpacing = settings.double("iconSpacing", 3.0, "Icon Spacing", 0.0..10.0)
+		val sorting = settings.choice("sorting", Sorting.NATIVE, "Sorting")
+		val reversed = settings.booleanAsInt("reversed", false, "Reverse Order")
 
-		override val settingsSections: List<SettingsSection> =
-			listOf(
-				SettingsGroup(
-					ChoiceSettingControl("Layout", layoutMode),
-					ChoiceSettingControl("List Direction", direction),
-					ChoiceSettingControl("Text Alignment", alignment),
-					SliderSettingControl("Effect Spacing", spacing, 0.0, 10.0),
-					SliderSettingControl("Icon Spacing", iconSpacing, 0.0, 10.0),
-					ChoiceSettingControl("Sorting", sorting),
-					BooleanSettingControl("Reverse Order", reversed),
-				),
-				SettingsGroup(
-					BooleanSettingControl("Show Icon", showIcon),
-					BooleanSettingControl("Show Name", showName),
-					BooleanSettingControl("Show Duration", showDuration),
-					BooleanSettingControl("Show Amplifier", showAmplifier),
-					ChoiceSettingControl("Amplifier Style", amplifierStyle),
-					TextSettingControl("Custom Name (#effect)", customName),
-					ChoiceSettingControl("Name Case", nameCase),
-					BooleanSettingControl("Bold Name", nameFormat.bold),
-					BooleanSettingControl("Italic Name", nameFormat.italic),
-					BooleanSettingControl("Underline Name", nameFormat.underline),
-					BooleanSettingControl("Bold Duration", durationFormat.bold),
-					BooleanSettingControl("Italic Duration", durationFormat.italic),
-					BooleanSettingControl("Underline Duration", durationFormat.underline),
-				),
-				SettingsGroup(
-					BooleanSettingControl("Blink Icon", blinkIcon),
-					BooleanSettingControl("Blink Name", blinkName),
-					BooleanSettingControl("Blink Duration", blinkDuration),
-					SliderSettingControl("Blink Threshold (s)", blinkThreshold, 0.0, 60.0),
-				),
-				SettingsGroup(
-					BooleanSettingControl("Show Beneficial Effects", beneficial),
-					BooleanSettingControl("Show Harmful Effects", harmful),
-					BooleanSettingControl("Show Ambient Effects", ambient),
-					BooleanSettingControl("Show Nonambient Effects", nonAmbient),
-					BooleanSettingControl("Show Finite Effects", finite),
-					BooleanSettingControl("Show Permanent Effects", permanent),
-				),
-				SettingsGroup(
-					SliderSettingControl("Background Radius", backgroundRadius, 0.0, 16.0),
-					ColorSettingControl("Background Color", background),
-					ColorSettingControl("Name Color", nameStyle),
-					ColorSettingControl("Duration Color", durationStyle),
-				),
-			)
+		init {
+			settings.group()
+		}
+
+		val showIcon = settings.booleanAsInt("showIcon", true, "Show Icon")
+		val showName = settings.booleanAsInt("showName", true, "Show Name")
+		val showDuration = settings.booleanAsInt("showDuration", true, "Show Duration")
+		val showAmplifier = settings.booleanAsInt("showAmplifier", true, "Show Amplifier")
+		val amplifierStyle = settings.choice("amplifierStyle", Numerals.ROMAN, "Amplifier Style")
+		val customName = settings.string("customName", "#effect", "Custom Name (#effect)")
+		val nameCase = settings.choice("nameCase", NameCase.ORIGINAL, "Name Case")
+		val nameFormat = TextFormat("name", "Name")
+		val durationFormat = TextFormat("duration", "Duration")
+
+		init {
+			settings.group()
+		}
+
+		val blinkIcon = settings.booleanAsInt("blinkIcon", false, "Blink Icon")
+		val blinkName = settings.booleanAsInt("blinkName", false, "Blink Name")
+		val blinkDuration = settings.booleanAsInt("blinkDuration", false, "Blink Duration")
+		val blinkThreshold = settings.double("blinkThreshold", 10.0, "Blink Threshold (s)", 0.0..60.0)
+
+		init {
+			settings.group()
+		}
+
+		val beneficial = settings.booleanAsInt("beneficial", true, "Show Beneficial Effects")
+		val harmful = settings.booleanAsInt("harmful", true, "Show Harmful Effects")
+		val ambient = settings.booleanAsInt("ambient", true, "Show Ambient Effects")
+		val nonAmbient = settings.booleanAsInt("nonAmbient", true, "Show Nonambient Effects")
+		val finite = settings.booleanAsInt("finite", true, "Show Finite Effects")
+		val permanent = settings.booleanAsInt("permanent", true, "Show Permanent Effects")
+
+		init {
+			settings.group()
+			settings.show(backgroundRadius, "Background Radius", 0.0..16.0)
+			settings.show(background, "Background Color")
+		}
+
+		val nameStyle = settings.colorStyle("name", Color.WHITE, "Name Color")
+		val durationStyle = settings.colorStyle("duration", Color.WHITE, "Duration Color")
 
 		internal fun options() =
 			PotionLayout.Options(

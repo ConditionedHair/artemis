@@ -7,12 +7,6 @@ import com.github.conditioner.artemis.mod.settings.Labeled
 import com.github.conditioner.artemis.mod.settings.Setting
 import com.github.conditioner.artemis.platform.GameVersion
 import com.github.conditioner.artemis.platform.Keybind
-import com.github.conditioner.artemis.ui.settings.control.BooleanSettingControl
-import com.github.conditioner.artemis.ui.settings.control.ChoiceSettingControl
-import com.github.conditioner.artemis.ui.settings.control.ColorSettingControl
-import com.github.conditioner.artemis.ui.settings.control.SliderSettingControl
-import com.github.conditioner.artemis.ui.settings.section.SettingsGroup
-import com.github.conditioner.artemis.ui.settings.section.SettingsSection
 import java.awt.Color
 
 class KeystrokesHud : MeasuredHud(), ModDescriptor by Companion {
@@ -39,52 +33,48 @@ class KeystrokesHud : MeasuredHud(), ModDescriptor by Companion {
 					row == KeystrokesLayout.Row.MOUSE,
 			)
 		}
-	val arrows = settings.booleanAsInt("arrows", false)
-	val clickCounter = settings.choice("cpsMode", ClickCounter.NONE)
-	val keyGap = settings.double("keyGap", 2.0)
-	val keyRadius = settings.double("keyRadius", 4.0)
-	val spaceHeight = settings.double("spaceHeight", 11.0)
-	val spaceLineWidth = settings.double("spaceLineWidth", 11.0)
-	val spaceLineThickness = settings.double("spaceLineThickness", 1.0)
-	val jumpPulse = settings.booleanAsInt("jumpPulse", false)
-	val perTick = settings.booleanAsInt("perTick", false)
-	val backgroundFadeIn = settings.double("bgFadeIn", 75.0)
-	val backgroundFadeOut = settings.double("bgFadeOut", 75.0)
-	val textFadeIn = settings.double("textFadeIn", 0.0)
-	val textFadeOut = settings.double("textFadeOut", 0.0)
-	val key = settings.colorStyle("key", Color.WHITE)
-	val keyPress = settings.colorStyle("keyPress", Color.BLACK)
-	val backgroundPress = settings.colorStyle("backgroundPress", Color.WHITE)
 
-	override val settingsSections: List<SettingsSection> =
-		listOf(
-			SettingsGroup(KeystrokesRowsControl(rowOrder, rowShown)),
-			SettingsGroup(
-				BooleanSettingControl("Movement Arrows", arrows),
-				ChoiceSettingControl("Click Counter", clickCounter),
-				BooleanSettingControl("Show Each Jump", jumpPulse),
-				BooleanSettingControl("Per-Tick Updates", perTick),
-			),
-			SettingsGroup(
-				SliderSettingControl("Key Spacing", keyGap, 0.0, 10.0),
-				SliderSettingControl("Key Corner Radius", keyRadius, 0.0, 16.0),
-				SliderSettingControl("Spacebar Height", spaceHeight, 4.0, 24.0),
-				SliderSettingControl("Spacebar Line Width", spaceLineWidth, 1.0, 60.0),
-				SliderSettingControl("Spacebar Line Thickness", spaceLineThickness, 0.5, 6.0),
-			),
-			SettingsGroup(
-				ColorSettingControl("Unpressed Key Color", key),
-				ColorSettingControl("Pressed Key Color", keyPress),
-				ColorSettingControl("Unpressed BG Color", background),
-				ColorSettingControl("Pressed BG Color", backgroundPress),
-			),
-			SettingsGroup(
-				SliderSettingControl("Background Fade In (ms)", backgroundFadeIn, 0.0, 250.0),
-				SliderSettingControl("Background Fade Out (ms)", backgroundFadeOut, 0.0, 250.0),
-				SliderSettingControl("Text Fade In (ms)", textFadeIn, 0.0, 250.0),
-				SliderSettingControl("Text Fade Out (ms)", textFadeOut, 0.0, 250.0),
-			),
-		)
+	init {
+		settings.add(KeystrokesRowsControl(rowOrder, rowShown))
+		settings.group()
+	}
+
+	val arrows = settings.booleanAsInt("arrows", false, "Movement Arrows")
+	val clickCounter = settings.choice("cpsMode", ClickCounter.NONE, "Click Counter")
+	val jumpPulse = settings.booleanAsInt("jumpPulse", false, "Show Each Jump")
+	val perTick = settings.booleanAsInt("perTick", false, "Per-Tick Updates")
+
+	init {
+		settings.group()
+	}
+
+	val keyGap = settings.double("keyGap", 2.0, "Key Spacing", 0.0..10.0)
+	val keyRadius = settings.double("keyRadius", 4.0, "Key Corner Radius", 0.0..16.0)
+	val spaceHeight = settings.double("spaceHeight", 11.0, "Spacebar Height", 4.0..24.0)
+	val spaceLineWidth = settings.double("spaceLineWidth", 11.0, "Spacebar Line Width", 1.0..60.0)
+	val spaceLineThickness = settings.double("spaceLineThickness", 1.0, "Spacebar Line Thickness", 0.5..6.0)
+
+	init {
+		settings.group()
+	}
+
+	val key = settings.colorStyle("key", Color.WHITE, "Unpressed Key Color")
+	val keyPress = settings.colorStyle("keyPress", Color.BLACK, "Pressed Key Color")
+
+	init {
+		settings.show(background, "Unpressed BG Color")
+	}
+
+	val backgroundPress = settings.colorStyle("backgroundPress", Color.WHITE, "Pressed BG Color")
+
+	init {
+		settings.group()
+	}
+
+	val backgroundFadeIn = settings.double("bgFadeIn", 75.0, "Background Fade In (ms)", 0.0..250.0)
+	val backgroundFadeOut = settings.double("bgFadeOut", 75.0, "Background Fade Out (ms)", 0.0..250.0)
+	val textFadeIn = settings.double("textFadeIn", 0.0, "Text Fade In (ms)", 0.0..250.0)
+	val textFadeOut = settings.double("textFadeOut", 0.0, "Text Fade Out (ms)", 0.0..250.0)
 
 	private val fades = Keybind.entries.associateWith { KeyFade() }
 

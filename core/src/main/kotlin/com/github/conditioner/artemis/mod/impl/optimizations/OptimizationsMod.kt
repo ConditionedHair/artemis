@@ -5,130 +5,101 @@ import com.github.conditioner.artemis.mod.ConfigurableMod
 import com.github.conditioner.artemis.mod.ModCategory
 import com.github.conditioner.artemis.mod.ModDescriptor
 import com.github.conditioner.artemis.platform.GameVersion
-import com.github.conditioner.artemis.ui.settings.control.BooleanSettingControl
-import com.github.conditioner.artemis.ui.settings.control.ChoiceSettingControl
-import com.github.conditioner.artemis.ui.settings.control.ConditionalSettingControl
-import com.github.conditioner.artemis.ui.settings.control.SettingsLabel
-import com.github.conditioner.artemis.ui.settings.control.SliderSettingControl
-import com.github.conditioner.artemis.ui.settings.section.SettingsGroup
-import com.github.conditioner.artemis.ui.settings.section.SettingsHeading
-import com.github.conditioner.artemis.ui.settings.section.SettingsSection
 
 class OptimizationsMod : ConfigurableMod(), ModDescriptor by Companion {
-	val chatBackground = settings.booleanAsInt("chatBackground", true)
-	val textShadow = settings.booleanAsInt("textShadow", true)
+	init {
+		settings.group("Chat")
+	}
 
-	val entityCulling = settings.boolean("entityCulling", true)
-	val blockEntityCulling = settings.boolean("blockEntityCulling", true)
-	val cullingDistance = settings.double("cullingDistance", DEFAULT_CULLING_DISTANCE)
-	val nametagsThroughWalls = settings.boolean("nametagsThroughWalls", true)
+	val chatBackground =
+		settings.booleanAsInt("chatBackground", true, "Chat Background", listOf(GameVersion.ONE_EIGHT_NINE))
+	val textShadow = settings.booleanAsInt("textShadow", true, "Chat Text Shadow")
 
-	val particleCulling = settings.boolean("particleCulling", true)
+	init {
+		settings.group("Entity Culling")
+	}
+
+	val entityCulling = settings.boolean("entityCulling", true, "Entity Culling", ENTITY_CULLING_VERSIONS)
+	val blockEntityCulling =
+		settings.boolean("blockEntityCulling", true, "Block Entities", ENTITY_CULLING_VERSIONS) {
+			entityCulling.value
+		}
+	val cullingDistance =
+		settings.double(
+			"cullingDistance",
+			DEFAULT_CULLING_DISTANCE,
+			"Tracing Distance",
+			MIN_CULLING_DISTANCE..MAX_CULLING_DISTANCE,
+			ENTITY_CULLING_VERSIONS,
+		) {
+			entityCulling.value
+		}
+	val nametagsThroughWalls =
+		settings.boolean("nametagsThroughWalls", true, "Nametags Through Walls", ENTITY_CULLING_VERSIONS) {
+			entityCulling.value
+		}
+
+	init {
+		settings.group("Particles")
+	}
+
+	val particleCulling =
+		settings.boolean("particleCulling", true, "Particle Culling", PARTICLE_CULLING_VERSIONS)
+
+	init {
+		settings.group("Chunk Building")
+	}
 
 	val chunkBuilderThreads =
-		settings.choice("chunkBuilderThreads", AUTO_CHUNK_BUILDER_THREADS, CHUNK_BUILDER_THREAD_OPTIONS) {
-			if (it == AUTO_CHUNK_BUILDER_THREADS) "Auto ($autoChunkBuilderThreads)" else it.toString()
-		}
-	val asyncNearbyRebuilds = settings.boolean("asyncNearbyRebuilds", true)
-	val fastVisibilitySearch = settings.boolean("fastVisibilitySearch", true)
-
-	val terrainRenderer = settings.boolean("terrainRenderer", false)
-
-	val fastTranslucentSorting = settings.boolean("fastTranslucentSorting", true)
-
-	val cachedClouds = settings.boolean("cachedClouds", true)
-
-	val textMeshCache = settings.boolean("textMeshCache", false)
-	val hudCaching = settings.boolean("hudCaching", false)
-	val hudCacheRate = settings.double("hudCacheRate", DEFAULT_HUD_CACHE_RATE)
-
-	override val settingsSections: List<SettingsSection> = buildList {
-		add(SettingsHeading("Chat"))
-		add(
-			SettingsGroup(
-				BooleanSettingControl("Chat Background", chatBackground, listOf(GameVersion.ONE_EIGHT_NINE)),
-				BooleanSettingControl("Chat Text Shadow", textShadow),
-			)
+		settings.choice(
+			"chunkBuilderThreads",
+			AUTO_CHUNK_BUILDER_THREADS,
+			"Builder Threads",
+			CHUNK_BUILDER_THREAD_OPTIONS,
+			{ if (it == AUTO_CHUNK_BUILDER_THREADS) "Auto ($autoChunkBuilderThreads)" else it.toString() },
+			CHUNK_BUILDING_VERSIONS,
 		)
-		if (ArtemisClient.version in ENTITY_CULLING_VERSIONS) {
-			add(SettingsHeading("Entity Culling"))
-			add(
-				SettingsGroup(
-					BooleanSettingControl("Entity Culling", entityCulling),
-					ConditionalSettingControl(BooleanSettingControl("Block Entities", blockEntityCulling)) {
-						entityCulling.value
-					},
-					ConditionalSettingControl(
-						SliderSettingControl(
-							"Tracing Distance",
-							cullingDistance,
-							MIN_CULLING_DISTANCE,
-							MAX_CULLING_DISTANCE,
-						)
-					) {
-						entityCulling.value
-					},
-					ConditionalSettingControl(BooleanSettingControl("Nametags Through Walls", nametagsThroughWalls)) {
-						entityCulling.value
-					},
-				)
-			)
-		}
-		if (ArtemisClient.version in PARTICLE_CULLING_VERSIONS) {
-			add(SettingsHeading("Particles"))
-			add(
-				SettingsGroup(
-					BooleanSettingControl("Particle Culling", particleCulling, PARTICLE_CULLING_VERSIONS),
-				)
-			)
-		}
-		if (ArtemisClient.version in CHUNK_BUILDING_VERSIONS) {
-			add(SettingsHeading("Chunk Building"))
-			add(
-				SettingsGroup(
-					ChoiceSettingControl("Builder Threads", chunkBuilderThreads, CHUNK_BUILDING_VERSIONS),
-					SettingsLabel("Builder threads apply after a game restart"),
-					BooleanSettingControl("Async Nearby Rebuilds", asyncNearbyRebuilds, CHUNK_BUILDING_VERSIONS),
-					BooleanSettingControl("Fast Visibility Search", fastVisibilitySearch, CHUNK_BUILDING_VERSIONS),
-					BooleanSettingControl("Region Terrain Renderer", terrainRenderer, TERRAIN_RENDERER_VERSIONS),
-				)
-			)
-		}
-		if (ArtemisClient.version in CLOUD_CACHE_VERSIONS) {
-			add(SettingsHeading("Clouds"))
-			add(
-				SettingsGroup(
-					BooleanSettingControl("Cached Fancy Clouds", cachedClouds, CLOUD_CACHE_VERSIONS),
-				)
-			)
-		}
-		if (ArtemisClient.version in HUD_CACHE_VERSIONS) {
-			add(SettingsHeading("HUD & Text"))
-			add(
-				SettingsGroup(
-					BooleanSettingControl("Text Mesh Cache", textMeshCache, TEXT_MESH_CACHE_VERSIONS),
-					BooleanSettingControl("HUD Caching", hudCaching, HUD_CACHE_VERSIONS),
-					ConditionalSettingControl(
-						SliderSettingControl(
-							"Refresh Rate",
-							hudCacheRate,
-							MIN_HUD_CACHE_RATE,
-							MAX_HUD_CACHE_RATE,
-							HUD_CACHE_VERSIONS,
-						)
-					) {
-						hudCaching.value
-					},
-				)
-			)
-		}
-		add(SettingsHeading("Translucency"))
-		add(
-			SettingsGroup(
-				BooleanSettingControl("Fast Translucent Sorting", fastTranslucentSorting, TRANSLUCENT_SORTING_VERSIONS),
-			)
-		)
+
+	init {
+		settings.hint("Builder threads apply after a game restart", CHUNK_BUILDING_VERSIONS)
 	}
+
+	val asyncNearbyRebuilds =
+		settings.boolean("asyncNearbyRebuilds", true, "Async Nearby Rebuilds", CHUNK_BUILDING_VERSIONS)
+	val fastVisibilitySearch =
+		settings.boolean("fastVisibilitySearch", true, "Fast Visibility Search", CHUNK_BUILDING_VERSIONS)
+	val terrainRenderer =
+		settings.boolean("terrainRenderer", false, "Region Terrain Renderer", TERRAIN_RENDERER_VERSIONS)
+
+	init {
+		settings.group("Clouds")
+	}
+
+	val cachedClouds = settings.boolean("cachedClouds", true, "Cached Fancy Clouds", CLOUD_CACHE_VERSIONS)
+
+	init {
+		settings.group("HUD & Text")
+	}
+
+	val textMeshCache = settings.boolean("textMeshCache", false, "Text Mesh Cache", TEXT_MESH_CACHE_VERSIONS)
+	val hudCaching = settings.boolean("hudCaching", false, "HUD Caching", HUD_CACHE_VERSIONS)
+	val hudCacheRate =
+		settings.double(
+			"hudCacheRate",
+			DEFAULT_HUD_CACHE_RATE,
+			"Refresh Rate",
+			MIN_HUD_CACHE_RATE..MAX_HUD_CACHE_RATE,
+			HUD_CACHE_VERSIONS,
+		) {
+			hudCaching.value
+		}
+
+	init {
+		settings.group("Translucency")
+	}
+
+	val fastTranslucentSorting =
+		settings.boolean("fastTranslucentSorting", true, "Fast Translucent Sorting", TRANSLUCENT_SORTING_VERSIONS)
 
 	init {
 		instance = this

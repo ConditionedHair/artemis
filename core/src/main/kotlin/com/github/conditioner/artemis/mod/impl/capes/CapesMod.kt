@@ -11,28 +11,20 @@ import com.github.conditioner.artemis.mod.ConfigurableMod
 import com.github.conditioner.artemis.mod.ModCategory
 import com.github.conditioner.artemis.mod.ModDescriptor
 import com.github.conditioner.artemis.platform.GameVersion
-import com.github.conditioner.artemis.ui.settings.control.BooleanSettingControl
-import com.github.conditioner.artemis.ui.settings.section.SettingsGroup
-import com.github.conditioner.artemis.ui.settings.section.SettingsHeading
-import com.github.conditioner.artemis.ui.settings.section.SettingsSection
 import java.awt.image.BufferedImage
 
 class CapesMod : ConfigurableMod(), ModDescriptor by Companion {
-	private val optifineCapes = settings.boolean("optifineCapes", true)
-	private val elytraTexture = settings.boolean("elytraTexture", true)
+	init {
+		settings.group("Capes")
+	}
+
+	private val optifineCapes = settings.boolean("optifineCapes", true, "OptiFine Capes")
+	private val elytraTexture =
+		settings.boolean("elytraTexture", true, "Elytra Texture", listOf(GameVersion.ONE_TWENTY_ONE_TEN))
 	private val store = CapeStore(OptifineCapes(), PlatformCapeTextures)
 
 	private val active: Boolean
 		get() = enabled.value && optifineCapes.value
-
-	override val settingsSections: List<SettingsSection> =
-		listOf(
-			SettingsHeading("Capes"),
-			SettingsGroup(
-				BooleanSettingControl("OptiFine Capes", optifineCapes),
-				BooleanSettingControl("Elytra Texture", elytraTexture, listOf(GameVersion.ONE_TWENTY_ONE_TEN)),
-			),
-		)
 
 	init {
 		instance = this

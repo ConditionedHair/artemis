@@ -11,38 +11,23 @@ import com.github.conditioner.artemis.ui.hud.HudElements
 import com.github.conditioner.artemis.ui.hud.HudTag
 import com.github.conditioner.artemis.ui.hud.TagPosition
 import com.github.conditioner.artemis.ui.render.Canvas
-import com.github.conditioner.artemis.ui.settings.control.ChoiceSettingControl
-import com.github.conditioner.artemis.ui.settings.control.ColorSettingControl
-import com.github.conditioner.artemis.ui.settings.control.SliderSettingControl
-import com.github.conditioner.artemis.ui.settings.control.TextSettingControl
-import com.github.conditioner.artemis.ui.settings.section.SettingsGroup
-import com.github.conditioner.artemis.ui.settings.section.SettingsSection
 import java.awt.Color
 
 class ClickRateHud : HudMod(), ModDescriptor by Companion {
 	val mode =
-		settings.choice("mode", TagPosition.NONE) { label.example(it, "6") }
-	val button = settings.choice("button", 2, "Left (Attack)", "Right (Use)", "Both")
-	val divider = settings.string("divider", " | ")
-	val hideAfter = settings.double("hideAfter", 0.0)
-	val tag = settings.colorStyle("tag", Color.WHITE)
-	val cps = settings.colorStyle("cps", Color.WHITE)
+		settings.choice("mode", TagPosition.NONE, "Mode", TagPosition.entries, { label.example(it, "6") })
+	val button = settings.choice("button", 2, "Button", listOf("Left (Attack)", "Right (Use)", "Both"))
+	val divider = settings.string("divider", " | ", "CPS Button Divider")
+	val hideAfter = settings.double("hideAfter", 0.0, "Hide After (seconds, 0 = always show)", 0.0..30.0)
 
-	override val settingsSections: List<SettingsSection> =
-		listOf(
-			SettingsGroup(
-				ChoiceSettingControl("Mode", mode),
-				ChoiceSettingControl("Button", button),
-				TextSettingControl("CPS Button Divider", divider),
-				SliderSettingControl("Hide After (seconds, 0 = always show)", hideAfter, 0.0, 30.0),
-			),
-			SettingsGroup(
-				ColorSettingControl("Background Color", background),
-				SliderSettingControl("Background Radius", backgroundRadius, 0.0, 16.0),
-				ColorSettingControl("CPS Tag Color", tag),
-				ColorSettingControl("CPS Color", cps),
-			),
-		)
+	init {
+		settings.group()
+		settings.show(background, "Background Color")
+		settings.show(backgroundRadius, "Background Radius", 0.0..16.0)
+	}
+
+	val tag = settings.colorStyle("tag", Color.WHITE, "CPS Tag Color")
+	val cps = settings.colorStyle("cps", Color.WHITE, "CPS Color")
 
 	private val presentation = ClickRatePresentation()
 	private var current = ClickRateDisplay("0 | 0", true)

@@ -128,7 +128,7 @@ CustomWidget().configure {
 
 ## Settings rows
 
-`SettingsContent` is one row and `SettingsSection` is a group of them. Both implement `createView(width)`. The built-in controls bind directly to a typed `Setting` and write through it as the user changes it. Values are saved when the screen closes. See [ARCHITECTURE.md](ARCHITECTURE.md#add-a-mod).
+`SettingsContent` is one row and `SettingsSection` is a group of them. Both implement `createView(width)`. `Settings` builds both from titled declarations, and `SettingsGroup` hides rows by version and condition. The built-in controls bind directly to a typed `Setting` and write through it as the user changes it. Values are saved when the screen closes. See [ARCHITECTURE.md](ARCHITECTURE.md#add-a-mod).
 
 Conditional rows keep their child and only change visibility, so hidden values are not overwritten. Editing a colour turns its chroma off.
 

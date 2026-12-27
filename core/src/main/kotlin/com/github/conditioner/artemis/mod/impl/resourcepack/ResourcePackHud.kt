@@ -9,26 +9,18 @@ import com.github.conditioner.artemis.mod.ModDescriptor
 import com.github.conditioner.artemis.platform.GameVersion
 import com.github.conditioner.artemis.platform.ResourcePackInfo
 import com.github.conditioner.artemis.ui.render.wrapFormatted
-import com.github.conditioner.artemis.ui.settings.control.BooleanSettingControl
-import com.github.conditioner.artemis.ui.settings.control.ColorSettingControl
-import com.github.conditioner.artemis.ui.settings.control.SliderSettingControl
-import com.github.conditioner.artemis.ui.settings.section.SettingsGroup
-import com.github.conditioner.artemis.ui.settings.section.SettingsSection
 import java.awt.Color
 
 class ResourcePackHud : MeasuredHud(), ModDescriptor by Companion {
-	val ignoreOverlay = settings.boolean("ignoreOverlay", true)
-	val text = settings.colorStyle("text", Color.WHITE)
+	val ignoreOverlay = settings.boolean("ignoreOverlay", true, "Ignore Overlay")
 
-	override val settingsSections: List<SettingsSection> =
-		listOf(
-			SettingsGroup(BooleanSettingControl("Ignore Overlay", ignoreOverlay)),
-			SettingsGroup(
-				ColorSettingControl("Background Color", background),
-				SliderSettingControl("Background Radius", backgroundRadius, 0.0, 16.0),
-				ColorSettingControl("Text Color", text),
-			),
-		)
+	init {
+		settings.group()
+		settings.show(background, "Background Color")
+		settings.show(backgroundRadius, "Background Radius", 0.0..16.0)
+	}
+
+	val text = settings.colorStyle("text", Color.WHITE, "Text Color")
 
 	private var current = ResourcePackInfo.DEFAULT
 

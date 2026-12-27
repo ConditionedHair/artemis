@@ -10,22 +10,11 @@ import com.github.conditioner.artemis.event.impl.KeyReleaseEvent
 import com.github.conditioner.artemis.mod.ConfigurableMod
 import com.github.conditioner.artemis.mod.ModDescriptor
 import com.github.conditioner.artemis.platform.MovementPolicy
-import com.github.conditioner.artemis.ui.settings.control.BooleanSettingControl
-import com.github.conditioner.artemis.ui.settings.section.SettingsGroup
-import com.github.conditioner.artemis.ui.settings.section.SettingsSection
 
 class ToggleMovementMod(private val clock: () -> Long = System::currentTimeMillis) :
 	ConfigurableMod(), ModDescriptor by Companion {
-	val toggleSprint = settings.booleanAsInt("toggleSprint", false)
-	val toggleSneak = settings.booleanAsInt("toggleSneak", false)
-
-	override val settingsSections: List<SettingsSection> =
-		listOf(
-			SettingsGroup(
-				BooleanSettingControl("Toggle Sprint", toggleSprint),
-				BooleanSettingControl("Toggle Sneak", toggleSneak),
-			)
-		)
+	val toggleSprint = settings.booleanAsInt("toggleSprint", false, "Toggle Sprint")
+	val toggleSneak = settings.booleanAsInt("toggleSneak", false, "Toggle Sneak")
 
 	private var sprintPressTime = 0L
 	var isSprintToggled = false

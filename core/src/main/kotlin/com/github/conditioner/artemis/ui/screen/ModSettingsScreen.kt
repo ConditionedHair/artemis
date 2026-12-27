@@ -26,8 +26,6 @@ import com.github.conditioner.artemis.ui.render.GlyphShape
 import com.github.conditioner.artemis.ui.render.Glyphs
 import com.github.conditioner.artemis.ui.render.GuiRenderer
 import com.github.conditioner.artemis.ui.render.UiIcon
-import com.github.conditioner.artemis.ui.settings.control.BooleanSettingControl
-import com.github.conditioner.artemis.ui.settings.section.SettingsGroup
 import com.github.conditioner.artemis.ui.settings.section.SettingsSection
 import com.github.conditioner.artemis.ui.style.ComponentStyles
 import com.github.conditioner.artemis.ui.theme.Theme
@@ -40,12 +38,6 @@ class ModSettingsScreen(
 	private val onBack: (() -> Unit)? = null,
 ) : MenuScreen(skipAnimation) {
 	private val preview = mod as? HudMod
-
-	private val sections =
-		buildList {
-			if (mod is HudMod) add(SettingsGroup(BooleanSettingControl("Locked", mod.locked)))
-			addAll(mod.settingsSections)
-		}
 
 	private val rows = mutableListOf<Animated>()
 
@@ -110,7 +102,7 @@ class ModSettingsScreen(
 						direction = Direction.VERTICAL
 						gap = Gap(SEPARATION)
 					}
-					children(sections.map { section(it, contentWidth) })
+					children(mod.settings.sections.map { section(it, contentWidth) })
 				}
 			)
 		}

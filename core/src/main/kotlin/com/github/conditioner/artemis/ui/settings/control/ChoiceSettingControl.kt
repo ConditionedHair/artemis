@@ -1,7 +1,6 @@
 package com.github.conditioner.artemis.ui.settings.control
 
 import com.github.conditioner.artemis.mod.settings.ChoiceSetting
-import com.github.conditioner.artemis.platform.GameVersion
 import com.github.conditioner.artemis.ui.callback.Updated
 import com.github.conditioner.artemis.ui.component.Component
 import com.github.conditioner.artemis.ui.component.configure
@@ -12,8 +11,7 @@ import com.github.conditioner.artemis.ui.screen.ScreenController
 class ChoiceSettingControl(
 	text: String,
 	private val setting: ChoiceSetting<*>,
-	supportedVersions: List<GameVersion> = GameVersion.supported,
-) : SettingsContent(text, supportedVersions) {
+) : SettingsContent(text) {
 	private val modes: List<String> = setting.labels()
 
 	override fun createView(width: Double): Component<*> = settingRow(text, width, segmented(width) ?: choice())

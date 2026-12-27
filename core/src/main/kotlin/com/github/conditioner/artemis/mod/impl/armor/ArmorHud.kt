@@ -11,13 +11,6 @@ import com.github.conditioner.artemis.platform.GameItemStack
 import com.github.conditioner.artemis.platform.GamePlatform
 import com.github.conditioner.artemis.platform.GameVersion
 import com.github.conditioner.artemis.ui.render.Canvas
-import com.github.conditioner.artemis.ui.settings.control.BooleanSettingControl
-import com.github.conditioner.artemis.ui.settings.control.ChoiceSettingControl
-import com.github.conditioner.artemis.ui.settings.control.ColorSettingControl
-import com.github.conditioner.artemis.ui.settings.control.ConditionalSettingControl
-import com.github.conditioner.artemis.ui.settings.control.SliderSettingControl
-import com.github.conditioner.artemis.ui.settings.section.SettingsGroup
-import com.github.conditioner.artemis.ui.settings.section.SettingsSection
 import java.awt.Color
 import kotlin.math.ceil
 import kotlin.math.roundToInt
@@ -52,59 +45,33 @@ class ArmorHud(private val platform: () -> GamePlatform = { ArtemisClient.platfo
 	}
 
 	val armorSchema = settings.int("armorSchema", 0)
-	val style = settings.choice("style", Style.CUSTOM)
-	val padding = settings.double("padding", 5.0)
-	val direction = settings.choice("direction", Direction.HORIZONTAL)
-	val reversed = settings.booleanAsInt("reversed", false)
+	val style = settings.choice("style", Style.CUSTOM, "Style")
 	val slotShown =
-		listOf("helmet", "chestplate", "leggings", "boots", "mainHand").map { settings.booleanAsInt(it, true) }
-	val decorations = settings.booleanAsInt("decorations", true)
-	val arrowCount = settings.booleanAsInt("arrowCount", true)
-	val heldCount = settings.booleanAsInt("heldCount", false)
-	val extraInfo = settings.choice("extraInfo", ExtraInfo.NONE)
-	val textPosition = settings.choice("textPosition", TextPosition.RIGHT)
-	val dynamicColor = settings.booleanAsInt("dynamicColor", false)
-	val fullDurability = settings.colorStyle("full", Color.WHITE)
-	val emptyDurability = settings.colorStyle("empty", Color(255, 85, 85))
-	val text = settings.colorStyle("text", Color.WHITE)
-
-	override val settingsSections: List<SettingsSection> =
 		listOf(
-			SettingsGroup(
-				ChoiceSettingControl("Style", style),
-				BooleanSettingControl("Helmet", slotShown[0]),
-				BooleanSettingControl("Chestplate", slotShown[1]),
-				BooleanSettingControl("Leggings", slotShown[2]),
-				BooleanSettingControl("Boots", slotShown[3]),
-				BooleanSettingControl("Main Hand", slotShown[4]),
-				ConditionalSettingControl(SliderSettingControl("Padding", padding, 0.0, 20.0)) {
-					style.value == Style.CUSTOM
-				},
-				ChoiceSettingControl("Direction", direction),
-				BooleanSettingControl("Reversed", reversed),
-				BooleanSettingControl("Item Decorations", decorations),
-				BooleanSettingControl("Bow Arrow Count", arrowCount),
-				BooleanSettingControl("Held Item Count", heldCount),
-				ChoiceSettingControl("Extra Info", extraInfo),
-				ChoiceSettingControl("Text Position", textPosition),
-				BooleanSettingControl("Dynamic Durability Color", dynamicColor),
-				ConditionalSettingControl(ColorSettingControl("Full Durability Color", fullDurability)) {
-					dynamicColor.value
-				},
-				ConditionalSettingControl(ColorSettingControl("Empty Durability Color", emptyDurability)) {
-					dynamicColor.value
-				},
-				ColorSettingControl("Text Color", text),
-				ConditionalSettingControl(
-					SliderSettingControl("Background Radius", backgroundRadius, 0.0, 16.0)
-				) {
-					style.value == Style.CUSTOM
-				},
-				ConditionalSettingControl(ColorSettingControl("Background Color", background)) {
-					style.value == Style.CUSTOM
-				},
-			)
+			settings.booleanAsInt("helmet", true, "Helmet"),
+			settings.booleanAsInt("chestplate", true, "Chestplate"),
+			settings.booleanAsInt("leggings", true, "Leggings"),
+			settings.booleanAsInt("boots", true, "Boots"),
+			settings.booleanAsInt("mainHand", true, "Main Hand"),
 		)
+	val padding = settings.double("padding", 5.0, "Padding", 0.0..20.0) { style.value == Style.CUSTOM }
+	val direction = settings.choice("direction", Direction.HORIZONTAL, "Direction")
+	val reversed = settings.booleanAsInt("reversed", false, "Reversed")
+	val decorations = settings.booleanAsInt("decorations", true, "Item Decorations")
+	val arrowCount = settings.booleanAsInt("arrowCount", true, "Bow Arrow Count")
+	val heldCount = settings.booleanAsInt("heldCount", false, "Held Item Count")
+	val extraInfo = settings.choice("extraInfo", ExtraInfo.NONE, "Extra Info")
+	val textPosition = settings.choice("textPosition", TextPosition.RIGHT, "Text Position")
+	val dynamicColor = settings.booleanAsInt("dynamicColor", false, "Dynamic Durability Color")
+	val fullDurability = settings.colorStyle("full", Color.WHITE, "Full Durability Color") { dynamicColor.value }
+	val emptyDurability =
+		settings.colorStyle("empty", Color(255, 85, 85), "Empty Durability Color") { dynamicColor.value }
+	val text = settings.colorStyle("text", Color.WHITE, "Text Color")
+
+	init {
+		settings.show(backgroundRadius, "Background Radius", 0.0..16.0) { style.value == Style.CUSTOM }
+		settings.show(background, "Background Color") { style.value == Style.CUSTOM }
+	}
 
 	init {
 		settings.migrate { values ->

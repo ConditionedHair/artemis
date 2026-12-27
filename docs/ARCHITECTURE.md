@@ -100,21 +100,15 @@ Extend `ConfigurableMod`, or `HudMod` for something drawn on the HUD, and delega
 class ExampleMod : ConfigurableMod(), ModDescriptor by Companion {
     enum class Style(override val label: String) : Labeled { DOT("Dot"), SNAKE("Snake") }
 
-    val style = settings.choice("style", Style.DOT)
-    val customFov = settings.booleanAsInt("customFov", false)
-    val sprintFov = settings.double("sprintFov", 1.1)
-    val text = settings.colorStyle("text", Color.WHITE)
+    val style = settings.choice("style", Style.DOT, "Style")
+    val customFov = settings.booleanAsInt("customFov", false, "Custom FOV")
+    val sprintFov = settings.double("sprintFov", 1.1, "Sprint FOV", 0.5..1.5) { customFov.value }
 
-    override val settingsSections = listOf(
-        SettingsGroup(
-            ChoiceSettingControl("Style", style),
-            BooleanSettingControl("Custom FOV", customFov),
-            ConditionalSettingControl(SliderSettingControl("Sprint FOV", sprintFov, 0.5, 1.5)) {
-                customFov.value
-            },
-            ColorSettingControl("Text Color", text),
-        ),
-    )
+    init {
+        settings.group("Colors")
+    }
+
+    val text = settings.colorStyle("text", Color.WHITE, "Text Color")
 
     companion object : ModDescriptor {
         override val id = "Example"
@@ -155,10 +149,12 @@ override fun measure(): HudLayout {
 
 Then add `register(ExampleMod, ::ExampleMod)` to `ModRegistry.registerMods`, in display order. A mod is only constructed on a version its descriptor lists. Constructors do not install hooks: native hooks go in each supported version's injectors, which look the mod up when the game calls them.
 
-- **Settings before sections.** Declare settings first, because `settingsSections` refers to them. Declaring a key twice fails at construction.
+- **One declaration.** A setting with a title gets a row in the mod's settings, in declaration order. Without a title it is only stored. Declaring a key twice fails at construction.
+- `double` and `int` take a range after the title. A trailing lambda hides the row while it returns false, and `versions` limits the row to some game versions.
+- `settings.group("Heading")` starts a new group, with or without a heading. A group with no rows on the running version is left out with its heading. `hint` adds a line of text, `show` places an inherited setting such as `background`, and `add` takes a custom `SettingsContent`. `group` also accepts a custom `SettingsSection`.
 - **Keys and IDs are permanent.** `id` names the settings file and each key is stored in it, so released ones must never change. Keys use lower camelCase.
 - **Stored types are permanent.** `booleanAsInt` stores 0/1 and `choice` stores an index. `ModSettingsStore` resets a value whose stored type differs from its default, so a converted setting must keep its old representation.
-- `colorStyle("text", …)` declares `textColor`, `textAlpha` and `textChroma`. `custom` covers other storable types, and `mapped` covers a value stored in another form, such as `rowOrder`.
+- `colorStyle("text", …)` declares `textColor`, `textAlpha` and `textChroma`. `custom` covers other storable types, and `mapped` covers a value stored in another form, such as `rowOrder`. `key` stores a `KeyMapping` by name.
 - `Settings.migrate` registers a rewrite that runs whenever loaded values are assigned.
 - `ConfigurableMod` declares `enabled`. `HudMod` adds `position`, `scale`, `locked`, `background` and `backgroundRadius`.
 - Reset in a mod's settings calls `resetOptions()`, which restores everything outside `keptOnReset`: `enabled`, and for a HUD its position, scale and lock. The HUD editor's Reset calls `resetLayout()`, which restores only position and scale.

@@ -10,30 +10,21 @@ import com.github.conditioner.artemis.ui.hud.HudElements
 import com.github.conditioner.artemis.ui.hud.HudTag
 import com.github.conditioner.artemis.ui.hud.TagPosition
 import com.github.conditioner.artemis.ui.render.Canvas
-import com.github.conditioner.artemis.ui.settings.control.ChoiceSettingControl
-import com.github.conditioner.artemis.ui.settings.control.ColorSettingControl
-import com.github.conditioner.artemis.ui.settings.control.SliderSettingControl
-import com.github.conditioner.artemis.ui.settings.section.SettingsGroup
-import com.github.conditioner.artemis.ui.settings.section.SettingsSection
 import java.awt.Color
 import kotlin.math.roundToInt
 
 class ReachDistanceHud : HudMod(), ModDescriptor by Companion {
 	val mode =
-		settings.choice("mode", TagPosition.BEFORE, listOf(TagPosition.BEFORE, TagPosition.AFTER)) { label.example(it, "3.0") }
-	val tag = settings.colorStyle("tag", Color.WHITE)
-	val reachStyle = settings.colorStyle("reach", Color.WHITE)
+		settings.choice("mode", TagPosition.BEFORE, "Mode", listOf(TagPosition.BEFORE, TagPosition.AFTER), { label.example(it, "3.0") })
 
-	override val settingsSections: List<SettingsSection> =
-		listOf(
-			SettingsGroup(ChoiceSettingControl("Mode", mode)),
-			SettingsGroup(
-				ColorSettingControl("Background Color", background),
-				SliderSettingControl("Background Radius", backgroundRadius, 0.0, 16.0),
-				ColorSettingControl("Reach Tag Color", tag),
-				ColorSettingControl("Reach Color", reachStyle),
-			),
-		)
+	init {
+		settings.group()
+		settings.show(background, "Background Color")
+		settings.show(backgroundRadius, "Background Radius", 0.0..16.0)
+	}
+
+	val tag = settings.colorStyle("tag", Color.WHITE, "Reach Tag Color")
+	val reachStyle = settings.colorStyle("reach", Color.WHITE, "Reach Color")
 
 	private var reach = 0.0
 

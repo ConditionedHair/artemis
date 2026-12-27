@@ -3,27 +3,10 @@ package com.github.conditioner.artemis.mod.impl.fieldofview
 import com.github.conditioner.artemis.platform.GameVersion
 import com.github.conditioner.artemis.mod.ConfigurableMod
 import com.github.conditioner.artemis.mod.ModDescriptor
-import com.github.conditioner.artemis.ui.settings.control.BooleanSettingControl
-import com.github.conditioner.artemis.ui.settings.control.ConditionalSettingControl
-import com.github.conditioner.artemis.ui.settings.control.SliderSettingControl
-import com.github.conditioner.artemis.ui.settings.section.SettingsGroup
-import com.github.conditioner.artemis.ui.settings.section.SettingsSection
 
 class FieldOfViewMod : ConfigurableMod(), ModDescriptor by Companion {
-	val customFov = settings.booleanAsInt("customizableFov", false)
-	val sprintFov = settings.double("sprintFov", 1.1)
-
-	override val settingsSections: List<SettingsSection> =
-		listOf(
-			SettingsGroup(
-				BooleanSettingControl("Customizable FOV", customFov),
-				ConditionalSettingControl(
-					SliderSettingControl("Sprint FOV Change", sprintFov, 0.5, 1.5)
-				) {
-					customFov.value
-				},
-			)
-		)
+	val customFov = settings.booleanAsInt("customizableFov", false, "Customizable FOV")
+	val sprintFov = settings.double("sprintFov", 1.1, "Sprint FOV Change", 0.5..1.5) { customFov.value }
 
 	private var previousFov = 0.0
 	private var previousCheckTime = 0L

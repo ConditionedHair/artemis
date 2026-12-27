@@ -5,21 +5,10 @@ import com.github.conditioner.artemis.mod.ConfigurableMod
 import com.github.conditioner.artemis.mod.ModCategory
 import com.github.conditioner.artemis.mod.ModDescriptor
 import com.github.conditioner.artemis.ui.render.FirstPersonItemRenderer
-import com.github.conditioner.artemis.ui.settings.control.BooleanSettingControl
-import com.github.conditioner.artemis.ui.settings.section.SettingsGroup
-import com.github.conditioner.artemis.ui.settings.section.SettingsSection
 
 class LegacyAnimationsMod : ConfigurableMod(), ModDescriptor by Companion {
-	val oldBlockHit = settings.booleanAsInt("oldBlockHit", false)
-	val redArmor = settings.booleanAsInt("redArmor", false)
-
-	override val settingsSections: List<SettingsSection> =
-		listOf(
-			SettingsGroup(
-				BooleanSettingControl("Old Block Hitting / Eating", oldBlockHit),
-				BooleanSettingControl("Red Armor on Damage", redArmor),
-			)
-		)
+	val oldBlockHit = settings.booleanAsInt("oldBlockHit", false, "Old Block Hitting / Eating")
+	val redArmor = settings.booleanAsInt("redArmor", false, "Red Armor on Damage")
 
 	init {
 		instance = this

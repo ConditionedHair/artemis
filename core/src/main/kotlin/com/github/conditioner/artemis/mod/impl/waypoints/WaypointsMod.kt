@@ -12,65 +12,41 @@ import com.github.conditioner.artemis.mod.ModDescriptor
 import com.github.conditioner.artemis.platform.GameVersion
 import com.github.conditioner.artemis.ui.screen.ScreenController
 import com.github.conditioner.artemis.ui.screen.WaypointScreen
-import com.github.conditioner.artemis.ui.settings.control.BooleanSettingControl
-import com.github.conditioner.artemis.ui.settings.control.ChoiceSettingControl
-import com.github.conditioner.artemis.ui.settings.control.ColorSettingControl
-import com.github.conditioner.artemis.ui.settings.control.KeySettingControl
-import com.github.conditioner.artemis.ui.settings.control.SliderSettingControl
-import com.github.conditioner.artemis.ui.settings.section.SettingsGroup
-import com.github.conditioner.artemis.ui.settings.section.SettingsHeading
-import com.github.conditioner.artemis.ui.settings.section.SettingsSection
 import com.github.conditioner.artemis.ui.settings.section.WaypointListSection
 import java.awt.Color
 import java.nio.file.Paths
 
 class WaypointsMod : ConfigurableMod(), ModDescriptor by Companion {
-	val createKey =
-		settings.mapped(
-			"createKey",
-			KeyMapping.KEY_N,
-			{ name: String -> KeyMapping.entries.firstOrNull { it.name == name } ?: KeyMapping.KEY_N },
-			KeyMapping::name,
-		)
-	val deathWaypoint = settings.boolean("deathWaypoint", false)
-	val beams = settings.boolean("beams", true)
-	val range = settings.choice("range", WaypointRange.UNLIMITED)
-	val showDistance = settings.boolean("showDistance", true)
-	val scale = settings.double("scale", 1.0)
-	val padding = settings.double("padding", 4.0)
-	val border = settings.boolean("border", false)
-	val background = settings.boolean("background", true)
-	val backgroundStyle = settings.colorStyle("background", Color(0x0e0e12), alpha = 170)
-
 	val store = WaypointStore(Paths.get("Artemis", "waypoints.txt"))
+
+	init {
+		settings.group("This world", WaypointListSection(this))
+		settings.group("Creating")
+	}
+
+	val createKey = settings.key("createKey", KeyMapping.KEY_N, "New Waypoint Key")
+	val deathWaypoint = settings.boolean("deathWaypoint", false, "Waypoint at Last Death")
+
+	init {
+		settings.group("Display")
+	}
+
+	val beams = settings.boolean("beams", true, "Beams")
+	val range = settings.choice("range", WaypointRange.UNLIMITED, "Maximum Distance")
+
+	init {
+		settings.group("Label")
+	}
+
+	val showDistance = settings.boolean("showDistance", true, "Show Distance")
+	val scale = settings.double("scale", 1.0, "Scale", 0.5..2.0)
+	val padding = settings.double("padding", 4.0, "Padding", 0.0..10.0)
+	val border = settings.boolean("border", false, "Border")
+	val background = settings.boolean("background", true, "Background")
+	val backgroundStyle = settings.colorStyle("background", Color(0x0e0e12), "Background Color", alpha = 170)
 
 	private val renderer = WaypointRenderer(this)
 	private var wasDead = false
-
-	override val settingsSections: List<SettingsSection> =
-		listOf(
-			SettingsHeading("This world"),
-			WaypointListSection(this),
-			SettingsHeading("Creating"),
-			SettingsGroup(
-				KeySettingControl("New Waypoint Key", createKey),
-				BooleanSettingControl("Waypoint at Last Death", deathWaypoint),
-			),
-			SettingsHeading("Display"),
-			SettingsGroup(
-				BooleanSettingControl("Beams", beams),
-				ChoiceSettingControl("Maximum Distance", range),
-			),
-			SettingsHeading("Label"),
-			SettingsGroup(
-				BooleanSettingControl("Show Distance", showDistance),
-				SliderSettingControl("Scale", scale, 0.5, 2.0),
-				SliderSettingControl("Padding", padding, 0.0, 10.0),
-				BooleanSettingControl("Border", border),
-				BooleanSettingControl("Background", background),
-				ColorSettingControl("Background Color", backgroundStyle),
-			),
-		)
 
 	init {
 		EventManager.register(this::onRender)

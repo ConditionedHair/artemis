@@ -8,37 +8,26 @@ import com.github.conditioner.artemis.mod.ModDescriptor
 import com.github.conditioner.artemis.platform.GameVersion
 import com.github.conditioner.artemis.ui.hud.HudElements
 import com.github.conditioner.artemis.ui.render.Canvas
-import com.github.conditioner.artemis.ui.settings.control.BooleanSettingControl
-import com.github.conditioner.artemis.ui.settings.control.ColorSettingControl
-import com.github.conditioner.artemis.ui.settings.control.SettingsLabel
-import com.github.conditioner.artemis.ui.settings.control.SliderSettingControl
-import com.github.conditioner.artemis.ui.settings.control.TextSettingControl
-import com.github.conditioner.artemis.ui.settings.section.SettingsGroup
-import com.github.conditioner.artemis.ui.settings.section.SettingsSection
 import java.awt.Color
 
 class LatencyHud : HudMod(), ModDescriptor by Companion {
-	val format = settings.string("format", "#pingms")
-	val updateRate = settings.double("updateRate", 1000.0)
-	val showInSinglePlayer = settings.boolean("showInSinglePlayer", true)
-	val colorByValue = settings.boolean("colorByValue", false)
-	val ping = settings.colorStyle("ping", Color.WHITE)
+	val updateRate = settings.double("updateRate", 1000.0, "Update Rate (ms)", 1000.0..5000.0)
+	val format = settings.string("format", "#pingms", "Format String")
 
-	override val settingsSections: List<SettingsSection> =
-		listOf(
-			SettingsGroup(
-				SliderSettingControl("Update Rate (ms)", updateRate, 1000.0, 5000.0),
-				TextSettingControl("Format String", format),
-				SettingsLabel("#ping: current, #avg: average, #high: highest"),
-				BooleanSettingControl("Show in Single Player", showInSinglePlayer),
-				BooleanSettingControl("Color By Value", colorByValue),
-			),
-			SettingsGroup(
-				ColorSettingControl("Background Color", background),
-				SliderSettingControl("Background Radius", backgroundRadius, 0.0, 16.0),
-				ColorSettingControl("Ping Color", ping),
-			),
-		)
+	init {
+		settings.hint("#ping: current, #avg: average, #high: highest")
+	}
+
+	val showInSinglePlayer = settings.boolean("showInSinglePlayer", true, "Show in Single Player")
+	val colorByValue = settings.boolean("colorByValue", false, "Color By Value")
+
+	init {
+		settings.group()
+		settings.show(background, "Background Color")
+		settings.show(backgroundRadius, "Background Radius", 0.0..16.0)
+	}
+
+	val ping = settings.colorStyle("ping", Color.WHITE, "Ping Color")
 
 	private val state = LatencyState { address -> ArtemisClient.platform.observations.ping(address) }
 	private var singleplayer = false

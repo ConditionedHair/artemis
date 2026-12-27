@@ -5,61 +5,43 @@ import com.github.conditioner.artemis.mod.ConfigurableMod
 import com.github.conditioner.artemis.mod.ModCategory
 import com.github.conditioner.artemis.mod.ModDescriptor
 import com.github.conditioner.artemis.mod.settings.Setting
-import com.github.conditioner.artemis.ui.settings.control.BooleanSettingControl
-import com.github.conditioner.artemis.ui.settings.control.ColorSettingControl
-import com.github.conditioner.artemis.ui.settings.control.SliderSettingControl
-import com.github.conditioner.artemis.ui.settings.section.SettingsGroup
-import com.github.conditioner.artemis.ui.settings.section.SettingsHeading
-import com.github.conditioner.artemis.ui.settings.section.SettingsSection
 import java.awt.Color
 
 class NametagsMod : ConfigurableMod(), ModDescriptor by Companion {
-	val scale = settings.double("scale", 1.0)
-	val verticalOffset = settings.double("verticalOffset", 0.0)
-	val textShadow = settings.boolean("textShadow", false)
-	val customTextColor = settings.boolean("customTextColor", false)
-	val text = settings.colorStyle("text", Color.WHITE)
-	val background = settings.boolean("background", true)
-	val backgroundStyle = settings.colorStyle("background", Color.BLACK, alpha = 64)
-	val padding = settings.double("padding", 1.0)
-	val cornerRadius = settings.double("cornerRadius", 0.0)
-	val showSelf = settings.boolean("showSelf", true)
-	val showInInventory = settings.boolean("showInInventory", false)
-	val hideAll = settings.boolean("hideAll", false)
-	val showPlayersWithHiddenHud = settings.boolean("showPlayersWithHiddenHud", false)
-	val showArmorStandsWithHiddenHud = settings.boolean("showArmorStandsWithHiddenHud", false)
-	val showOthersWithHiddenHud = settings.boolean("showOthersWithHiddenHud", false)
+	init {
+		settings.group("Visibility")
+	}
 
-	override val settingsSections: List<SettingsSection> =
-		listOf(
-			SettingsHeading("Visibility"),
-			SettingsGroup(
-				BooleanSettingControl("Show Own Nametag", showSelf),
-				BooleanSettingControl("Show in Inventory", showInInventory),
-				BooleanSettingControl("Hide All Nametags", hideAll),
-			),
-			SettingsHeading("Position and Text"),
-			SettingsGroup(
-				SliderSettingControl("Scale", scale, 0.25, 1.0),
-				SliderSettingControl("Vertical Offset", verticalOffset, -1.0, 2.0),
-				BooleanSettingControl("Text Shadow", textShadow),
-				BooleanSettingControl("Custom Text Color", customTextColor),
-				ColorSettingControl("Text Color", text),
-			),
-			SettingsHeading("Background"),
-			SettingsGroup(
-				BooleanSettingControl("Background", background),
-				ColorSettingControl("Background Color", backgroundStyle),
-				SliderSettingControl("Padding", padding, 0.0, 8.0),
-				SliderSettingControl("Corner Radius", cornerRadius, 0.0, 8.0),
-			),
-			SettingsHeading("Visible with F1"),
-			SettingsGroup(
-				BooleanSettingControl("Players", showPlayersWithHiddenHud),
-				BooleanSettingControl("Armor Stands", showArmorStandsWithHiddenHud),
-				BooleanSettingControl("Other Entities", showOthersWithHiddenHud),
-			),
-		)
+	val showSelf = settings.boolean("showSelf", true, "Show Own Nametag")
+	val showInInventory = settings.boolean("showInInventory", false, "Show in Inventory")
+	val hideAll = settings.boolean("hideAll", false, "Hide All Nametags")
+
+	init {
+		settings.group("Position and Text")
+	}
+
+	val scale = settings.double("scale", 1.0, "Scale", 0.25..1.0)
+	val verticalOffset = settings.double("verticalOffset", 0.0, "Vertical Offset", -1.0..2.0)
+	val textShadow = settings.boolean("textShadow", false, "Text Shadow")
+	val customTextColor = settings.boolean("customTextColor", false, "Custom Text Color")
+	val text = settings.colorStyle("text", Color.WHITE, "Text Color")
+
+	init {
+		settings.group("Background")
+	}
+
+	val background = settings.boolean("background", true, "Background")
+	val backgroundStyle = settings.colorStyle("background", Color.BLACK, "Background Color", alpha = 64)
+	val padding = settings.double("padding", 1.0, "Padding", 0.0..8.0)
+	val cornerRadius = settings.double("cornerRadius", 0.0, "Corner Radius", 0.0..8.0)
+
+	init {
+		settings.group("Visible with F1")
+	}
+
+	val showPlayersWithHiddenHud = settings.boolean("showPlayersWithHiddenHud", false, "Players")
+	val showArmorStandsWithHiddenHud = settings.boolean("showArmorStandsWithHiddenHud", false, "Armor Stands")
+	val showOthersWithHiddenHud = settings.boolean("showOthersWithHiddenHud", false, "Other Entities")
 
 	init {
 		instance = this

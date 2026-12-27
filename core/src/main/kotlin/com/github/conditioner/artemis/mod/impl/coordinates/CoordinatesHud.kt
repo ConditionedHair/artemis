@@ -12,13 +12,6 @@ import com.github.conditioner.artemis.platform.GameVersion
 import com.github.conditioner.artemis.platform.PositionSample
 import com.github.conditioner.artemis.ui.hud.HudElements
 import com.github.conditioner.artemis.ui.render.Canvas
-import com.github.conditioner.artemis.ui.settings.control.BooleanSettingControl
-import com.github.conditioner.artemis.ui.settings.control.ChoiceSettingControl
-import com.github.conditioner.artemis.ui.settings.control.ColorSettingControl
-import com.github.conditioner.artemis.ui.settings.control.ConditionalSettingControl
-import com.github.conditioner.artemis.ui.settings.control.SliderSettingControl
-import com.github.conditioner.artemis.ui.settings.section.SettingsGroup
-import com.github.conditioner.artemis.ui.settings.section.SettingsSection
 import java.awt.Color
 import java.util.Locale
 
@@ -34,60 +27,33 @@ class CoordinatesHud : MeasuredHud(), ModDescriptor by Companion {
 		CURRENT("Current"),
 	}
 
-	val layout = settings.choice("displayMode", Layout.VERTICAL)
-	val dimension = settings.choice("dimensionMode", Dimension.CURRENT)
-	val decimalPlaces = settings.choice("decimalPlaces", 0, "0", "1", "2", "3")
-	val showAxis = settings.boolean("showAxis", true)
-	val showDirection = settings.boolean("showDirection", false)
-	val alignDirection = settings.boolean("alignDirection", true)
-	val showX = settings.boolean("showX", true)
-	val showY = settings.boolean("showY", true)
-	val showZ = settings.boolean("showZ", true)
-	val showYaw = settings.boolean("showYaw", false)
-	val showPitch = settings.boolean("showPitch", false)
-	val perAxisColors = settings.boolean("perAxisColors", false)
-	val tag = settings.colorStyle("tag", Color.WHITE)
-	val gps = settings.colorStyle("gps", Color.WHITE)
+	val layout = settings.choice("displayMode", Layout.VERTICAL, "Layout")
+	val dimension = settings.choice("dimensionMode", Dimension.CURRENT, "Dimension")
+	val decimalPlaces = settings.choice("decimalPlaces", 0, "Decimal Places", listOf("0", "1", "2", "3"))
+	val showAxis = settings.boolean("showAxis", true, "Show Axis Labels")
+	val showDirection = settings.boolean("showDirection", false, "Show Direction")
+	val alignDirection =
+		settings.boolean("alignDirection", true, "Align Direction (Vertical)") { showDirection.value }
+	val showX = settings.boolean("showX", true, "Show X")
+	val showY = settings.boolean("showY", true, "Show Y")
+	val showZ = settings.boolean("showZ", true, "Show Z")
+	val showYaw = settings.boolean("showYaw", false, "Show Yaw")
+	val showPitch = settings.boolean("showPitch", false, "Show Pitch")
+
+	init {
+		settings.group()
+		settings.show(background, "Background Color")
+		settings.show(backgroundRadius, "Background Radius", 0.0..16.0)
+	}
+
+	val tag = settings.colorStyle("tag", Color.WHITE, "Coordinates Label Color")
+	val gps = settings.colorStyle("gps", Color.WHITE, "Coordinates Color")
+	val perAxisColors = settings.boolean("perAxisColors", false, "Per-Axis Label Colors")
 
 	val axisStyles: Map<String, ColorStyle> =
 		axisColors.mapValuesTo(LinkedHashMap()) { (axis, color) ->
-			settings.colorStyle(axis.lowercase(Locale.ROOT), color)
+			settings.colorStyle(axis.lowercase(Locale.ROOT), color, "$axis Label Color") { perAxisColors.value }
 		}
-
-	override val settingsSections: List<SettingsSection> =
-		listOf(
-			SettingsGroup(
-				ChoiceSettingControl("Layout", layout),
-				ChoiceSettingControl("Dimension", dimension),
-				ChoiceSettingControl("Decimal Places", decimalPlaces),
-				BooleanSettingControl("Show Axis Labels", showAxis),
-				BooleanSettingControl("Show Direction", showDirection),
-				ConditionalSettingControl(
-					BooleanSettingControl("Align Direction (Vertical)", alignDirection)
-				) {
-					showDirection.value
-				},
-				BooleanSettingControl("Show X", showX),
-				BooleanSettingControl("Show Y", showY),
-				BooleanSettingControl("Show Z", showZ),
-				BooleanSettingControl("Show Yaw", showYaw),
-				BooleanSettingControl("Show Pitch", showPitch),
-			),
-			SettingsGroup(
-				ColorSettingControl("Background Color", background),
-				SliderSettingControl("Background Radius", backgroundRadius, 0.0, 16.0),
-				ColorSettingControl("Coordinates Label Color", tag),
-				ColorSettingControl("Coordinates Color", gps),
-				BooleanSettingControl("Per-Axis Label Colors", perAxisColors),
-				*axisStyles
-					.map { (axis, style) ->
-						ConditionalSettingControl(ColorSettingControl("$axis Label Color", style)) {
-							perAxisColors.value
-						}
-					}
-					.toTypedArray(),
-			),
-		)
 
 	private var sample = PositionSample()
 

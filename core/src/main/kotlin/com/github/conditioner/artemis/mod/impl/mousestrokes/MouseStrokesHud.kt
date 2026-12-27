@@ -7,12 +7,6 @@ import com.github.conditioner.artemis.mod.settings.Labeled
 import com.github.conditioner.artemis.platform.GameVersion
 import com.github.conditioner.artemis.ui.render.Canvas
 import com.github.conditioner.artemis.ui.render.GuiRenderer
-import com.github.conditioner.artemis.ui.settings.control.BooleanSettingControl
-import com.github.conditioner.artemis.ui.settings.control.ChoiceSettingControl
-import com.github.conditioner.artemis.ui.settings.control.ColorSettingControl
-import com.github.conditioner.artemis.ui.settings.control.SliderSettingControl
-import com.github.conditioner.artemis.ui.settings.section.SettingsGroup
-import com.github.conditioner.artemis.ui.settings.section.SettingsSection
 import com.github.conditioner.artemis.util.withAlpha
 import java.awt.Color
 import kotlin.math.ceil
@@ -24,46 +18,32 @@ class MouseStrokesHud : HudMod(), ModDescriptor by Companion {
 		SNAKE("Snake"),
 	}
 
-	val style = settings.choice("mode", Style.DOT)
-	val rawInput = settings.booleanAsInt("rawInput", false)
-	val middleDot = settings.booleanAsInt("middleDot", true)
-	val snakeHead = settings.booleanAsInt("snakeHead", true)
-	val size = settings.double("size", 48.0)
-	val sensitivity = settings.double("sensitivity", 1.0)
-	val range = settings.double("range", 60.0)
-	val snakeMillis = settings.double("snakeMs", 750.0)
-	val dotRadius = settings.double("dotRadius", 9.0)
-	val middleRadius = settings.double("middleRadius", 5.0)
-	val thickness = settings.double("thickness", 5.0)
-	val headRadius = settings.double("headRadius", 4.5)
-	val stroke = settings.colorStyle("stroke", Color.WHITE)
-	val middle = settings.colorStyle("middle", Color(255, 85, 85))
-	val head = settings.colorStyle("head", Color(85, 255, 255))
+	val style = settings.choice("mode", Style.DOT, "Style")
+	val rawInput = settings.booleanAsInt("rawInput", false, "Raw Mouse Input")
+	val middleDot = settings.booleanAsInt("middleDot", true, "Draw Middle Dot")
+	val snakeHead = settings.booleanAsInt("snakeHead", true, "Draw Snake Head")
+	val size = settings.double("size", 48.0, "HUD Size", 16.0..128.0)
+	val sensitivity = settings.double("sensitivity", 1.0, "Sensitivity", 0.1..5.0)
+	val range = settings.double("range", 60.0, "Movement Range", 10.0..200.0)
+	val snakeMillis = settings.double("snakeMs", 750.0, "Snake Length (ms)", 100.0..3000.0)
 
-	override val settingsSections: List<SettingsSection> =
-		listOf(
-			SettingsGroup(
-				ChoiceSettingControl("Style", style),
-				BooleanSettingControl("Raw Mouse Input", rawInput),
-				BooleanSettingControl("Draw Middle Dot", middleDot),
-				BooleanSettingControl("Draw Snake Head", snakeHead),
-				SliderSettingControl("HUD Size", size, 16.0, 128.0),
-				SliderSettingControl("Sensitivity", sensitivity, 0.1, 5.0),
-				SliderSettingControl("Movement Range", range, 10.0, 200.0),
-				SliderSettingControl("Snake Length (ms)", snakeMillis, 100.0, 3000.0),
-			),
-			SettingsGroup(
-				SliderSettingControl("Dot Radius (%)", dotRadius, 1.0, 30.0),
-				SliderSettingControl("Middle Dot Radius (%)", middleRadius, 1.0, 30.0),
-				SliderSettingControl("Snake Thickness (%)", thickness, 1.0, 30.0),
-				SliderSettingControl("Snake Head Radius (%)", headRadius, 1.0, 30.0),
-				SliderSettingControl("Background Radius", backgroundRadius, 0.0, 16.0),
-				ColorSettingControl("Background", background),
-				ColorSettingControl("Dot / Snake", stroke),
-				ColorSettingControl("Middle Dot", middle),
-				ColorSettingControl("Snake Head", head),
-			),
-		)
+	init {
+		settings.group()
+	}
+
+	val dotRadius = settings.double("dotRadius", 9.0, "Dot Radius (%)", 1.0..30.0)
+	val middleRadius = settings.double("middleRadius", 5.0, "Middle Dot Radius (%)", 1.0..30.0)
+	val thickness = settings.double("thickness", 5.0, "Snake Thickness (%)", 1.0..30.0)
+	val headRadius = settings.double("headRadius", 4.5, "Snake Head Radius (%)", 1.0..30.0)
+
+	init {
+		settings.show(backgroundRadius, "Background Radius", 0.0..16.0)
+		settings.show(background, "Background")
+	}
+
+	val stroke = settings.colorStyle("stroke", Color.WHITE, "Dot / Snake")
+	val middle = settings.colorStyle("middle", Color(255, 85, 85), "Middle Dot")
+	val head = settings.colorStyle("head", Color(85, 255, 255), "Snake Head")
 
 	private val motion = MouseStrokesState()
 	private var now = 0L

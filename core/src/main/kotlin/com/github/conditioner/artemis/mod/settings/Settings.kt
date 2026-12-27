@@ -1,15 +1,38 @@
 package com.github.conditioner.artemis.mod.settings
 
+import com.github.conditioner.artemis.input.InputCodes.KeyMapping
+import com.github.conditioner.artemis.platform.GameVersion
+import com.github.conditioner.artemis.ui.settings.control.BooleanSettingControl
+import com.github.conditioner.artemis.ui.settings.control.ChoiceSettingControl
+import com.github.conditioner.artemis.ui.settings.control.ColorSettingControl
+import com.github.conditioner.artemis.ui.settings.control.IntegerSettingControl
+import com.github.conditioner.artemis.ui.settings.control.KeySettingControl
+import com.github.conditioner.artemis.ui.settings.control.SettingsContent
+import com.github.conditioner.artemis.ui.settings.control.SettingsLabel
+import com.github.conditioner.artemis.ui.settings.control.SliderSettingControl
+import com.github.conditioner.artemis.ui.settings.control.TextSettingControl
+import com.github.conditioner.artemis.ui.settings.section.SettingsGroup
+import com.github.conditioner.artemis.ui.settings.section.SettingsHeading
+import com.github.conditioner.artemis.ui.settings.section.SettingsSection
 import java.awt.Color
 
 class Settings internal constructor(private val ownerName: () -> String?) {
+	private class DeclaredSection(val heading: String?, val section: SettingsSection)
+
 	private val declared = LinkedHashMap<String, Setting<*>>()
+	private val declaredSections = mutableListOf<DeclaredSection>()
 	private var migration: (SettingValues) -> SettingValues = { it }
 
 	var values = SettingValues()
 		set(value) {
 			field = migration(value)
 		}
+
+	val sections: List<SettingsSection>
+		get() =
+			declaredSections
+				.filterNot { it.section.isEmpty }
+				.flatMap { listOfNotNull(it.heading?.let(::SettingsHeading), it.section) }
 
 	fun defaults(): Map<String, Any?> =
 		declared.values.associateTo(LinkedHashMap()) { it.key to it.defaultStored() }
@@ -39,18 +62,72 @@ class Settings internal constructor(private val ownerName: () -> String?) {
 	private fun <T> stored(key: String, default: () -> T): Setting<T> =
 		declare(key, default, { it as T }, { it })
 
-	fun boolean(key: String, default: Boolean): Setting<Boolean> = stored(key) { default }
+	fun boolean(
+		key: String,
+		default: Boolean,
+		title: String? = null,
+		versions: List<GameVersion> = GameVersion.supported,
+		shownWhen: (() -> Boolean)? = null,
+	): Setting<Boolean> =
+		stored(key) { default }.titled(title, versions, shownWhen, ::BooleanSettingControl)
 
-	fun booleanAsInt(key: String, default: Boolean): Setting<Boolean> =
+	fun booleanAsInt(
+		key: String,
+		default: Boolean,
+		title: String? = null,
+		versions: List<GameVersion> = GameVersion.supported,
+		shownWhen: (() -> Boolean)? = null,
+	): Setting<Boolean> =
 		declare(key, { if (default) 1 else 0 }, { it != 0 }, { if (it) 1 else 0 })
+			.titled(title, versions, shownWhen, ::BooleanSettingControl)
 
 	fun int(key: String, default: Int): Setting<Int> = stored(key) { default }
 
+	fun int(
+		key: String,
+		default: Int,
+		title: String,
+		range: IntRange,
+		versions: List<GameVersion> = GameVersion.supported,
+		shownWhen: (() -> Boolean)? = null,
+	): Setting<Int> =
+		int(key, default).titled(title, versions, shownWhen) { text, setting ->
+			IntegerSettingControl(text, setting, range)
+		}
+
 	fun double(key: String, default: Double): Setting<Double> = stored(key) { default }
 
-	fun string(key: String, default: String): Setting<String> = stored(key) { default }
+	fun double(
+		key: String,
+		default: Double,
+		title: String,
+		range: ClosedFloatingPointRange<Double>,
+		versions: List<GameVersion> = GameVersion.supported,
+		shownWhen: (() -> Boolean)? = null,
+	): Setting<Double> = double(key, default).also { show(it, title, range, versions, shownWhen) }
 
-	fun color(key: String, default: Color): Setting<Color> = stored(key) { default }
+	fun string(
+		key: String,
+		default: String,
+		title: String? = null,
+		versions: List<GameVersion> = GameVersion.supported,
+		shownWhen: (() -> Boolean)? = null,
+	): Setting<String> = stored(key) { default }.titled(title, versions, shownWhen, ::TextSettingControl)
+
+	fun key(
+		key: String,
+		default: KeyMapping,
+		title: String? = null,
+		versions: List<GameVersion> = GameVersion.supported,
+		shownWhen: (() -> Boolean)? = null,
+	): Setting<KeyMapping> =
+		mapped(
+			key,
+			default,
+			{ name: String -> KeyMapping.entries.firstOrNull { it.name == name } ?: default },
+			KeyMapping::name,
+		)
+			.titled(title, versions, shownWhen, ::KeySettingControl)
 
 	fun <T> custom(key: String, default: () -> T): Setting<T> = stored(key, default)
 
@@ -64,32 +141,89 @@ class Settings internal constructor(private val ownerName: () -> String?) {
 		return declare(key, { encode(default) }, { decode(it as S) }, { encode(it) })
 	}
 
-	fun <E> choice(key: String, default: E): ChoiceSetting<E> where E : Enum<E>, E : Labeled =
-		choice(key, default) { it.label }
-
-	fun <E : Enum<E>> choice(key: String, default: E, label: (E) -> String): ChoiceSetting<E> =
-		choice(key, default, default.declaringJavaClass.enumConstants.toList(), label)
+	fun <E> choice(
+		key: String,
+		default: E,
+		title: String? = null,
+		versions: List<GameVersion> = GameVersion.supported,
+		shownWhen: (() -> Boolean)? = null,
+	): ChoiceSetting<E> where E : Enum<E>, E : Labeled =
+		choice(key, default, title, default.declaringJavaClass.enumConstants.toList(), { it.label }, versions, shownWhen)
 
 	fun <T> choice(
 		key: String,
 		default: T,
+		title: String?,
 		options: List<T>,
 		label: (T) -> String,
-	): ChoiceSetting<T> = declare(ChoiceSetting(this, key, default, options, label))
+		versions: List<GameVersion> = GameVersion.supported,
+		shownWhen: (() -> Boolean)? = null,
+	): ChoiceSetting<T> =
+		declare(ChoiceSetting(this, key, default, options, label))
+			.titled(title, versions, shownWhen, ::ChoiceSettingControl)
 
-	fun choice(key: String, default: Int, vararg labels: String): ChoiceSetting<Int> =
-		choice(key, default, labels.indices.toList()) { labels[it] }
+	fun choice(
+		key: String,
+		default: Int,
+		title: String?,
+		labels: List<String>,
+		versions: List<GameVersion> = GameVersion.supported,
+		shownWhen: (() -> Boolean)? = null,
+	): ChoiceSetting<Int> =
+		choice(key, default, title, labels.indices.toList(), { labels[it] }, versions, shownWhen)
 
 	fun colorStyle(
 		prefix: String,
 		color: Color,
+		title: String? = null,
 		alpha: Int = 255,
 		chroma: Boolean = false,
+		versions: List<GameVersion> = GameVersion.supported,
+		shownWhen: (() -> Boolean)? = null,
 	): ColorStyle =
 		ColorStyle(
 			prefix,
-			color(prefix + "Color", color),
+			stored(prefix + "Color") { color },
 			int(prefix + "Alpha", alpha),
 			boolean(prefix + "Chroma", chroma),
 		)
+			.titled(title, versions, shownWhen, ::ColorSettingControl)
+
+	fun group(heading: String? = null, section: SettingsSection = SettingsGroup()) {
+		declaredSections.add(DeclaredSection(heading, section))
+	}
+
+	fun hint(text: String, versions: List<GameVersion> = GameVersion.supported) =
+		add(SettingsLabel(text), versions)
+
+	fun show(
+		colors: ColorStyle,
+		title: String,
+		versions: List<GameVersion> = GameVersion.supported,
+		shownWhen: (() -> Boolean)? = null,
+	) = add(ColorSettingControl(title, colors), versions, shownWhen)
+
+	fun show(
+		setting: Setting<Double>,
+		title: String,
+		range: ClosedFloatingPointRange<Double>,
+		versions: List<GameVersion> = GameVersion.supported,
+		shownWhen: (() -> Boolean)? = null,
+	) = add(SliderSettingControl(title, setting, range), versions, shownWhen)
+
+	fun add(
+		control: SettingsContent,
+		versions: List<GameVersion> = GameVersion.supported,
+		shownWhen: (() -> Boolean)? = null,
+	) {
+		if (declaredSections.lastOrNull()?.section !is SettingsGroup) group()
+		(declaredSections.last().section as SettingsGroup).add(control, versions, shownWhen)
+	}
+
+	private fun <S> S.titled(
+		title: String?,
+		versions: List<GameVersion>,
+		shownWhen: (() -> Boolean)?,
+		control: (String, S) -> SettingsContent,
+	): S = also { if (title != null) add(control(title, it), versions, shownWhen) }
 }

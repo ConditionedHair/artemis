@@ -9,13 +9,6 @@ import com.github.conditioner.artemis.platform.GameItemStack
 import com.github.conditioner.artemis.platform.GamePlatform
 import com.github.conditioner.artemis.platform.GameVersion
 import com.github.conditioner.artemis.ui.render.Canvas
-import com.github.conditioner.artemis.ui.settings.control.BooleanSettingControl
-import com.github.conditioner.artemis.ui.settings.control.ChoiceSettingControl
-import com.github.conditioner.artemis.ui.settings.control.ColorSettingControl
-import com.github.conditioner.artemis.ui.settings.control.ConditionalSettingControl
-import com.github.conditioner.artemis.ui.settings.control.SliderSettingControl
-import com.github.conditioner.artemis.ui.settings.section.SettingsGroup
-import com.github.conditioner.artemis.ui.settings.section.SettingsSection
 import java.awt.Color
 
 class InventoryHud(private val platform: () -> GamePlatform = { ArtemisClient.platform }) :
@@ -30,38 +23,21 @@ class InventoryHud(private val platform: () -> GamePlatform = { ArtemisClient.pl
 		VANILLA("Vanilla"),
 	}
 
-	val inventory = settings.choice("inventory", Source.PLAYER)
-	val style = settings.choice("style", Style.CUSTOM)
-	val showTitle = settings.booleanAsInt("showTitle", true)
-	val decorations = settings.booleanAsInt("decorations", true)
-	val slotBounds = settings.booleanAsInt("slotBounds", false)
-	val slotRadius = settings.double("slotRadius", 0.0)
-	val slot = settings.colorStyle("slot", Color.BLACK, alpha = 96)
-	val text = settings.colorStyle("text", Color.WHITE)
+	val inventory = settings.choice("inventory", Source.PLAYER, "Inventory")
+	val style = settings.choice("style", Style.CUSTOM, "Style")
+	val showTitle = settings.booleanAsInt("showTitle", true, "Show Title")
+	val decorations = settings.booleanAsInt("decorations", true, "Item Decorations")
+	val slotBounds = settings.booleanAsInt("slotBounds", false, "Slot Bounds") { !vanilla }
+	val slot =
+		settings.colorStyle("slot", Color.BLACK, "Slot Bounds Color", alpha = 96) { !vanilla && slotBounds.value }
+	val slotRadius =
+		settings.double("slotRadius", 0.0, "Slot Bounds Radius", 0.0..8.0) { !vanilla && slotBounds.value }
+	val text = settings.colorStyle("text", Color.WHITE, "Title Color") { showTitle.value }
 
-	override val settingsSections: List<SettingsSection> =
-		listOf(
-			SettingsGroup(
-				ChoiceSettingControl("Inventory", inventory),
-				ChoiceSettingControl("Style", style),
-				BooleanSettingControl("Show Title", showTitle),
-				BooleanSettingControl("Item Decorations", decorations),
-				ConditionalSettingControl(BooleanSettingControl("Slot Bounds", slotBounds)) { !vanilla },
-				ConditionalSettingControl(ColorSettingControl("Slot Bounds Color", slot)) {
-					!vanilla && slotBounds.value
-				},
-				ConditionalSettingControl(SliderSettingControl("Slot Bounds Radius", slotRadius, 0.0, 8.0)) {
-					!vanilla && slotBounds.value
-				},
-				ConditionalSettingControl(ColorSettingControl("Title Color", text)) { showTitle.value },
-				ConditionalSettingControl(
-					SliderSettingControl("Background Radius", backgroundRadius, 0.0, 16.0)
-				) {
-					!vanilla
-				},
-				ConditionalSettingControl(ColorSettingControl("Background Color", background)) { !vanilla },
-			)
-		)
+	init {
+		settings.show(backgroundRadius, "Background Radius", 0.0..16.0) { !vanilla }
+		settings.show(background, "Background Color") { !vanilla }
+	}
 
 	private val vanilla get() = style.value == Style.VANILLA
 	private val titled get() = showTitle.value
