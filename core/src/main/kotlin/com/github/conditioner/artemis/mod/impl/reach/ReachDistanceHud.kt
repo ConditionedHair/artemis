@@ -15,8 +15,8 @@ import com.github.conditioner.artemis.ui.settings.control.ColorSettingControl
 import com.github.conditioner.artemis.ui.settings.control.SliderSettingControl
 import com.github.conditioner.artemis.ui.settings.section.SettingsGroup
 import com.github.conditioner.artemis.ui.settings.section.SettingsSection
-import com.github.conditioner.artemis.util.Maths
 import java.awt.Color
+import kotlin.math.roundToInt
 
 class ReachDistanceHud : HudMod(), ModDescriptor by Companion {
 	val mode =
@@ -57,7 +57,7 @@ class ReachDistanceHud : HudMod(), ModDescriptor by Companion {
 		val observations = ArtemisClient.platform.observations
 		if (attacker !== observations.clientPlayer) return
 		val distance = observations.targetDistance ?: return
-		reach = Maths.round(distance * 100.0) / 100.0
+		reach = (distance * 100.0).roundToInt() / 100.0
 	}
 
 	companion object : ModDescriptor {

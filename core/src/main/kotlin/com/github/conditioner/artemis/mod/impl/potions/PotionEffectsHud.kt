@@ -203,12 +203,12 @@ class PotionEffectsHud
 
 		private fun Canvas.drawRows(rows: List<PotionLayout.Row>) {
 			val now = System.currentTimeMillis()
-			for (row in rows) {
-				val hidden = PotionLayout.blinkHidden(row.effect, blinkThreshold.value, now, showPreview)
+			for ((effect, name, duration, icon) in rows) {
+				val hidden = PotionLayout.blinkHidden(effect, blinkThreshold.value, now, showPreview)
 				fun shown(part: PotionLayout.Part?, blink: Boolean) = part?.takeUnless { hidden && blink }
-				shown(row.icon, blinkIcon.value)?.let { part -> part.icon?.let { drawStatusIcon(it, part.x, part.y) } }
-				shown(row.name, blinkName.value)?.let { text(it.text, it.x, it.y, nameStyle) }
-				shown(row.duration, blinkDuration.value)?.let { text(it.text, it.x, it.y, durationStyle) }
+				shown(icon, blinkIcon.value)?.let { part -> part.icon?.let { drawStatusIcon(it, part.x, part.y) } }
+				shown(name, blinkName.value)?.let { text(it.text, it.x, it.y, nameStyle) }
+				shown(duration, blinkDuration.value)?.let { text(it.text, it.x, it.y, durationStyle) }
 			}
 		}
 

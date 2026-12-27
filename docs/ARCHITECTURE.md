@@ -1,6 +1,6 @@
 # Architecture
 
-Artemis has three Gradle modules. `core` holds every mod, setting, event and menu, and compiles without Minecraft or LWJGL. `versions/1.8.9` and `versions/1.21.10` supply native adapters, hooks and startup, and depend on `core`, never the reverse. [MULTIVERSION.md](MULTIVERSION.md) covers the version side.
+Artemis has three game modules and a [launcher](LAUNCHER.md). `core` holds every mod, setting, event and menu, and compiles without Minecraft or LWJGL. `versions/1.8.9` and `versions/1.21.10` supply native adapters, hooks and startup, and depend on `core`, never the reverse. `launcher` is a separate desktop program that reads mod descriptors from `core` and starts the versions through Gradle. Nothing depends on it. [MULTIVERSION.md](MULTIVERSION.md) covers the version side.
 
 ## Startup
 

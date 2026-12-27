@@ -7,7 +7,8 @@ import java.nio.file.attribute.PosixFilePermissions
 import java.security.MessageDigest
 import java.util.UUID
 
-val devLoginSha256 = "dfb3379a190c57c9601f34adc5bcb01c7d3298ffa02c97f1b26428c9301bbf86"
+val devLoginVersion = providers.gradleProperty("DEVLOGIN_VERSION").get()
+val devLoginSha256 = providers.gradleProperty("DEVLOGIN_SHA256").get()
 val loginModes = setOf("offline", "microsoft")
 val loginMode = providers.gradleProperty("clientLogin").orElse("offline").get()
 require(loginMode in loginModes) {
@@ -86,7 +87,7 @@ if (loginMode == "microsoft") {
 	repositories {
 		maven("https://maven.covers1624.net") { content { includeModule("net.covers1624", "DevLogin") } }
 	}
-	dependencies { add(clientLogin.name, "net.covers1624:DevLogin:0.1.0.5") }
+	dependencies { add(clientLogin.name, "net.covers1624:DevLogin:$devLoginVersion") }
 
 	tasks.named<JavaExec>("runClient") {
 		val gameMainClass = mainClass.get()
