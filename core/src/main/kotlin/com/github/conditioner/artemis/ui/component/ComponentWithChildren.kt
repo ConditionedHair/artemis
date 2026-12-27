@@ -8,10 +8,8 @@ import com.github.conditioner.artemis.ui.style.ComponentStyles
 import java.util.concurrent.CopyOnWriteArrayList
 
 abstract class ComponentWithChildren<S : ComponentStyles> : Component<S>() {
-	private val components = CopyOnWriteArrayList<Component<*>>()
-
 	val children: List<Component<*>>
-		get() = components
+		field = CopyOnWriteArrayList<Component<*>>()
 
 	var layout: Layout = DefaultLayout()
 
@@ -25,7 +23,7 @@ abstract class ComponentWithChildren<S : ComponentStyles> : Component<S>() {
 		requireIdle()
 		require(child.parent == null) { "Component already has a parent" }
 		require(generateSequence<Component<*>>(this) { it.parent }.none { it === child }) { "Component cycle" }
-		components.add(child)
+		children.add(child)
 		child.parent = this
 		return child
 	}
@@ -37,7 +35,7 @@ abstract class ComponentWithChildren<S : ComponentStyles> : Component<S>() {
 	fun removeChild(child: Component<*>): Boolean {
 		requireIdle()
 		val owner = screen
-		if (!components.remove(child)) return false
+		if (!children.remove(child)) return false
 		child.parent = null
 		owner?.input?.validate()
 		return true
@@ -46,7 +44,7 @@ abstract class ComponentWithChildren<S : ComponentStyles> : Component<S>() {
 	override fun intrinsicSize(renderer: GuiRenderer): Size = layout.measure(this)
 
 	override fun measure(renderer: GuiRenderer) {
-		components.forEach { if (it.visible) it.measure(renderer) }
+		children.forEach { if (it.visible) it.measure(renderer) }
 		super.measure(renderer)
 	}
 
