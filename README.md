@@ -89,7 +89,7 @@ To update, close the launcher and run the task again. It leaves vanilla and `lau
 
 | Mods | 1.8.9 | 1.21.10 |
 | --- | --- | --- |
-| Armor, Capes, Coordinates, CPS, FPS, Inventory, Keystrokes, Latency, Mouse Strokes, Nametags, Optimizations, Potions, Reach, Resource Pack, Toggle Sprint/Sneak | Yes | Yes (some options differ) |
+| Armor, Capes, Coordinates, CPS, FPS, Inventory, Keystrokes, Latency, Mouse Strokes, Nametags, Optimizations, Potions, Reach, Resource Pack, Toggle Sprint/Sneak, [Waypoints](docs/WAYPOINTS.md) | Yes | Yes (some options differ) |
 | Borderless Window, FOV, Item Physics, Legacy Animations | Yes | No |
 
 Four 1.8.9 fixes are always on and have no settings:

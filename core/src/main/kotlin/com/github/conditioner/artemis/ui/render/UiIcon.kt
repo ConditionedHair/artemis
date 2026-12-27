@@ -50,7 +50,7 @@ enum class UiIcon {
 				"CPSDisplay" -> CPS
 				"FOVModifier" -> FOV
 				"FPSDisplay" -> FPS
-				"Coordinates" -> GPS
+				"Coordinates", "Waypoints" -> GPS
 				"ItemPhysics" -> ITEM_PHYSICS
 				"KeystrokesDisplay" -> KEYSTROKES
 				"OldAnimations" -> OLD_ANIMATIONS

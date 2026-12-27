@@ -1,5 +1,6 @@
 package com.github.conditioner.artemis.platform.minecraft12110
 
+import com.github.conditioner.artemis.platform.CameraSample
 import com.github.conditioner.artemis.platform.EffectIcon
 import com.github.conditioner.artemis.platform.GameObservations
 import com.github.conditioner.artemis.platform.LatencyConnection
@@ -9,6 +10,7 @@ import com.github.conditioner.artemis.platform.PotionEntry
 import com.github.conditioner.artemis.platform.StatusPing
 import net.minecraft.client.Minecraft
 import net.minecraft.world.level.Level
+import net.minecraft.world.level.storage.LevelResource
 
 internal object Minecraft12110GameObservations : GameObservations {
 	override val fps: Int
@@ -55,6 +57,24 @@ internal object Minecraft12110GameObservations : GameObservations {
 			val hit = client.hitResult ?: return null
 			return client.player?.getEyePosition(1f)?.let(hit.location::distanceTo)
 		}
+
+	override val camera: CameraSample?
+		get() = Minecraft12110Camera.sample()
+
+	override val worldId: String?
+		get() {
+			val client = Minecraft.getInstance()
+			if (client.level == null) return null
+			if (!client.isLocalServer) return client.currentServer?.ip?.let { "server/${it.lowercase()}" }
+			val folder = client.singleplayerServer?.getWorldPath(LevelResource.ROOT)?.toAbsolutePath()?.normalize()
+			return folder?.fileName?.let { "local/$it" }
+		}
+
+	override val hudHidden: Boolean
+		get() = Minecraft.getInstance().options.hideGui
+
+	override val dead: Boolean
+		get() = Minecraft.getInstance().player?.isDeadOrDying == true
 
 	override fun effectIcon(index: Int): EffectIcon? = Minecraft12110Effects.icon(index)
 

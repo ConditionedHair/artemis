@@ -21,6 +21,7 @@ internal val injectors: List<Injector> by lazy {
 		MinecraftInjector,
 		GuiContainerInjector,
 		EntityRendererInjector,
+		ActiveRenderInfoInjector,
 		GuiIngameInjector,
 		GuiScreenInjector,
 		MouseHelperInjector,

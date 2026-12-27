@@ -3,6 +3,7 @@ CL: fzy net/minecraft/client/KeyboardHandler
 CL: gth net/minecraft/client/input/KeyEvent
 CL: hfk net/minecraft/client/renderer/GameRenderer
 CL: fzp net/minecraft/client/DeltaTracker
+CL: hgb net/minecraft/client/renderer/PerspectiveProjectionMatrixBuffer
 CL: gnq net/minecraft/client/gui/screens/inventory/AbstractContainerScreen
 CL: gaa net/minecraft/client/MouseHandler
 CL: gtj net/minecraft/client/input/MouseButtonInfo
@@ -56,6 +57,8 @@ MD: fzz/x ()V net/minecraft/client/Minecraft/tick ()V
 MD: fzz/r ()V net/minecraft/client/Minecraft/destroy ()V
 MD: fzy/a (JILgth;)V net/minecraft/client/KeyboardHandler/keyPress (JILnet/minecraft/client/input/KeyEvent;)V
 MD: hfk/a (Lfzp;Z)V net/minecraft/client/renderer/GameRenderer/render (Lnet/minecraft/client/DeltaTracker;Z)V
+MD: hfk/a (Lfzp;)V net/minecraft/client/renderer/GameRenderer/renderLevel (Lnet/minecraft/client/DeltaTracker;)V
+MD: hgb/a (Lorg/joml/Matrix4f;)Lcom/mojang/blaze3d/buffers/GpuBufferSlice; net/minecraft/client/renderer/PerspectiveProjectionMatrixBuffer/getBuffer (Lorg/joml/Matrix4f;)Lcom/mojang/blaze3d/buffers/GpuBufferSlice;
 MD: gnq/aZ_ ()V net/minecraft/client/gui/screens/inventory/AbstractContainerScreen/removed ()V
 MD: gaa/a (JLgtj;I)V net/minecraft/client/MouseHandler/onButton (JLnet/minecraft/client/input/MouseButtonInfo;I)V
 MD: gaa/a (D)V net/minecraft/client/MouseHandler/turnPlayer (D)V

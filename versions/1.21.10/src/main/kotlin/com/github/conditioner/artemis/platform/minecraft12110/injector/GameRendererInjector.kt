@@ -7,11 +7,13 @@ import com.github.conditioner.artemis.injection.Hook
 import com.github.conditioner.artemis.injection.Injector
 import com.github.conditioner.artemis.injection.Modify
 import com.github.conditioner.artemis.injection.callsTo
+import com.github.conditioner.artemis.platform.minecraft12110.Minecraft12110Camera
 import com.github.conditioner.artemis.platform.minecraft12110.Minecraft12110Platform
 import com.github.conditioner.artemis.platform.minecraft12110.Minecraft12110Splash
 import net.minecraft.client.Minecraft
 import net.minecraft.client.gui.GuiGraphics
 import net.minecraft.client.gui.render.state.GuiRenderState
+import org.joml.Matrix4f
 import org.objectweb.asm.Opcodes.*
 import org.objectweb.asm.tree.*
 
@@ -36,6 +38,25 @@ internal object GameRendererInjector : Injector() {
 			add(callback("render", "(Ljava/lang/Object;Ljava/lang/Object;)V"))
 		})
 	}
+
+	@Modify("renderLevel", "(Lnet/minecraft/client/DeltaTracker;)V")
+	fun patchRenderLevel(method: MethodNode) {
+		if (hasCallback(method, "captureCamera")) return
+		val upload = method.callsTo(
+			hookSymbols,
+			"net/minecraft/client/renderer/PerspectiveProjectionMatrixBuffer",
+			"getBuffer",
+			"(Lorg/joml/Matrix4f;)Lcom/mojang/blaze3d/buffers/GpuBufferSlice;",
+			expected = 1,
+		).single()
+		method.instructions.insertBefore(upload, InsnList().apply {
+			add(InsnNode(DUP))
+			add(callback("captureCamera", "(Ljava/lang/Object;)V"))
+		})
+	}
+
+	@JvmStatic
+	fun captureCamera(projection: Any) = Minecraft12110Camera.capture(projection as Matrix4f)
 
 	@JvmStatic
 	fun render(graphics: Any, elements: Any) {

@@ -1,5 +1,6 @@
 package com.github.conditioner.artemis.platform.minecraft189
 
+import com.github.conditioner.artemis.platform.CameraSample
 import com.github.conditioner.artemis.platform.PingRequest
 import com.github.conditioner.artemis.platform.LatencyConnection
 import com.github.conditioner.artemis.platform.PotionEntry
@@ -52,6 +53,23 @@ internal object Minecraft189GameObservations : GameObservations {
 			val hit = client.objectMouseOver ?: return null
 			return client.thePlayer?.getPositionEyes(1.0F)?.let(hit.hitVec::distanceTo)
 		}
+
+	override val camera: CameraSample?
+		get() = Minecraft189Camera.sample()
+
+	override val worldId: String?
+		get() {
+			val client = Minecraft.getMinecraft()
+			if (client.theWorld == null) return null
+			if (client.isSingleplayer) return client.integratedServer?.folderName?.let { "local/$it" }
+			return client.currentServerData?.serverIP?.let { "server/${it.lowercase()}" }
+		}
+
+	override val hudHidden: Boolean
+		get() = Minecraft.getMinecraft().gameSettings.hideGUI
+
+	override val dead: Boolean
+		get() = Minecraft.getMinecraft().thePlayer?.let { it.health <= 0f } == true
 
 	override fun effectIcon(index: Int): EffectIcon = Minecraft189Effects.icon(index)
 

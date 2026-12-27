@@ -42,7 +42,7 @@ Features read the game through `ArtemisClient.platform`, never by checking the v
 | Member | Provides |
 | --- | --- |
 | `input: GameInput` | Mouse position and wheel, held keys, bindings, mouse motion and movement policy |
-| `observations: GameObservations` | FPS, position, effects, connection, local player, target distance and status pings |
+| `observations: GameObservations` | FPS, position, effects, connection, local player, target distance, status pings, the last world camera, world identity, F1 state and death |
 | `window: GameWindow` | Fullscreen state, borderless and window restoration |
 | `player`, `enderChest: EnderChestSource`, `items` | Inventory views, the open Ender Chest window and item creation |
 | `renderer`, `font` | Typed drawing |
@@ -59,7 +59,7 @@ val preview = platform.items.createStack("minecraft:diamond_boots", damage = 30)
 Rules:
 
 - Every member is abstract, so a new version cannot compile until it answers each one. Do not return invented values for something a version lacks: leave that version out of the mod's `supportedVersions`.
-- Types that cross the seam live in `platform` (`Keybind`, `PositionSample`, `PotionEntry`, `LatencyConnection`, `PingRequest`, `ResourcePackInfo`, `MouseMotionSample`), so a version never imports a mod package for its data.
+- Types that cross the seam live in `platform` (`Keybind`, `CameraSample`, `PositionSample`, `PotionEntry`, `LatencyConnection`, `PingRequest`, `ResourcePackInfo`, `MouseMotionSample`), so a version never imports a mod package for its data.
 - Read live views on the game thread and re-read them after a world change. `player` is null outside a world.
 - `armor` omits empty slots, while `equippedArmor` keeps four, boots first. `items` lists the main inventory and armour once.
 - `renderHandle` and textures are opaque. Pass them to the renderer and never cast them.

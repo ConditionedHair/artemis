@@ -19,6 +19,7 @@ import com.github.conditioner.artemis.mod.impl.nametag.NametagsMod
 import com.github.conditioner.artemis.mod.impl.potions.PotionEffectsHud
 import com.github.conditioner.artemis.mod.impl.reach.ReachDistanceHud
 import com.github.conditioner.artemis.mod.impl.resourcepack.ResourcePackHud
+import com.github.conditioner.artemis.mod.impl.waypoints.WaypointsMod
 import com.github.conditioner.artemis.mod.settings.ModSettingsStore
 import com.github.conditioner.artemis.platform.GameVersion
 
@@ -44,6 +45,7 @@ object ModRegistry {
 			Registration(ResourcePackHud, ::ResourcePackHud),
 			Registration(NametagsMod, ::NametagsMod),
 			Registration(CapesMod, ::CapesMod),
+			Registration(WaypointsMod, ::WaypointsMod),
 			Registration(ToggleMovementMod, ::ToggleMovementMod),
 			Registration(BorderlessWindowMod, ::BorderlessWindowMod),
 		)

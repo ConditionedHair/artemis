@@ -8,6 +8,10 @@ interface GameObservations {
 	val connection: LatencyConnection
 	val clientPlayer: Any?
 	val targetDistance: Double?
+	val camera: CameraSample?
+	val worldId: String?
+	val hudHidden: Boolean
+	val dead: Boolean
 
 	fun effectIcon(index: Int): EffectIcon?
 
