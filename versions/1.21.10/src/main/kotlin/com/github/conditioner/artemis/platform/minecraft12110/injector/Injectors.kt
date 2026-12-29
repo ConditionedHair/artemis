@@ -29,6 +29,12 @@ internal val injectors: List<Injector> by lazy {
 		VertexSortingInjector,
 		AbstractClientPlayerInjector,
 		CapeLayerInjector,
+		CubeDefinitionInjector,
+		ModelFeatureRendererInjector,
+		AvatarRendererInjector,
+		PlayerSkinRenderCacheInjector,
+		SkinTextureDownloaderInjector,
+		ReloadableTextureInjector,
 		LoadingOverlayInjector,
 	)
 }

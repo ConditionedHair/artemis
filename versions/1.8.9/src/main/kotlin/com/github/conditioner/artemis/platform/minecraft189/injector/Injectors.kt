@@ -50,5 +50,9 @@ internal val injectors: List<Injector> by lazy {
 		SoundHandlerInjector,
 		ModelBakeryInjector,
 		TextureMapInjector,
+		ThreadDownloadImageDataInjector,
+		RenderPlayerInjector,
+		ModelHumanoidHeadInjector,
+		TileEntitySkullRendererInjector,
 	)
 }

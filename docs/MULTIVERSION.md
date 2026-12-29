@@ -84,6 +84,7 @@ Gradle compiles against a named copy of the client and remaps Artemis to runtime
 | `LevelRenderer`, `EntityRenderer`, `EntityRenderDispatcher`, `BlockEntityRenderDispatcher` | [Entity culling](OPTIMIZATIONS.md#entity-culling) |
 | `VertexSorting.lambda$byDistance$2` | [Translucent sorting](OPTIMIZATIONS.md#fast-translucent-sorting) |
 | `AbstractClientPlayer.getSkin`, `CapeLayer.submit` | [Capes](CAPES.md) |
+| `CubeDefinition.bake`, `ModelFeatureRenderer.renderModel`, `AvatarRenderer.renderHand`, `PlayerSkinRenderCache.playerSkinRenderType`, `SkinTextureDownloader.registerTextureInManager`, `ReloadableTexture.apply` | [3D Skin Layers](SKIN_LAYERS.md) |
 
 `NameTagFeatureRenderer.render` is patched at HEAD because vanilla's frame at the final return declares every local dead.
 
