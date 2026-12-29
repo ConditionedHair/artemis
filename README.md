@@ -89,7 +89,7 @@ To update, close the launcher and run the task again. It leaves vanilla and `lau
 
 | Mods | 1.8.9 | 1.21.10 |
 | --- | --- | --- |
-| Armor, Capes, Coordinates, CPS, FPS, Inventory, Keystrokes, Latency, Mouse Strokes, Nametags, Optimizations, Potions, Reach, Resource Pack, Toggle Sprint/Sneak, [Waypoints](docs/WAYPOINTS.md) | Yes | Yes (some options differ) |
+| [3D Skin Layers](docs/SKIN_LAYERS.md), Armor, Capes, Coordinates, CPS, FPS, Inventory, Keystrokes, Latency, Mouse Strokes, Nametags, Optimizations, Potions, Reach, Resource Pack, Toggle Sprint/Sneak, [Waypoints](docs/WAYPOINTS.md) | Yes | Yes (some options differ) |
 | Borderless Window, FOV, Item Physics, Legacy Animations | Yes | No |
 
 Four 1.8.9 fixes are always on and have no settings:
@@ -136,7 +136,7 @@ These start offline. Add `-PclientLogin=microsoft` to sign in, which online-mode
 - [MULTIVERSION.md](docs/MULTIVERSION.md): version layout, hooks and adding a version
 - [BUILDING.md](docs/BUILDING.md): tasks, inputs, runtimes and login
 - [UI.md](docs/UI.md): the menu engine, motion and the HUD editor
-- [HUDS.md](docs/HUDS.md), [NAMETAGS.md](docs/NAMETAGS.md), [CAPES.md](docs/CAPES.md): what each mod does
+- [HUDS.md](docs/HUDS.md), [NAMETAGS.md](docs/NAMETAGS.md), [CAPES.md](docs/CAPES.md), [SKIN_LAYERS.md](docs/SKIN_LAYERS.md): what each mod does
 - [OPTIMIZATIONS.md](docs/OPTIMIZATIONS.md), [RENDERER.md](docs/RENDERER.md): performance features and the 1.8.9 terrain renderer
 - [VALIDATION.md](docs/VALIDATION.md): manual checks and known limitations
 

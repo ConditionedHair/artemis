@@ -104,3 +104,23 @@ MD: gdd/b (Lgda;Lbes;III)V net/minecraft/client/gui/GuiGraphics/drawString (Lnet
 MD: gdd/a (Lgda;Lbes;IIIZ)V net/minecraft/client/gui/GuiGraphics/drawString (Lnet/minecraft/client/gui/Font;Lnet/minecraft/util/FormattedCharSequence;IIIZ)V
 MD: gdd/b (Lgda;Lxx;III)V net/minecraft/client/gui/GuiGraphics/drawString (Lnet/minecraft/client/gui/Font;Lnet/minecraft/network/chat/Component;III)V
 MD: gdd/a (Lgda;Lxx;IIIZ)V net/minecraft/client/gui/GuiGraphics/drawString (Lnet/minecraft/client/gui/Font;Lnet/minecraft/network/chat/Component;IIIZ)V
+CL: fsy com/mojang/blaze3d/platform/NativeImage
+CL: fud com/mojang/blaze3d/vertex/VertexConsumer
+CL: gyo net/minecraft/client/model/geom/ModelPart
+CL: gyo$a net/minecraft/client/model/geom/ModelPart$Cube
+CL: gyr net/minecraft/client/model/geom/builders/CubeDefinition
+CL: hfz net/minecraft/client/renderer/OutlineBufferSource
+CL: hgc net/minecraft/client/renderer/PlayerSkinRenderCache
+CL: hgz$i net/minecraft/client/renderer/SubmitNodeStorage$ModelSubmit
+CL: hti net/minecraft/client/renderer/entity/player/AvatarRenderer
+CL: hxo net/minecraft/client/renderer/feature/ModelFeatureRenderer
+CL: icf net/minecraft/client/renderer/texture/ReloadableTexture
+CL: ich net/minecraft/client/renderer/texture/SkinTextureDownloader
+CL: icp net/minecraft/client/renderer/texture/TextureContents
+CL: jb$c net/minecraft/core/ClientAsset$Texture
+MD: gyr/a (II)Lgyo$a; net/minecraft/client/model/geom/builders/CubeDefinition/bake (II)Lnet/minecraft/client/model/geom/ModelPart$Cube;
+MD: hgc/a (Lczp;)Lhgk; net/minecraft/client/renderer/PlayerSkinRenderCache/playerSkinRenderType (Lnet/minecraft/world/entity/player/PlayerSkin;)Lnet/minecraft/client/renderer/RenderType;
+MD: hti/a (Lfua;Lhgy;ILamj;Lgyo;Z)V net/minecraft/client/renderer/entity/player/AvatarRenderer/renderHand (Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/SubmitNodeCollector;ILnet/minecraft/resources/ResourceLocation;Lnet/minecraft/client/model/geom/ModelPart;Z)V
+MD: hxo/a (Lhgz$i;Lhgk;Lfud;Lhfz;Lhfw$a;)V net/minecraft/client/renderer/feature/ModelFeatureRenderer/renderModel (Lnet/minecraft/client/renderer/SubmitNodeStorage$ModelSubmit;Lnet/minecraft/client/renderer/RenderType;Lcom/mojang/blaze3d/vertex/VertexConsumer;Lnet/minecraft/client/renderer/OutlineBufferSource;Lnet/minecraft/client/renderer/MultiBufferSource$BufferSource;)V
+MD: icf/a (Licp;)V net/minecraft/client/renderer/texture/ReloadableTexture/apply (Lnet/minecraft/client/renderer/texture/TextureContents;)V
+MD: ich/a (Ljb$c;Lfsy;)Ljava/util/concurrent/CompletableFuture; net/minecraft/client/renderer/texture/SkinTextureDownloader/registerTextureInManager (Lnet/minecraft/core/ClientAsset$Texture;Lcom/mojang/blaze3d/platform/NativeImage;)Ljava/util/concurrent/CompletableFuture;

@@ -24,6 +24,7 @@ All runs were on macOS arm64. Evidence is in the folder named in each row.
 | **Component UI engine**, 2026-12-25, `.cache/zabu-engine/` | See [Component UI engine](#component-ui-engine) | See the same section |
 | **Canvas HUDs, and vanilla menus restored**, 2026-12-26, `.cache/remove-replacements/game/` | See [Canvas HUDs and vanilla menus](#canvas-huds-and-vanilla-menus) | See the same section |
 | **Waypoints**, 2026-12-27, `.cache/waypoints/run/` | Both versions, simulated input, copied game folders: beam and label on a marked pillar from the front, turned, side, above, third person and while walking, through a wall, hidden with F1 and in another world or dimension. Creating, hiding, deleting, opening Edit, rebinding, the border and the last death waypoint | Servers, LAN, Realms, saving an edit, dying twice, other GUI scales, nausea, Maximum Distance, Windows and Linux |
+| **3D Skin Layers**, 2026-12-28, `.cache/skin-layers/run/` | See [SKIN_LAYERS.md](SKIN_LAYERS.md#verification) | See the same section |
 | **Per-frame screen input**, 2026-12-18 | The hook loads and a world starts | The raised menu frame limit |
 
 These runs predate the December 2026 cleanup, which removed the legacy settings view and moved the input, platform and injector code. That cleanup was checked by building both clients and comparing the patched 1.8.9 bytecode with the previous build. On 2026-12-23 both clients also started offline and loaded their resources with no Artemis error in the log (`.cache/cleanup/native/`). **No world was entered and nothing was checked on screen.** Start with input, mouse motion, the Ender Chest view, Reach, the Legacy Animations first-person view and the settings menus.
@@ -139,6 +140,7 @@ At GUI scales 1 to 4, with Reduce motion on and off:
 
 ## Gameplay mods and HUDs
 
+- **3D Skin Layers:** vanilla unchanged while off. Then you and others on a server, worn and placed heads, wide, slim and old 64x32 skins, each toggle, Minecraft's Skin Customization, the distance limit, and a resource reload.
 - **Armor:** both styles in both directions, durability text, and changing item and arrow counts.
 - **Capes:** Mojang capes unchanged and nothing sent to `s.optifine.net` while off. Then a player with an OptiFine cape, one with only a Mojang cape and one with neither. Transparent capes, the Cape setting, invisibility, rejoining, and elytra on 1.21.10.
 - **Coordinates:** compare with F3, including third person, both sides of zero and the Nether conversion.
