@@ -11,12 +11,15 @@ import com.github.conditioner.artemis.injection.Hook
 import com.github.conditioner.artemis.injection.Inject
 import com.github.conditioner.artemis.injection.Injector
 import com.github.conditioner.artemis.injection.Modify
+import com.github.conditioner.artemis.injection.callsTo
 import com.github.conditioner.artemis.input.InputCodes
 import com.github.conditioner.artemis.platform.minecraft189.LoadingStage
 import com.github.conditioner.artemis.platform.minecraft189.Minecraft189EnderChest
 import com.github.conditioner.artemis.platform.minecraft189.Minecraft189Input
+import com.github.conditioner.artemis.platform.minecraft189.Minecraft189LegacyAnimations
 import com.github.conditioner.artemis.platform.minecraft189.Minecraft189Splash
 import net.minecraft.client.Minecraft
+import net.minecraft.client.multiplayer.PlayerControllerMP
 import net.minecraft.crash.CrashReport
 import net.minecraft.util.ReportedException
 import org.lwjgl.input.Keyboard
@@ -120,6 +123,20 @@ internal object MinecraftInjector : Injector() {
 		method.removeExplicitGc()
 	}
 
+	@Modify("rightClickMouse", "()V")
+	fun patchRightClickMouse(method: MethodNode) {
+		if (hasCallback(method, "blocksItemUse")) return
+		val hitting =
+			method.callsTo(
+				hookSymbols, "net/minecraft/client/multiplayer/PlayerControllerMP", "getIsHittingBlock", "()Z", expected = 1,
+			).single()
+		method.instructions.set(hitting, callback("blocksItemUse", "(Ljava/lang/Object;)Z"))
+	}
+
+	@JvmStatic
+	fun blocksItemUse(controller: Any): Boolean =
+		Minecraft189LegacyAnimations.blocksItemUse(controller as PlayerControllerMP)
+
 	@JvmStatic
 	@Inject("rightClickMouse", "()V", At("HEAD"))
 	fun onUse() {
@@ -140,6 +157,7 @@ internal object MinecraftInjector : Injector() {
 	@JvmStatic
 	@Inject("runTick", "()V", At("RETURN"))
 	fun tick() {
+		Minecraft189LegacyAnimations.tick()
 		TickEvent().call()
 	}
 

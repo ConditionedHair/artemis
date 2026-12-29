@@ -4,6 +4,7 @@ import com.github.conditioner.artemis.mod.impl.capes.CapesMod
 import com.github.conditioner.artemis.mod.impl.fieldofview.FieldOfViewMod
 import com.github.conditioner.artemis.mod.impl.itemphysics.ItemPhysicsInput
 import com.github.conditioner.artemis.mod.impl.itemphysics.ItemPhysicsMod
+import com.github.conditioner.artemis.mod.impl.legacyanimations.HeldItem
 import com.github.conditioner.artemis.mod.impl.legacyanimations.LegacyAnimationsMod
 import com.github.conditioner.artemis.mod.impl.optimizations.OptimizationsMod
 import com.github.conditioner.artemis.ui.render.FirstPersonItemRenderer
@@ -28,9 +29,49 @@ object VanillaOverrides {
 		FieldOfViewMod.instance?.calculateFov(base, previous, current, partialTicks, sprinting)
 			?: FieldOfViewMod.interpolateFov(base, previous, current, partialTicks)
 
-	fun transformHeldItem(renderer: FirstPersonItemRenderer, equipProgress: Float, swingProgress: Float) =
-		LegacyAnimationsMod.instance?.applyFirstPersonTransform(renderer, equipProgress, swingProgress)
+	val drawsClassicGlint: Boolean
+		get() = LegacyAnimationsMod.instance?.drawsClassicGlint ?: false
+
+	val usesItemsWhileDigging: Boolean
+		get() = LegacyAnimationsMod.instance?.usesItemsWhileDigging ?: false
+
+	fun transformHeldItem(
+		renderer: FirstPersonItemRenderer,
+		item: HeldItem,
+		equipProgress: Float,
+		swingProgress: Float,
+	) =
+		LegacyAnimationsMod.instance?.applyFirstPersonTransform(renderer, item, equipProgress, swingProgress)
 			?: renderer.transform(equipProgress, 0.0F)
+
+	fun poseFirstPersonItem(transform: ModelTransform, item: HeldItem): Boolean =
+		LegacyAnimationsMod.instance?.poseFirstPerson(transform, item) ?: false
+
+	fun stretchBow(transform: ModelTransform, item: HeldItem, stretch: Float): Boolean =
+		LegacyAnimationsMod.instance?.stretchBow(transform, item, stretch) ?: false
+
+	fun posesThirdPersonItem(item: HeldItem): Boolean =
+		LegacyAnimationsMod.instance?.posesInThirdPerson(item) ?: false
+
+	fun poseThirdPersonItem(transform: ModelTransform, item: HeldItem, blocking: Boolean) {
+		LegacyAnimationsMod.instance?.poseThirdPerson(transform, item, blocking)
+	}
+
+	fun blockingArmYaw(vanilla: Float): Float =
+		LegacyAnimationsMod.instance?.blockingArmYaw(vanilla) ?: vanilla
+
+	fun hurtShakeAngle(vanilla: Float): Float =
+		LegacyAnimationsMod.instance?.hurtShakeAngle(vanilla) ?: vanilla
+
+	fun flashingHealth(vanilla: Int): Int =
+		if (LegacyAnimationsMod.instance?.hidesLostHearts == true) 0 else vanilla
+
+	fun tickSneaking(sneaking: Boolean) {
+		LegacyAnimationsMod.instance?.tickSneaking(sneaking)
+	}
+
+	fun cameraEyeHeight(vanilla: Float, sneaking: Boolean, partialTicks: Float): Float =
+		LegacyAnimationsMod.instance?.eyeHeight(vanilla, sneaking, partialTicks) ?: vanilla
 
 	fun transformDroppedItem(
 		transform: ModelTransform,
@@ -48,14 +89,14 @@ object VanillaOverrides {
 	}
 
 	fun swingsWhileUsing(
-		hasHeldItem: Boolean,
+		item: HeldItem?,
 		isUsingItem: Boolean,
 		isAttacking: Boolean,
 		isUsing: Boolean,
 		targetsBlock: Boolean,
 	): Boolean =
 		LegacyAnimationsMod.instance
-			?.shouldSwingWhileUsing(hasHeldItem, isUsingItem, isAttacking, isUsing, targetsBlock) ?: false
+			?.shouldSwingWhileUsing(item, isUsingItem, isAttacking, isUsing, targetsBlock) ?: false
 
 	fun restartsSwing(
 		isSwingInProgress: Boolean,

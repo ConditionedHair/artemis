@@ -25,6 +25,7 @@ All runs were on macOS arm64. Evidence is in the folder named in each row.
 | **Canvas HUDs, and vanilla menus restored**, 2026-12-26, `.cache/remove-replacements/game/` | See [Canvas HUDs and vanilla menus](#canvas-huds-and-vanilla-menus) | See the same section |
 | **Waypoints**, 2026-12-27, `.cache/waypoints/run/` | Both versions, simulated input, copied game folders: beam and label on a marked pillar from the front, turned, side, above, third person and while walking, through a wall, hidden with F1 and in another world or dimension. Creating, hiding, deleting, opening Edit, rebinding, the border and the last death waypoint | Servers, LAN, Realms, saving an edit, dying twice, other GUI scales, nausea, Maximum Distance, Windows and Linux |
 | **3D Skin Layers**, 2026-12-28, `.cache/skin-layers/run/` | See [SKIN_LAYERS.md](SKIN_LAYERS.md#verification) | See the same section |
+| **Old Animations**, 2026-12-29, `.cache/legacy-animations/` | See [LEGACY_ANIMATIONS.md](LEGACY_ANIMATIONS.md#verification) | See the same section |
 | **Per-frame screen input**, 2026-12-18 | The hook loads and a world starts | The raised menu frame limit |
 
 These runs predate the December 2026 cleanup, which removed the legacy settings view and moved the input, platform and injector code. That cleanup was checked by building both clients and comparing the patched 1.8.9 bytecode with the previous build. On 2026-12-23 both clients also started offline and loaded their resources with no Artemis error in the log (`.cache/cleanup/native/`). **No world was entered and nothing was checked on screen.** Start with input, mouse motion, the Ender Chest view, Reach, the Legacy Animations first-person view and the settings menus.
@@ -61,7 +62,7 @@ The patched classes of both versions are identical to the build before. The same
 | 1.8.9 | 8.56 to 8.64 ms | 8.54 to 8.73 ms |
 | 1.21.10 | 2.16 to 2.30 ms | 2.19 to 2.32 ms |
 
-- **Known, unchanged:** Old Block Hitting still restarts swings after Old Animations is turned off, because `shouldSwingWhileUsing` does not check `enabled`. On 1.8.9 a named armour stand behind a wall is culled even with Nametags Through Walls on.
+- **Known, unchanged:** on 1.8.9 a named armour stand behind a wall is culled even with Nametags Through Walls on.
 - **Not checked:** a second player, a real server, a team with hidden names, culling at corners and doorways, in third person, with double chests, glass, leaves, glowing mobs, beams, leashes, beacons and other tracing distances, a physical keyboard and mouse, Windows, Linux and x86_64 macOS.
 
 ### Component UI engine

@@ -17,8 +17,6 @@ import com.github.conditioner.artemis.ui.screen.ScreenController
 import net.minecraft.client.Minecraft
 import net.minecraft.client.gui.GuiIngame
 import net.minecraft.client.gui.ScaledResolution
-import net.minecraft.potion.Potion
-import net.minecraft.util.MovingObjectPosition.MovingObjectType
 import org.objectweb.asm.Opcodes.*
 import org.objectweb.asm.tree.*
 
@@ -35,7 +33,6 @@ internal object GuiIngameInjector : Injector() {
 	@JvmStatic
 	@Inject("renderGameOverlay", "(F)V", At("HEAD"))
 	fun onOverlayStart() {
-		updateBlockHitSwing()
 		FramePhaseHooks.overlayStart()
 	}
 
@@ -188,34 +185,17 @@ internal object GuiIngameInjector : Injector() {
 		return composited
 	}
 
-	@JvmStatic
-	fun updateBlockHitSwing() {
-		val client = Minecraft.getMinecraft()
-		val player = client.thePlayer ?: return
-		if (
-			VanillaOverrides.swingsWhileUsing(
-				player.heldItem != null,
-				player.itemInUseCount > 0,
-				client.gameSettings.keyBindAttack.isKeyDown,
-				client.gameSettings.keyBindUseItem.isKeyDown,
-				client.objectMouseOver?.typeOfHit == MovingObjectType.BLOCK,
-			)
-		)
-			restartSwingIfReady()
+	@Modify("renderPlayerStats", "(Lnet/minecraft/client/gui/ScaledResolution;)V")
+	fun patchRenderPlayerStats(method: MethodNode) {
+		if (hasCallback(method, "flashingHealth")) return
+		val field = hookSymbols.field(GUI_INGAME, "lastPlayerHealth")
+		val reads = method.instructions.filterIsInstance<FieldInsnNode>().filter {
+			it.opcode == GETFIELD && it.name == field && it.desc == "I" && it.next.opcode == ISTORE
+		}
+		require(reads.size == 1) { "GuiIngame.renderPlayerStats stores lastPlayerHealth ${reads.size} times, expected once" }
+		method.instructions.insert(reads.single(), callback("flashingHealth", "(I)I"))
 	}
 
-	private fun restartSwingIfReady() {
-		val player = Minecraft.getMinecraft().thePlayer ?: return
-		if (
-			VanillaOverrides.restartsSwing(
-				player.isSwingInProgress,
-				player.swingProgressInt,
-				player.getActivePotionEffect(Potion.digSpeed)?.amplifier,
-				player.getActivePotionEffect(Potion.digSlowdown)?.amplifier,
-			)
-		) {
-			player.swingProgressInt = -1
-			player.isSwingInProgress = true
-		}
-	}
+	@JvmStatic
+	fun flashingHealth(vanilla: Int): Int = VanillaOverrides.flashingHealth(vanilla)
 }

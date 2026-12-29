@@ -4,7 +4,7 @@ import com.github.conditioner.artemis.injection.Injector
 import com.github.conditioner.artemis.injection.Hook
 import com.github.conditioner.artemis.injection.Modify
 import com.github.conditioner.artemis.mod.VanillaOverrides
-import com.github.conditioner.artemis.ui.render.ModelTransform
+import com.github.conditioner.artemis.platform.minecraft189.Minecraft189ModelTransform
 import net.minecraft.client.renderer.GlStateManager
 import net.minecraft.entity.Entity
 import net.minecraft.entity.item.EntityItem
@@ -13,12 +13,6 @@ import org.objectweb.asm.tree.*
 
 @Hook("net/minecraft/client/renderer/entity/RenderEntityItem")
 internal object RenderEntityItemInjector : Injector() {
-	private val transform = object : ModelTransform {
-		override fun translate(x: Double, y: Double, z: Double) = GlStateManager.translate(x, y, z)
-
-		override fun rotate(angle: Float, x: Float, y: Float, z: Float) = GlStateManager.rotate(angle, x, y, z)
-	}
-
 	@Modify("func_177077_a", "(Lnet/minecraft/entity/item/EntityItem;DDDFLnet/minecraft/client/resources/model/IBakedModel;)I")
 	fun patchItemTransform(method: MethodNode) {
 		val mappings = hookSymbols
@@ -67,7 +61,7 @@ internal object RenderEntityItemInjector : Injector() {
 	) {
 		val entity = itemEntity as Entity
 		val customTransformApplied = VanillaOverrides.transformDroppedItem(
-			transform, x, y, z, groundScaleY, bobOffset, entity.onGround, entity.motionX, entity.motionY,
+			Minecraft189ModelTransform, x, y, z, groundScaleY, bobOffset, entity.onGround, entity.motionX, entity.motionY,
 		)
 		if (!customTransformApplied) {
 			val entity = itemEntity as EntityItem

@@ -7,9 +7,12 @@ import com.github.conditioner.artemis.injection.Hook
 import com.github.conditioner.artemis.injection.Modify
 import com.github.conditioner.artemis.injection.At
 import com.github.conditioner.artemis.injection.Inject
+import com.github.conditioner.artemis.injection.callsTo
 import com.github.conditioner.artemis.mod.VanillaOverrides
 import com.github.conditioner.artemis.perf.FramePhaseHooks
+import com.github.conditioner.artemis.platform.minecraft189.Minecraft189LegacyAnimations
 import net.minecraft.client.Minecraft
+import net.minecraft.entity.Entity
 import org.objectweb.asm.Opcodes.*
 import org.objectweb.asm.tree.*
 
@@ -68,6 +71,34 @@ internal object EntityRendererInjector : Injector() {
 			}
 		)
 	}
+
+	@Modify("orientCamera", "(F)V")
+	fun patchOrientCamera(method: MethodNode) = redirectEyeHeight(method)
+
+	@Modify("renderWorldDirections", "(F)V")
+	fun patchRenderWorldDirections(method: MethodNode) = redirectEyeHeight(method)
+
+	private fun redirectEyeHeight(method: MethodNode) {
+		if (hasCallback(method, "cameraEyeHeight")) return
+		val eyeHeight =
+			method.callsTo(hookSymbols, "net/minecraft/entity/Entity", "getEyeHeight", "()F", expected = 1).single()
+		method.instructions.insertBefore(eyeHeight, VarInsnNode(FLOAD, 1))
+		method.instructions.set(eyeHeight, callback("cameraEyeHeight", "(Ljava/lang/Object;F)F"))
+	}
+
+	@Modify("hurtCameraEffect", "(F)V")
+	fun patchHurtCameraEffect(method: MethodNode) {
+		if (hasCallback(method, "hurtShakeAngle")) return
+		val sine = method.callsTo(hookSymbols, "net/minecraft/util/MathHelper", "sin", "(F)F", expected = 1).single()
+		method.instructions.insertBefore(sine, callback("hurtShakeAngle", "(F)F"))
+	}
+
+	@JvmStatic
+	fun cameraEyeHeight(viewer: Any, partialTicks: Float): Float =
+		Minecraft189LegacyAnimations.eyeHeight(viewer as Entity, partialTicks)
+
+	@JvmStatic
+	fun hurtShakeAngle(vanilla: Float): Float = VanillaOverrides.hurtShakeAngle(vanilla)
 
 	@JvmStatic
 	fun calculateFov(
