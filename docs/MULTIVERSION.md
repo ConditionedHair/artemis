@@ -80,7 +80,6 @@ Gradle compiles against a named copy of the client and remaps Artemis twice, to 
 | `AbstractContainerScreen.removed` HEAD | `ContainerCloseEvent`, for the last Ender Chest observation |
 | `ChatComponent`, every method | Chat text shadow. The background stays with vanilla's Text Background Opacity |
 | `LivingEntityRenderer.shouldShowName`, `EntityRenderer.extractRenderState`, `InventoryScreen.renderEntityInInventory`, `NameTagFeatureRenderer` and its `Storage` | [Nametags](NAMETAGS.md) |
-| `AbstractClientPlayer.getSkin`, `CapeLayer.submit` | [Capes](CAPES.md) |
 | `CubeDefinition.bake`, `ModelFeatureRenderer.renderModel`, `AvatarRenderer.renderHand`, `PlayerSkinRenderCache.playerSkinRenderType`, `SkinTextureDownloader.registerTextureInManager`, `ReloadableTexture.apply` | [3D Skin Layers](SKIN_LAYERS.md) |
 
 `Minecraft12110Splash` starts a new animation for each `LoadingOverlay`, so F3+T and pack changes show it too. Vanilla keeps its own overlay timing.
@@ -91,7 +90,7 @@ The input adapter converts GLFW codes to the LWJGL 2 numbers that shared code an
 
 1. Add `versions/<version>` to `settings.gradle.kts` and its Java release to the root `javaReleases` map. Its `build.gradle.kts` applies `artemis.minecraft`, sets `metadataSha1` and `gameDirectory`, fills in `prepareMappings` and calls `client(...)` once per loader.
 2. Implement the platform interfaces, and add the version to `GameSetup` and `agent/build.gradle.kts`. Do not copy core policy or return invented values. For the Ender Chest HUD and pings, supply only an `EnderChestSource` and a `StatusConnection`.
-3. For a hook that replaces one vanilla value, such as chat text shadow or a cape texture, call `VanillaOverrides`. The [table of shared rules](ARCHITECTURE.md#platform-seam) lists what else is ready to call.
+3. For a hook that replaces one vanilla value, such as chat text shadow, call `VanillaOverrides`. The [table of shared rules](ARCHITECTURE.md#platform-seam) lists what else is ready to call.
 4. Add it to `GameVersion`, then to each mod's `supportedVersions` as that mod's hooks and adapters work.
 5. Write its own mixins. A 1.8.9 mixin does not carry over because a feature has the same name. Raise `InputEvent`, `PlayerJumpEvent`, `PlayerAttackEvent` and `ContainerCloseEvent` from them. Shared features need nothing else to see input, jumps, attacks and closing containers.
 6. Work through [VALIDATION.md](VALIDATION.md) before claiming support.

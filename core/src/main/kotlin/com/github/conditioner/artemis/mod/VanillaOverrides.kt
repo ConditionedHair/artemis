@@ -1,6 +1,5 @@
 package com.github.conditioner.artemis.mod
 
-import com.github.conditioner.artemis.mod.impl.capes.CapesMod
 import com.github.conditioner.artemis.mod.impl.fieldofview.FieldOfViewMod
 import com.github.conditioner.artemis.mod.impl.itemphysics.ItemPhysicsInput
 import com.github.conditioner.artemis.mod.impl.itemphysics.ItemPhysicsMod
@@ -19,8 +18,6 @@ object VanillaOverrides {
 
 	val combinesArmorTextures: Boolean
 		get() = LegacyAnimationsMod.instance?.shouldCombineTextures ?: false
-
-	fun capeTexture(playerName: String?): Any? = CapesMod.cape(playerName)?.texture
 
 	fun fieldOfView(base: Float, previous: Float, current: Float, partialTicks: Float, sprinting: Boolean): Float =
 		FieldOfViewMod.instance?.calculateFov(base, previous, current, partialTicks, sprinting)

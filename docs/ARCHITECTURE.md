@@ -29,7 +29,6 @@ Which mixins are applied does not depend on `GamePlatform` or on which mods are 
 | `ui.splash` | The loading screen animation. See [UI.md](UI.md#splash) |
 | `ui.hud` | HUD composition and visibility |
 | `ui.render` | `GuiRenderer`, `Canvas`, `FontRenderer`, `ShapeMesh` and icons |
-| `cape` | Cape lookup, decoding and texture lifetime |
 | `resource` | `ImageResources`: decoding and queued texture uploads |
 
 ## Platform seam

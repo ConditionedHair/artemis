@@ -18,7 +18,6 @@ import net.minecraft.client.Minecraft
 import net.minecraft.client.gui.GuiScreen
 import net.minecraft.client.gui.ScaledResolution
 import net.minecraft.client.renderer.texture.DynamicTexture
-import net.minecraft.client.renderer.texture.TextureUtil
 import net.minecraft.util.ResourceLocation
 
 class Minecraft189Platform : GamePlatform() {
@@ -88,12 +87,5 @@ class Minecraft189Platform : GamePlatform() {
 		val previous = textureLocations.put(name, location)
 		if (previous != null) Minecraft.getMinecraft().textureManager.deleteTexture(previous)
 		return location
-	}
-
-	override fun releaseTexture(name: String) {
-		val location = textureLocations.remove(name) ?: return
-		val textures = Minecraft.getMinecraft().textureManager
-		textures.deleteTexture(location)
-		textures.loadTexture(location, TextureUtil.missingTexture)
 	}
 }

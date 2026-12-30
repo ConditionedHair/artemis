@@ -2,7 +2,6 @@ package com.github.conditioner.artemis.mod
 
 import com.github.conditioner.artemis.mod.impl.armor.ArmorHud
 import com.github.conditioner.artemis.mod.impl.borderless.BorderlessWindowMod
-import com.github.conditioner.artemis.mod.impl.capes.CapesMod
 import com.github.conditioner.artemis.mod.impl.chat.ChatMod
 import com.github.conditioner.artemis.mod.impl.clickrate.ClickRateHud
 import com.github.conditioner.artemis.mod.impl.coordinates.CoordinatesHud
@@ -45,7 +44,6 @@ object ModRegistry {
 			Registration(ReachDistanceHud, ::ReachDistanceHud),
 			Registration(ResourcePackHud, ::ResourcePackHud),
 			Registration(NametagsMod, ::NametagsMod),
-			Registration(CapesMod, ::CapesMod),
 			Registration(SkinLayersMod, ::SkinLayersMod),
 			Registration(WaypointsMod, ::WaypointsMod),
 			Registration(ToggleMovementMod, ::ToggleMovementMod),

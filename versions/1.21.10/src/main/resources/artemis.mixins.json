@@ -4,10 +4,8 @@
   "package": "com.github.conditioner.artemis.platform.minecraft12110.mixin",
   "compatibilityLevel": "JAVA_21",
   "client": [
-    "AbstractClientPlayerMixin",
     "AbstractContainerScreenMixin",
     "AvatarRendererMixin",
-    "CapeLayerMixin",
     "ChatComponentMixin",
     "CubeDefinitionMixin",
     "EntityRendererMixin",

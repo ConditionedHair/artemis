@@ -13,7 +13,6 @@ All runs were on macOS arm64. Evidence is in the folder named in each row. Resul
 | **1.8.9 on arm64 Java 8**, 2026-12-22, `.cache/arm64-support/` | Reached the main menu with Pylon's arm64 natives. The default Java lookup picks arm64 | Input and F11, an x86_64 launch |
 | **1.21.10 on arm64**, 2026-12-22, `.cache/arm64-support/`, `.cache/support-1.21.10/` | Title screen, logo, icons and catalogue fade. `CloseGameEvent` fired once and the game quit cleanly | Other GUI scales, x86_64 macOS |
 | **Microsoft login**, 2026-12-23, `.cache/microsoft-login/` | 1.8.9: real sign-in, single player, reused login, no token in the log or process list. 1.21.10: fabricated account only. A rejected login fails the task | A real 1.21.10 sign-in, an expired login, online servers, the IntelliJ configurations, Windows and Linux |
-| **Capes**, 2026-12-23, `.cache/capes/native/` | See [CAPES.md](CAPES.md#verification) | Other players on a server |
 | **Splash screen**, 2026-12-23, `.cache/splash/` | See [Splash screen](#splash-screen) | See the same section |
 | **Shared hook forms**, 2026-12-24, `.cache/hook-points/` in the main checkout | All 86 patched classes link on a JVM, and every changed instruction is a callback's new arguments or name. On both versions: the jump tile, reach, the Ender Chest HUD, and entity culling going from 1 to 4 pigs when off. | Custom capes, cached clouds after a world change, block entity culling by count |
 | **Input, jump, attack and container events**, 2026-12-24, `.cache/hook-points/stage3/` in the main checkout | The patched classes of both versions are identical to the build before. The same scripts gave the same results on both builds: CPS for clicks, holds, repeats, rebinding and an unbound Attack, typing in the Modules search, the jump tile, reach, and the Ender Chest HUD after closing and after leaving the world with the chest open. On 1.8.9, a key or button ends the splash early, and HUD Caching refreshes in the frame after each press or release. In single player, jumps and 1.8.9 attacks from the server thread are ignored. Before this change Reach accepted the server's copy of an attack and measured again. | A physical keyboard and mouse, multiplayer, Windows, Linux, x86_64 macOS |
@@ -38,7 +37,7 @@ The builds before and after ran the same script in copies of one game folder, op
 
 ### Hooks ported to Mixin
 
-`verifyMixins` applies all 28 mixins on 1.8.9, vanilla and OptiFine, and all 23 on 1.21.10, vanilla and Fabric. A mixin broken on purpose made it fail.
+`verifyMixins` applies all 27 mixins on 1.8.9, vanilla and OptiFine, and all 21 on 1.21.10, vanilla and Fabric. A mixin broken on purpose made it fail.
 
 On 2026-12-30 the build before the port and the agent build ran the same script in copies of one flat world. Test players were placed by a test agent that is not in the source. Screenshots were compared by eye, with the mods off and on.
 
@@ -146,7 +145,7 @@ The FPS, CPS and Reach HUDs share `HudTag`, colour copies moved to `util/Colors.
 
 ## Checked offline only
 
-The patched classes pass bytecode verification and patching twice changes nothing, but these have not been checked in-game: the 1.21.10 HUDs and mods other than Frame Rate and Capes.
+The patched classes pass bytecode verification and patching twice changes nothing, but these have not been checked in-game: the 1.21.10 HUDs and mods other than Frame Rate.
 
 ## Smoke test, both versions
 
@@ -172,7 +171,7 @@ At GUI scales 1 to 4, with Reduce motion on and off:
 
 - **3D Skin Layers:** vanilla unchanged while off. Then you and others on a server, worn and placed heads, wide, slim and old 64x32 skins, each toggle, Minecraft's Skin Customization, the distance limit, and a resource reload.
 - **Armor:** both styles in both directions, durability text, and changing item and arrow counts.
-- **Capes:** Mojang capes unchanged and nothing sent to `s.optifine.net` while off. Then a player with an OptiFine cape, one with only a Mojang cape and one with neither. Transparent capes, the Cape setting, invisibility, rejoining, and elytra on 1.21.10.
+- **Capes:** Artemis has no cape mod. Mojang capes look like vanilla on every setup, and OptiFine capes show only on 1.8.9 with OptiFine.
 - **Coordinates:** compare with F3, including third person, both sides of zero and the Nether conversion.
 - **CPS and Keystrokes:** steady clicking, holding, and rebinding to other keys and mouse buttons, including Right Control. The jump tile lights only for your own jumps.
 - **Chat:** Text Shadow on both versions and Background on 1.8.9, then vanilla with the mod off.

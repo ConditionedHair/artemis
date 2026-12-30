@@ -4,7 +4,6 @@
   "package": "com.github.conditioner.artemis.platform.minecraft189.mixin",
   "compatibilityLevel": "JAVA_8",
   "client": [
-    "AbstractClientPlayerMixin",
     "AbstractResourcePackMixin",
     "ActiveRenderInfoMixin",
     "EntityLivingBaseMixin",

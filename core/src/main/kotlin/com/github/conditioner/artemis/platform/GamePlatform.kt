@@ -31,6 +31,4 @@ abstract class GamePlatform {
 	abstract fun resourceLocation(path: String): Any
 
 	abstract fun loadTexture(name: String, image: BufferedImage): Any
-
-	abstract fun releaseTexture(name: String)
 }

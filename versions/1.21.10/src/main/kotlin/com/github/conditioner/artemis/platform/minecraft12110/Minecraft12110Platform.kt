@@ -81,7 +81,7 @@ class Minecraft12110Platform : GamePlatform() {
 		} else ResourceLocation.parse(path)
 
 	override fun loadTexture(name: String, image: BufferedImage): Any {
-		val id = dynamicTexture(name)
+		val id = ResourceLocation.fromNamespaceAndPath("artemis", "dynamic/${name.lowercase(Locale.ROOT)}")
 		val pixels = NativeImage(image.width, image.height, false)
 		val texture = try {
 			for (y in 0 until image.height) {
@@ -101,11 +101,6 @@ class Minecraft12110Platform : GamePlatform() {
 		}
 		return id
 	}
-
-	override fun releaseTexture(name: String) = minecraft.textureManager.release(dynamicTexture(name))
-
-	private fun dynamicTexture(name: String): ResourceLocation =
-		ResourceLocation.fromNamespaceAndPath("artemis", "dynamic/${name.lowercase(Locale.ROOT)}")
 
 	fun render(graphics: GuiGraphics, elements: GuiRenderState, action: () -> Unit) =
 		nativeRenderer.render(graphics, elements, action)
