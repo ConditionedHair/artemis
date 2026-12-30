@@ -40,7 +40,7 @@ class BorderlessWindowMod(
 		override val id = "WindowedFullscreen"
 		override val displayName = "Windowed Fullscreen"
 		override val description = "Fullscreen without a mode switch."
-		override val category = ModCategory.PERFORMANCE
+		override val category = ModCategory.VISUAL
 		override val supportedVersions = listOf(GameVersion.ONE_EIGHT_NINE)
 
 	}

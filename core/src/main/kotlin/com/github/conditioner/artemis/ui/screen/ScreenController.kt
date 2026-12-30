@@ -5,12 +5,7 @@ import com.github.conditioner.artemis.event.EventManager
 import com.github.conditioner.artemis.event.impl.KeyPressEvent
 import com.github.conditioner.artemis.event.impl.KeyReleaseEvent
 import com.github.conditioner.artemis.event.impl.RenderGuiEvent
-import com.github.conditioner.artemis.mod.impl.optimizations.OptimizationsMod
-import com.github.conditioner.artemis.ui.hud.HudOverlayScreen
-import com.github.conditioner.artemis.ui.hud.HudPass
 import com.github.conditioner.artemis.ui.render.GuiRenderer
-import com.github.conditioner.artemis.ui.render.cache.HudCaching
-import com.github.conditioner.artemis.ui.render.cache.HudLayer
 
 object ScreenController {
 	private val screens = mutableListOf<Screen>()
@@ -18,7 +13,6 @@ object ScreenController {
 	private var inputScreenNeedsUpdate = false
 	private var installedRenderer: GuiRenderer? = null
 	private var renderingRenderer: GuiRenderer? = null
-	private var hudCacheInUse = false
 
 	fun registerEvents() {
 		EventManager.register(this::render)
@@ -82,50 +76,20 @@ object ScreenController {
 	fun render(event: RenderGuiEvent) {
 		if (inputScreenNeedsUpdate) synchronizeInputScreen()
 		for (screen in activeScreens) {
-			draw(screen) { if (screen is HudOverlayScreen) renderHud(screen) else screen.renderScreen() }
+			draw(screen)
 		}
 	}
 
-	private fun draw(screen: Screen, render: () -> Unit) {
+	private fun draw(screen: Screen) {
 		val previous = renderingRenderer
 		try {
 			val installed = checkNotNull(installedRenderer) { "GUI renderer has not been installed" }
 			renderingRenderer = if (screen.usesMenuFont) installed.menuRenderer else installed
 			renderer.beginScreenLayer()
-			render()
+			screen.renderScreen()
 		} finally {
 			renderingRenderer = previous
 		}
-	}
-
-	private fun renderHud(screen: HudOverlayScreen) {
-		val cache = renderer.layerCache?.takeIf { OptimizationsMod.instance?.hudCachingActive == true }
-		if (cache == null) {
-			releaseHudCache()
-			screen.pass = HudPass.ALL
-			screen.renderScreen()
-			return
-		}
-		hudCacheInUse = true
-		val frame = cache.frame(HudLayer.ARTEMIS).copy(forceLive = isScreenOpen<HudEditorScreen>())
-		val decision = HudCaching.policy.decide(HudLayer.ARTEMIS, frame)
-		try {
-			cache.draw(HudLayer.ARTEMIS, decision) {
-				screen.pass = HudPass.CACHED
-				screen.renderScreen()
-			}
-			screen.pass = HudPass.LIVE
-			screen.renderScreen()
-		} finally {
-			screen.pass = HudPass.ALL
-		}
-	}
-
-	private fun releaseHudCache() {
-		if (!hudCacheInUse) return
-		hudCacheInUse = false
-		renderer.layerCache?.release()
-		HudCaching.policy.invalidateAll()
 	}
 
 	fun keyPressed(event: KeyPressEvent) {

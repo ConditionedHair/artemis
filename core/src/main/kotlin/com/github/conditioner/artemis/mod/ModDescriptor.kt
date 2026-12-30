@@ -20,7 +20,6 @@ enum class ModCategory(val label: String) {
 	HUD("HUD"),
 	GAMEPLAY("Gameplay"),
 	VISUAL("Visual"),
-	PERFORMANCE("Performance"),
 }
 
 val Mod.resolvedCategory: ModCategory

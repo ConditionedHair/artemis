@@ -26,9 +26,6 @@ abstract class HudMod(
 
 	var showPreview = false
 
-	open val drawsLive: Boolean
-		get() = false
-
 	open fun beginRender() {}
 
 	protected abstract fun Canvas.render()
