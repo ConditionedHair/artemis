@@ -48,7 +48,7 @@ enum class UiIcon {
 			when (id) {
 				"ArmorDisplay" -> ARMOR
 				"CPSDisplay" -> CPS
-				"FOVModifier" -> FOV
+				"FOVModifier", "Freelook" -> FOV
 				"FPSDisplay" -> FPS
 				"Coordinates", "Waypoints" -> GPS
 				"ItemPhysics" -> ITEM_PHYSICS

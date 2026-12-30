@@ -6,8 +6,10 @@
   "client": [
     "AbstractContainerScreenMixin",
     "AvatarRendererMixin",
+    "CameraMixin",
     "ChatComponentMixin",
     "CubeDefinitionMixin",
+    "EntityMixin",
     "EntityRendererMixin",
     "GameRendererMixin",
     "InventoryScreenMixin",

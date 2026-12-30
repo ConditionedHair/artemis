@@ -87,7 +87,7 @@ Give each version its own Game Directory. When updating from an earlier build, r
 
 | Mods | 1.8.9 | 1.21.10 |
 | --- | --- | --- |
-| [3D Skin Layers](docs/SKIN_LAYERS.md), Armor, Chat, Coordinates, CPS, FPS, Inventory, Keystrokes, Latency, Mouse Strokes, Nametags, Potions, Reach, Resource Pack, Toggle Sprint/Sneak, [Waypoints](docs/WAYPOINTS.md) | Yes | Yes (some options differ) |
+| [3D Skin Layers](docs/SKIN_LAYERS.md), Armor, Chat, Coordinates, CPS, FPS, [Freelook](docs/FREELOOK.md), Inventory, Keystrokes, Latency, Mouse Strokes, Nametags, Potions, Reach, Resource Pack, Toggle Sprint/Sneak, [Waypoints](docs/WAYPOINTS.md) | Yes | Yes (some options differ) |
 | Borderless Window, FOV, Item Physics, [Old Animations](docs/LEGACY_ANIMATIONS.md) | Yes | No |
 
 Four 1.8.9 fixes are always on and have no settings:
@@ -110,7 +110,7 @@ Open the project in IntelliJ with a JDK 21+ Gradle JVM. The launches are in the 
 - [MULTIVERSION.md](docs/MULTIVERSION.md): version layout, hooks and adding a version
 - [BUILDING.md](docs/BUILDING.md): tasks, inputs, runtimes and login
 - [UI.md](docs/UI.md): the menu engine, motion and the HUD editor
-- [HUDS.md](docs/HUDS.md), [NAMETAGS.md](docs/NAMETAGS.md), [SKIN_LAYERS.md](docs/SKIN_LAYERS.md), [LEGACY_ANIMATIONS.md](docs/LEGACY_ANIMATIONS.md): what each mod does
+- [HUDS.md](docs/HUDS.md), [NAMETAGS.md](docs/NAMETAGS.md), [SKIN_LAYERS.md](docs/SKIN_LAYERS.md), [LEGACY_ANIMATIONS.md](docs/LEGACY_ANIMATIONS.md), [FREELOOK.md](docs/FREELOOK.md): what each mod does
 - [OPTIMIZATIONS.md](docs/OPTIMIZATIONS.md), [RENDERER.md](docs/RENDERER.md): what replaced the performance features, the Chat mod, and the order vanilla 1.8.9 draws a frame in
 - [VALIDATION.md](docs/VALIDATION.md): manual checks and known limitations
 

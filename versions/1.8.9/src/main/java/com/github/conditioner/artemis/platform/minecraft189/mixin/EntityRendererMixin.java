@@ -3,6 +3,7 @@ package com.github.conditioner.artemis.platform.minecraft189.mixin;
 import com.github.conditioner.artemis.event.EventManager;
 import com.github.conditioner.artemis.event.impl.RenderGuiEvent;
 import com.github.conditioner.artemis.mod.VanillaOverrides;
+import com.github.conditioner.artemis.platform.minecraft189.Minecraft189Freelook;
 import com.github.conditioner.artemis.platform.minecraft189.Minecraft189LegacyAnimations;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.EntityRenderer;
@@ -42,6 +43,21 @@ abstract class EntityRendererMixin {
 			partialTicks,
 			sprinting
 		);
+	}
+
+	@Inject(method = {"orientCamera", "updateFogColor"}, at = @At("HEAD"), require = 2)
+	private void artemis$beginView(float partialTicks, CallbackInfo callback) {
+		Minecraft189Freelook.INSTANCE.beginView();
+	}
+
+	@Inject(method = {"orientCamera", "updateFogColor"}, at = @At("RETURN"), require = 2)
+	private void artemis$endView(float partialTicks, CallbackInfo callback) {
+		Minecraft189Freelook.INSTANCE.endView();
+	}
+
+	@ModifyVariable(method = "orientCamera", at = @At(value = "STORE", ordinal = 0), index = 10)
+	private double artemis$cameraDistance(double vanilla) {
+		return vanilla * VanillaOverrides.INSTANCE.getCameraDistanceScale();
 	}
 
 	@Redirect(

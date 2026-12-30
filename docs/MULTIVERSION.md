@@ -21,7 +21,7 @@ Both modules use the same layout and names. Put a new file where its counterpart
 | `artemis.mixins.json` in resources | The list of mixins |
 | `platform/<version>/nametag/`, `ui/` | Native nametags and `ArtemisScreen`, the native screen that hosts client screens |
 
-Adapters both versions have: `Platform`, `Input`, `GameObservations`, `Window`, `Renderer`, `FontRenderer`, `Items`, `Effects`, `ResourcePacks`, `StatusConnection`, `EnderChest`, `Nametags` and `Splash`.
+Adapters both versions have: `Platform`, `Input`, `GameObservations`, `Window`, `Renderer`, `FontRenderer`, `Items`, `Effects`, `ResourcePacks`, `StatusConnection`, `EnderChest`, `Nametags`, `Freelook` and `Splash`.
 
 - Adapters are `internal`, and an `object` unless they wrap a game object or hold per-instance state. Only the platform class is public.
 - `mixin/` holds only mixins. Startup code goes in `agent`, and feature logic goes in adapters.
@@ -78,6 +78,7 @@ Gradle compiles against a named copy of the client and remaps Artemis twice, to 
 | `LoadingOverlay.drawProgressBar` | Emptied |
 | `LoadingOverlay.tick`, before `Util.getMillis` | `complete()`, reached once the reload is done |
 | `AbstractContainerScreen.removed` HEAD | `ContainerCloseEvent`, for the last Ender Chest observation |
+| `Entity.turn` HEAD, `Camera.setup` | [Freelook](FREELOOK.md) |
 | `ChatComponent`, every method | Chat text shadow. The background stays with vanilla's Text Background Opacity |
 | `LivingEntityRenderer.shouldShowName`, `EntityRenderer.extractRenderState`, `InventoryScreen.renderEntityInInventory`, `NameTagFeatureRenderer` and its `Storage` | [Nametags](NAMETAGS.md) |
 | `CubeDefinition.bake`, `ModelFeatureRenderer.renderModel`, `AvatarRenderer.renderHand`, `PlayerSkinRenderCache.playerSkinRenderType`, `SkinTextureDownloader.registerTextureInManager`, `ReloadableTexture.apply` | [3D Skin Layers](SKIN_LAYERS.md) |

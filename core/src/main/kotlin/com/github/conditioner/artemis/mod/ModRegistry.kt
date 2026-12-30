@@ -7,6 +7,7 @@ import com.github.conditioner.artemis.mod.impl.clickrate.ClickRateHud
 import com.github.conditioner.artemis.mod.impl.coordinates.CoordinatesHud
 import com.github.conditioner.artemis.mod.impl.fieldofview.FieldOfViewMod
 import com.github.conditioner.artemis.mod.impl.framerate.FrameRateHud
+import com.github.conditioner.artemis.mod.impl.freelook.FreelookMod
 import com.github.conditioner.artemis.mod.impl.inventory.InventoryHud
 import com.github.conditioner.artemis.mod.impl.itemphysics.ItemPhysicsMod
 import com.github.conditioner.artemis.mod.impl.keystrokes.KeystrokesHud
@@ -47,6 +48,7 @@ object ModRegistry {
 			Registration(SkinLayersMod, ::SkinLayersMod),
 			Registration(WaypointsMod, ::WaypointsMod),
 			Registration(ToggleMovementMod, ::ToggleMovementMod),
+			Registration(FreelookMod, ::FreelookMod),
 			Registration(BorderlessWindowMod, ::BorderlessWindowMod),
 		)
 

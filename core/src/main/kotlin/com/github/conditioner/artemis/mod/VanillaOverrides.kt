@@ -1,11 +1,13 @@
 package com.github.conditioner.artemis.mod
 
 import com.github.conditioner.artemis.mod.impl.fieldofview.FieldOfViewMod
+import com.github.conditioner.artemis.mod.impl.freelook.FreelookMod
 import com.github.conditioner.artemis.mod.impl.itemphysics.ItemPhysicsInput
 import com.github.conditioner.artemis.mod.impl.itemphysics.ItemPhysicsMod
 import com.github.conditioner.artemis.mod.impl.legacyanimations.HeldItem
 import com.github.conditioner.artemis.mod.impl.legacyanimations.LegacyAnimationsMod
 import com.github.conditioner.artemis.mod.impl.chat.ChatMod
+import com.github.conditioner.artemis.platform.CameraRotation
 import com.github.conditioner.artemis.ui.render.FirstPersonItemRenderer
 import com.github.conditioner.artemis.ui.render.ModelTransform
 
@@ -18,6 +20,14 @@ object VanillaOverrides {
 
 	val combinesArmorTextures: Boolean
 		get() = LegacyAnimationsMod.instance?.shouldCombineTextures ?: false
+
+	val cameraRotation: CameraRotation?
+		get() = FreelookMod.instance?.rotation
+
+	val cameraDistanceScale: Double
+		get() = FreelookMod.instance?.distanceScale ?: 1.0
+
+	fun turnCamera(yaw: Float, pitch: Float): Boolean = FreelookMod.instance?.turn(yaw, pitch) ?: false
 
 	fun fieldOfView(base: Float, previous: Float, current: Float, partialTicks: Float, sprinting: Boolean): Float =
 		FieldOfViewMod.instance?.calculateFov(base, previous, current, partialTicks, sprinting)

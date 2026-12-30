@@ -23,6 +23,7 @@ All runs were on macOS arm64. Evidence is in the folder named in each row. Resul
 | **3D Skin Layers**, 2026-12-28, `.cache/skin-layers/run/` | See [SKIN_LAYERS.md](SKIN_LAYERS.md#verification) | See the same section |
 | **Performance features removed**, 2026-12-30, `.cache/remove-performance/` | See [Performance features removed](#performance-features-removed) | See the same section |
 | **Old Animations**, 2026-12-29, `.cache/legacy-animations/` | See [LEGACY_ANIMATIONS.md](LEGACY_ANIMATIONS.md#verification) | See the same section |
+| **Freelook**, 2026-12-30, `.cache/freelook/` | 1.8.9 vanilla and OptiFine, and 1.21.10 vanilla, with simulated input in copied game folders: 23 checks each of hold, toggle, every perspective, the inverted axes, the pitch limit, a perspective change while looking, opening a screen, and the mod off. The rendered camera pointed where expected and the player kept its rotation | A physical keyboard and mouse, F5 pressed by hand, Smooth Camera's movement, sunrise fog, riding, 1.21.10 on Fabric beyond `verifyMixins`, servers, Windows and Linux |
 | **Per-frame screen input**, 2026-12-18 | The hook loads and a world starts | The raised menu frame limit |
 
 These runs predate the December 2026 cleanup, which removed the legacy settings view and moved the input, platform and injector code. That cleanup was checked by building both clients and comparing the patched 1.8.9 bytecode with the previous build. On 2026-12-23 both clients also started offline and loaded their resources with no Artemis error in the log (`.cache/cleanup/native/`). **No world was entered and nothing was checked on screen.** Start with input, mouse motion, the Ender Chest view, Reach, the Legacy Animations first-person view and the settings menus.
@@ -176,6 +177,7 @@ At GUI scales 1 to 4, with Reduce motion on and off:
 - **CPS and Keystrokes:** steady clicking, holding, and rebinding to other keys and mouse buttons, including Right Control. The jump tile lights only for your own jumps.
 - **Chat:** Text Shadow on both versions and Background on 1.8.9, then vanilla with the mod off.
 - **FPS:** each token.
+- **Freelook:** hold and toggle, each perspective, both inverted axes, F5 while looking, opening a screen while looking, and turning all the way round next to hills to see that no chunks are missing.
 - **Inventory:** compare with the real inventory. Open and close a real Ender Chest, then a renamed chest, then leave the world.
 - **Latency:** single player, a server, and disconnecting during a ping. Include offline play, which once caused a null pointer error here.
 - **Mouse Strokes:** both modes, stopping in menus and on lost focus.

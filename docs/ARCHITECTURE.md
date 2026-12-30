@@ -39,6 +39,7 @@ Features read the game through `ArtemisClient.platform`, never by checking the v
 | --- | --- |
 | `input: GameInput` | Mouse position and wheel, held keys, bindings, mouse motion and movement policy |
 | `observations: GameObservations` | FPS, position, effects, connection, local player, target distance, status pings, the last world camera, world identity, F1 state and death |
+| `camera: GameCamera` | The local player's rotation, null while viewing through another entity, and the perspective |
 | `window: GameWindow` | Fullscreen state, borderless and window restoration |
 | `player`, `enderChest: EnderChestSource`, `items` | Inventory views, the open Ender Chest window and item creation |
 | `renderer`, `font` | Typed drawing |

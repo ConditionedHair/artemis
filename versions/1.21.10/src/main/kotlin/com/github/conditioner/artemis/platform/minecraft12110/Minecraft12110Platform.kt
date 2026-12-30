@@ -3,6 +3,7 @@ package com.github.conditioner.artemis.platform.minecraft12110
 import com.github.conditioner.artemis.event.impl.RenderGuiEvent
 import com.github.conditioner.artemis.event.call
 import com.github.conditioner.artemis.platform.EnderChestSource
+import com.github.conditioner.artemis.platform.GameCamera
 import com.github.conditioner.artemis.platform.GameInput
 import com.github.conditioner.artemis.platform.GameItems
 import com.github.conditioner.artemis.platform.GameObservations
@@ -32,6 +33,7 @@ class Minecraft12110Platform : GamePlatform() {
 	override val input: GameInput = Minecraft12110Input
 	override val observations: GameObservations = Minecraft12110GameObservations
 	override val window: GameWindow = Minecraft12110Window
+	override val camera: GameCamera = Minecraft12110Freelook
 	override val items: GameItems = Minecraft12110Items
 	override val renderer: GuiRenderer = nativeRenderer
 	override val font: FontRenderer = Minecraft12110FontRenderer(nativeRenderer)

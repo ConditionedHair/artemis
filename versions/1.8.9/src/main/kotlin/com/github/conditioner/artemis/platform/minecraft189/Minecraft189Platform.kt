@@ -2,6 +2,7 @@ package com.github.conditioner.artemis.platform.minecraft189
 
 import com.github.conditioner.artemis.platform.GameObservations
 import com.github.conditioner.artemis.platform.EnderChestSource
+import com.github.conditioner.artemis.platform.GameCamera
 import com.github.conditioner.artemis.platform.GameInput
 import com.github.conditioner.artemis.platform.ResourcePackInfo
 import com.github.conditioner.artemis.event.EventManager
@@ -26,6 +27,7 @@ class Minecraft189Platform : GamePlatform() {
 	override val input: GameInput = Minecraft189Input
 	override val observations: GameObservations = Minecraft189GameObservations
 	override val window: GameWindow = Minecraft189Window
+	override val camera: GameCamera = Minecraft189Freelook
 	override val items: GameItems = Minecraft189Items
 	override val renderer: GuiRenderer by lazy(LazyThreadSafetyMode.NONE) { Minecraft189Renderer() }
 	override val font: FontRenderer = Minecraft189FontRenderer

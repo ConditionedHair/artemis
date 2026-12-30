@@ -8,6 +8,7 @@ abstract class GamePlatform {
 	abstract val input: GameInput
 	abstract val observations: GameObservations
 	abstract val window: GameWindow
+	abstract val camera: GameCamera
 	abstract val player: GamePlayer?
 	abstract val enderChest: EnderChestSource
 	abstract val items: GameItems
