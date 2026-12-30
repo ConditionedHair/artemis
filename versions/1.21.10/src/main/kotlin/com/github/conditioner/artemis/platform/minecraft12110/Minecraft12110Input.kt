@@ -7,6 +7,8 @@ import com.github.conditioner.artemis.platform.MouseMotionSample
 import com.github.conditioner.artemis.platform.Keybind
 import com.github.conditioner.artemis.event.call
 import com.github.conditioner.artemis.event.impl.InputEvent
+import com.github.conditioner.artemis.event.impl.KeyPressEvent
+import com.github.conditioner.artemis.event.impl.KeyReleaseEvent
 import com.github.conditioner.artemis.input.InputCodes.InputMapping
 import com.github.conditioner.artemis.input.InputCodes.KeyMapping
 import com.github.conditioner.artemis.input.InputCodes.LwjglVersion.LWJGL2
@@ -82,12 +84,28 @@ internal object Minecraft12110Input : GameInput {
 	var isRepeating = false
 		private set
 
-	fun keyPressed(glfwKey: Int, action: Int) {
+	private fun keyPressed(glfwKey: Int, action: Int) {
 		isRepeating = action == GLFW.GLFW_REPEAT
 		InputEvent(keyCode(glfwKey), action != GLFW.GLFW_RELEASE, isRepeating).call()
 	}
 
-	fun buttonPressed(button: Int, action: Int) {
+	fun dispatchKeyEvent(window: Long, glfwKey: Int, action: Int) {
+		val game = Minecraft.getInstance()
+		if (window != game.window.handle()) return
+		keyPressed(glfwKey, action)
+		if (game.player == null || game.screen != null || game.overlay != null) return
+		val mapping = KeyMapping.fromCode(glfwKey, LWJGL3)
+		when (action) {
+			GLFW.GLFW_PRESS, GLFW.GLFW_REPEAT -> KeyPressEvent(mapping, '\u0000', action == GLFW.GLFW_REPEAT).call()
+			GLFW.GLFW_RELEASE -> KeyReleaseEvent(mapping).call()
+		}
+	}
+
+	fun dispatchButtonEvent(window: Long, button: Int, action: Int) {
+		if (window == Minecraft.getInstance().window.handle()) buttonPressed(button, action)
+	}
+
+	private fun buttonPressed(button: Int, action: Int) {
 		if (button in 0..7) InputEvent(button - 100, action == GLFW.GLFW_PRESS, false).call()
 	}
 

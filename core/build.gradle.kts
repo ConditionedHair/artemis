@@ -6,12 +6,6 @@ plugins {
 	`java-library`
 }
 
-dependencies {
-	api("org.ow2.asm:asm:9.11.1")
-	api("org.ow2.asm:asm-tree:9.11.1")
-	api("org.ow2.asm:asm-commons:9.11.1")
-}
-
 val verifyCoreDependencies = tasks.register("verifyCoreDependencies") {
 	group = "verification"
 	description = "Reject game libraries and version projects on core's compile classpath."
