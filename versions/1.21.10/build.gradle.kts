@@ -45,6 +45,10 @@ val fabricJar =
 artifacts { add("gameJars", fabricJar.flatMap { it.output }) }
 
 fun JavaExec.useModernRuntime() {
+	val shaderLogFilter = layout.projectDirectory.file("client/log4j2.xml")
+	inputs.file(shaderLogFilter)
+	javaLauncher = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(21) }
+	jvmArgs("-Dlog4j.configurationFile=classpath:log4j2.xml,$shaderLogFilter")
 	args("--versionType", "Artemis dev")
 	if (System.getProperty("os.name").startsWith("Mac")) jvmArgs("-XstartOnFirstThread")
 }

@@ -25,7 +25,7 @@ The first three show 1.8.9. HUD positions, colours and backgrounds are all confi
 
 ## Requirements
 
-Install a **JDK 21 or newer**. Everything else is automatic: the checked-in wrapper brings Gradle, and the first build or launch downloads checksum-verified game files into `.cache/minecraft/`. The first 1.8.9 launch also downloads Azul Zulu 8 into Gradle's own folder. Minecraft is never bundled into Artemis.
+Install a **JDK 21 or newer**. Everything else is automatic: the checked-in wrapper brings Gradle, and the first build or launch downloads checksum-verified game files into `.cache/minecraft/`. Each launch runs on the Java version its Minecraft was made for: the first 1.8.9 launch downloads Azul Zulu 8 into Gradle's own folder, and the first 1.21.10 launch downloads a JDK 21 there if none is installed. Minecraft is never bundled into Artemis.
 
 ## Build
 

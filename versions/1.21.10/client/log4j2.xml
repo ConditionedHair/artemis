@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Configuration status="WARN">
+    <RegexFilter
+        regex="(?s)Info log when linking program containing VS minecraft:\S+ and FS minecraft:\S+\. Log output: (?:WARNING: (?:Could not find vertex shader attribute|Output of vertex shader) '\w+' (?:to match BindAttributeLocation request\.|not read by fragment shader)\s*)+"
+        onMatch="DENY" onMismatch="NEUTRAL"/>
+</Configuration>
