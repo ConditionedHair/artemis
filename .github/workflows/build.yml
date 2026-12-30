@@ -21,17 +21,12 @@ jobs:
         with:
           distribution: temurin
           java-version: '21'
-      - uses: actions/setup-python@v5
-        with:
-          python-version: '3.12'
       - uses: gradle/actions/setup-gradle@v4
-      - name: Check runtime tool scripts
-        run: python3 -m compileall -q tools
-      - name: Build 1.8.9 client and check formatting
+      - name: Build Artemis and check formatting
         run: ./gradlew --no-daemon clean build
-      - name: Build and patch experimental 1.21.10 client
-        run: ./gradlew --no-daemon :versions:1.21.10:build :versions:1.21.10:patchedClient
-      - name: Upload 1.8.9 client
+      - name: Check that every mixin applies
+        run: ./gradlew --no-daemon verifyMixins
+      - name: Upload Artemis
         uses: actions/upload-artifact@v4
         with:
           name: Artemis
