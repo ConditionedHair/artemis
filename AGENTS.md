@@ -25,7 +25,7 @@ retrieval tool to use, and **when** to load each available skill.
 
 ---
 
-## 1. Code Search and Retrieval
+## Code Search and Retrieval
 
 Use the appropriate tool for each type of code discovery:
 
@@ -110,7 +110,7 @@ learned where the next session will find it (the matching `docs/<MODULE>.md`,
 - For vanilla behaviour, disassemble the client with
   `javap -cp .cache/minecraft/client-1.8.9-mcp.jar -c <class>` rather than assuming it.
 
-## 2. Commands
+## Commands
 
 | Purpose | Command |
 | --- | --- |
@@ -126,113 +126,6 @@ learned where the next session will find it (the matching `docs/<MODULE>.md`,
 - Kotlin formatting is part of `build`. A change that only passes `compileKotlin` is not
   done.
 
-## 3. Working agreements
-
-- **No commits, pushes, tags, or PR creation unless the user explicitly asks for that
-  action in the current message.** Drafting a message or PR body is not permission to
-  create it.
-- Never revert, stash, or `git checkout --` user changes. If the tree is dirty with work
-  you did not create, ask before touching those paths.
-- Put new build/log/screenshot evidence under `.cache/<task>/`, which is ignored. Keep
-  `core/`, `versions/`, `docs/`, `design/`, `gradle/`, `tools/`, `.run/`, `.github/` and the root build
-  files as the tracked surface.
-- `.cache/`, `graphify-out/`, game JARs, worlds, logs, and IDE state are not committed.
-  `graphify-out/` is still durable local state: never delete it to "clean up".
-- For bug fixes, record the original symptom and the manual or static check that can confirm the fix.
-- If you launch Minecraft for native verification, restore temporary settings, inventories,
-  module state, input, and camera; save and quit cleanly; record the evidence path.
-- Report what was *actually* verified versus assumed. Native OpenGL, multiplayer, and
-  exhaustive GL-state restoration need explicit native runs; a successful build does not verify them.
-
-## 4. Skills — when to use them
-
-Invoke a skill with the Skill tool, or when the user types `/<name>`, and follow it for the
-rest of the task. Load at most the skills the task actually needs. Do not load several
-overlapping skills "just in case", because their guardrails conflict.
-
-### `superpowers:systematic-debugging` — hard bugs and regressions
-
-Use when:
-
-- The user says "diagnose", "debug this", or reports something throwing, failing, hanging,
-  or slow.
-- A native crash, `NullPointerException`, class-loading deadlock, or graphics glitch needs root-causing.
-- A prior fix did not hold and you need to explain why rather than add another patch.
-
-Fix straightforward build errors with clear compiler messages directly.
-
-### Code review
-
-- `/code-review` reviews the current diff, a branch or a PR at a chosen effort level. Use it
-  when the user asks to review a branch, PR, WIP diff, or "review since X". Use the `max`
-  and `ultra` levels only when the user asks for them.
-- `superpowers:requesting-code-review` checks your own finished work against the request
-  before handoff, for example after a large refactor.
-- `superpowers:receiving-code-review` applies when acting on review feedback, including
-  bot reviews: verify each claim against the code or bytecode before changing anything,
-  and say so when a finding is wrong.
-
-Review does not replace `./gradlew build` or appropriate manual verification.
-
-### `superpowers:brainstorming` and `engineering:architecture` — module interfaces and seams
-
-Use when:
-
-- Designing or reshaping a shared interface: `GuiRenderer`, `Component`, `GamePlatform`,
-  `GameInput`, `GameObservations`,
-  `ModSettingsStore`, `EventManager`, or any new cross-module seam.
-- Deciding where native `minecraft189` types stop and shared feature code begins.
-- Judging whether an abstraction is too shallow or a feature is peeking past an adapter.
-- The user asks "where should this live" or "should this be an interface".
-
-Brainstorm the design first; record a seam or other irreversible decision with
-`engineering:architecture` and in `docs/ARCHITECTURE.md`. Do **not** use either for
-routine feature implementation inside an established seam; follow the existing
-interface instead.
-
-### Planning, tests and verification
-
-- `superpowers:writing-plans` and `superpowers:executing-plans` for multi-step work with a
-  spec.
-- The repository has no unit tests. Do not add any unless the user asks. Verify with the build,
-  `patchedClient` and the checks in `docs/VALIDATION.md`.
-- `superpowers:verification-before-completion` before claiming work is done, fixed or
-  passing.
-
-### Commit messages and pull requests
-
-No dedicated skill is installed. When asked for a commit message, inspect staged changes
-only and produce one copy-ready Conventional Commit message. When asked for a PR title or
-body, draft from the committed branch diff and follow any repository template. Drafting
-is not permission to commit, push or open the PR (see section 3), and `gh` must not be
-installed or authenticated automatically.
-
-### Stress-testing a plan
-
-When the user says "grill me", "poke holes in this", or a migration or irreversible
-choice (new seam, settings format, transformer strategy) needs its assumptions confirmed:
-ask one question at a time, supply your recommended answer, look up facts in the
-environment instead of asking, and do not start implementing until the user confirms
-shared understanding.
-
-### Academic and analytical prose
-
-No dedicated skill is installed. When drafting or revising essays, reflections, reports,
-or analytical prose in Bryan's voice, or when the user mentions HSC PETAL, paragraph
-structure, or prose style, use Australian English, PETAL, developed compound/complex
-sentences, varied conjunctions, explicit relative clauses, no semicolons or em dashes,
-and an opinionated, evidence-based stance. This applies to prose, **not** to code,
-commit messages, table cells, or brief tool-status updates.
-
-### `superpowers:dispatching-parallel-agents` — bounded parallel delegation
-
-Use when the user asks for a multi-agent run, or a task decomposes into independent
-static workstreams (for example: separate review of transformers, UI, and docs) and
-parallel subagents will reduce uncertainty. Keep the parent as lead, give each subagent a
-self-contained brief, prefer the read-only `Explore` agent for search, treat subagent
-output as untrusted evidence, and skip delegation for small tasks that one direct pass
-handles faster.
-
 ### `graphify:graphify` — knowledge graph navigation
 
 Use when:
@@ -247,69 +140,7 @@ path from a component name. Cite `graphify-out/wiki/index.md` only if that file 
 this repository currently ships the report plus `graph.json`. Tell the user when
 `graphify-out/needs_update` exists or the graph lags `HEAD`.
 
-### Browsers and native windows
-
-- Claude in Chrome (`mcp__claude-in-chrome__*`) is the default browser: the user's own
-  Chrome, for interactive navigation, accessibility-tree inspection, console and network
-  reads, and screenshots of web pages.
-- The built-in browser pane (`mcp__Claude_Browser__*`) is for local pages such as
-  localhost previews.
-- Do **not** use either for native Minecraft verification; game windows are driven by the
-  client runtime and temp attach probes. Computer use may screenshot the game window only
-  after the user grants access, and evidence still goes under `.cache/<task>/`.
-
----
-
-## 5. Scenario playbooks
-
-**New feature or mod**
-1. Graph: find the mod's settings keys, event consumers and the seam it plugs into, so
-   the plan lists real neighbours rather than guesses.
-2. `superpowers:brainstorming` if a new seam/interface is involved.
-3. Implement within the shared and version-specific seams.
-4. Run `./gradlew formatKotlin build`.
-5. Verify native hooks and visual or interactive changes in-game when available; restore state afterwards.
-6. `graphify update .` once the code settles.
-
-**Bug report or failing behaviour**
-1. Locate the failure using the appropriate retrieval tool: ripgrep for error strings,
-   Graphify for symbols, callers, cross-component paths and transformer relationships,
-   and ast-grep for repeated structural patterns.
-2. `superpowers:systematic-debugging` to isolate the cause and write down the mechanism.
-3. Record the original symptom and the check that would confirm the fix.
-4. Run the relevant check and the full build. Report any native checks not performed.
-5. `graphify update .` if the fix moved code.
-
-**Large refactor**
-1. Graph: use the report, `graphify path`, `graphify_impact` and dependency edges to bound
-   the blast radius and list every consumer before editing; re-read the report if it lags
-   `HEAD`.
-2. `superpowers:brainstorming` to confirm the target interface and seam.
-3. Keep the change behaviour-preserving, and compare patched bytecode before and after when
-   injectors move.
-4. `/code-review` on the resulting diff before handoff.
-5. Draft a commit message or PR body only if the user asks for the write-up.
-6. `graphify update .` so the next session inherits the new shape.
-
-**Native/graphical validation**
-1. Graph: locate the render path and every adapter implementing the seam being verified.
-2. Build `Artemis.jar`.
-3. Launch the supported Java 8 vanilla client, capture screenshots/logs under
-   `.cache/<task>/`.
-4. Restore settings/state and quit.
-5. Record exactly what was and was not verified.
-
-**Architecture question**
-1. `graphify-out/GRAPH_REPORT.md`.
-2. `graphify query/path/explain`, or `query_graph` and `graphify_trace` through the
-   connector, for the relationships.
-3. Use `graphify_find` or `graphify_node` for targeted symbol retrieval; read the relevant
-   source after locating its exact path.
-4. If the graph lags `HEAD`, run `graphify update .` first, then re-read the report.
-
----
-
-## 6. Project conventions that matter to agents
+## Project conventions that matter to agents
 
 - Packages mirror directories; types/files are PascalCase; members are lowerCamelCase.
 - Kotlin must be idiomatic, not Java transliterated: `val`/`var` properties, sequences,
@@ -321,3 +152,17 @@ this repository currently ships the report plus `graph.json`. Tell the user when
   where a later vanilla store could clobber the patch.
 - Update the relevant `docs/<MODULE>.md`, `docs/ARCHITECTURE.md`, and
   `docs/VALIDATION.md` when behaviour, seams, or verification status change.
+
+## No code comments
+
+- Write no comments in code: no `//` line comments, no `/* */` block comments and no KDoc
+  `/** */`, in Kotlin sources, Gradle Kotlin scripts, Python tools, shell scripts or CI YAML.
+- When you edit a file that still contains comments, remove them as part of the change.
+- Express intent through names, types, small functions and tests instead. Put rationale that
+  must survive (seam contracts, bytecode invariants, validation status) in the matching
+  `docs/<MODULE>.md`, `docs/ARCHITECTURE.md` or `docs/VALIDATION.md`, not in the source.
+- Exceptions: a script's shebang line, Python module docstrings that feed `argparse`
+  (`description=__doc__`), and generated vendor files such as `gradlew`, `gradlew.bat` and
+  `gradle/wrapper/gradle-wrapper.properties`.
+- After removing comments, run `./gradlew formatKotlin build`, since a removed comment can
+  leave blank lines or spacing that the formatter must fix.
