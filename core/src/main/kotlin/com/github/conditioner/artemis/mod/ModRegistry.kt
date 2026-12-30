@@ -17,6 +17,7 @@ import com.github.conditioner.artemis.mod.impl.ping.PingHud
 import com.github.conditioner.artemis.mod.impl.potions.PotionsHud
 import com.github.conditioner.artemis.mod.impl.reach.ReachHud
 import com.github.conditioner.artemis.mod.impl.resourcepack.ResourcePackHud
+import com.github.conditioner.artemis.mod.impl.shulkerpreview.ShulkerPreviewMod
 import com.github.conditioner.artemis.mod.impl.skinlayers.SkinLayersMod
 import com.github.conditioner.artemis.mod.impl.togglesprintsneak.ToggleSprintSneakMod
 import com.github.conditioner.artemis.mod.impl.waveycapes.WaveyCapesMod
@@ -46,6 +47,7 @@ object ModRegistry {
 			Registration(ReachHud, ::ReachHud),
 			Registration(ResourcePackHud, ::ResourcePackHud),
 			Registration(NametagsMod, ::NametagsMod),
+			Registration(ShulkerPreviewMod, ::ShulkerPreviewMod),
 			Registration(SkinLayersMod, ::SkinLayersMod),
 			Registration(WaveyCapesMod, ::WaveyCapesMod),
 			Registration(WaypointsMod, ::WaypointsMod),
