@@ -7,15 +7,13 @@ under `versions/<version>`. The `agent` module packages everything as one Java a
 
 Hooks are SpongePowered mixins, written in Java, one per game class, in
 `platform.<version>.mixin` and listed in that version's `artemis.mixins.json`. They stay thin and
-call Kotlin adapters. Read `docs/AGENT.md` before changing one. `MinecraftMixin` initializes
-Artemis on the game thread at `Minecraft.run` HEAD. Both version modules share one layout:
-see `docs/MULTIVERSION.md`. Native rendering adapters
-stay in their respective version module. All mod definitions, settings, metadata and shared behaviour live in
+call Kotlin adapters. `MinecraftMixin` initializes
+Artemis on the game thread at `Minecraft.run` HEAD. Both version modules share one layout.
+Native rendering adapters stay in their respective version module. All mod definitions, settings, metadata and shared behaviour live in
 `core`, alongside reusable UI and events. Core must compile without Minecraft,
 LWJGL or a dependency on the client JAR. `supportedVersions` belongs to each mod's shared
-descriptor, not a version-owned catalogue. See `docs/MULTIVERSION.md`. Start with the knowledge graph in section 1 to
-see how those pieces connect when architectural context is needed. Read
-`docs/ARCHITECTURE.md` before touching the renderer, screen, or platform seams,
+descriptor, not a version-owned catalogue. Start with the knowledge graph in section 1 to
+see how those pieces connect when architectural context is needed,
 and use the retrieval tools in section 1 for targeted source discovery.
 
 This file is the entry point for automated agents, written for the tools in the Claude Code
@@ -93,9 +91,7 @@ against the source or bytecode before changing code.
 
 Treat the graph as shared working memory. `graphify-out/` is gitignored, which makes it
 private, durable, cross-session state, not disposable cache: never commit, delete or
-"clean" it. When the graph cannot answer a structural question, record what you
-learned where the next session will find it (the matching `docs/<MODULE>.md`,
-`docs/ARCHITECTURE.md`, or the graph itself) instead of leaving it in chat only.
+"clean" it.
 
 ### Structural Search
 
@@ -151,8 +147,21 @@ this repository currently ships the report plus `graph.json`. Tell the user when
 - Live game views are game-thread only and `platform.player` is null outside a world.
 - Mixins match exactly the places they mean to, set `require` when there are several, and leave
   vanilla's behaviour unchanged when the mod is off.
-- Update the relevant `docs/<MODULE>.md`, `docs/ARCHITECTURE.md`, and
-  `docs/VALIDATION.md` when behaviour, seams, or verification status change.
+- A mod has one name. The display name is the reference: `id` is that name without spaces or
+  punctuation, the class adds `Mod` or `Hud`, and the package is the name in lower case.
+  3D Skin Layers leaves out the `3D`.
+- `id` names the settings file. When a released one changes, add the old one to `previousIds`.
+  Setting keys and their stored types are permanent.
+
+## No generated documentation
+
+- Do not create Markdown or other documentation files unless the user asks for that file. This
+  includes module docs, architecture notes, validation logs, plans, reports, summaries and handoffs.
+- `docs/` holds only the images used by `README.md`. Do not add anything else to it.
+- The tracked Markdown files are `README.md`, `AGENTS.md` and `CLAUDE.md`. Update `README.md` when
+  setup, usage or the mod list changes, and `AGENTS.md` when a rule for agents changes.
+- Report findings, rationale and what was or was not checked in the reply, and in the commit
+  message or pull request when there is one.
 
 ## No code comments
 
@@ -160,8 +169,7 @@ this repository currently ships the report plus `graph.json`. Tell the user when
   `/** */`, in Kotlin sources, Gradle Kotlin scripts, shell scripts or CI YAML.
 - When you edit a file that still contains comments, remove them as part of the change.
 - Express intent through names, types, small functions and tests instead. Put rationale that
-  must survive (seam contracts, bytecode invariants, validation status) in the matching
-  `docs/<MODULE>.md`, `docs/ARCHITECTURE.md` or `docs/VALIDATION.md`, not in the source.
+  must survive (seam contracts, bytecode invariants) in the commit message, not in the source.
 - Exceptions: a script's shebang line and generated vendor files such as `gradlew`, `gradlew.bat` and
   `gradle/wrapper/gradle-wrapper.properties`.
 - After removing comments, run `./gradlew formatKotlin build`, since a removed comment can

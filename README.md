@@ -33,9 +33,9 @@ Install a **JDK 21 or newer**. Everything else is automatic: the checked-in wrap
 ./gradlew build
 ```
 
-This compiles every module, checks formatting and writes **`build/libs/Artemis.jar`**, one Java agent for both versions. On Windows use `gradlew.bat`. See [BUILDING.md](docs/BUILDING.md) for tasks, inputs and Java selection.
+This compiles every module, checks formatting and writes **`build/libs/Artemis.jar`**, one Java agent for both versions. On Windows use `gradlew.bat`.
 
-A build does not launch Minecraft. [VALIDATION.md](docs/VALIDATION.md) lists what has and has not been checked in-game.
+A build does not launch Minecraft.
 
 ## Launch
 
@@ -56,7 +56,12 @@ Each builds Artemis, prepares the game and starts it, signed in to your Microsof
 | 1.21.10 | `run1.21.10` | `run1.21.10Offline` |
 | 1.21.10 with Fabric | `run1.21.10Fabric` | `run1.21.10FabricOffline` |
 
-OptiFine needs [its JAR](docs/BUILDING.md#loaders). The first signed-in launch opens a Microsoft sign-in page. See [Microsoft login](docs/BUILDING.md#microsoft-login), including its warning about saved tokens.
+- **OptiFine:** download OptiFine 1.8.9 HD U M5 from [optifine.net](https://optifine.net/downloads) and save it unchanged as `.cache/OptiFine_1.8.9_HD_U_M5.jar`, or set `optifineJar`.
+- **Fabric:** put mods for 1.21.10 in `.cache/run/1.21.10/mods/`.
+- **Microsoft login:** the first signed-in launch prints a code and opens a Microsoft sign-in page. Use an account that owns Minecraft. `-PclientProfile=<name>` keeps a second account.
+
+> [!WARNING]
+> Signed-in launches use [DevLogin](https://github.com/covers1624/DevLogin), which stores tokens unencrypted in `~/.devlogin/accounts.json`. Never share that file. Delete it to forget every saved account.
 
 ## Install
 
@@ -87,8 +92,8 @@ Give each version its own Game Directory. When updating from an earlier build, r
 
 | Mods | 1.8.9 | 1.21.10 |
 | --- | --- | --- |
-| [3D Skin Layers](docs/SKIN_LAYERS.md), Armor, Chat, Coordinates, CPS, FPS, [Freelook](docs/FREELOOK.md), Inventory, Keystrokes, Latency, Mouse Strokes, Nametags, Potions, Reach, Resource Pack, Toggle Sprint/Sneak, [Waypoints](docs/WAYPOINTS.md) | Yes | Yes (some options differ) |
-| Borderless Window, FOV, Item Physics, [Old Animations](docs/LEGACY_ANIMATIONS.md) | Yes | No |
+| 3D Skin Layers, Armor, Chat, Coordinates, CPS, FPS, Freelook, Inventory, Keystrokes, Mouse Strokes, Nametags, Ping, Potions, Reach, Resource Pack, Toggle Sprint/Sneak, Waypoints | Yes | Yes (some options differ) |
+| FOV Modifier, Item Physics, Old Animations, Windowed Fullscreen | Yes | No |
 
 Four 1.8.9 fixes are always on and have no settings:
 
@@ -97,22 +102,11 @@ Four 1.8.9 fixes are always on and have no settings:
 - **World-load stall:** loading or leaving a world no longer forces a full `System.gc()`.
 - **Pack icons:** resource pack icons larger than 64×64 are scaled down when read.
 
-Upgrading from `GPSDisplay`? Rename `GPSDisplay.config` to `Coordinates.config` to keep that profile.
+Settings files with a former name, such as `GPSDisplay.config` or `Optimizations.config`, are renamed when the game starts.
 
 ## Develop
 
 Open the project in IntelliJ with a JDK 21+ Gradle JVM. The launches are in the Gradle tool window under **versions > 1.8.9** or **1.21.10 > Tasks > minecraft**. Start one with Debug to attach the debugger, or add `--debug-jvm` in a terminal and attach to port 5005.
-
-## Documentation
-
-- [AGENT.md](docs/AGENT.md): startup, mixins and mappings
-- [ARCHITECTURE.md](docs/ARCHITECTURE.md): modules, seams, mods, settings, events and hooks
-- [MULTIVERSION.md](docs/MULTIVERSION.md): version layout, hooks and adding a version
-- [BUILDING.md](docs/BUILDING.md): tasks, inputs, runtimes and login
-- [UI.md](docs/UI.md): the menu engine, motion and the HUD editor
-- [HUDS.md](docs/HUDS.md), [NAMETAGS.md](docs/NAMETAGS.md), [SKIN_LAYERS.md](docs/SKIN_LAYERS.md), [LEGACY_ANIMATIONS.md](docs/LEGACY_ANIMATIONS.md), [FREELOOK.md](docs/FREELOOK.md): what each mod does
-- [OPTIMIZATIONS.md](docs/OPTIMIZATIONS.md), [RENDERER.md](docs/RENDERER.md): what replaced the performance features, the Chat mod, and the order vanilla 1.8.9 draws a frame in
-- [VALIDATION.md](docs/VALIDATION.md): manual checks and known limitations
 
 ## Licence
 
