@@ -1,6 +1,6 @@
 package com.github.conditioner.artemis.platform.minecraft189
 
-import com.github.conditioner.artemis.resource.ImageResources
+import com.github.conditioner.artemis.util.ImageResources
 import com.github.conditioner.artemis.ui.render.FontRenderer
 import java.awt.Color
 import com.github.conditioner.artemis.ui.chrome.MenuFontMetrics

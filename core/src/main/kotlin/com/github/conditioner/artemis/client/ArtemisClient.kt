@@ -9,7 +9,7 @@ import com.github.conditioner.artemis.mod.ModRegistry
 import com.github.conditioner.artemis.mod.impl.inventory.EnderChestTracker
 import com.github.conditioner.artemis.platform.GamePlatform
 import com.github.conditioner.artemis.platform.GameVersion
-import com.github.conditioner.artemis.resource.ImageResources
+import com.github.conditioner.artemis.util.ImageResources
 import com.github.conditioner.artemis.ui.hud.HudVisibilityController
 import com.github.conditioner.artemis.ui.screen.HudEditorScreen
 import com.github.conditioner.artemis.ui.screen.ModCatalogScreen

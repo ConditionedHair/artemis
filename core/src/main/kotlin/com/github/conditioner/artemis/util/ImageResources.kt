@@ -1,4 +1,4 @@
-package com.github.conditioner.artemis.resource
+package com.github.conditioner.artemis.util
 
 import com.github.conditioner.artemis.client.ArtemisClient
 import com.github.conditioner.artemis.event.EventManager

@@ -1,6 +1,6 @@
 package com.github.conditioner.artemis.platform.minecraft189
 
-import com.github.conditioner.artemis.resource.ImageResources
+import com.github.conditioner.artemis.util.ImageResources
 import com.github.conditioner.artemis.ui.splash.SplashAnimation
 import net.minecraft.client.Minecraft
 import net.minecraft.client.gui.ScaledResolution

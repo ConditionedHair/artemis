@@ -1,7 +1,7 @@
 package com.github.conditioner.artemis.ui.render
 
 import com.github.conditioner.artemis.mod.settings.ColorStyle
-import com.github.conditioner.artemis.resource.ImageResources
+import com.github.conditioner.artemis.util.ImageResources
 import java.awt.Color
 
 class Canvas(

@@ -1,6 +1,6 @@
 package com.github.conditioner.artemis.platform.minecraft12110
 
-import com.github.conditioner.artemis.resource.ImageResources
+import com.github.conditioner.artemis.util.ImageResources
 import com.github.conditioner.artemis.ui.chrome.MenuFontMetrics
 import com.github.conditioner.artemis.ui.render.GuiRenderer
 import com.github.conditioner.artemis.ui.render.ShapeMesh

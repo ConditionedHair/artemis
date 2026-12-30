@@ -1,6 +1,6 @@
 package com.github.conditioner.artemis.ui.render
 
-import com.github.conditioner.artemis.resource.ImageResources
+import com.github.conditioner.artemis.util.ImageResources
 
 enum class UiIcon {
 	MODULES_GRID,
