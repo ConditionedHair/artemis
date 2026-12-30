@@ -1,5 +1,6 @@
 package com.github.conditioner.artemis.mod.impl.waveycapes
 
+import kotlin.math.IEEErem
 import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.sin
@@ -31,7 +32,7 @@ internal class CapeSimulation {
 	}
 
 	private fun step(motion: CapeMotion, weight: Float, wind: Boolean) {
-		val turn = Math.IEEEremainder((motion.bodyYaw - bodyYaw).toDouble(), 360.0).toFloat() * RADIANS
+		val turn = (motion.bodyYaw - bodyYaw).toDouble().IEEErem(360.0).toFloat() * RADIANS
 		bodyYaw = motion.bodyYaw
 		val yawSin = sin(bodyYaw * RADIANS)
 		val yawCos = cos(bodyYaw * RADIANS)
