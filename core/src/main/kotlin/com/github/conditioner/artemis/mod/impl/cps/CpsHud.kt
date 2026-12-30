@@ -1,4 +1,4 @@
-package com.github.conditioner.artemis.mod.impl.clickrate
+package com.github.conditioner.artemis.mod.impl.cps
 
 import com.github.conditioner.artemis.event.EventManager
 import com.github.conditioner.artemis.event.impl.RenderGuiEvent
@@ -13,7 +13,7 @@ import com.github.conditioner.artemis.ui.hud.TagPosition
 import com.github.conditioner.artemis.ui.render.Canvas
 import java.awt.Color
 
-class ClickRateHud : HudMod(), ModDescriptor by Companion {
+class CpsHud : HudMod(), ModDescriptor by Companion {
 	val mode =
 		settings.choice("mode", TagPosition.NONE, "Mode", TagPosition.entries, { label.example(it, "6") })
 	val button = settings.choice("button", 2, "Button", listOf("Left (Attack)", "Right (Use)", "Both"))
@@ -72,7 +72,8 @@ class ClickRateHud : HudMod(), ModDescriptor by Companion {
 	companion object : ModDescriptor {
 		private val label = HudTag("CPS: ", " CPS")
 
-		override val id = "CPSDisplay"
+		override val id = "CPS"
+		override val previousIds = listOf("CPSDisplay")
 		override val displayName = "CPS"
 		override val description = "Clicks per second for each mouse button."
 		override val supportedVersions = listOf(GameVersion.ONE_EIGHT_NINE, GameVersion.ONE_TWENTY_ONE_TEN)

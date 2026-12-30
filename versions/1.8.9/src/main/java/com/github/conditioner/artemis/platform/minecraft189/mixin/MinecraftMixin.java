@@ -7,7 +7,7 @@ import com.github.conditioner.artemis.event.impl.TickEvent;
 import com.github.conditioner.artemis.platform.minecraft189.LoadingStage;
 import com.github.conditioner.artemis.platform.minecraft189.Minecraft189EnderChest;
 import com.github.conditioner.artemis.platform.minecraft189.Minecraft189Input;
-import com.github.conditioner.artemis.platform.minecraft189.Minecraft189LegacyAnimations;
+import com.github.conditioner.artemis.platform.minecraft189.Minecraft189OldAnimations;
 import com.github.conditioner.artemis.platform.minecraft189.Minecraft189Splash;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.PlayerControllerMP;
@@ -84,7 +84,7 @@ abstract class MinecraftMixin {
 
 	@Inject(method = "runTick", at = @At("RETURN"))
 	private void artemis$tick(CallbackInfo callback) {
-		Minecraft189LegacyAnimations.INSTANCE.tick();
+		Minecraft189OldAnimations.INSTANCE.tick();
 		EventManager.INSTANCE.call(new TickEvent());
 	}
 
@@ -108,7 +108,7 @@ abstract class MinecraftMixin {
 		at = @At(value = "INVOKE", target = "Lnet/minecraft/client/multiplayer/PlayerControllerMP;getIsHittingBlock()Z")
 	)
 	private boolean artemis$blocksItemUse(PlayerControllerMP controller) {
-		return Minecraft189LegacyAnimations.INSTANCE.blocksItemUse(controller);
+		return Minecraft189OldAnimations.INSTANCE.blocksItemUse(controller);
 	}
 
 	@ModifyConstant(method = "getLimitFramerate", constant = @Constant(intValue = 30))

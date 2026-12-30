@@ -1,4 +1,4 @@
-package com.github.conditioner.artemis.mod.impl.movement
+package com.github.conditioner.artemis.mod.impl.togglesprintsneak
 
 import com.github.conditioner.artemis.client.ArtemisClient
 import com.github.conditioner.artemis.platform.Keybind
@@ -11,7 +11,7 @@ import com.github.conditioner.artemis.mod.ConfigurableMod
 import com.github.conditioner.artemis.mod.ModDescriptor
 import com.github.conditioner.artemis.platform.MovementPolicy
 
-class ToggleMovementMod(private val clock: () -> Long = System::currentTimeMillis) :
+class ToggleSprintSneakMod(private val clock: () -> Long = System::currentTimeMillis) :
 	ConfigurableMod(), ModDescriptor by Companion {
 	val toggleSprint = settings.booleanAsInt("toggleSprint", false, "Toggle Sprint")
 	val toggleSneak = settings.booleanAsInt("toggleSneak", false, "Toggle Sneak")
@@ -58,13 +58,13 @@ class ToggleMovementMod(private val clock: () -> Long = System::currentTimeMilli
 
 	companion object : ModDescriptor {
 		override val id = "ToggleSprintSneak"
-		override val displayName = "ToggleSprint"
+		override val displayName = "Toggle Sprint/Sneak"
 		override val description = "Sprint and sneak without holding keys."
 		override val supportedVersions = listOf(GameVersion.ONE_EIGHT_NINE, GameVersion.ONE_TWENTY_ONE_TEN)
 
 		private const val TAP_THRESHOLD_MILLIS = 500L
 
-		var instance: ToggleMovementMod? = null
+		var instance: ToggleSprintSneakMod? = null
 			private set
 	}
 }

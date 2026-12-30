@@ -1,8 +1,8 @@
 package com.github.conditioner.artemis.platform.minecraft189.nametag
 
-import com.github.conditioner.artemis.mod.impl.nametag.NametagStyle
-import com.github.conditioner.artemis.mod.impl.nametag.NametagVisibility
-import com.github.conditioner.artemis.mod.impl.nametag.NametagsMod
+import com.github.conditioner.artemis.mod.impl.nametags.NametagStyle
+import com.github.conditioner.artemis.mod.impl.nametags.NametagVisibility
+import com.github.conditioner.artemis.mod.impl.nametags.NametagsMod
 import com.github.conditioner.artemis.platform.minecraft189.Minecraft189RenderState
 import kotlin.math.cos
 import kotlin.math.min

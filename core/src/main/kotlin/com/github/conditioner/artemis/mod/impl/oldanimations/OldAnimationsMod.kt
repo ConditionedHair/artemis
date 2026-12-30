@@ -1,4 +1,4 @@
-package com.github.conditioner.artemis.mod.impl.legacyanimations
+package com.github.conditioner.artemis.mod.impl.oldanimations
 
 import com.github.conditioner.artemis.platform.GameVersion
 import com.github.conditioner.artemis.mod.ConfigurableMod
@@ -7,7 +7,7 @@ import com.github.conditioner.artemis.mod.ModDescriptor
 import com.github.conditioner.artemis.ui.render.FirstPersonItemRenderer
 import com.github.conditioner.artemis.ui.render.ModelTransform
 
-class LegacyAnimationsMod : ConfigurableMod(), ModDescriptor by Companion {
+class OldAnimationsMod : ConfigurableMod(), ModDescriptor by Companion {
 	val oldBlockHit = settings.booleanAsInt("oldBlockHit", true, "Block Hitting / Eating")
 	val firstPersonItems = settings.boolean("firstPersonItems", true, "First Person Items")
 	val thirdPersonItems = settings.boolean("thirdPersonItems", true, "Third Person Items")
@@ -137,7 +137,7 @@ class LegacyAnimationsMod : ConfigurableMod(), ModDescriptor by Companion {
 		override val category = ModCategory.VISUAL
 		override val supportedVersions = listOf(GameVersion.ONE_EIGHT_NINE)
 
-		var instance: LegacyAnimationsMod? = null
+		var instance: OldAnimationsMod? = null
 			private set
 	}
 }

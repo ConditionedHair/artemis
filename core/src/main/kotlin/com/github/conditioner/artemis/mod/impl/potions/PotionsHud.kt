@@ -11,7 +11,7 @@ import com.github.conditioner.artemis.ui.render.Canvas
 import com.github.conditioner.artemis.ui.render.FontRenderer
 import java.awt.Color
 
-class PotionEffectsHud
+class PotionsHud
 	internal constructor(
 		private val active: () -> List<PotionEntry>,
 		private val dummy: () -> List<PotionEntry>,
@@ -197,7 +197,8 @@ class PotionEffectsHud
 		}
 
 		companion object : ModDescriptor {
-			override val id = "PotionDisplay"
+			override val id = "Potions"
+			override val previousIds = listOf("PotionDisplay")
 			override val displayName = "Potions"
 			override val description = "Active effects with time remaining."
 			override val supportedVersions = listOf(GameVersion.ONE_EIGHT_NINE, GameVersion.ONE_TWENTY_ONE_TEN)

@@ -1,6 +1,6 @@
 package com.github.conditioner.artemis.platform.minecraft189.mixin;
 
-import com.github.conditioner.artemis.platform.minecraft189.Minecraft189LegacyAnimations;
+import com.github.conditioner.artemis.platform.minecraft189.Minecraft189OldAnimations;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.ItemRenderer;
 import net.minecraft.client.renderer.block.model.ItemCameraTransforms.TransformType;
@@ -33,7 +33,7 @@ abstract class ItemRendererMixin {
 		require = 4
 	)
 	private void artemis$transformUsedItem(ItemRenderer renderer, float equipProgress, float noSwing, float partialTicks) {
-		Minecraft189LegacyAnimations.INSTANCE.transformFirstPerson(
+		Minecraft189OldAnimations.INSTANCE.transformFirstPerson(
 			this::transformFirstPersonItem,
 			itemToRender,
 			equipProgress,
@@ -49,7 +49,7 @@ abstract class ItemRendererMixin {
 		)
 	)
 	private void artemis$renderItem(ItemRenderer renderer, EntityLivingBase holder, ItemStack stack, TransformType type) {
-		Minecraft189LegacyAnimations.INSTANCE.renderFirstPerson(renderer, holder, stack, type);
+		Minecraft189OldAnimations.INSTANCE.renderFirstPerson(renderer, holder, stack, type);
 	}
 
 	@Redirect(
@@ -57,6 +57,6 @@ abstract class ItemRendererMixin {
 		at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/GlStateManager;scale(FFF)V")
 	)
 	private void artemis$stretchBow(float x, float y, float stretch) {
-		Minecraft189LegacyAnimations.INSTANCE.stretchBow(itemToRender, x, y, stretch);
+		Minecraft189OldAnimations.INSTANCE.stretchBow(itemToRender, x, y, stretch);
 	}
 }

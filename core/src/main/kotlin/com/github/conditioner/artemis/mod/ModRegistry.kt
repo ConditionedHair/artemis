@@ -1,26 +1,26 @@
 package com.github.conditioner.artemis.mod
 
 import com.github.conditioner.artemis.mod.impl.armor.ArmorHud
-import com.github.conditioner.artemis.mod.impl.borderless.BorderlessWindowMod
 import com.github.conditioner.artemis.mod.impl.chat.ChatMod
-import com.github.conditioner.artemis.mod.impl.clickrate.ClickRateHud
 import com.github.conditioner.artemis.mod.impl.coordinates.CoordinatesHud
-import com.github.conditioner.artemis.mod.impl.fieldofview.FieldOfViewMod
-import com.github.conditioner.artemis.mod.impl.framerate.FrameRateHud
+import com.github.conditioner.artemis.mod.impl.cps.CpsHud
+import com.github.conditioner.artemis.mod.impl.fovmodifier.FovModifierMod
+import com.github.conditioner.artemis.mod.impl.fps.FpsHud
 import com.github.conditioner.artemis.mod.impl.freelook.FreelookMod
 import com.github.conditioner.artemis.mod.impl.inventory.InventoryHud
 import com.github.conditioner.artemis.mod.impl.itemphysics.ItemPhysicsMod
 import com.github.conditioner.artemis.mod.impl.keystrokes.KeystrokesHud
-import com.github.conditioner.artemis.mod.impl.latency.LatencyHud
-import com.github.conditioner.artemis.mod.impl.legacyanimations.LegacyAnimationsMod
 import com.github.conditioner.artemis.mod.impl.mousestrokes.MouseStrokesHud
-import com.github.conditioner.artemis.mod.impl.movement.ToggleMovementMod
-import com.github.conditioner.artemis.mod.impl.nametag.NametagsMod
-import com.github.conditioner.artemis.mod.impl.potions.PotionEffectsHud
-import com.github.conditioner.artemis.mod.impl.reach.ReachDistanceHud
+import com.github.conditioner.artemis.mod.impl.nametags.NametagsMod
+import com.github.conditioner.artemis.mod.impl.oldanimations.OldAnimationsMod
+import com.github.conditioner.artemis.mod.impl.ping.PingHud
+import com.github.conditioner.artemis.mod.impl.potions.PotionsHud
+import com.github.conditioner.artemis.mod.impl.reach.ReachHud
 import com.github.conditioner.artemis.mod.impl.resourcepack.ResourcePackHud
 import com.github.conditioner.artemis.mod.impl.skinlayers.SkinLayersMod
+import com.github.conditioner.artemis.mod.impl.togglesprintsneak.ToggleSprintSneakMod
 import com.github.conditioner.artemis.mod.impl.waypoints.WaypointsMod
+import com.github.conditioner.artemis.mod.impl.windowedfullscreen.WindowedFullscreenMod
 import com.github.conditioner.artemis.mod.settings.ModSettingsStore
 import com.github.conditioner.artemis.platform.GameVersion
 
@@ -30,26 +30,26 @@ object ModRegistry {
 	private val catalogue =
 		listOf(
 			Registration(ArmorHud, ::ArmorHud),
-			Registration(ClickRateHud, ::ClickRateHud),
-			Registration(FieldOfViewMod, ::FieldOfViewMod),
-			Registration(FrameRateHud, ::FrameRateHud),
+			Registration(CpsHud, ::CpsHud),
+			Registration(FovModifierMod, ::FovModifierMod),
+			Registration(FpsHud, ::FpsHud),
 			Registration(CoordinatesHud, ::CoordinatesHud),
 			Registration(ItemPhysicsMod, ::ItemPhysicsMod),
 			Registration(InventoryHud, ::InventoryHud),
 			Registration(KeystrokesHud, ::KeystrokesHud),
 			Registration(MouseStrokesHud, ::MouseStrokesHud),
-			Registration(LegacyAnimationsMod, ::LegacyAnimationsMod),
+			Registration(OldAnimationsMod, ::OldAnimationsMod),
 			Registration(ChatMod, ::ChatMod),
-			Registration(LatencyHud, ::LatencyHud),
-			Registration(PotionEffectsHud, ::PotionEffectsHud),
-			Registration(ReachDistanceHud, ::ReachDistanceHud),
+			Registration(PingHud, ::PingHud),
+			Registration(PotionsHud, ::PotionsHud),
+			Registration(ReachHud, ::ReachHud),
 			Registration(ResourcePackHud, ::ResourcePackHud),
 			Registration(NametagsMod, ::NametagsMod),
 			Registration(SkinLayersMod, ::SkinLayersMod),
 			Registration(WaypointsMod, ::WaypointsMod),
-			Registration(ToggleMovementMod, ::ToggleMovementMod),
+			Registration(ToggleSprintSneakMod, ::ToggleSprintSneakMod),
 			Registration(FreelookMod, ::FreelookMod),
-			Registration(BorderlessWindowMod, ::BorderlessWindowMod),
+			Registration(WindowedFullscreenMod, ::WindowedFullscreenMod),
 		)
 
 	private val registered = mutableListOf<Mod>()

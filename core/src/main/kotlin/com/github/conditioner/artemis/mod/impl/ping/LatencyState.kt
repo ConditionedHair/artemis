@@ -1,4 +1,4 @@
-package com.github.conditioner.artemis.mod.impl.latency
+package com.github.conditioner.artemis.mod.impl.ping
 
 import com.github.conditioner.artemis.platform.PingRequest
 import java.awt.Color

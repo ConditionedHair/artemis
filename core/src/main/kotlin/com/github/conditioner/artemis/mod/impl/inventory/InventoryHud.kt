@@ -90,9 +90,10 @@ class InventoryHud(private val platform: () -> GamePlatform = { ArtemisClient.pl
 	override val height get() = InventoryLayout.height(vanilla, titled)
 
 	companion object : ModDescriptor {
-		override val id = "InventoryDisplay"
+		override val id = "Inventory"
+		override val previousIds = listOf("InventoryDisplay")
 		override val displayName = "Inventory"
-		override val description = "Your inventory, always on screen."
+		override val description = "Your inventory or Ender Chest, always on screen."
 		override val supportedVersions = listOf(GameVersion.ONE_EIGHT_NINE, GameVersion.ONE_TWENTY_ONE_TEN)
 
 	}

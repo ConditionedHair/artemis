@@ -1,8 +1,8 @@
 package com.github.conditioner.artemis.platform.minecraft12110.nametag
 
-import com.github.conditioner.artemis.mod.impl.nametag.NametagStyle
-import com.github.conditioner.artemis.mod.impl.nametag.NametagVisibility
-import com.github.conditioner.artemis.mod.impl.nametag.NametagsMod
+import com.github.conditioner.artemis.mod.impl.nametags.NametagStyle
+import com.github.conditioner.artemis.mod.impl.nametags.NametagVisibility
+import com.github.conditioner.artemis.mod.impl.nametags.NametagsMod
 import com.mojang.blaze3d.vertex.PoseStack
 import java.util.WeakHashMap
 import kotlin.math.cos

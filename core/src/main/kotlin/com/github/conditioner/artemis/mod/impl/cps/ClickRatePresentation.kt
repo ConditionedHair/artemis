@@ -1,4 +1,4 @@
-package com.github.conditioner.artemis.mod.impl.clickrate
+package com.github.conditioner.artemis.mod.impl.cps
 
 internal data class ClickRateOptions(
 	val button: Int,

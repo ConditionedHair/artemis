@@ -1,4 +1,4 @@
-package com.github.conditioner.artemis.mod.impl.nametag
+package com.github.conditioner.artemis.mod.impl.nametags
 
 import com.github.conditioner.artemis.platform.GameVersion
 import com.github.conditioner.artemis.mod.ConfigurableMod

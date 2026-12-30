@@ -5,6 +5,9 @@ import com.github.conditioner.artemis.platform.GameVersion
 interface ModDescriptor {
 	val id: String
 
+	val previousIds: List<String>
+		get() = emptyList()
+
 	val displayName: String
 
 	val supportedVersions: List<GameVersion>

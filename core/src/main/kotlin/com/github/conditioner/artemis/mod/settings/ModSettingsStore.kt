@@ -20,9 +20,8 @@ object ModSettingsStore {
 		val defaults = mod.settings.defaults()
 		val settings =
 			guarded("load") {
-				val file = settingsFile(directory, mod.id)
 				Files.createDirectories(directory)
-				if (Files.exists(file)) readSettings(file) else HashMap()
+				savedFile(directory, mod)?.let(::readSettings)
 			} ?: HashMap()
 		for ((lowercase, names) in defaults.keys.groupBy { it.lowercase(Locale.ROOT) }) {
 			val key = names.singleOrNull() ?: continue
@@ -70,6 +69,13 @@ object ModSettingsStore {
 				guarded("remove temporary settings file") { Files.deleteIfExists(pending) }
 			}
 		}
+	}
+
+	private fun savedFile(directory: Path, mod: ConfigurableMod): Path? {
+		val file = settingsFile(directory, mod.id)
+		if (Files.exists(file)) return file
+		val previous = mod.previousIds.map { settingsFile(directory, it) }.firstOrNull(Files::exists) ?: return null
+		return guarded("rename $previous") { Files.move(previous, file) } ?: previous
 	}
 
 	private fun settingsFile(directory: Path, name: String?): Path {

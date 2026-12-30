@@ -1,11 +1,11 @@
 package com.github.conditioner.artemis.mod.impl.potions
 
-import com.github.conditioner.artemis.mod.impl.potions.PotionEffectsHud.Alignment
-import com.github.conditioner.artemis.mod.impl.potions.PotionEffectsHud.Direction
-import com.github.conditioner.artemis.mod.impl.potions.PotionEffectsHud.Mode
-import com.github.conditioner.artemis.mod.impl.potions.PotionEffectsHud.NameCase
-import com.github.conditioner.artemis.mod.impl.potions.PotionEffectsHud.Numerals
-import com.github.conditioner.artemis.mod.impl.potions.PotionEffectsHud.Sorting
+import com.github.conditioner.artemis.mod.impl.potions.PotionsHud.Alignment
+import com.github.conditioner.artemis.mod.impl.potions.PotionsHud.Direction
+import com.github.conditioner.artemis.mod.impl.potions.PotionsHud.Mode
+import com.github.conditioner.artemis.mod.impl.potions.PotionsHud.NameCase
+import com.github.conditioner.artemis.mod.impl.potions.PotionsHud.Numerals
+import com.github.conditioner.artemis.mod.impl.potions.PotionsHud.Sorting
 import com.github.conditioner.artemis.platform.PotionEntry
 import java.util.Locale
 

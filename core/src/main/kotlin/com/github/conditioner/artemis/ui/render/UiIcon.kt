@@ -46,21 +46,21 @@ enum class UiIcon {
 
 		fun forModule(id: String): UiIcon =
 			when (id) {
-				"ArmorDisplay" -> ARMOR
-				"CPSDisplay" -> CPS
+				"Armor" -> ARMOR
+				"CPS" -> CPS
 				"FOVModifier", "Freelook" -> FOV
-				"FPSDisplay" -> FPS
+				"FPS" -> FPS
 				"Coordinates", "Waypoints" -> GPS
 				"ItemPhysics" -> ITEM_PHYSICS
-				"KeystrokesDisplay" -> KEYSTROKES
+				"Keystrokes" -> KEYSTROKES
 				"OldAnimations" -> OLD_ANIMATIONS
-				"Optimizations" -> CHAT
-				"PingDisplay" -> PING
-				"PotionDisplay" -> POTIONS
-				"ReachDisplay" -> REACH
+				"Chat" -> CHAT
+				"Ping" -> PING
+				"Potions" -> POTIONS
+				"Reach" -> REACH
 				"ToggleSprintSneak" -> TOGGLE_SPRINT
 				"MouseDelayFix" -> MOUSE_DELAY_FIX
-				"MouseStrokesDisplay" -> MOUSE_STROKES
+				"MouseStrokes" -> MOUSE_STROKES
 				"WindowedFullscreen" -> WINDOWED_FULLSCREEN
 				else -> MODULES_GRID
 			}

@@ -1,4 +1,4 @@
-package com.github.conditioner.artemis.mod.impl.borderless
+package com.github.conditioner.artemis.mod.impl.windowedfullscreen
 
 import com.github.conditioner.artemis.platform.GameVersion
 import com.github.conditioner.artemis.client.ArtemisClient
@@ -10,7 +10,7 @@ import com.github.conditioner.artemis.mod.ModDescriptor
 import com.github.conditioner.artemis.platform.GameWindow
 import com.github.conditioner.artemis.platform.WindowBounds
 
-class BorderlessWindowMod(
+class WindowedFullscreenMod(
 	private val window: () -> GameWindow = { ArtemisClient.platform.window }
 ) : Mod(), ModDescriptor by Companion {
 	private var lastFullscreen = false

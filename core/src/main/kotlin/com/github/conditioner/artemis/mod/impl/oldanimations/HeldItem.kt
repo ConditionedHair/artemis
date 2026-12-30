@@ -1,4 +1,4 @@
-package com.github.conditioner.artemis.mod.impl.legacyanimations
+package com.github.conditioner.artemis.mod.impl.oldanimations
 
 enum class HeldItemUse {
 	NONE,

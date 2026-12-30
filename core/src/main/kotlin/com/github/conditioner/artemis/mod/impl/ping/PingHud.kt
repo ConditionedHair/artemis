@@ -1,4 +1,4 @@
-package com.github.conditioner.artemis.mod.impl.latency
+package com.github.conditioner.artemis.mod.impl.ping
 
 import com.github.conditioner.artemis.client.ArtemisClient
 import com.github.conditioner.artemis.event.EventManager
@@ -10,7 +10,7 @@ import com.github.conditioner.artemis.ui.hud.HudElements
 import com.github.conditioner.artemis.ui.render.Canvas
 import java.awt.Color
 
-class LatencyHud : HudMod(), ModDescriptor by Companion {
+class PingHud : HudMod(), ModDescriptor by Companion {
 	val updateRate = settings.double("updateRate", 1000.0, "Update Rate (ms)", 1000.0..5000.0)
 	val format = settings.string("format", "#pingms", "Format String")
 
@@ -67,7 +67,8 @@ class LatencyHud : HudMod(), ModDescriptor by Companion {
 		get() = HudElements.textHeight()
 
 	companion object : ModDescriptor {
-		override val id = "PingDisplay"
+		override val id = "Ping"
+		override val previousIds = listOf("PingDisplay")
 		override val displayName = "Ping"
 		override val description = "Round-trip latency to the server."
 		override val supportedVersions = listOf(GameVersion.ONE_EIGHT_NINE, GameVersion.ONE_TWENTY_ONE_TEN)

@@ -111,7 +111,8 @@ class MouseStrokesHud : HudMod(), ModDescriptor by Companion {
 	override val height get() = width
 
 	companion object : ModDescriptor {
-		override val id = "MouseStrokesDisplay"
+		override val id = "MouseStrokes"
+		override val previousIds = listOf("MouseStrokesDisplay")
 		override val displayName = "Mouse Strokes"
 		override val description = "Traces recent mouse movement."
 		override val supportedVersions = listOf(GameVersion.ONE_EIGHT_NINE, GameVersion.ONE_TWENTY_ONE_TEN)

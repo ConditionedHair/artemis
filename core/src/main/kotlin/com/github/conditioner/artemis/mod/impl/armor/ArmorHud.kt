@@ -183,9 +183,10 @@ class ArmorHud(private val platform: () -> GamePlatform = { ArtemisClient.platfo
 	}
 
 	companion object : ModDescriptor {
-		override val id = "ArmorDisplay"
+		override val id = "Armor"
+		override val previousIds = listOf("ArmorDisplay")
 		override val displayName = "Armor"
-		override val description = "Worn armour and held item with durability."
+		override val description = "Worn armor and held item with durability."
 		override val supportedVersions = listOf(GameVersion.ONE_EIGHT_NINE, GameVersion.ONE_TWENTY_ONE_TEN)
 
 		private fun countKey(stack: GameItemStack) =

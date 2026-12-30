@@ -1,8 +1,8 @@
 package com.github.conditioner.artemis.platform.minecraft189
 
 import com.github.conditioner.artemis.mod.VanillaOverrides
-import com.github.conditioner.artemis.mod.impl.legacyanimations.HeldItem
-import com.github.conditioner.artemis.mod.impl.legacyanimations.HeldItemUse
+import com.github.conditioner.artemis.mod.impl.oldanimations.HeldItem
+import com.github.conditioner.artemis.mod.impl.oldanimations.HeldItemUse
 import com.github.conditioner.artemis.ui.render.FirstPersonItemRenderer
 import net.minecraft.block.Block
 import net.minecraft.block.BlockCarpet
@@ -30,7 +30,7 @@ import net.minecraft.item.ItemStack
 import net.minecraft.potion.Potion
 import net.minecraft.util.MovingObjectPosition.MovingObjectType
 
-internal object Minecraft189LegacyAnimations {
+internal object Minecraft189OldAnimations {
 	private const val MODEL_SNEAK_OFFSET = 0.2F
 	private const val LAYER_SNEAK_OFFSET = 0.203125F
 

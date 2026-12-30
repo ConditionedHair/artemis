@@ -13,7 +13,7 @@ import com.github.conditioner.artemis.ui.render.Canvas
 import java.awt.Color
 import kotlin.math.roundToInt
 
-class ReachDistanceHud : HudMod(), ModDescriptor by Companion {
+class ReachHud : HudMod(), ModDescriptor by Companion {
 	val mode =
 		settings.choice("mode", TagPosition.BEFORE, "Mode", listOf(TagPosition.BEFORE, TagPosition.AFTER), { label.example(it, "3.0") })
 
@@ -54,8 +54,9 @@ class ReachDistanceHud : HudMod(), ModDescriptor by Companion {
 	companion object : ModDescriptor {
 		private val label = HudTag("Reach: ", " blocks")
 
-		override val id = "ReachDisplay"
-		override val displayName = "Reach Display"
+		override val id = "Reach"
+		override val previousIds = listOf("ReachDisplay")
+		override val displayName = "Reach"
 		override val description = "Distance of your last hit."
 		override val supportedVersions = listOf(GameVersion.ONE_EIGHT_NINE, GameVersion.ONE_TWENTY_ONE_TEN)
 

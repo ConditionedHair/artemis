@@ -1,4 +1,4 @@
-package com.github.conditioner.artemis.mod.impl.framerate
+package com.github.conditioner.artemis.mod.impl.fps
 
 import com.github.conditioner.artemis.client.ArtemisClient
 import com.github.conditioner.artemis.event.EventManager
@@ -13,7 +13,7 @@ import com.github.conditioner.artemis.ui.hud.TagPosition
 import com.github.conditioner.artemis.ui.render.Canvas
 import java.awt.Color
 
-class FrameRateHud : HudMod(), ModDescriptor by Companion {
+class FpsHud : HudMod(), ModDescriptor by Companion {
 	val mode =
 		settings.choice("mode", TagPosition.BEFORE, "Mode", TagPosition.entries, { label.example(it, "60") })
 	val format = settings.string("format", "#fps", "Format String")
@@ -114,9 +114,10 @@ class FrameRateHud : HudMod(), ModDescriptor by Companion {
 	companion object : ModDescriptor {
 		private val label = HudTag("FPS: ", " FPS")
 
-		override val id = "FPSDisplay"
+		override val id = "FPS"
+		override val previousIds = listOf("FPSDisplay")
 		override val displayName = "FPS"
-		override val description = "Frame rate, with optional smoothing."
+		override val description = "Frame rate, averages and lows."
 		override val supportedVersions = listOf(GameVersion.ONE_EIGHT_NINE, GameVersion.ONE_TWENTY_ONE_TEN)
 	}
 }

@@ -110,8 +110,9 @@ class CoordinatesHud : MeasuredHud(), ModDescriptor by Companion {
 
 	companion object : ModDescriptor {
 		override val id = "Coordinates"
+		override val previousIds = listOf("GPSDisplay")
 		override val displayName = "Coordinates"
-		override val description = "Position, facing and current biome."
+		override val description = "Position, direction and rotation."
 		override val supportedVersions = listOf(GameVersion.ONE_EIGHT_NINE, GameVersion.ONE_TWENTY_ONE_TEN)
 
 		private val axisColors = linkedMapOf("X" to Color(255, 85, 85), "Y" to Color(85, 255, 85), "Z" to Color(85, 85, 255), "Yaw" to Color.WHITE, "Pitch" to Color.WHITE)

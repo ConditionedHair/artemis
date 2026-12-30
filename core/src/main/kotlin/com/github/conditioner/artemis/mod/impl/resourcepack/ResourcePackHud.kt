@@ -48,9 +48,10 @@ class ResourcePackHud : MeasuredHud(), ModDescriptor by Companion {
 	}
 
 	companion object : ModDescriptor {
-		override val id = "ResourcePackDisplay"
+		override val id = "ResourcePack"
+		override val previousIds = listOf("ResourcePackDisplay")
 		override val displayName = "Resource Pack"
-		override val description = "Name and icon of the active pack."
+		override val description = "Icon, name and description of the active pack."
 		override val supportedVersions = listOf(GameVersion.ONE_EIGHT_NINE, GameVersion.ONE_TWENTY_ONE_TEN)
 
 	}

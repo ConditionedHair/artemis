@@ -1,10 +1,10 @@
-package com.github.conditioner.artemis.mod.impl.fieldofview
+package com.github.conditioner.artemis.mod.impl.fovmodifier
 
 import com.github.conditioner.artemis.platform.GameVersion
 import com.github.conditioner.artemis.mod.ConfigurableMod
 import com.github.conditioner.artemis.mod.ModDescriptor
 
-class FieldOfViewMod : ConfigurableMod(), ModDescriptor by Companion {
+class FovModifierMod : ConfigurableMod(), ModDescriptor by Companion {
 	val customFov = settings.booleanAsInt("customizableFov", false, "Customizable FOV")
 	val sprintFov = settings.double("sprintFov", 1.1, "Sprint FOV Change", 0.5..1.5) { customFov.value }
 
@@ -40,10 +40,10 @@ class FieldOfViewMod : ConfigurableMod(), ModDescriptor by Companion {
 	companion object : ModDescriptor {
 		override val id = "FOVModifier"
 		override val displayName = "FOV Modifier"
-		override val description = "Steady field of view while sprinting or using effects."
+		override val description = "Set how much sprinting changes your field of view."
 		override val supportedVersions = listOf(GameVersion.ONE_EIGHT_NINE)
 
-		var instance: FieldOfViewMod? = null
+		var instance: FovModifierMod? = null
 			private set
 
 		fun interpolateFov(

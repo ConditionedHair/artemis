@@ -1,4 +1,4 @@
-package com.github.conditioner.artemis.mod.impl.framerate
+package com.github.conditioner.artemis.mod.impl.fps
 
 import java.util.ArrayDeque
 import kotlin.math.ceil

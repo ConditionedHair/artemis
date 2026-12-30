@@ -121,7 +121,8 @@ class KeystrokesHud : MeasuredHud(), ModDescriptor by Companion {
 	}
 
 	companion object : ModDescriptor {
-		override val id = "KeystrokesDisplay"
+		override val id = "Keystrokes"
+		override val previousIds = listOf("KeystrokesDisplay")
 		override val displayName = "Keystrokes"
 		override val description = "Movement keys and clicks, lit as pressed."
 		override val supportedVersions = listOf(GameVersion.ONE_EIGHT_NINE, GameVersion.ONE_TWENTY_ONE_TEN)

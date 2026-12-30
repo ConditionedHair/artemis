@@ -4,7 +4,7 @@ import com.github.conditioner.artemis.event.EventManager;
 import com.github.conditioner.artemis.event.impl.RenderGuiEvent;
 import com.github.conditioner.artemis.mod.VanillaOverrides;
 import com.github.conditioner.artemis.platform.minecraft189.Minecraft189Freelook;
-import com.github.conditioner.artemis.platform.minecraft189.Minecraft189LegacyAnimations;
+import com.github.conditioner.artemis.platform.minecraft189.Minecraft189OldAnimations;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.EntityRenderer;
 import net.minecraft.entity.Entity;
@@ -66,7 +66,7 @@ abstract class EntityRendererMixin {
 		require = 2
 	)
 	private float artemis$eyeHeight(Entity viewer, float partialTicks) {
-		return Minecraft189LegacyAnimations.INSTANCE.eyeHeight(viewer, partialTicks);
+		return Minecraft189OldAnimations.INSTANCE.eyeHeight(viewer, partialTicks);
 	}
 
 	@ModifyArg(

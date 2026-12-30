@@ -1,6 +1,6 @@
 package com.github.conditioner.artemis.platform.minecraft189.mixin;
 
-import com.github.conditioner.artemis.platform.minecraft189.Minecraft189LegacyAnimations;
+import com.github.conditioner.artemis.platform.minecraft189.Minecraft189OldAnimations;
 import net.minecraft.client.renderer.ItemRenderer;
 import net.minecraft.client.renderer.block.model.ItemCameraTransforms.TransformType;
 import net.minecraft.client.renderer.entity.layers.LayerHeldItem;
@@ -29,7 +29,7 @@ abstract class LayerHeldItemMixin {
 		float scale,
 		CallbackInfo callback
 	) {
-		Minecraft189LegacyAnimations.INSTANCE.alignWithSneakingArm(holder);
+		Minecraft189OldAnimations.INSTANCE.alignWithSneakingArm(holder);
 	}
 
 	@Redirect(
@@ -40,6 +40,6 @@ abstract class LayerHeldItemMixin {
 		)
 	)
 	private void artemis$renderItem(ItemRenderer renderer, EntityLivingBase holder, ItemStack stack, TransformType type) {
-		Minecraft189LegacyAnimations.INSTANCE.renderThirdPerson(renderer, holder, stack, type);
+		Minecraft189OldAnimations.INSTANCE.renderThirdPerson(renderer, holder, stack, type);
 	}
 }

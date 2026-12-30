@@ -21,7 +21,8 @@ class ChatMod : ConfigurableMod(), ModDescriptor by Companion {
 		get() = textShadow.value || !enabled.value
 
 	companion object : ModDescriptor {
-		override val id = "Optimizations"
+		override val id = "Chat"
+		override val previousIds = listOf("Optimizations")
 		override val displayName = "Chat"
 		override val description = "Chat background and text shadow."
 		override val category = ModCategory.VISUAL

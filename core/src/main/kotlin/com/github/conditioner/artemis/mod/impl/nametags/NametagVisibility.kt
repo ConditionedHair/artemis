@@ -1,4 +1,4 @@
-package com.github.conditioner.artemis.mod.impl.nametag
+package com.github.conditioner.artemis.mod.impl.nametags
 
 object NametagVisibility {
 	enum class Category { PLAYER, ARMOR_STAND, OTHER }
