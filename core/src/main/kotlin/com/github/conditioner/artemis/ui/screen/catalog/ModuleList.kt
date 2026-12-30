@@ -12,29 +12,40 @@ import com.github.conditioner.artemis.ui.layout.StackLayout
 import com.github.conditioner.artemis.ui.theme.colorScheme
 
 internal class ModuleList(mods: List<ConfigurableMod>, listWidth: Double, openSettings: (ConfigurableMod) -> Unit) {
-	private val cards = mods.map { ModuleCard(it, (listWidth - CARD_GAP * 2) / COLUMNS) { openSettings(it) } }
+	private val cards = mods.map { ModuleCard(it, (listWidth - CARD_GAP * 2) / CARD_COLUMNS) { openSettings(it) } }
+	private val rows = mods.map { ModuleRow(it, (listWidth - ROW_GAP.x) / ROW_COLUMNS) { openSettings(it) } }
+	private val cardGrid = grid(cards, listWidth, CARD_COLUMNS, Gap(CARD_GAP))
+	private val rowGrid = grid(rows, listWidth, ROW_COLUMNS, ROW_GAP)
 	private val empty = emptyMessage(listWidth)
 
 	val view =
 		Scroll().configure {
 			bounds.width = listWidth
 			children(
-				Block(GridLayout(COLUMNS)).configure {
-					bounds.width = listWidth
-					layout { gap = Gap(CARD_GAP) }
-					children(cards)
-				},
+				cardGrid,
+				rowGrid,
 				empty,
 			)
 		}
 
-	fun show(filter: CatalogFilter) {
-		cards.forEach { it.visible = filter.matches(it.mod) }
-		val shown = cards.filter { it.visible }
+	fun show(filter: CatalogFilter, density: CatalogDensity) {
+		val compact = density == CatalogDensity.COMPACT
+		cardGrid.visible = !compact
+		rowGrid.visible = compact
+		val tiles = if (compact) rows else cards
+		tiles.forEach { it.visible = filter.matches(it.mod) }
+		val shown = tiles.filter { it.visible }
 		shown.forEachIndexed { index, card -> card.enter(index) }
 		empty.visible = shown.isEmpty()
 		view.offset = 0.0
 	}
+
+	private fun grid(tiles: List<ModuleTile>, gridWidth: Double, columns: Int, spacing: Gap) =
+		Block(GridLayout(columns)).configure {
+			bounds.width = gridWidth
+			layout { gap = spacing }
+			children(tiles)
+		}
 
 	private fun emptyMessage(listWidth: Double) =
 		Block(StackLayout()).configure {
@@ -53,7 +64,9 @@ internal class ModuleList(mods: List<ConfigurableMod>, listWidth: Double, openSe
 		}
 
 	private companion object {
-		const val COLUMNS = 3
+		const val CARD_COLUMNS = 3
 		const val CARD_GAP = 7.0
+		const val ROW_COLUMNS = 2
+		val ROW_GAP = Gap(6.0, 3.0)
 	}
 }

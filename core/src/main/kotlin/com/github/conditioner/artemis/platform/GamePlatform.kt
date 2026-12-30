@@ -21,6 +21,9 @@ abstract class GamePlatform {
 	abstract val displayWidth: Int
 	abstract val displayHeight: Int
 
+	val pixelsPerUnit: Double
+		get() = displayWidth.coerceAtLeast(1) / scaledWidth.coerceAtLeast(1.0)
+
 	abstract fun displayScreen(screen: Any?)
 
 	abstract fun openClientScreen()
@@ -31,5 +34,5 @@ abstract class GamePlatform {
 
 	abstract fun resourceLocation(path: String): Any
 
-	abstract fun loadTexture(name: String, image: BufferedImage): Any
+	abstract fun loadTexture(name: String, image: BufferedImage, smooth: Boolean = false): Any
 }

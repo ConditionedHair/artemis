@@ -97,6 +97,9 @@ class FadedRenderer(val base: GuiRenderer) : GuiRenderer() {
 		color: Color,
 	) = base.drawTriangle(x1, y1, x2, y2, x3, y3, fade(color))
 
+	override fun drawLine(x1: Double, y1: Double, x2: Double, y2: Double, thickness: Double, color: Color) =
+		base.drawLine(x1, y1, x2, y2, thickness, fade(color))
+
 	override fun drawTriangleStrip(points: List<Pair<Double, Double>>, color: Color) =
 		base.drawTriangleStrip(points, fade(color))
 

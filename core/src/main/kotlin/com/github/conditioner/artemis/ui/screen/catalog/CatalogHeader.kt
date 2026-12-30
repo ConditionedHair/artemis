@@ -11,6 +11,7 @@ import com.github.conditioner.artemis.ui.component.impl.Block
 import com.github.conditioner.artemis.ui.component.impl.Button
 import com.github.conditioner.artemis.ui.component.impl.Glyph
 import com.github.conditioner.artemis.ui.component.impl.Label
+import com.github.conditioner.artemis.ui.component.impl.Segmented
 import com.github.conditioner.artemis.ui.component.impl.TextField
 import com.github.conditioner.artemis.ui.layout.StackLayout
 import com.github.conditioner.artemis.ui.render.GlyphShape
@@ -24,11 +25,13 @@ internal class CatalogHeader(
 	headerWidth: Double,
 	category: () -> ModCategory?,
 	search: (String) -> Unit,
+	changeDensity: (CatalogDensity) -> Unit,
 	close: () -> Unit,
 ) : ComponentWithChildren<ComponentStyles>() {
 	init {
 		val closeLeft = headerWidth - 14.0 - 22.0
-		val searchLeft = closeLeft - 6.0 - 150.0
+		val densityLeft = closeLeft - 6.0 - DENSITY_WIDTH
+		val searchLeft = densityLeft - 6.0 - SEARCH_WIDTH
 		layout = StackLayout()
 		bounds = BoundingBox(width = headerWidth, height = DIVIDER_TOP + Theme.STROKE)
 		children(
@@ -46,7 +49,7 @@ internal class CatalogHeader(
 				on<Updated> { text = summary() }
 			},
 			TextField(placeholder = "Find a module").configure {
-				bounds = BoundingBox(searchLeft, 12.0, 150.0, 22.0)
+				bounds = BoundingBox(searchLeft, 12.0, SEARCH_WIDTH, 22.0)
 				style {
 					backgroundColor = colorScheme.surface
 					padding = Padding(left = 18.0, right = 6.0)
@@ -57,6 +60,10 @@ internal class CatalogHeader(
 				bounds = BoundingBox(searchLeft + 6.0, 18.5)
 				enabled = false
 				style { color = colorScheme.muted }
+			},
+			Segmented(CatalogDensity.entries, CatalogDensity.current, CatalogDensity::glyph).configure {
+				bounds = BoundingBox(densityLeft, 12.0, DENSITY_WIDTH, 22.0)
+				onChange(changeDensity)
 			},
 			Button().configure {
 				bounds = BoundingBox(closeLeft, 12.0, 22.0, 22.0)
@@ -70,9 +77,11 @@ internal class CatalogHeader(
 		)
 	}
 
-	private fun summary() = "${mods.count { it.enabled.value }} of ${mods.size} enabled - changes apply immediately"
+	private fun summary() = "${mods.count { it.enabled.value }} of ${mods.size} enabled"
 
 	private companion object {
 		const val DIVIDER_TOP = 46.0
+		const val DENSITY_WIDTH = 44.0
+		const val SEARCH_WIDTH = 126.0
 	}
 }

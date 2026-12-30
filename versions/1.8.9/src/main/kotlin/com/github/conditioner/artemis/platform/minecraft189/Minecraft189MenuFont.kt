@@ -36,7 +36,7 @@ internal object Minecraft189MenuFont : FontRenderer {
 			return
 		}
 		val minecraft = Minecraft.getMinecraft()
-		val location = ImageResources.texture("menu-font.png") as ResourceLocation
+		val location = ImageResources.texture("menu-font.png", 1.0 / (MenuFontMetrics.SCALE * scaleY)) as ResourceLocation
 		val texture = minecraft.textureManager.getTexture(location) as? DynamicTexture
 		if (texture == null) {
 			fallback.drawString(text, x, y, scaleX, scaleY, color)
@@ -53,8 +53,6 @@ internal object Minecraft189MenuFont : FontRenderer {
 				GL13.glActiveTexture(GL13.GL_TEXTURE0)
 				GL11.glEnable(GL11.GL_TEXTURE_2D)
 				GL11.glBindTexture(GL11.GL_TEXTURE_2D, texture.glTextureId)
-				GL11.glTexParameteri(GL11.GL_TEXTURE_2D, GL11.GL_TEXTURE_MIN_FILTER, GL11.GL_LINEAR)
-				GL11.glTexParameteri(GL11.GL_TEXTURE_2D, GL11.GL_TEXTURE_MAG_FILTER, GL11.GL_LINEAR)
 				GL11.glTexEnvi(GL11.GL_TEXTURE_ENV, GL11.GL_TEXTURE_ENV_MODE, GL11.GL_MODULATE)
 				GL11.glEnable(GL11.GL_BLEND)
 				GL14.glBlendFuncSeparate(GL11.GL_SRC_ALPHA, GL11.GL_ONE_MINUS_SRC_ALPHA, GL11.GL_ONE, GL11.GL_ZERO)

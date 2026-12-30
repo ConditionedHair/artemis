@@ -82,7 +82,7 @@ class Minecraft12110Platform : GamePlatform() {
 			GuiSprite(ResourceLocation.parse(path.removePrefix(Minecraft12110Effects.SPRITE_PREFIX)))
 		} else ResourceLocation.parse(path)
 
-	override fun loadTexture(name: String, image: BufferedImage): Any {
+	override fun loadTexture(name: String, image: BufferedImage, smooth: Boolean): Any {
 		val id = ResourceLocation.fromNamespaceAndPath("artemis", "dynamic/${name.lowercase(Locale.ROOT)}")
 		val pixels = NativeImage(image.width, image.height, false)
 		val texture = try {
@@ -95,7 +95,7 @@ class Minecraft12110Platform : GamePlatform() {
 			throw failure
 		}
 		try {
-			if (name == "menu-font.png") texture.setFilter(true, false)
+			if (smooth) texture.setFilter(true, false)
 			minecraft.textureManager.register(id, texture)
 		} catch (failure: RuntimeException) {
 			texture.close()

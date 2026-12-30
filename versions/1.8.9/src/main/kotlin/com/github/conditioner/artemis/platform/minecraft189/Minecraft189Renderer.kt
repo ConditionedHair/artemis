@@ -3,6 +3,8 @@ package com.github.conditioner.artemis.platform.minecraft189
 import com.github.conditioner.artemis.ui.render.FontRenderer
 import com.github.conditioner.artemis.ui.render.GuiRenderer
 import java.awt.Color
+import kotlin.math.ceil
+import kotlin.math.floor
 import net.minecraft.client.Minecraft
 import net.minecraft.client.gui.Gui
 import net.minecraft.client.gui.ScaledResolution
@@ -50,15 +52,14 @@ internal class Minecraft189Renderer(private val font: FontRenderer = Minecraft18
 		Minecraft189Shapes.flush()
 		val minecraft = Minecraft.getMinecraft()
 		val resolution = ScaledResolution(minecraft)
-		val scaledWidth = resolution.scaledWidth_double
-		val scaledHeight = resolution.scaledHeight_double
+		val across = minecraft.displayWidth / resolution.scaledWidth_double
+		val down = minecraft.displayHeight / resolution.scaledHeight_double
+		val left = floor(x * across).toInt()
+		val right = if (width > 0.0) ceil((x + width) * across).toInt() else left
+		val top = floor(y * down).toInt()
+		val bottom = if (height > 0.0) ceil((y + height) * down).toInt() else top
 		GL11.glEnable(GL11.GL_SCISSOR_TEST)
-		GL11.glScissor(
-			(x * minecraft.displayWidth / scaledWidth).toInt(),
-			((scaledHeight - (y + height)) * minecraft.displayHeight / scaledHeight).toInt(),
-			(width * minecraft.displayWidth / scaledWidth).toInt(),
-			(height * minecraft.displayHeight / scaledHeight).toInt(),
-		)
+		GL11.glScissor(left, minecraft.displayHeight - bottom, right - left, bottom - top)
 	}
 
 	override fun disableScissor() {
@@ -69,7 +70,7 @@ internal class Minecraft189Renderer(private val font: FontRenderer = Minecraft18
 	override fun drawRectangle(x: Double, y: Double, width: Double, height: Double, color: Color) {
 		if (width == 0.0 || height == 0.0) return
 		if (Minecraft189RenderState.sharing) {
-			Minecraft189Shapes.paint(color) { rectangle(x, y, width, height) }
+			Minecraft189Shapes.paint(color) { visibleRectangle(x, y, width, height) }
 			return
 		}
 		Minecraft189RenderState().use {
@@ -255,6 +256,11 @@ internal class Minecraft189Renderer(private val font: FontRenderer = Minecraft18
 	) {
 		if (color.alpha == 0) return
 		Minecraft189Shapes.paint(color) { triangle(x1, y1, x2, y2, x3, y3) }
+	}
+
+	override fun drawLine(x1: Double, y1: Double, x2: Double, y2: Double, thickness: Double, color: Color) {
+		if (color.alpha == 0) return
+		Minecraft189Shapes.paint(color) { line(x1, y1, x2, y2, thickness) }
 	}
 
 	override fun drawTriangleStrip(points: List<Pair<Double, Double>>, color: Color) {

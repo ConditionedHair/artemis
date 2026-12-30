@@ -79,7 +79,7 @@ class Canvas(
 		textureWidth: Double = 1.0,
 		textureHeight: Double = 1.0,
 	) = renderer.drawImage(
-		if (image is String) ImageResources.texture(image) else image,
+		if (image is String) ImageResources.texture(image, regionWidth / (width * scale)) else image,
 		left + x * scale,
 		top + y * scale,
 		width * scale,

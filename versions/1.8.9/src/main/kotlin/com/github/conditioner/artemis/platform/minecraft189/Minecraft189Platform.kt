@@ -18,8 +18,10 @@ import java.awt.image.BufferedImage
 import net.minecraft.client.Minecraft
 import net.minecraft.client.gui.GuiScreen
 import net.minecraft.client.gui.ScaledResolution
+import net.minecraft.client.renderer.GlStateManager
 import net.minecraft.client.renderer.texture.DynamicTexture
 import net.minecraft.util.ResourceLocation
+import org.lwjgl.opengl.GL11
 
 class Minecraft189Platform : GamePlatform() {
 	private val textureLocations = mutableMapOf<String, ResourceLocation>()
@@ -77,8 +79,13 @@ class Minecraft189Platform : GamePlatform() {
 
 	override fun resourceLocation(path: String): Any = ResourceLocation(path)
 
-	override fun loadTexture(name: String, image: BufferedImage): Any {
+	override fun loadTexture(name: String, image: BufferedImage, smooth: Boolean): Any {
 		val texture = DynamicTexture(image)
+		if (smooth) {
+			GlStateManager.bindTexture(texture.glTextureId)
+			GL11.glTexParameteri(GL11.GL_TEXTURE_2D, GL11.GL_TEXTURE_MIN_FILTER, GL11.GL_LINEAR)
+			GL11.glTexParameteri(GL11.GL_TEXTURE_2D, GL11.GL_TEXTURE_MAG_FILTER, GL11.GL_LINEAR)
+		}
 		val location =
 			try {
 				Minecraft.getMinecraft().textureManager.getDynamicTextureLocation(name, texture)

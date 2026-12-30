@@ -5,6 +5,7 @@ import com.mojang.blaze3d.pipeline.RenderPipeline
 import com.mojang.blaze3d.vertex.VertexConsumer
 import kotlin.math.ceil
 import kotlin.math.floor
+import kotlin.math.roundToInt
 import net.minecraft.client.gui.navigation.ScreenRectangle
 import net.minecraft.client.gui.render.TextureSetup
 import net.minecraft.client.gui.render.state.GuiElementRenderState
@@ -14,6 +15,7 @@ import org.joml.Matrix3x2f
 internal class ShapeBatchRenderState(
 	private val pose: Matrix3x2f,
 	private val scissor: ScreenRectangle?,
+	override val pixel: Double,
 ) : ShapeMesh(), GuiElementRenderState {
 	var color = 0
 
@@ -32,17 +34,27 @@ internal class ShapeBatchRenderState(
 		if (scissor == null) area else scissor.intersection(area)
 	}
 
-	override fun triangle(ax: Double, ay: Double, bx: Double, by: Double, cx: Double, cy: Double) {
+	override fun vertices(
+		ax: Double,
+		ay: Double,
+		aCover: Double,
+		bx: Double,
+		by: Double,
+		bCover: Double,
+		cx: Double,
+		cy: Double,
+		cCover: Double,
+	) {
 		val clockwise = (bx - ax) * (cy - ay) - (by - ay) * (cx - ax) > 0.0
-		vertex(ax, ay)
+		vertex(ax, ay, aCover)
 		if (clockwise) {
-			vertex(cx, cy)
-			vertex(bx, by)
-			vertex(bx, by)
+			vertex(cx, cy, cCover)
+			vertex(bx, by, bCover)
+			vertex(bx, by, bCover)
 		} else {
-			vertex(bx, by)
-			vertex(cx, cy)
-			vertex(cx, cy)
+			vertex(bx, by, bCover)
+			vertex(cx, cy, cCover)
+			vertex(cx, cy, cCover)
 		}
 	}
 
@@ -53,7 +65,7 @@ internal class ShapeBatchRenderState(
 		vertex(x + width, y)
 	}
 
-	private fun vertex(x: Double, y: Double) {
+	private fun vertex(x: Double, y: Double, cover: Double = 1.0) {
 		if (count == colors.size) {
 			points = points.copyOf(points.size * 2)
 			colors = colors.copyOf(colors.size * 2)
@@ -62,7 +74,7 @@ internal class ShapeBatchRenderState(
 		val down = y.toFloat()
 		points[count * 2] = across
 		points[count * 2 + 1] = down
-		colors[count++] = color
+		colors[count++] = (((color ushr 24) * cover).roundToInt() shl 24) or (color and 0xffffff)
 		left = minOf(left, across)
 		top = minOf(top, down)
 		right = maxOf(right, across)

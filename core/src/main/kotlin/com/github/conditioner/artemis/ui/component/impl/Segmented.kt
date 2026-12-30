@@ -8,6 +8,8 @@ import com.github.conditioner.artemis.ui.component.Size
 import com.github.conditioner.artemis.ui.component.ValueComponent
 import com.github.conditioner.artemis.ui.motion.Animated
 import com.github.conditioner.artemis.ui.motion.MotionToken
+import com.github.conditioner.artemis.ui.render.GlyphShape
+import com.github.conditioner.artemis.ui.render.Glyphs
 import com.github.conditioner.artemis.ui.render.GuiRenderer
 import com.github.conditioner.artemis.ui.render.fitText
 import com.github.conditioner.artemis.ui.style.ComponentStyles
@@ -18,6 +20,7 @@ import java.awt.Color
 class Segmented<T>(
 	private val options: List<T>,
 	value: T,
+	private val glyph: ((T) -> GlyphShape)? = null,
 	private val label: (T) -> String = { it.toString() },
 ) : ValueComponent<T, ComponentStyles>() {
 	var value: T = value
@@ -56,6 +59,23 @@ class Segmented<T>(
 		roundedRectangle(renderer, PAD + segment * indicator.value, PAD, segment, measuredHeight - PAD * 2, Theme.CONTROL_RADIUS - 1.5, Color(0x2a2838))
 		val current = options.indexOf(value)
 		options.forEachIndexed { index, option ->
+			val color =
+				when {
+					!effectiveEnabled -> colorScheme.disabled
+					index == current -> colorScheme.text
+					else -> colorScheme.muted
+				}
+			if (glyph != null) {
+				Glyphs.draw(
+					renderer,
+					glyph(option),
+					left + (PAD + segment * index + (segment - GLYPH_SIZE) / 2) * worldScale,
+					top + (measuredHeight - GLYPH_SIZE) / 2 * worldScale,
+					GLYPH_SIZE * worldScale,
+					color,
+				)
+				return@forEachIndexed
+			}
 			val text = renderer.fitText(label(option), segment / SCALE - 4.0)
 			val textWidth = renderer.stringWidth(text) * SCALE
 			renderer.drawString(
@@ -64,11 +84,7 @@ class Segmented<T>(
 				top + (measuredHeight - renderer.fontHeight * SCALE) / 2 * worldScale,
 				worldScale * SCALE,
 				worldScale * SCALE,
-				when {
-					!effectiveEnabled -> colorScheme.disabled
-					index == current -> colorScheme.text
-					else -> colorScheme.muted
-				},
+				color,
 			)
 		}
 	}
@@ -97,5 +113,6 @@ class Segmented<T>(
 	private companion object {
 		const val PAD = 1.5
 		const val SCALE = 0.8
+		const val GLYPH_SIZE = 11.0
 	}
 }

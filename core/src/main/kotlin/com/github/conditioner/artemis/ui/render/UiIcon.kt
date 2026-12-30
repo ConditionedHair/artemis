@@ -26,7 +26,7 @@ enum class UiIcon {
 
 	fun draw(renderer: GuiRenderer, x: Double, y: Double, width: Double, height: Double) {
 		renderer.drawImage(
-			ImageResources.texture(RESOURCE),
+			ImageResources.texture(RESOURCE, CELL_SIZE / width),
 			x,
 			y,
 			width,

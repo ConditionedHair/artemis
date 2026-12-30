@@ -84,7 +84,7 @@ internal class Minecraft12110Renderer private constructor(
 	) {
 		if (text.isEmpty() || color.alpha == 0 || scaleX == 0.0 || scaleY == 0.0) return
 		val atlas = if (useMenuFont && MenuFontMetrics.supports(text)) {
-			(ImageResources.texture("menu-font.png") as? ResourceLocation)?.takeIf { it.namespace == "artemis" }
+			(ImageResources.texture("menu-font.png", 1.0 / (MenuFontMetrics.SCALE * scaleY)) as? ResourceLocation)?.takeIf { it.namespace == "artemis" }
 		} else null
 		val drop = if (useMenuFont && atlas == null) FALLBACK_DROP * scaleY else 0.0
 		withPose(x, y + drop, scaleX, scaleY) {
@@ -131,7 +131,7 @@ internal class Minecraft12110Renderer private constructor(
 
 	override fun drawRectangle(x: Double, y: Double, width: Double, height: Double, color: Color) {
 		if (width <= 0.0 || height <= 0.0 || color.alpha == 0) return
-		paint(color) { rectangle(x, y, width, height) }
+		paint(color) { visibleRectangle(x, y, width, height) }
 	}
 
 	override fun drawRoundedRectangle(
@@ -144,13 +144,18 @@ internal class Minecraft12110Renderer private constructor(
 	) {
 		if (width <= 0.0 || height <= 0.0 || color.alpha == 0) return
 		val corner = radius.coerceIn(0.0, minOf(width, height) / 2)
-		paint(color) { if (corner == 0.0) rectangle(x, y, width, height) else roundedRectangle(x, y, width, height, corner) }
+		paint(color) { if (corner == 0.0) visibleRectangle(x, y, width, height) else roundedRectangle(x, y, width, height, corner) }
 	}
 
 	override fun drawDiscs(discs: List<Disc>) {
 		for ((x, y, radius, color) in discs) {
 			if (color.alpha > 0 && radius > 0.0) paint(color) { disc(x, y, radius) }
 		}
+	}
+
+	override fun drawLine(x1: Double, y1: Double, x2: Double, y2: Double, thickness: Double, color: Color) {
+		if (color.alpha == 0) return
+		paint(color) { line(x1, y1, x2, y2, thickness) }
 	}
 
 	override fun drawTriangleStrip(points: List<Pair<Double, Double>>, color: Color) {
@@ -238,7 +243,7 @@ internal class Minecraft12110Renderer private constructor(
 
 	private inline fun paint(color: Color, add: ShapeMesh.() -> Unit) {
 		val batch =
-			frame.shapes ?: ShapeBatchRenderState(Matrix3x2f(graphics.pose()), frame.scissor)
+			frame.shapes ?: ShapeBatchRenderState(Matrix3x2f(graphics.pose()), frame.scissor, 1.0 / Minecraft.getInstance().window.guiScale)
 				.also { frame.shapes = it }
 		batch.color = color.rgb
 		batch.add()
@@ -324,7 +329,7 @@ internal class Minecraft12110Renderer private constructor(
 				if (inside) {
 					if (left < 0) left = col
 				} else if (left >= 0) {
-					drawRectangle(x - radius + left * step, y - radius + row * step, (col - left) * step, step, color)
+					paint(color) { rectangle(x - radius + left * step, y - radius + row * step, (col - left) * step, step) }
 					left = -1
 				}
 			}

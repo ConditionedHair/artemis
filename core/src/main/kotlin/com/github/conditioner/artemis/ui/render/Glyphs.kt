@@ -2,7 +2,6 @@ package com.github.conditioner.artemis.ui.render
 
 import java.awt.Color
 import kotlin.math.cos
-import kotlin.math.hypot
 import kotlin.math.sin
 
 enum class GlyphShape {
@@ -11,28 +10,12 @@ enum class GlyphShape {
 	SEARCH,
 	SLIDERS,
 	GRID,
+	ROWS,
 	SNAP,
 	RESET,
 }
 
 object Glyphs {
-	private fun line(
-		renderer: GuiRenderer,
-		x1: Double,
-		y1: Double,
-		x2: Double,
-		y2: Double,
-		thickness: Double,
-		color: Color,
-	) {
-		val length = hypot(x2 - x1, y2 - y1)
-		if (length <= 0.0) return
-		val nx = -(y2 - y1) / length * thickness / 2
-		val ny = (x2 - x1) / length * thickness / 2
-		renderer.drawTriangle(x1 + nx, y1 + ny, x2 + nx, y2 + ny, x2 - nx, y2 - ny, color)
-		renderer.drawTriangle(x1 + nx, y1 + ny, x2 - nx, y2 - ny, x1 - nx, y1 - ny, color)
-	}
-
 	private fun arc(
 		renderer: GuiRenderer,
 		cx: Double,
@@ -47,7 +30,7 @@ object Glyphs {
 		for (step in 0 until steps) {
 			val a = Math.toRadians(from + (to - from) * step / steps)
 			val b = Math.toRadians(from + (to - from) * (step + 1) / steps)
-			line(renderer, cx + cos(a) * radius, cy + sin(a) * radius, cx + cos(b) * radius, cy + sin(b) * radius, thickness, color)
+			renderer.drawLine(cx + cos(a) * radius, cy + sin(a) * radius, cx + cos(b) * radius, cy + sin(b) * radius, thickness, color)
 		}
 	}
 
@@ -55,7 +38,7 @@ object Glyphs {
 		val u = size / 16.0
 		val stroke = maxOf(1.4 * u, 0.5)
 		fun l(ax: Double, ay: Double, bx: Double, by: Double) =
-			line(renderer, x + ax * u, y + ay * u, x + bx * u, y + by * u, stroke, color)
+			renderer.drawLine(x + ax * u, y + ay * u, x + bx * u, y + by * u, stroke, color)
 		when (shape) {
 			GlyphShape.CLOSE -> {
 				l(4.0, 4.0, 12.0, 12.0)
@@ -79,6 +62,7 @@ object Glyphs {
 					renderer.drawRoundedRectangle(x + (2.5 + column * 6.0) * u, y + (2.5 + row * 6.0) * u, 5 * u, 5 * u, 1.2 * u, color)
 				}
 			}
+			GlyphShape.ROWS -> for (row in 0..2) l(2.5, 4.0 + row * 4.0, 13.5, 4.0 + row * 4.0)
 			GlyphShape.SNAP -> {
 				l(4.0, 2.5, 4.0, 8.0)
 				l(12.0, 2.5, 12.0, 8.0)

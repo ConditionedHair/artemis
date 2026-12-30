@@ -1,6 +1,7 @@
 package com.github.conditioner.artemis.ui.render
 
 import java.awt.Color
+import kotlin.math.hypot
 
 abstract class GuiRenderer {
 	open val menuRenderer: GuiRenderer
@@ -115,6 +116,15 @@ abstract class GuiRenderer {
 			if (right > left) drawRectangle(left, y, right - left, minOf(step, bottom - y), color)
 			y += step
 		}
+	}
+
+	open fun drawLine(x1: Double, y1: Double, x2: Double, y2: Double, thickness: Double, color: Color) {
+		val length = hypot(x2 - x1, y2 - y1)
+		if (length <= 0.0) return
+		val nx = -(y2 - y1) / length * thickness / 2
+		val ny = (x2 - x1) / length * thickness / 2
+		drawTriangle(x1 + nx, y1 + ny, x2 + nx, y2 + ny, x2 - nx, y2 - ny, color)
+		drawTriangle(x1 + nx, y1 + ny, x2 - nx, y2 - ny, x1 - nx, y1 - ny, color)
 	}
 
 	open fun drawTriangleStrip(points: List<Pair<Double, Double>>, color: Color) {

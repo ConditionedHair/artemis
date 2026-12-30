@@ -58,7 +58,10 @@ object ModRegistry {
 		get() = registered
 
 	fun registerMods(version: GameVersion) {
-		catalogue.filter { version in it.descriptor.supportedVersions }.mapTo(registered) { it.create() }
+		catalogue
+			.filter { version in it.descriptor.supportedVersions }
+			.sortedWith(compareBy(String.CASE_INSENSITIVE_ORDER) { it.descriptor.displayName })
+			.mapTo(registered) { it.create() }
 	}
 
 	inline fun <reified T : Mod> findMods(): List<T> = mods.filterIsInstance<T>()

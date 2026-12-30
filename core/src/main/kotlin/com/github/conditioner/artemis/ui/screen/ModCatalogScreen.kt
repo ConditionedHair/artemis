@@ -11,6 +11,7 @@ import com.github.conditioner.artemis.ui.component.Component
 import com.github.conditioner.artemis.ui.component.configure
 import com.github.conditioner.artemis.ui.component.impl.Block
 import com.github.conditioner.artemis.ui.layout.StackLayout
+import com.github.conditioner.artemis.ui.screen.catalog.CatalogDensity
 import com.github.conditioner.artemis.ui.screen.catalog.CatalogFilter
 import com.github.conditioner.artemis.ui.screen.catalog.CatalogHeader
 import com.github.conditioner.artemis.ui.screen.catalog.CatalogRail
@@ -23,18 +24,25 @@ class ModCatalogScreen(
 	private var filter = CatalogFilter()
 		set(value) {
 			field = value
-			list.show(value)
+			refresh()
 		}
 
 	private val rail = CatalogRail(mods, { filter.category }, { filter = filter.copy(category = it) }, ::editLayout)
 	private val header =
-		CatalogHeader(mods, MAIN_WIDTH, { filter.category }, { filter = filter.copy(query = it) }, ::closeMenu)
+		CatalogHeader(
+			mods,
+			MAIN_WIDTH,
+			{ filter.category },
+			{ filter = filter.copy(query = it) },
+			::changeDensity,
+			::closeMenu,
+		)
 	private val list = ModuleList(mods, MAIN_WIDTH - 28.0 - 6.0, ::openSettings)
 
 	init {
 		on<Opened> {
 			rail.replayMark()
-			list.show(filter)
+			refresh()
 		}
 		on<Closed> { mods.forEach(ModSettingsStore::save) }
 	}
@@ -53,6 +61,13 @@ class ModCatalogScreen(
 				},
 			)
 		}
+
+	private fun refresh() = list.show(filter, CatalogDensity.current)
+
+	private fun changeDensity(density: CatalogDensity) {
+		CatalogDensity.current = density
+		refresh()
+	}
 
 	private fun editLayout() = animateClose {
 		ScreenController.show(HudEditorScreen(ModRegistry.findMods<HudMod>()))
