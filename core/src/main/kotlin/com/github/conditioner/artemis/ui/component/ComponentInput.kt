@@ -19,6 +19,9 @@ class ComponentInput internal constructor(private val screen: Screen) {
 	var focused: Component<*>? = null
 		private set
 
+	internal var navigatedByKey = false
+		private set
+
 	private val heldKeys = mutableSetOf<KeyMapping>()
 	private var captured: Component<*>? = null
 	private var hovered = emptyList<Component<*>>()
@@ -92,6 +95,7 @@ class ComponentInput internal constructor(private val screen: Screen) {
 	fun pointerDown(button: Int, x: Double, y: Double) {
 		validate()
 		if (button != 0) return
+		navigatedByKey = false
 		val started = generation
 		pointerMove(x, y)
 		cancelCapture()
@@ -151,6 +155,7 @@ class ComponentInput internal constructor(private val screen: Screen) {
 		if (key != KeyMapping.KEY_TAB || repeated) return false
 		val order = focusOrder(screen).toList()
 		if (order.isEmpty()) return false
+		navigatedByKey = true
 		focus(order[(order.indexOf(focused) + 1) % order.size])
 		return true
 	}

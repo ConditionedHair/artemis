@@ -7,17 +7,22 @@ import com.github.conditioner.artemis.ui.callback.Pressed
 import com.github.conditioner.artemis.ui.callback.Submitted
 import com.github.conditioner.artemis.ui.component.Size
 import com.github.conditioner.artemis.ui.component.ValueComponent
+import com.github.conditioner.artemis.ui.render.GlyphShape
+import com.github.conditioner.artemis.ui.render.Glyphs
 import com.github.conditioner.artemis.ui.render.GuiRenderer
 import com.github.conditioner.artemis.ui.render.fitLength
 import com.github.conditioner.artemis.ui.render.fitText
-import com.github.conditioner.artemis.ui.style.FieldStyles
+import com.github.conditioner.artemis.ui.style.ComponentStyles
+import com.github.conditioner.artemis.ui.theme.Theme
 import com.github.conditioner.artemis.ui.theme.colorScheme
 import kotlin.math.abs
 
 class TextField(
 	value: String = "",
-	var placeholder: String = "",
-) : ValueComponent<String, FieldStyles>() {
+	private val placeholder: String = "",
+	private val prefix: String = "",
+	private val glyph: GlyphShape? = null,
+) : ValueComponent<String, ComponentStyles>() {
 	var value: String = value
 		set(next) {
 			field = next
@@ -38,11 +43,15 @@ class TextField(
 	private val selectionEnd: Int
 		get() = maxOf(caret, anchor)
 
+	private val textLeft: Double
+		get() = if (glyph != null) GLYPH_SPACE else if (prefix.isNotEmpty()) PREFIX_SPACE else 0.0
+
 	private val space: Double
-		get() = measuredWidth - styles.padding.horizontal
+		get() = measuredWidth - textLeft
 
 	init {
 		focusable = true
+		style { fontSize = Theme.BODY_SIZE }
 		on<Pressed> {
 			it.consume()
 			moveTo(indexAt((it.mouseX - left) / worldScale), select = false)
@@ -50,34 +59,37 @@ class TextField(
 		on<KeyPressed> { if (type(it)) it.consume() }
 	}
 
-	override fun intrinsicSize(renderer: GuiRenderer) = Size(160.0, 24.0)
+	override fun intrinsicSize(renderer: GuiRenderer) = Size(115.0, Theme.CONTROL_HEIGHT)
 
 	override fun render(renderer: GuiRenderer) {
-		val outlined = styles.outlined
-		styles.backgroundColor?.let {
-			surface(renderer, it, if (focused && outlined) styles.focusColor else styles.border?.color)
+		val size = styles.fontSize
+		val textTop = textTop(renderer, size)
+		val textHeight = renderer.fontHeight * size
+		val lineHeight = if (focused) Theme.STROKE * 2 else Theme.STROKE
+		val line = if (focused || hovered) colorScheme.white else colorScheme.lineStrong
+		rectangle(renderer, 0.0, measuredHeight - lineHeight, measuredWidth, lineHeight, line)
+		glyph?.let {
+			val glyphTop = top + (measuredHeight - GLYPH_SIZE) / 2 * worldScale
+			Glyphs.draw(renderer, it, left, glyphTop, GLYPH_SIZE * worldScale, colorScheme.muted)
 		}
-		if (focused && !outlined) {
-			rectangle(renderer, 4.0, measuredHeight - 2, (measuredWidth - 8.0).coerceAtLeast(0.0), 1.0, styles.focusColor)
-		}
-		measure = { renderer.stringWidth(it).toDouble() }
+		if (prefix.isNotEmpty()) text(renderer, prefix, 0.0, textTop, colorScheme.muted, size)
+		measure = { renderer.stringWidth(it) * size }
 		revealCaret()
-		val textTop = (measuredHeight - renderer.fontHeight) / 2
-		val shown = value.drop(first).let { it.take(renderer.fitLength(it, space)) }
+		val shown = value.drop(first).let { it.take(renderer.fitLength(it, space / size)) }
 		if (focused && anchor != caret) {
 			val from = xOf(selectionStart)
 			val end = xOf(selectionEnd.coerceAtMost(first + shown.length))
-			rectangle(renderer, from, textTop - 1, end - from, renderer.fontHeight + 1.0, colorScheme.cardOnBorder)
+			rectangle(renderer, from, textTop, end - from, textHeight, colorScheme.lineStrong)
 		}
 		if (value.isNotEmpty()) {
-			text(renderer, shown, styles.padding.left, textTop)
+			text(renderer, shown, textLeft, textTop, size = size)
 		} else if (!focused) {
-			text(renderer, renderer.fitText(placeholder, space), styles.padding.left, textTop, colorScheme.muted)
+			text(renderer, renderer.fitText(placeholder, space / size), textLeft, textTop, colorScheme.muted, size)
 		}
-		if (focused) rectangle(renderer, xOf(caret), textTop - 1, 1.0, renderer.fontHeight + 1.0, colorScheme.text)
+		if (focused) rectangle(renderer, xOf(caret), textTop, Theme.STROKE, textHeight, colorScheme.white)
 	}
 
-	private fun xOf(index: Int): Double = styles.padding.left + measure(value.substring(first, index.coerceAtLeast(first)))
+	private fun xOf(index: Int): Double = textLeft + measure(value.substring(first, index.coerceAtLeast(first)))
 
 	private fun revealCaret() {
 		first = first.coerceAtMost(caret)
@@ -156,5 +168,11 @@ class TextField(
 			typed.character.isISOControl() -> false
 			else -> replaceSelection(typed.character.toString())
 		}
+	}
+
+	private companion object {
+		const val GLYPH_SIZE = 9.0
+		const val GLYPH_SPACE = 15.0
+		const val PREFIX_SPACE = 12.0
 	}
 }

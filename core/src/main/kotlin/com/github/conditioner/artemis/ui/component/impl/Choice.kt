@@ -3,7 +3,11 @@ package com.github.conditioner.artemis.ui.component.impl
 import com.github.conditioner.artemis.ui.callback.Clicked
 import com.github.conditioner.artemis.ui.component.ChangeListeners
 import com.github.conditioner.artemis.ui.component.Size
+import com.github.conditioner.artemis.ui.render.GlyphShape
 import com.github.conditioner.artemis.ui.render.GuiRenderer
+import com.github.conditioner.artemis.ui.render.fitText
+import com.github.conditioner.artemis.ui.theme.Theme
+import com.github.conditioner.artemis.ui.theme.colorScheme
 
 class Choice<T>(
 	private val options: List<T>,
@@ -24,8 +28,23 @@ class Choice<T>(
 		changes.notify(next)
 	}
 
-	override fun caption() = "${label(value)}  >"
+	override fun intrinsicSize(renderer: GuiRenderer): Size {
+		val widest = options.maxOfOrNull { renderer.stringWidth(label(it)) } ?: 0.0
+		return Size(widest * styles.fontSize + PADDING * 2 + ARROW_SPACE, Theme.CONTROL_HEIGHT)
+	}
 
-	override fun intrinsicSize(renderer: GuiRenderer) =
-		Size(maxOf(90.0, (options.maxOfOrNull { renderer.stringWidth(label(it)) } ?: 0) + 24.0), 24.0)
+	override fun render(renderer: GuiRenderer) {
+		frame(renderer)
+		val size = styles.fontSize
+		val caption = renderer.fitText(label(value), (measuredWidth - PADDING * 2 - ARROW_SPACE) / size + ROUNDING)
+		text(renderer, caption, PADDING, textTop(renderer, size), if (effectiveEnabled) colorScheme.white else colorScheme.muted, size)
+		glyph(renderer, GlyphShape.NEXT, measuredWidth - PADDING - ARROW, ARROW, colorScheme.silver)
+	}
+
+	private companion object {
+		const val PADDING = 7.0
+		const val ARROW = 9.0
+		const val ARROW_SPACE = 13.0
+		const val ROUNDING = 1e-6
+	}
 }

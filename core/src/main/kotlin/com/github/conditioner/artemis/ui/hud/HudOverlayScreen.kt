@@ -24,7 +24,7 @@ class HudOverlayScreen : Screen(false) {
 		if (mod.width <= 0.0 || mod.height <= 0.0) return
 		val position = mod.position.value
 		val scale = mod.scale.value * (mod.realWidth / mod.width)
-		mod.draw(Canvas(ScreenController.renderer, position.absoluteX(mod), position.absoluteY(mod), scale))
+		mod.draw(Canvas(ScreenController.renderer.hudRenderer, position.absoluteX(mod), position.absoluteY(mod), scale))
 	}
 
 	companion object {

@@ -5,14 +5,16 @@ import com.github.conditioner.artemis.event.EventManager
 import com.github.conditioner.artemis.event.impl.TickEvent
 import com.github.conditioner.artemis.mod.HudMod
 import com.github.conditioner.artemis.mod.ModDescriptor
+import com.github.conditioner.artemis.mod.ScreenPosition
 import com.github.conditioner.artemis.platform.GameVersion
 import com.github.conditioner.artemis.ui.hud.HudElements
 import com.github.conditioner.artemis.ui.render.Canvas
+import com.github.conditioner.artemis.ui.theme.colorScheme
 import java.awt.Color
 
-class PingHud : HudMod(), ModDescriptor by Companion {
+class PingHud : HudMod({ ScreenPosition(0.15, ScreenPosition.INSET_Y, ScreenPosition.Anchor.TOP_LEFT) }), ModDescriptor by Companion {
 	val updateRate = settings.double("updateRate", 1000.0, "Update Rate (ms)", 1000.0..5000.0)
-	val format = settings.string("format", "#pingms", "Format String")
+	val format = settings.string("format", "#ping ms", "Format String")
 
 	init {
 		settings.hint("#ping: current, #avg: average, #high: highest")
@@ -27,7 +29,10 @@ class PingHud : HudMod(), ModDescriptor by Companion {
 		settings.show(backgroundRadius, "Background Radius", 0.0..16.0)
 	}
 
-	val ping = settings.colorStyle("ping", Color.WHITE, "Ping Color")
+	val tag = settings.colorStyle("tag", colorScheme.silver, "Ping Label Color")
+	val ping = settings.colorStyle("ping", colorScheme.white, "Ping Color")
+
+	override val look get() = super.look + format
 
 	private val state = LatencyState { address -> ArtemisClient.platform.observations.ping(address) }
 	private var singleplayer = false
@@ -36,16 +41,22 @@ class PingHud : HudMod(), ModDescriptor by Companion {
 		EventManager.register(this::updatePing)
 	}
 
-	private val text: String
-		get() = state.text(format.value, singleplayer, showPreview)
+	private val parts: List<LatencyText>
+		get() = state.parts(format.value, singleplayer, showPreview)
 
 	override fun Canvas.render() {
 		if (!showPreview && singleplayer && !showInSinglePlayer.value) return
 		drawBackground()
 		val current = if (showPreview) null else if (singleplayer) 0L else state.ping
-		val inset = HudElements.TEXT_PADDING
-		if (colorByValue.value && current != null) text(text, inset, inset, LatencyColor.forPing(current, ping.alpha.value))
-		else text(text, inset, inset, ping)
+		val rated = if (colorByValue.value && current != null) LatencyColor.forPing(current, ping.alpha.value) else null
+		val y = HudElements.PADDING_Y
+		parts.fold(HudElements.PADDING_X) { x, part ->
+			when {
+				!part.measured -> text(part.text, x, y, tag)
+				rated != null -> text(part.text, x, y, rated)
+				else -> text(part.text, x, y, ping)
+			}
+		}
 	}
 
 	fun updatePing(event: TickEvent) {
@@ -61,7 +72,7 @@ class PingHud : HudMod(), ModDescriptor by Companion {
 	}
 
 	override val width: Double
-		get() = HudElements.textWidth(text)
+		get() = HudElements.textWidth(parts.joinToString("") { it.text })
 
 	override val height: Double
 		get() = HudElements.textHeight()

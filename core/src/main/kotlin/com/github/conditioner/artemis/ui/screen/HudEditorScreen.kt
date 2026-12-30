@@ -44,7 +44,7 @@ class HudEditorScreen(draggableMods: List<HudMod>) : Screen() {
 	override val usesMenuFont = true
 
 	init {
-		on<Opened> { dock.slideIn() }
+		on<Opened> { dock.fadeIn() }
 		on<Closed> { mods.forEach(ModSettingsStore::save) }
 	}
 

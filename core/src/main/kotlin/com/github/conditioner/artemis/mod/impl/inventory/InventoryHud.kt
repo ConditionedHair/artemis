@@ -9,10 +9,11 @@ import com.github.conditioner.artemis.platform.GameItemStack
 import com.github.conditioner.artemis.platform.GamePlatform
 import com.github.conditioner.artemis.platform.GameVersion
 import com.github.conditioner.artemis.ui.render.Canvas
+import com.github.conditioner.artemis.ui.theme.colorScheme
 import java.awt.Color
 
 class InventoryHud(private val platform: () -> GamePlatform = { ArtemisClient.platform }) :
-	HudMod({ ScreenPosition(0.0, 0.5, ScreenPosition.Anchor.TOP_LEFT) }), ModDescriptor by Companion {
+	HudMod({ ScreenPosition(ScreenPosition.INSET_X, 0.5, ScreenPosition.Anchor.TOP_LEFT) }), ModDescriptor by Companion {
 	enum class Source(override val label: String) : Labeled {
 		PLAYER("Player"),
 		ENDER_CHEST("Ender Chest"),
@@ -29,15 +30,17 @@ class InventoryHud(private val platform: () -> GamePlatform = { ArtemisClient.pl
 	val decorations = settings.booleanAsInt("decorations", true, "Item Decorations")
 	val slotBounds = settings.booleanAsInt("slotBounds", false, "Slot Bounds") { !vanilla }
 	val slot =
-		settings.colorStyle("slot", Color.BLACK, "Slot Bounds Color", alpha = 96) { !vanilla && slotBounds.value }
+		settings.colorStyle("slot", colorScheme.black, "Slot Bounds Color", alpha = 96) { !vanilla && slotBounds.value }
 	val slotRadius =
 		settings.double("slotRadius", 0.0, "Slot Bounds Radius", 0.0..8.0) { !vanilla && slotBounds.value }
-	val text = settings.colorStyle("text", Color.WHITE, "Title Color") { showTitle.value }
+	val text = settings.colorStyle("text", colorScheme.white, "Title Color") { showTitle.value }
 
 	init {
 		settings.show(backgroundRadius, "Background Radius", 0.0..16.0) { !vanilla }
 		settings.show(background, "Background Color") { !vanilla }
 	}
+
+	override val formerPosition get() = ScreenPosition(0.0, 0.5, ScreenPosition.Anchor.TOP_LEFT)
 
 	private val vanilla get() = style.value == Style.VANILLA
 	private val titled get() = showTitle.value

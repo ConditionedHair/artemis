@@ -1,7 +1,8 @@
 package com.github.conditioner.artemis.platform.minecraft12110
 
 import com.github.conditioner.artemis.util.ImageResources
-import com.github.conditioner.artemis.ui.chrome.MenuFontMetrics
+import com.github.conditioner.artemis.ui.chrome.Typeface
+import com.github.conditioner.artemis.ui.chrome.TypefaceMetrics
 import com.github.conditioner.artemis.ui.render.GuiRenderer
 import com.github.conditioner.artemis.ui.render.ShapeMesh
 import java.awt.Color
@@ -20,9 +21,9 @@ import org.joml.Matrix3x2f
 
 internal class Minecraft12110Renderer private constructor(
 	private val frame: Frame,
-	private val useMenuFont: Boolean,
+	private val face: Typeface?,
 ) : GuiRenderer() {
-	constructor() : this(Frame(), false)
+	constructor() : this(Frame(), null)
 
 	private class Frame {
 		var graphics: GuiGraphics? = null
@@ -42,8 +43,12 @@ internal class Minecraft12110Renderer private constructor(
 	private val vanillaFont get() = Minecraft.getInstance().font
 
 	override val menuRenderer: GuiRenderer by lazy(LazyThreadSafetyMode.NONE) {
-		if (useMenuFont) this else Minecraft12110Renderer(frame, true)
+		if (face != null) this else Minecraft12110Renderer(frame, Typeface.TEXT)
 	}
+
+	override val titleRenderer: GuiRenderer by lazy(LazyThreadSafetyMode.NONE) { Minecraft12110Renderer(frame, Typeface.TITLE) }
+
+	override val hudRenderer: GuiRenderer by lazy(LazyThreadSafetyMode.NONE) { Minecraft12110Renderer(frame, Typeface.HUD) }
 
 	fun render(graphics: GuiGraphics, elements: GuiRenderState, action: () -> Unit) {
 		check(frame.graphics == null) { "Nested Artemis GUI frames are not supported" }
@@ -69,10 +74,10 @@ internal class Minecraft12110Renderer private constructor(
 		graphics.nextStratum()
 	}
 
-	override val fontHeight: Int get() = if (useMenuFont) 12 else vanillaFont.lineHeight
+	override val fontHeight: Int get() = face?.lineHeight ?: vanillaFont.lineHeight
 
-	override fun stringWidth(text: String): Int =
-		if (useMenuFont && MenuFontMetrics.supports(text)) MenuFontMetrics.width(text) else vanillaFont.width(text)
+	override fun stringWidth(text: String): Double =
+		if (face != null && face.supports(text)) face.width(text) else vanillaFont.width(text).toDouble()
 
 	override fun drawString(
 		text: String,
@@ -83,29 +88,29 @@ internal class Minecraft12110Renderer private constructor(
 		color: Color,
 	) {
 		if (text.isEmpty() || color.alpha == 0 || scaleX == 0.0 || scaleY == 0.0) return
-		val atlas = if (useMenuFont && MenuFontMetrics.supports(text)) {
-			(ImageResources.texture("menu-font.png", 1.0 / (MenuFontMetrics.SCALE * scaleY)) as? ResourceLocation)?.takeIf { it.namespace == "artemis" }
+		val atlas = if (face != null && face.supports(text)) {
+			(ImageResources.texture(face.atlas, face.texelsPerUnit(scaleY)) as? ResourceLocation)?.takeIf { it.namespace == "artemis" }
 		} else null
-		val drop = if (useMenuFont && atlas == null) FALLBACK_DROP * scaleY else 0.0
+		val drop = if (face != null && atlas == null) (face.fallbackDrop + VANILLA_INSET) * scaleY else 0.0
 		withPose(x, y + drop, scaleX, scaleY) {
-			if (atlas == null) {
+			if (face == null || atlas == null) {
 				graphics.drawString(vanillaFont, text, 0, 0, color.rgb, false)
 			} else {
-				val scale = MenuFontMetrics.SCALE
+				val scale = TypefaceMetrics.SCALE
 				var left = 0.0
-				MenuFontMetrics.glyphs(text) { index, formatting ->
+				TypefaceMetrics.glyphs(text) { index, formatting ->
 					if (index != 0) {
-						val width = MenuFontMetrics.cellWidth(index)
-						withPose(left - 2 * scale, 10.0 - 58 * scale, scale, scale) {
+						val width = face.cellWidth(index)
+						withPose(left - 2 * scale, face.baseline - 58 * scale, scale, scale) {
 							graphics.blit(
 								RenderPipelines.GUI_TEXTURED, atlas, 0, 0,
 								(index % 16 * 64).toFloat(), (index / 16 * 80).toFloat(),
 								width, 80, width, 80, 1024, 512,
-								MenuFontMetrics.color(formatting, color).rgb,
+								TypefaceMetrics.color(formatting, color).rgb,
 							)
 						}
 					}
-					left += MenuFontMetrics.advance(index)
+					left += face.advance(index)
 				}
 			}
 		}
@@ -337,7 +342,7 @@ internal class Minecraft12110Renderer private constructor(
 	}
 
 	private companion object {
-		const val FALLBACK_DROP = 2.5
+		const val VANILLA_INSET = 1.0
 		val hotbarSprite: ResourceLocation = ResourceLocation.withDefaultNamespace("hud/hotbar")
 	}
 

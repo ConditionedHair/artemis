@@ -5,7 +5,8 @@ import com.github.conditioner.artemis.ui.component.ComponentWithChildren
 import com.github.conditioner.artemis.ui.component.configure
 import com.github.conditioner.artemis.ui.component.impl.CustomWidget
 import com.github.conditioner.artemis.ui.layout.Gap
-import com.github.conditioner.artemis.ui.render.Canvas
+import com.github.conditioner.artemis.ui.theme.Theme
+import com.github.conditioner.artemis.ui.theme.colorScheme
 import com.github.conditioner.artemis.ui.style.ComponentStyles
 import com.github.conditioner.artemis.ui.style.Padding
 import com.github.conditioner.artemis.ui.style.Position
@@ -26,11 +27,14 @@ internal abstract class HudEditorPanel(padding: Double, gap: Double) : Component
 		bounds.y = place.y
 	}
 
-	protected fun backdrop(draw: Canvas.() -> Unit) =
+	protected fun floatingPanel(width: Double, height: Double) =
 		CustomWidget().configure {
 			fill()
 			enabled = false
 			style { position = Position.ABSOLUTE }
-			onRender(draw)
+			onRender {
+				rectangle(0.0, 0.0, width, height, colorScheme.line, Theme.PANEL_RADIUS)
+				rectangle(Theme.STROKE, Theme.STROKE, width - Theme.STROKE * 2, height - Theme.STROKE * 2, colorScheme.surface, Theme.PANEL_RADIUS - Theme.STROKE)
+			}
 		}
 }

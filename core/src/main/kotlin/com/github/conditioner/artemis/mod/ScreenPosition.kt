@@ -10,6 +10,20 @@ class ScreenPosition(
 	var anchor: Anchor? = anchor
 		private set
 
+	fun matches(other: ScreenPosition): Boolean = x == other.x && y == other.y && anchor == other.anchor
+
+	fun insetFromEdges() {
+		x = inset(x, requiredAnchor.xOffset, INSET_X)
+		y = inset(y, requiredAnchor.yOffset, INSET_Y)
+	}
+
+	private fun inset(value: Double, offset: Double, distance: Double): Double =
+		when {
+			offset == 0.0 && value == 0.0 -> distance
+			offset == 1.0 && value == 1.0 -> 1.0 - distance
+			else -> value
+		}
+
 	private val requiredAnchor: Anchor
 		get() = requireNotNull(anchor) { "Hud position has no anchor" }
 
@@ -38,6 +52,11 @@ class ScreenPosition(
 			ArtemisClient.platform.scaledHeight
 		this.anchor = anchor
 		return this
+	}
+
+	companion object {
+		const val INSET_X = 0.0215
+		const val INSET_Y = 0.038
 	}
 
 	enum class Anchor(val xOffset: Double, val yOffset: Double) {

@@ -12,6 +12,7 @@
     "EntityMixin",
     "EntityRendererMixin",
     "GameRendererMixin",
+    "GuiMixin",
     "InventoryScreenMixin",
     "KeyboardHandlerMixin",
     "KeyboardInputMixin",

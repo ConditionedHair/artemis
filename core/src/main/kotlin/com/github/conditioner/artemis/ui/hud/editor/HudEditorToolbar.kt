@@ -10,14 +10,15 @@ import com.github.conditioner.artemis.ui.component.configure
 import com.github.conditioner.artemis.ui.component.impl.CustomWidget
 import com.github.conditioner.artemis.ui.screen.ModSettingsScreen
 import com.github.conditioner.artemis.ui.screen.ScreenController
+import com.github.conditioner.artemis.ui.theme.Theme
 import com.github.conditioner.artemis.ui.theme.colorScheme
 
 internal class HudEditorToolbar(private val selected: () -> HudMod?, private val dragging: () -> Boolean) :
 	HudEditorPanel(PADDING, GAP) {
 	private enum class Action(val icon: EditorIcon) {
 		SETTINGS(EditorIcon.SETTINGS),
-		REMOVE(EditorIcon.REMOVE),
 		LOCK(EditorIcon.UNLOCKED),
+		REMOVE(EditorIcon.REMOVE),
 	}
 
 	init {
@@ -25,7 +26,7 @@ internal class HudEditorToolbar(private val selected: () -> HudMod?, private val
 			val mod = selected()
 			if (mod == null) visible = false else moveTo(placeNear(mod.box()))
 		}
-		children(backdrop { rectangle(0.0, 0.0, WIDTH, HEIGHT, colorScheme.surface, 4.0) })
+		children(floatingPanel(WIDTH, HEIGHT))
 		children(Action.entries.map(::button))
 	}
 
@@ -37,16 +38,16 @@ internal class HudEditorToolbar(private val selected: () -> HudMod?, private val
 				selected()?.let { mod -> perform(action, mod) }
 			}
 			onRender {
-				if (hovered && !dragging()) rectangle(0.0, 0.0, BUTTON_SIZE, BUTTON_SIZE, colorScheme.hover, 2.0)
+				if (hovered && !dragging()) rectangle(0.0, 0.0, BUTTON_SIZE, BUTTON_SIZE, colorScheme.raised, Theme.CONTROL_RADIUS)
 				val locked = action == Action.LOCK && selected()?.locked?.value == true
-				editorIcon(if (locked) EditorIcon.LOCKED else action.icon, 1.5, 1.5, 9.0)
+				editorIcon(if (locked) EditorIcon.LOCKED else action.icon, 2.5, 2.5, 11.0)
 			}
 		}
 
 	private fun perform(action: Action, mod: HudMod) {
 		when (action) {
 			Action.SETTINGS -> {
-				ScreenController.show(ModSettingsScreen(mod, true) {})
+				ScreenController.show(ModSettingsScreen(mod))
 				return
 			}
 			Action.REMOVE -> mod.enabled.value = false
@@ -61,8 +62,9 @@ internal class HudEditorToolbar(private val selected: () -> HudMod?, private val
 		val scale = minOf(1.0, screenWidth.coerceAtLeast(0.0) / WIDTH, screenHeight.coerceAtLeast(0.0) / HEIGHT)
 		val width = WIDTH * scale
 		val height = HEIGHT * scale
-		val below = box.bottom + MARGIN
-		val y = if (below + HEIGHT * scale <= screenHeight) below else box.y - height - MARGIN
+		val below = box.bottom + MARGIN + if (box.chipFitsAbove) 0.0 else HudBox.CHIP_SPACE
+		val above = box.y - MARGIN - height - if (box.chipFitsAbove) HudBox.CHIP_SPACE else 0.0
+		val y = if (below + HEIGHT * scale <= screenHeight) below else above
 		return PanelPlace(
 			(box.x + (box.width - width) / 2).coerceIn(0.0, (screenWidth - width).coerceAtLeast(0.0)),
 			y.coerceIn(0.0, (screenHeight - height).coerceAtLeast(0.0)),
@@ -71,10 +73,10 @@ internal class HudEditorToolbar(private val selected: () -> HudMod?, private val
 	}
 
 	private companion object {
-		const val BUTTON_SIZE = 12.0
+		const val BUTTON_SIZE = 16.0
 		const val GAP = 2.0
 		const val PADDING = 2.0
-		const val MARGIN = 4.0
+		const val MARGIN = HudBox.FRAME + 6.0
 		const val HEIGHT = BUTTON_SIZE + PADDING * 2
 		val WIDTH = BUTTON_SIZE * Action.entries.size + GAP * (Action.entries.size - 1) + PADDING * 2
 	}

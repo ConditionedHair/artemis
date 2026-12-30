@@ -9,12 +9,12 @@ import com.github.conditioner.artemis.ui.motion.MotionToken
 import com.github.conditioner.artemis.ui.render.GuiRenderer
 import com.github.conditioner.artemis.ui.render.fitText
 import com.github.conditioner.artemis.ui.theme.colorScheme
-import java.awt.Color
+import com.github.conditioner.artemis.util.withAlpha
 
 class Toggle(var checked: Boolean = false) : Button() {
 	private val changes = ChangeListeners<Boolean>()
-	private val knob = Animated(if (checked) 1.0 else 0.0, MotionToken.SPRING)
-	private val fill = Animated(if (checked) 1.0 else 0.0, MotionToken.QUICK, essential = true)
+	private val knob = Animated(if (checked) 1.0 else 0.0, MotionToken.TOUCH)
+	private val fill = Animated(if (checked) 1.0 else 0.0, MotionToken.TOUCH, essential = true)
 
 	init {
 		on<Clicked> {
@@ -25,48 +25,39 @@ class Toggle(var checked: Boolean = false) : Button() {
 
 	fun onChange(listener: (Boolean) -> Unit) = changes.add(listener)
 
+	override fun intrinsicSize(renderer: GuiRenderer) =
+		Size(if (text.isEmpty()) TRACK_WIDTH else renderer.stringWidth(text) * styles.fontSize + TRACK_WIDTH + GAP, HIT_HEIGHT)
+
 	override fun render(renderer: GuiRenderer) {
 		val on = if (checked) 1.0 else 0.0
 		knob.animateTo(on)
 		fill.animateTo(on)
-		val trackWidth = TRACK_WIDTH
-		val trackX = measuredWidth - trackWidth - 1.0
-		val trackY = (measuredHeight - TRACK_HEIGHT) / 2.0
-		if (focused) {
-			roundedRectangle(renderer, trackX - 1.5, trackY - 1.5, trackWidth + 3, TRACK_HEIGHT + 3, (TRACK_HEIGHT + 3) / 2, colorScheme.accent)
+		val x = measuredWidth - TRACK_WIDTH
+		val y = (measuredHeight - TRACK_HEIGHT) / 2
+		val radius = TRACK_HEIGHT / 2
+		focusRing(renderer, x, y, TRACK_WIDTH, TRACK_HEIGHT, radius)
+		if (fill.value < 1.0) {
+			val edge = if (effectiveEnabled) Motion.mix(colorScheme.lineStrong, colorScheme.white, highlight) else colorScheme.line
+			outline(renderer, x, y, TRACK_WIDTH, TRACK_HEIGHT, radius, edge)
 		}
-		val track =
-			if (!effectiveEnabled) colorScheme.disabled
-			else Motion.mix(if (hovered) colorScheme.hover else colorScheme.disabled, colorScheme.accent, fill.value)
-		roundedRectangle(renderer, trackX, trackY, trackWidth, TRACK_HEIGHT, TRACK_HEIGHT / 2, track)
-		val thumb = TRACK_HEIGHT - 3.0
-		val travel = trackWidth - thumb - 3.0
-		roundedRectangle(
-			renderer,
-			trackX + 1.5 + travel * knob.value,
-			trackY + 1.5,
-			thumb,
-			thumb,
-			thumb / 2,
-			when {
-				!effectiveEnabled -> colorScheme.muted
-				else -> Motion.mix(Color(0xd9d6e4), colorScheme.accentInk, fill.value)
-			},
-		)
-		if (text.isNotEmpty()) {
-			text(
-				renderer,
-				renderer.fitText(text, (trackX - 6).coerceAtLeast(0.0)),
-				0.0,
-				(measuredHeight - renderer.fontHeight) / 2.0,
-			)
+		val white = if (effectiveEnabled) colorScheme.white else colorScheme.line
+		if (fill.value > 0.0) {
+			roundedRectangle(renderer, x, y, TRACK_WIDTH, TRACK_HEIGHT, radius, white.withAlpha((255 * fill.value).toInt()))
 		}
+		val inset = (TRACK_HEIGHT - THUMB) / 2
+		val travel = TRACK_WIDTH - THUMB - inset * 2
+		val thumb = Motion.mix(if (effectiveEnabled) colorScheme.muted else colorScheme.line, colorScheme.onWhite, fill.value)
+		roundedRectangle(renderer, x + inset + travel * knob.value, y + inset, THUMB, THUMB, THUMB / 2, thumb)
+		if (text.isEmpty()) return
+		val size = styles.fontSize
+		text(renderer, renderer.fitText(text, (x - GAP).coerceAtLeast(0.0) / size), 0.0, textTop(renderer, size), size = size)
 	}
 
-	override fun intrinsicSize(renderer: GuiRenderer) = Size((if (text.isEmpty()) TRACK_WIDTH + 2 else renderer.stringWidth(text) + TRACK_WIDTH + 8), 20.0)
-
 	companion object {
-		const val TRACK_WIDTH = 20.0
-		const val TRACK_HEIGHT = 12.0
+		const val TRACK_WIDTH = 19.0
+		private const val TRACK_HEIGHT = 10.0
+		private const val HIT_HEIGHT = 18.0
+		private const val THUMB = 6.0
+		private const val GAP = 6.0
 	}
 }

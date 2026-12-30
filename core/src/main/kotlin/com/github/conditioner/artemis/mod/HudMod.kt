@@ -3,6 +3,7 @@ package com.github.conditioner.artemis.mod
 import com.github.conditioner.artemis.client.ArtemisClient
 import com.github.conditioner.artemis.mod.settings.ColorStyle
 import com.github.conditioner.artemis.mod.settings.Setting
+import com.github.conditioner.artemis.ui.hud.HudElements
 import com.github.conditioner.artemis.ui.hud.HudTag
 import com.github.conditioner.artemis.ui.hud.TagPosition
 import com.github.conditioner.artemis.ui.render.Canvas
@@ -15,12 +16,26 @@ abstract class HudMod(
 ) : ConfigurableMod() {
 	val position: Setting<ScreenPosition> = settings.custom("position", defaultPosition)
 	val scale: Setting<Double> = settings.double("scale", 1.0)
-	val background: ColorStyle = settings.colorStyle("background", Color.BLACK, alpha = 128)
-	val backgroundRadius: Setting<Double> = settings.double("backgroundRadius", 4.0)
+	val background: ColorStyle = settings.colorStyle("background", HudElements.PLATE, alpha = HudElements.PLATE_ALPHA)
+	val backgroundRadius: Setting<Double> = settings.double("backgroundRadius", HudElements.PLATE_RADIUS)
 
 	val locked: Setting<Boolean> = settings.boolean("locked", false, "Locked")
 
+	protected open val look: List<Setting<*>>
+		get() = listOf(backgroundRadius)
+
+	protected open val formerPosition: ScreenPosition
+		get() = ScreenPosition(0.0, 0.0, ScreenPosition.Anchor.TOP_LEFT)
+
 	init {
+		settings.adoptLook { values ->
+			val saved = values[position.key] as? ScreenPosition
+			if (saved != null && saved.matches(formerPosition)) look + position
+			else {
+				saved?.insetFromEdges()
+				look
+			}
+		}
 		settings.group()
 	}
 

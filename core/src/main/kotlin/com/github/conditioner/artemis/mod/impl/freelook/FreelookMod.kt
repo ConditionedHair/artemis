@@ -26,7 +26,7 @@ class FreelookMod : ConfigurableMod(), ModDescriptor by Companion {
 	val invertPitch = settings.boolean("invertPitch", false, "Invert Vertical")
 
 	private var session: FreelookSession? = null
-	private val distance = Animated(1.0, MotionToken.ENTER)
+	private val distance = Animated(1.0, MotionToken.CAMERA)
 
 	val rotation: CameraRotation?
 		get() = session?.rotation

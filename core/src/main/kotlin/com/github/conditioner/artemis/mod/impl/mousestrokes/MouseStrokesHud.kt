@@ -3,16 +3,18 @@ package com.github.conditioner.artemis.mod.impl.mousestrokes
 import com.github.conditioner.artemis.client.ArtemisClient
 import com.github.conditioner.artemis.mod.HudMod
 import com.github.conditioner.artemis.mod.ModDescriptor
+import com.github.conditioner.artemis.mod.ScreenPosition
 import com.github.conditioner.artemis.mod.settings.Labeled
 import com.github.conditioner.artemis.platform.GameVersion
 import com.github.conditioner.artemis.ui.render.Canvas
 import com.github.conditioner.artemis.ui.render.GuiRenderer
+import com.github.conditioner.artemis.ui.theme.colorScheme
 import com.github.conditioner.artemis.util.withAlpha
 import java.awt.Color
 import kotlin.math.ceil
 import kotlin.math.hypot
 
-class MouseStrokesHud : HudMod(), ModDescriptor by Companion {
+class MouseStrokesHud : HudMod({ ScreenPosition(0.17, 1.0 - ScreenPosition.INSET_Y, ScreenPosition.Anchor.BOTTOM_LEFT) }), ModDescriptor by Companion {
 	enum class Style(override val label: String) : Labeled {
 		DOT("Dot"),
 		SNAKE("Snake"),
@@ -41,9 +43,9 @@ class MouseStrokesHud : HudMod(), ModDescriptor by Companion {
 		settings.show(background, "Background")
 	}
 
-	val stroke = settings.colorStyle("stroke", Color.WHITE, "Dot / Snake")
-	val middle = settings.colorStyle("middle", Color(255, 85, 85), "Middle Dot")
-	val head = settings.colorStyle("head", Color(85, 255, 255), "Snake Head")
+	val stroke = settings.colorStyle("stroke", colorScheme.white, "Dot / Snake")
+	val middle = settings.colorStyle("middle", colorScheme.muted, "Middle Dot")
+	val head = settings.colorStyle("head", colorScheme.white, "Snake Head")
 
 	private val motion = MouseStrokesState()
 	private var now = 0L

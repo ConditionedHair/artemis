@@ -8,6 +8,7 @@ import com.github.conditioner.artemis.ui.component.Component
 import com.github.conditioner.artemis.ui.component.configure
 import com.github.conditioner.artemis.ui.component.impl.Block
 import com.github.conditioner.artemis.ui.component.impl.Button
+import com.github.conditioner.artemis.ui.component.impl.ButtonLook
 import com.github.conditioner.artemis.ui.component.impl.ColorField
 import com.github.conditioner.artemis.ui.component.impl.Slider
 import com.github.conditioner.artemis.ui.component.impl.Swatches
@@ -16,6 +17,7 @@ import com.github.conditioner.artemis.ui.layout.Direction
 import com.github.conditioner.artemis.ui.layout.Gap
 import com.github.conditioner.artemis.ui.layout.Justify
 import com.github.conditioner.artemis.ui.style.Border
+import com.github.conditioner.artemis.ui.style.Padding
 import com.github.conditioner.artemis.ui.theme.colorScheme
 import com.github.conditioner.artemis.util.opaque
 import com.github.conditioner.artemis.util.withAlpha
@@ -28,7 +30,6 @@ class ColorSettingControl(text: String, private val colors: ColorStyle) : Settin
 			bounds.width = width
 			layout {
 				direction = Direction.VERTICAL
-				gap = Gap(3.0)
 			}
 			children(settingRow(this@ColorSettingControl.text, width, header(details)), details)
 		}
@@ -36,7 +37,7 @@ class ColorSettingControl(text: String, private val colors: ColorStyle) : Settin
 
 	private fun header(details: Block) =
 		Block().configure {
-			bounds.width = Swatches.STEP * PRESETS.size + 4.0 + 20.0
+			bounds.width = Swatches.STEP * PRESETS.size + 4.0 + 14.0
 			layout {
 				justify = Justify.CENTER
 				gap = Gap(4.0)
@@ -46,8 +47,8 @@ class ColorSettingControl(text: String, private val colors: ColorStyle) : Settin
 					onChange(::choose)
 					on<Updated> { value = colors.color.value }
 				},
-				Button().configure {
-					bounds = BoundingBox(width = 20.0, height = 20.0)
+				Button(look = ButtonLook.GHOST).configure {
+					bounds = BoundingBox(width = 14.0, height = 14.0)
 					on<Clicked> { details.visible = !details.visible }
 					children(preview(details))
 				},
@@ -56,12 +57,12 @@ class ColorSettingControl(text: String, private val colors: ColorStyle) : Settin
 
 	private fun preview(details: Block) =
 		Block().configure {
-			bounds = BoundingBox(5.0, 5.0, 10.0, 10.0)
+			bounds = BoundingBox(2.0, 2.0, 10.0, 10.0)
 			style { borderRadius = 5.0 }
 			on<Updated> {
 				style {
 					backgroundColor = colors.base()
-					border = Border(if (details.visible) colorScheme.accent else colorScheme.line)
+					border = Border(if (details.visible) colorScheme.white else colorScheme.lineStrong)
 				}
 			}
 		}
@@ -72,8 +73,8 @@ class ColorSettingControl(text: String, private val colors: ColorStyle) : Settin
 			visible = false
 			layout {
 				direction = Direction.VERTICAL
-				gap = Gap(6.0)
 			}
+			style { padding = Padding(top = 6.0) }
 			children(
 				ColorField(savedColor()).configure {
 					fillWidth = true
@@ -112,12 +113,14 @@ class ColorSettingControl(text: String, private val colors: ColorStyle) : Settin
 	private companion object {
 		val PRESETS =
 			listOf(
-				Color(0xffffff),
-				Color(0xb9a8ff),
-				Color(0xffd36b),
-				Color(0x9ee6b8),
-				Color(0x8fd3ff),
-				Color(0x0e0e12),
+				Color(0xfafafa),
+				Color(0x9a9aa0),
+				Color(0x0a0a0a),
+				Color(0xc8b48a),
+				Color(0xa65e58),
+				Color(0x7d9a86),
+				Color(0x7c93b0),
+				Color(0x9486a8),
 			)
 	}
 }

@@ -4,11 +4,13 @@ import com.github.conditioner.artemis.client.ArtemisClient
 import com.github.conditioner.artemis.mod.HudLayout
 import com.github.conditioner.artemis.mod.MeasuredHud
 import com.github.conditioner.artemis.mod.ModDescriptor
+import com.github.conditioner.artemis.mod.ScreenPosition
 import com.github.conditioner.artemis.mod.settings.Labeled
 import com.github.conditioner.artemis.platform.GameVersion
 import com.github.conditioner.artemis.platform.PotionEntry
 import com.github.conditioner.artemis.ui.render.Canvas
 import com.github.conditioner.artemis.ui.render.FontRenderer
+import com.github.conditioner.artemis.ui.theme.colorScheme
 import java.awt.Color
 
 class PotionsHud
@@ -16,7 +18,7 @@ class PotionsHud
 		private val active: () -> List<PotionEntry>,
 		private val dummy: () -> List<PotionEntry>,
 		private val font: () -> FontRenderer,
-	) : MeasuredHud(), ModDescriptor by Companion {
+	) : MeasuredHud({ ScreenPosition(1.0 - ScreenPosition.INSET_X, ScreenPosition.INSET_Y, ScreenPosition.Anchor.TOP_RIGHT) }), ModDescriptor by Companion {
 		constructor() :
 			this(
 				{ ArtemisClient.platform.observations.activeEffects },
@@ -83,8 +85,8 @@ class PotionsHud
 		val layoutMode = settings.choice("layout", Mode.FULL, "Layout")
 		val direction = settings.choice("direction", Direction.VERTICAL, "List Direction")
 		val alignment = settings.choice("alignment", Alignment.LEFT, "Text Alignment")
-		val spacing = settings.double("spacing", 2.0, "Effect Spacing", 0.0..10.0)
-		val iconSpacing = settings.double("iconSpacing", 3.0, "Icon Spacing", 0.0..10.0)
+		val spacing = settings.double("spacing", 4.0, "Effect Spacing", 0.0..10.0)
+		val iconSpacing = settings.double("iconSpacing", 5.5, "Icon Spacing", 0.0..10.0)
 		val sorting = settings.choice("sorting", Sorting.NATIVE, "Sorting")
 		val reversed = settings.booleanAsInt("reversed", false, "Reverse Order")
 
@@ -93,6 +95,13 @@ class PotionsHud
 		}
 
 		val showIcon = settings.booleanAsInt("showIcon", true, "Show Icon")
+		val hideVanillaIcons =
+			settings.boolean(
+				"hideVanillaIcons",
+				true,
+				"Hide Minecraft's Icons",
+				listOf(GameVersion.ONE_TWENTY_ONE_TEN),
+			)
 		val showName = settings.booleanAsInt("showName", true, "Show Name")
 		val showDuration = settings.booleanAsInt("showDuration", true, "Show Duration")
 		val showAmplifier = settings.booleanAsInt("showAmplifier", true, "Show Amplifier")
@@ -128,8 +137,17 @@ class PotionsHud
 			settings.show(background, "Background Color")
 		}
 
-		val nameStyle = settings.colorStyle("name", Color.WHITE, "Name Color")
-		val durationStyle = settings.colorStyle("duration", Color.WHITE, "Duration Color")
+		val nameStyle = settings.colorStyle("name", colorScheme.white, "Name Color")
+		val durationStyle = settings.colorStyle("duration", colorScheme.silver, "Duration Color")
+		val endingStyle = settings.colorStyle("ending", colorScheme.danger, "Last Ten Seconds Color")
+
+		internal val hidesVanillaIcons get() = enabled.value && hideVanillaIcons.value
+
+		init {
+			instance = this
+		}
+
+		override val look get() = super.look + listOf(spacing, iconSpacing)
 
 		internal fun options() =
 			PotionLayout.Options(
@@ -159,12 +177,12 @@ class PotionsHud
 
 		override fun measure(): HudLayout {
 			val font = font()
-			val metrics = PotionLayout.TextMetrics(font.fontHeight.toDouble()) { font.stringWidth(it).toDouble() }
+			val metrics = PotionLayout.TextMetrics(font.fontHeight.toDouble()) { font.stringWidth(it) }
 			val layout = PotionLayout.layout(PotionLayout.select(active(), showPreview, dummy), options(), metrics)
 			if (layout.rows.isEmpty()) return HudLayout.EMPTY
-			return HudLayout(layout.width, layout.height) {
+			return HudLayout(layout.width + PADDING_X * 2, layout.height + PADDING_Y * 2) {
 				drawBackground()
-				drawRows(layout.rows)
+				at(PADDING_X, PADDING_Y) { drawRows(layout.rows) }
 			}
 		}
 
@@ -175,7 +193,9 @@ class PotionsHud
 				fun shown(part: PotionLayout.Part?, blink: Boolean) = part?.takeUnless { hidden && blink }
 				shown(icon, blinkIcon.value)?.let { part -> part.icon?.let { drawStatusIcon(it, part.x, part.y) } }
 				shown(name, blinkName.value)?.let { text(it.text, it.x, it.y, nameStyle) }
-				shown(duration, blinkDuration.value)?.let { text(it.text, it.x, it.y, durationStyle) }
+				shown(duration, blinkDuration.value)?.let {
+					text(it.text, it.x, it.y, if (effect.endsWithin(ENDING_TICKS)) endingStyle else durationStyle)
+				}
 			}
 		}
 
@@ -197,6 +217,13 @@ class PotionsHud
 		}
 
 		companion object : ModDescriptor {
+			private const val PADDING_X = 6.0
+			private const val PADDING_Y = 4.5
+			private const val ENDING_TICKS = 200
+
+			internal var instance: PotionsHud? = null
+				private set
+
 			override val id = "Potions"
 			override val previousIds = listOf("PotionDisplay")
 			override val displayName = "Potions"

@@ -14,6 +14,16 @@ internal class HudBox(val mod: HudMod, val x: Double, val y: Double, val width: 
 	val hasContent = width.isFinite() && height.isFinite() && width > 0.0 && height > 0.0
 
 	fun contains(pointX: Double, pointY: Double) = pointX > x && pointX < right && pointY > y && pointY < bottom
+
+	val chipFitsAbove: Boolean
+		get() = y - FRAME - CHIP_SPACE >= 0.0
+
+	companion object {
+		const val FRAME = 2.0
+		const val CHIP_HEIGHT = 13.0
+		const val CHIP_GAP = 4.0
+		const val CHIP_SPACE = CHIP_HEIGHT + CHIP_GAP
+	}
 }
 
 internal fun HudMod.box(): HudBox = withLayout {

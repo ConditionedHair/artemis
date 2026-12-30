@@ -17,8 +17,6 @@ object ClientPreferences : ConfigurableMod() {
 
 	val hudGrid: Setting<Boolean> = settings.boolean("hudGrid", false)
 
-	val compactCatalog: Setting<Boolean> = settings.boolean("compactCatalog", false)
-
 	fun save() = ModSettingsStore.save(this)
 
 	fun restore() {
@@ -30,11 +28,6 @@ object ClientPreferences : ConfigurableMod() {
 		reduceMotion.value = reduce
 		apply()
 		ModSettingsStore.save(this)
-	}
-
-	fun setCompactCatalog(compact: Boolean) {
-		compactCatalog.value = compact
-		save()
 	}
 
 	private fun apply() {

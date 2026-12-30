@@ -10,6 +10,8 @@ import com.github.conditioner.artemis.mod.impl.inventory.EnderChestTracker
 import com.github.conditioner.artemis.platform.GamePlatform
 import com.github.conditioner.artemis.platform.GameVersion
 import com.github.conditioner.artemis.util.ImageResources
+import com.github.conditioner.artemis.ui.chrome.Typeface
+import com.github.conditioner.artemis.ui.component.impl.HudPreview
 import com.github.conditioner.artemis.ui.hud.HudVisibilityController
 import com.github.conditioner.artemis.ui.screen.HudEditorScreen
 import com.github.conditioner.artemis.ui.screen.ModCatalogScreen
@@ -18,7 +20,7 @@ import com.github.conditioner.artemis.ui.screen.ScreenController
 import java.util.concurrent.atomic.AtomicBoolean
 
 object ArtemisClient {
-	private val IMAGES = listOf("menu-font.png", "module-icons.png", "hud-editor-actions.png")
+	private val IMAGES = Typeface.entries.map { it.atlas } + listOf("module-icons.png", "hud-editor-actions.png", HudPreview.WORLD)
 
 	private val started = AtomicBoolean()
 

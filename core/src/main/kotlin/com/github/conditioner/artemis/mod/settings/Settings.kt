@@ -21,6 +21,8 @@ class Settings internal constructor(private val ownerName: () -> String?) {
 
 	private val declared = LinkedHashMap<String, Setting<*>>()
 	private val declaredSections = mutableListOf<DeclaredSection>()
+	private val colorStyles = mutableListOf<ColorStyle>()
+	private var adoptedLook: Setting<Int>? = null
 	private var migration: (SettingValues) -> SettingValues = { it }
 
 	var values = SettingValues()
@@ -37,10 +39,24 @@ class Settings internal constructor(private val ownerName: () -> String?) {
 	fun defaults(): Map<String, Any?> =
 		declared.values.associateTo(LinkedHashMap()) { it.key to it.defaultStored() }
 
-	fun reset(kept: Set<Setting<*>>) = declared.values.filter { it !in kept }.forEach { it.reset() }
+	fun reset(kept: Set<Setting<*>>) = declared.values.filter { it !in kept && it !== adoptedLook }.forEach { it.reset() }
 
 	fun migrate(migration: (SettingValues) -> SettingValues) {
-		this.migration = migration
+		val earlier = this.migration
+		this.migration = { earlier(migration(it)) }
+	}
+
+	fun adoptLook(look: (SettingValues) -> List<Setting<*>>) {
+		val adopted = int("adoptedLook", 0)
+		adoptedLook = adopted
+		migrate { values ->
+			if (values[adopted.key] != CURRENT_LOOK) {
+				val colors = colorStyles.flatMap { listOf(it.color, it.alpha, it.chroma) }
+				for (setting in look(values) + colors) values[setting.key] = setting.defaultStored()
+				values[adopted.key] = CURRENT_LOOK
+			}
+			values
+		}
 	}
 
 	private fun <S : Setting<*>> declare(setting: S): S {
@@ -187,6 +203,7 @@ class Settings internal constructor(private val ownerName: () -> String?) {
 			int(prefix + "Alpha", alpha),
 			boolean(prefix + "Chroma", chroma),
 		)
+			.also(colorStyles::add)
 			.titled(title, versions, shownWhen, ::ColorSettingControl)
 
 	fun group(heading: String? = null, section: SettingsSection = SettingsGroup()) {
@@ -226,4 +243,8 @@ class Settings internal constructor(private val ownerName: () -> String?) {
 		shownWhen: (() -> Boolean)?,
 		control: (String, S) -> SettingsContent,
 	): S = also { if (title != null) add(control(title, it), versions, shownWhen) }
+
+	private companion object {
+		const val CURRENT_LOOK = 1
+	}
 }

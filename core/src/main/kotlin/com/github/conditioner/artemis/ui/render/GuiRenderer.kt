@@ -7,6 +7,12 @@ abstract class GuiRenderer {
 	open val menuRenderer: GuiRenderer
 		get() = this
 
+	open val titleRenderer: GuiRenderer
+		get() = this
+
+	open val hudRenderer: GuiRenderer
+		get() = this
+
 	open fun beginScreenLayer() {}
 
 	abstract fun drawString(
@@ -18,7 +24,7 @@ abstract class GuiRenderer {
 		color: Color,
 	)
 
-	abstract fun stringWidth(text: String): Int
+	abstract fun stringWidth(text: String): Double
 
 	abstract val fontHeight: Int
 

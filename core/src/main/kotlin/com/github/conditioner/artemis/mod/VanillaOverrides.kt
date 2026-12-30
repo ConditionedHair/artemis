@@ -1,5 +1,6 @@
 package com.github.conditioner.artemis.mod
 
+import com.github.conditioner.artemis.mod.impl.potions.PotionsHud
 import com.github.conditioner.artemis.mod.impl.chat.ChatMod
 import com.github.conditioner.artemis.mod.impl.fovmodifier.FovModifierMod
 import com.github.conditioner.artemis.mod.impl.freelook.FreelookMod
@@ -26,6 +27,9 @@ object VanillaOverrides {
 
 	val cameraDistanceScale: Double
 		get() = FreelookMod.instance?.distanceScale ?: 1.0
+
+	val hidesEffectIcons: Boolean
+		get() = PotionsHud.instance?.hidesVanillaIcons ?: false
 
 	fun turnCamera(yaw: Float, pitch: Float): Boolean = FreelookMod.instance?.turn(yaw, pitch) ?: false
 

@@ -1,5 +1,6 @@
 package com.github.conditioner.artemis.platform.minecraft189
 
+import com.github.conditioner.artemis.ui.chrome.Typeface
 import com.github.conditioner.artemis.ui.render.FontRenderer
 import com.github.conditioner.artemis.ui.render.GuiRenderer
 import java.awt.Color
@@ -17,8 +18,12 @@ import org.lwjgl.opengl.GL11
 
 internal class Minecraft189Renderer(private val font: FontRenderer = Minecraft189FontRenderer) : GuiRenderer() {
 	override val menuRenderer: GuiRenderer by lazy {
-		if (font === Minecraft189MenuFont) this else Minecraft189Renderer(Minecraft189MenuFont)
+		if (font is Minecraft189Typeface) this else Minecraft189Renderer(Minecraft189Typeface(Typeface.TEXT))
 	}
+
+	override val titleRenderer: GuiRenderer by lazy { Minecraft189Renderer(Minecraft189Typeface(Typeface.TITLE)) }
+
+	override val hudRenderer: GuiRenderer by lazy { Minecraft189Renderer(Minecraft189Typeface(Typeface.HUD)) }
 
 	override fun beginScreenLayer() {
 		GL11.glPushAttrib(GL11.GL_DEPTH_BUFFER_BIT or GL11.GL_SCISSOR_BIT)
@@ -43,7 +48,7 @@ internal class Minecraft189Renderer(private val font: FontRenderer = Minecraft18
 		font.drawString(text, x, y, scaleX, scaleY, color)
 	}
 
-	override fun stringWidth(text: String): Int = font.stringWidth(text)
+	override fun stringWidth(text: String): Double = font.stringWidth(text)
 
 	override val fontHeight: Int
 		get() = font.fontHeight

@@ -17,8 +17,8 @@ internal object PotionLayout {
 		val mode: Mode = Mode.FULL,
 		val direction: Direction = Direction.VERTICAL,
 		val alignment: Alignment = Alignment.LEFT,
-		val spacing: Double = 2.0,
-		val iconSpacing: Double = 3.0,
+		val spacing: Double = 4.0,
+		val iconSpacing: Double = 5.5,
 		val sorting: Sorting = Sorting.NATIVE,
 		val reversed: Boolean = false,
 		val icon: Boolean = true,
@@ -194,15 +194,17 @@ internal object PotionLayout {
 	}
 
 	private fun besideCell(effect: PotionEntry, icon: Int?, iconSize: Double, gap: Double, text: TextBlock): Cell {
+		val height = maxOf(iconSize, text.height)
 		val textX = iconSize + gap
+		val textY = (height - text.height) / 2
 		val row =
 			Row(
 				effect,
-				text.name?.movedBy(textX, 0.0),
-				text.duration?.movedBy(textX, 0.0),
-				icon?.let { Part(0.0, 0.0, icon = it) },
+				text.name?.movedBy(textX, textY),
+				text.duration?.movedBy(textX, textY),
+				icon?.let { Part(0.0, (height - iconSize) / 2, icon = it) },
 			)
-		return Cell(row, textX + text.width, maxOf(iconSize, text.height))
+		return Cell(row, textX + text.width, height)
 	}
 
 	private fun textBlock(name: String, duration: String, options: Options, metrics: TextMetrics): TextBlock =

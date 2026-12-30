@@ -23,7 +23,7 @@ class ChoiceSettingControl(
 				onChange { setting.index = it }
 				on<Updated> { if (value != setting.index) value = setting.index }
 			}
-			.takeIf { it.fits(ScreenController.renderer, width * 0.58) }
+			.takeIf { it.fits(ScreenController.renderer, width) }
 	}
 
 	private fun choice(): Component<*> =

@@ -5,7 +5,7 @@ import java.awt.Color
 interface FontRenderer {
 	val fontHeight: Int
 
-	fun stringWidth(text: String): Int
+	fun stringWidth(text: String): Double
 
 	fun drawString(
 		text: String,

@@ -3,13 +3,15 @@ package com.github.conditioner.artemis.mod.impl.keystrokes
 import com.github.conditioner.artemis.mod.HudLayout
 import com.github.conditioner.artemis.mod.MeasuredHud
 import com.github.conditioner.artemis.mod.ModDescriptor
+import com.github.conditioner.artemis.mod.ScreenPosition
 import com.github.conditioner.artemis.mod.settings.Labeled
 import com.github.conditioner.artemis.mod.settings.Setting
 import com.github.conditioner.artemis.platform.GameVersion
 import com.github.conditioner.artemis.platform.Keybind
-import java.awt.Color
+import com.github.conditioner.artemis.ui.hud.HudElements
+import com.github.conditioner.artemis.ui.theme.colorScheme
 
-class KeystrokesHud : MeasuredHud(), ModDescriptor by Companion {
+class KeystrokesHud : MeasuredHud({ ScreenPosition(ScreenPosition.INSET_X, 1.0 - ScreenPosition.INSET_Y, ScreenPosition.Anchor.BOTTOM_LEFT) }), ModDescriptor by Companion {
 	enum class ClickCounter(override val label: String) : Labeled {
 		NONE("None"),
 		SMALL("Small"),
@@ -48,33 +50,41 @@ class KeystrokesHud : MeasuredHud(), ModDescriptor by Companion {
 		settings.group()
 	}
 
-	val keyGap = settings.double("keyGap", 2.0, "Key Spacing", 0.0..10.0)
-	val keyRadius = settings.double("keyRadius", 4.0, "Key Corner Radius", 0.0..16.0)
-	val spaceHeight = settings.double("spaceHeight", 11.0, "Spacebar Height", 4.0..24.0)
-	val spaceLineWidth = settings.double("spaceLineWidth", 11.0, "Spacebar Line Width", 1.0..60.0)
-	val spaceLineThickness = settings.double("spaceLineThickness", 1.0, "Spacebar Line Thickness", 0.5..6.0)
+	val keyGap = settings.double("keyGap", 1.5, "Key Spacing", 0.0..10.0)
+	val keyRadius = settings.double("keyRadius", HudElements.PLATE_RADIUS, "Key Corner Radius", 0.0..16.0)
+	val spaceHeight = settings.double("spaceHeight", 10.5, "Spacebar Height", 4.0..24.0)
+	val spaceLineWidth = settings.double("spaceLineWidth", 16.0, "Spacebar Line Width", 1.0..60.0)
+	val spaceLineThickness = settings.double("spaceLineThickness", 0.8, "Spacebar Line Thickness", 0.5..6.0)
 
 	init {
 		settings.group()
 	}
 
-	val key = settings.colorStyle("key", Color.WHITE, "Unpressed Key Color")
-	val keyPress = settings.colorStyle("keyPress", Color.BLACK, "Pressed Key Color")
+	val key = settings.colorStyle("key", colorScheme.white, "Unpressed Key Color")
+	val keyPress = settings.colorStyle("keyPress", colorScheme.onWhite, "Pressed Key Color")
 
 	init {
 		settings.show(background, "Unpressed BG Color")
 	}
 
-	val backgroundPress = settings.colorStyle("backgroundPress", Color.WHITE, "Pressed BG Color")
+	val backgroundPress = settings.colorStyle("backgroundPress", colorScheme.white, "Pressed BG Color")
 
 	init {
 		settings.group()
 	}
 
-	val backgroundFadeIn = settings.double("bgFadeIn", 75.0, "Background Fade In (ms)", 0.0..250.0)
-	val backgroundFadeOut = settings.double("bgFadeOut", 75.0, "Background Fade Out (ms)", 0.0..250.0)
+	val backgroundFadeIn = settings.double("bgFadeIn", 0.0, "Background Fade In (ms)", 0.0..250.0)
+	val backgroundFadeOut = settings.double("bgFadeOut", 120.0, "Background Fade Out (ms)", 0.0..250.0)
 	val textFadeIn = settings.double("textFadeIn", 0.0, "Text Fade In (ms)", 0.0..250.0)
-	val textFadeOut = settings.double("textFadeOut", 0.0, "Text Fade Out (ms)", 0.0..250.0)
+	val textFadeOut = settings.double("textFadeOut", 120.0, "Text Fade Out (ms)", 0.0..250.0)
+
+	override val look
+		get() =
+			super.look +
+				listOf(
+					keyGap, keyRadius, spaceHeight, spaceLineWidth, spaceLineThickness,
+					backgroundFadeIn, backgroundFadeOut, textFadeIn, textFadeOut,
+				)
 
 	private val fades = Keybind.entries.associateWith { KeyFade() }
 

@@ -7,9 +7,7 @@ import com.github.conditioner.artemis.ui.component.Component
 import com.github.conditioner.artemis.ui.component.configure
 import com.github.conditioner.artemis.ui.component.impl.Block
 import com.github.conditioner.artemis.ui.layout.Direction
-import com.github.conditioner.artemis.ui.layout.Gap
 import com.github.conditioner.artemis.ui.settings.control.SettingsContent
-import com.github.conditioner.artemis.ui.style.Padding
 
 class SettingsGroup : SettingsSection {
 	private class Row(
@@ -35,10 +33,8 @@ class SettingsGroup : SettingsSection {
 			bounds.width = width
 			layout {
 				direction = Direction.VERTICAL
-				gap = Gap(3.0)
 			}
-			style { padding = Padding(PADDING) }
-			children(supportedRows.map { view(it, (width - PADDING * 2.0).coerceAtLeast(0.0)) })
+			children(supportedRows.map { view(it, width) })
 		}
 
 	private fun view(row: Row, width: Double): Component<*> {
@@ -48,9 +44,5 @@ class SettingsGroup : SettingsSection {
 			visible = shownWhen()
 			on<Updated> { visible = shownWhen() }
 		}
-	}
-
-	private companion object {
-		const val PADDING = 2.0
 	}
 }

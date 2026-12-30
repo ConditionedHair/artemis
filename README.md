@@ -2,7 +2,7 @@
 
 A source-built **Kotlin/JVM Minecraft client mod**.
 
-![Minecraft 1.8.9 with the Artemis FPS, CPS, coordinates, keystrokes, potion and armour HUDs](docs/images/hud-1.8.9.webp)
+![Minecraft 1.8.9 with the Artemis FPS, CPS, coordinates, keystrokes, potion, armour and waypoint HUDs](docs/images/hud-1.8.9.webp)
 
 | Target | Loader | Java (game) | Status |
 | --- | --- | --- | --- |
@@ -15,11 +15,11 @@ Original client credit: **Danterus** ([upstream publisher](https://github.com/Ly
 
 | Modules | Module settings |
 | --- | --- |
-| ![Modules menu with a toggle and settings link on each module card](docs/images/modules.webp) | ![Keystrokes settings beside a live preview](docs/images/module-settings.webp) |
+| ![Modules menu with categories, a module list and the Keystrokes settings](docs/images/modules.webp) | ![Keystrokes settings beside a live preview](docs/images/module-settings.webp) |
 
 | HUD editor | Minecraft 1.21.10 |
 | --- | --- |
-| ![HUD editor with its grid, outlined HUDs and toolbar](docs/images/hud-editor.webp) | ![Artemis HUDs above a lake in Minecraft 1.21.10](docs/images/hud-1.21.10.webp) |
+| ![HUD editor with outlined HUDs and its toolbar](docs/images/hud-editor.webp) | ![Artemis HUDs above a river valley in Minecraft 1.21.10](docs/images/hud-1.21.10.webp) |
 
 The first three show 1.8.9. HUD positions, colours and backgrounds are all configurable.
 
@@ -111,3 +111,5 @@ Open the project in IntelliJ with a JDK 21+ Gradle JVM. The launches are in the 
 ## Licence
 
 No redistribution licence was identified for the original client. Attribution does not imply permission to redistribute its code or Minecraft binaries.
+
+The menus use [Commissioner](https://github.com/kosbarts/Commissioner) and the HUDs use [Jersey 10](https://github.com/scfried/soft-type-jersey). Both are under the SIL Open Font License 1.1, included in the JAR as `font-licences.txt`.

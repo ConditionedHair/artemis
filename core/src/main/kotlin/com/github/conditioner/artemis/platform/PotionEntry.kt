@@ -9,4 +9,6 @@ data class PotionEntry(
 	val harmful: Boolean = false,
 	val ambient: Boolean = false,
 	val permanent: Boolean = false,
-)
+) {
+	fun endsWithin(limit: Int): Boolean = !permanent && ticks < limit
+}

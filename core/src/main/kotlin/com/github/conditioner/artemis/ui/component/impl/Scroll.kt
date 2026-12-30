@@ -8,7 +8,7 @@ import com.github.conditioner.artemis.ui.render.GuiRenderer
 import com.github.conditioner.artemis.ui.style.ComponentStyles
 import com.github.conditioner.artemis.ui.theme.colorScheme
 
-class Scroll : ComponentWithChildren<ComponentStyles>() {
+class Scroll(private val gutter: Double = 3.0) : ComponentWithChildren<ComponentStyles>() {
 	var offset = 0.0
 	private var contentHeight = 0.0
 
@@ -36,6 +36,10 @@ class Scroll : ComponentWithChildren<ComponentStyles>() {
 		return offset != previous
 	}
 
+	fun toTop() {
+		offset = 0.0
+	}
+
 	internal fun reveal(component: Component<*>) {
 		val hidden =
 			when {
@@ -47,13 +51,11 @@ class Scroll : ComponentWithChildren<ComponentStyles>() {
 		arrange()
 	}
 
-	override fun render(renderer: GuiRenderer) {
-		super.render(renderer)
+	override fun renderAbove(renderer: GuiRenderer) {
 		if (furthest <= 0.0) return
 		val thumbHeight = maxOf(12.0, measuredHeight * measuredHeight / contentHeight)
 		val thumbY = (measuredHeight - thumbHeight) * offset / furthest
-		rectangle(renderer, measuredWidth + 3.0, 0.0, 2.0, measuredHeight, colorScheme.surface)
-		rectangle(renderer, measuredWidth + 3.0, thumbY, 2.0, thumbHeight, colorScheme.muted)
+		rectangle(renderer, measuredWidth + gutter, thumbY, 1.0, thumbHeight, colorScheme.lineStrong)
 	}
 
 	private companion object {

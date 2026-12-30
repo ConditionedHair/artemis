@@ -12,6 +12,7 @@ import com.github.conditioner.artemis.platform.GamePlatform
 import com.github.conditioner.artemis.platform.GamePlayer
 import com.github.conditioner.artemis.platform.GameWindow
 import com.github.conditioner.artemis.platform.minecraft189.ui.ArtemisScreen
+import com.github.conditioner.artemis.ui.chrome.Typeface
 import com.github.conditioner.artemis.ui.render.FontRenderer
 import com.github.conditioner.artemis.ui.render.GuiRenderer
 import java.awt.image.BufferedImage
@@ -32,7 +33,7 @@ class Minecraft189Platform : GamePlatform() {
 	override val camera: GameCamera = Minecraft189Freelook
 	override val items: GameItems = Minecraft189Items
 	override val renderer: GuiRenderer by lazy(LazyThreadSafetyMode.NONE) { Minecraft189Renderer() }
-	override val font: FontRenderer = Minecraft189FontRenderer
+	override val font: FontRenderer = Minecraft189Typeface(Typeface.HUD)
 
 	override val player: GamePlayer?
 		get() = Minecraft.getMinecraft().thePlayer?.let(::Minecraft189Player)

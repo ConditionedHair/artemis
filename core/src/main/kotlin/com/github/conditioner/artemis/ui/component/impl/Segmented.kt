@@ -7,35 +7,35 @@ import com.github.conditioner.artemis.ui.callback.Pressed
 import com.github.conditioner.artemis.ui.component.Size
 import com.github.conditioner.artemis.ui.component.ValueComponent
 import com.github.conditioner.artemis.ui.motion.Animated
+import com.github.conditioner.artemis.ui.motion.Motion
 import com.github.conditioner.artemis.ui.motion.MotionToken
-import com.github.conditioner.artemis.ui.render.GlyphShape
-import com.github.conditioner.artemis.ui.render.Glyphs
 import com.github.conditioner.artemis.ui.render.GuiRenderer
-import com.github.conditioner.artemis.ui.render.fitText
 import com.github.conditioner.artemis.ui.style.ComponentStyles
 import com.github.conditioner.artemis.ui.theme.Theme
 import com.github.conditioner.artemis.ui.theme.colorScheme
-import java.awt.Color
 
 class Segmented<T>(
 	private val options: List<T>,
 	value: T,
-	private val glyph: ((T) -> GlyphShape)? = null,
 	private val label: (T) -> String = { it.toString() },
 ) : ValueComponent<T, ComponentStyles>() {
+	private class Segment(val start: Double, val width: Double)
+
 	var value: T = value
 		set(next) {
 			field = next
-			indicator.animateTo(options.indexOf(next).coerceAtLeast(0).toDouble())
+			slide.animateTo(selectedIndex().toDouble())
 		}
 
-	private val indicator = Animated(options.indexOf(value).coerceAtLeast(0).toDouble(), MotionToken.SPRING)
+	private val slide = Animated(options.indexOf(value).coerceAtLeast(0).toDouble(), MotionToken.LINE)
+	private var segments = emptyList<Segment>()
 
 	init {
 		require(options.isNotEmpty())
 		focusable = true
+		style { fontSize = Theme.BODY_SIZE }
 		on<Pressed> { it.consume() }
-		on<Clicked> { select(indexAt(it.mouseX)) }
+		on<Clicked> { select(indexAt((it.mouseX - left) / worldScale)) }
 		on<KeyPressed> {
 			val step = step(it.key)
 			if (step != 0) {
@@ -45,57 +45,47 @@ class Segmented<T>(
 		}
 	}
 
-	override fun intrinsicSize(renderer: GuiRenderer) = Size(options.size * segmentWidth(renderer) + PAD * 2, 20.0)
+	private fun selectedIndex() = options.indexOf(value).coerceAtLeast(0)
 
-	private fun segmentWidth(renderer: GuiRenderer) =
-		maxOf(30.0, (options.maxOf { renderer.stringWidth(label(it)) }) * SCALE + 12.0)
+	private fun segments(renderer: GuiRenderer): List<Segment> {
+		var x = 0.0
+		return options.map { option ->
+			val width = renderer.stringWidth(label(option)) * styles.fontSize
+			Segment(x, width).also { x += width + GAP }
+		}
+	}
+
+	override fun intrinsicSize(renderer: GuiRenderer) =
+		Size(segments(renderer).last().let { it.start + it.width }, Theme.CONTROL_HEIGHT)
 
 	fun fits(renderer: GuiRenderer, width: Double) = intrinsicSize(renderer).width <= width
 
 	override fun render(renderer: GuiRenderer) {
-		val segment = (measuredWidth - PAD * 2) / options.size
-		roundedRectangle(renderer, 0.0, 0.0, measuredWidth, measuredHeight, Theme.CONTROL_RADIUS, if (focused) colorScheme.accent else colorScheme.border)
-		roundedRectangle(renderer, Theme.STROKE, Theme.STROKE, measuredWidth - Theme.STROKE * 2, measuredHeight - Theme.STROKE * 2, Theme.CONTROL_RADIUS - Theme.STROKE, colorScheme.ink)
-		roundedRectangle(renderer, PAD + segment * indicator.value, PAD, segment, measuredHeight - PAD * 2, Theme.CONTROL_RADIUS - 1.5, Color(0x2a2838))
+		segments = segments(renderer)
+		focusRing(renderer, 0.0, 2.0, measuredWidth, measuredHeight - 4.0, Theme.CONTROL_RADIUS)
 		val current = options.indexOf(value)
 		options.forEachIndexed { index, option ->
-			val color =
-				when {
-					!effectiveEnabled -> colorScheme.disabled
-					index == current -> colorScheme.text
-					else -> colorScheme.muted
-				}
-			if (glyph != null) {
-				Glyphs.draw(
-					renderer,
-					glyph(option),
-					left + (PAD + segment * index + (segment - GLYPH_SIZE) / 2) * worldScale,
-					top + (measuredHeight - GLYPH_SIZE) / 2 * worldScale,
-					GLYPH_SIZE * worldScale,
-					color,
-				)
-				return@forEachIndexed
-			}
-			val text = renderer.fitText(label(option), segment / SCALE - 4.0)
-			val textWidth = renderer.stringWidth(text) * SCALE
-			renderer.drawString(
-				text,
-				left + (PAD + segment * index + (segment - textWidth) / 2) * worldScale,
-				top + (measuredHeight - renderer.fontHeight * SCALE) / 2 * worldScale,
-				worldScale * SCALE,
-				worldScale * SCALE,
-				color,
-			)
+			val chosen = effectiveEnabled && index == current
+			val color = if (chosen) colorScheme.white else colorScheme.muted
+			text(renderer, label(option), segments[index].start, textTop(renderer, styles.fontSize), color, styles.fontSize)
 		}
+		val from = segments[slide.value.toInt().coerceIn(segments.indices)]
+		val to = segments[(slide.value.toInt() + 1).coerceIn(segments.indices)]
+		val share = slide.value - slide.value.toInt()
+		rectangle(
+			renderer,
+			Motion.mix(from.start, to.start, share),
+			measuredHeight - UNDERLINE_RISE,
+			Motion.mix(from.width, to.width, share),
+			Theme.STROKE,
+			if (effectiveEnabled) colorScheme.white else colorScheme.line,
+		)
 	}
 
-	private fun indexAt(x: Double): Int {
-		val local = (x - left) / worldScale - PAD
-		return (local / ((measuredWidth - PAD * 2) / options.size)).toInt().coerceIn(0, options.size - 1)
-	}
+	private fun indexAt(x: Double) = segments.indexOfFirst { x < it.start + it.width + GAP / 2 }.let { if (it < 0) options.lastIndex else it }
 
 	private fun select(index: Int) {
-		val next = options[index.coerceIn(0, options.size - 1)]
+		val next = options[index.coerceIn(options.indices)]
 		if (next == value) return
 		value = next
 		changed(next)
@@ -111,8 +101,7 @@ class Segmented<T>(
 		}
 
 	private companion object {
-		const val PAD = 1.5
-		const val SCALE = 0.8
-		const val GLYPH_SIZE = 11.0
+		const val GAP = 11.0
+		const val UNDERLINE_RISE = 2.0
 	}
 }

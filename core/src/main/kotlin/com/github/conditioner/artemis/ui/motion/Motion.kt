@@ -15,8 +15,6 @@ object Easings {
 
 	val standard = cubicBezier(0.2, 0.8, 0.2, 1.0)
 
-	val spring = cubicBezier(0.34, 1.56, 0.64, 1.0)
-
 	val exit = cubicBezier(0.4, 0.0, 1.0, 1.0)
 
 	fun cubicBezier(x1: Double, y1: Double, x2: Double, y2: Double): Easing {
@@ -57,24 +55,19 @@ object Easings {
 }
 
 enum class MotionToken(val millis: Long, val easing: Easing) {
-	QUICK(140, Easings.quick),
-	STANDARD(220, Easings.standard),
-	SPRING(240, Easings.spring),
-	ENTER(260, Easings.standard),
-	EXIT(160, Easings.exit),
+	TOUCH(160, Easings.quick),
+	LINE(200, Easings.quick),
+	ENTER(220, Easings.quick),
+	EXIT(140, Easings.exit),
+	CAMERA(260, Easings.standard),
 }
 
 object Motion {
-	const val STAGGER_MILLIS = 24L
-	const val STAGGER_CAP = 12
-
 	@Volatile var reduced = false
 
 	var clock: () -> Long = System::nanoTime
 
 	fun now(): Long = clock()
-
-	fun stagger(index: Int): Long = minOf(index.coerceAtLeast(0), STAGGER_CAP) * STAGGER_MILLIS
 
 	fun segment(
 		elapsedMillis: Double,
@@ -105,7 +98,7 @@ object Motion {
 
 class Animated(
 	initial: Double,
-	var token: MotionToken = MotionToken.STANDARD,
+	var token: MotionToken = MotionToken.TOUCH,
 	private val essential: Boolean = false,
 ) {
 	private var from = initial

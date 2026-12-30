@@ -1,8 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48">
-  <!-- Moonshot mark. The game draws this from triangles and discs in ui/render/MoonshotMark.kt;
-       this file is the design source for icons outside the client. -->
-  <path d="M4.5 30 C 8 17, 24 9, 35.5 10.5" fill="none" stroke="#FF7AC6" stroke-width=".9" stroke-linecap="round" stroke-opacity=".75"/>
-  <path d="M24 4 L24 33 L5.5 43.5 Z" fill="#B9A8FF"/>
-  <path d="M24 4 L42.5 43.5 L24 33 Z" fill="#7B61FF"/>
-  <circle cx="40.5" cy="9.5" r="5" fill="#FF7AC6"/>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48"><g fill="#fafafa"><path d="M24 3C12 13 6 27 6 45C10 30 15 17 24 3Z"/><path d="M24 3C36 13 42 27 42 45C38 30 33 17 24 3Z"/></g></svg>

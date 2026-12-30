@@ -41,6 +41,8 @@ abstract class ComponentWithChildren<S : ComponentStyles> : Component<S>() {
 		return true
 	}
 
+	open fun renderAbove(renderer: GuiRenderer) {}
+
 	override fun intrinsicSize(renderer: GuiRenderer): Size = layout.measure(this)
 
 	override fun measure(renderer: GuiRenderer) {

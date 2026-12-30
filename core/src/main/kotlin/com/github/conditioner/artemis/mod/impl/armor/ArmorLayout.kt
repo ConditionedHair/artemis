@@ -5,6 +5,10 @@ import com.github.conditioner.artemis.mod.impl.armor.ArmorHud.TextPosition
 internal object ArmorLayout {
 	private const val ICON_SIZE = 16.0
 	private const val TEXT_GAP = 2.0
+	private const val PLATE_PADDING = 1.0
+	private const val TEXT_PADDING = 5.0
+	private const val ICON_PADDING = 3.5
+	private const val ICON_GAP = 5.0
 	private const val HOTBAR_SLOT = 20.0
 	private const val HOTBAR_THICKNESS = 22.0
 	private const val HOTBAR_INSET = 3.0
@@ -14,15 +18,16 @@ internal object ArmorLayout {
 		fun movedBy(x: Double, y: Double) = Placement(iconX + x, iconY + y, textX + x, textY + y)
 	}
 
+	data class Plate(val x: Double, val y: Double, val width: Double, val height: Double)
+
 	data class Result(
 		val width: Double,
 		val height: Double,
 		val slots: List<Placement>,
+		val plates: List<Plate> = emptyList(),
 		val stripX: Double = 0.0,
 		val stripY: Double = 0.0,
 	)
-
-	private class Cell(val width: Double, val height: Double, val placement: Placement)
 
 	fun hotbar(labels: List<Double>, textHeight: Double, horizontal: Boolean, position: TextPosition): Result {
 		if (labels.isEmpty()) return Result(0.0, 0.0, emptyList())
@@ -48,7 +53,7 @@ internal object ArmorLayout {
 					textY,
 				)
 			}
-		return Result(overhangLeft + length + overhangRight, HOTBAR_THICKNESS + gap + labelHeight, slots, overhangLeft, stripY)
+		return Result(overhangLeft + length + overhangRight, HOTBAR_THICKNESS + gap + labelHeight, slots, stripX = overhangLeft, stripY = stripY)
 	}
 
 	private fun hotbarColumn(labels: List<Double>, labelHeight: Double, gap: Double, textFirst: Boolean): Result {
@@ -63,72 +68,73 @@ internal object ArmorLayout {
 					slotCentre(i) - labelHeight / 2,
 				)
 			}
-		return Result(HOTBAR_THICKNESS + gap + labelWidth, hotbarLength(labels.size), slots, stripX, 0.0)
+		return Result(HOTBAR_THICKNESS + gap + labelWidth, hotbarLength(labels.size), slots, stripX = stripX)
 	}
 
 	private fun hotbarLength(slots: Int) = slots * HOTBAR_SLOT + 2.0
 
 	private fun slotCentre(index: Int) = HOTBAR_CENTRE + index * HOTBAR_SLOT
 
-	fun spaced(
+	fun plates(
 		labels: List<Double>,
-		textHeight: Double,
+		infoHeight: Double,
 		horizontal: Boolean,
-		padding: Double,
+		gap: Double,
 		position: TextPosition,
 	): Result {
 		if (labels.isEmpty()) return Result(0.0, 0.0, emptyList())
-		val cells = labels.map { cell(it, textHeight, position) }
-		return if (horizontal) row(cells, padding) else column(cells, padding, position)
+		val widest = labels.max()
+		val cells = labels.map { cell(if (horizontal) it else widest, infoHeight, position) }
+		var x = 0.0
+		var y = 0.0
+		val plates =
+			cells.map { (width, height) ->
+				Plate(x, y, width, height).also { if (horizontal) x += width + gap else y += height + gap }
+			}
+		return Result(
+			plates.maxOf { it.x + it.width },
+			plates.maxOf { it.y + it.height },
+			cells.zip(plates) { cell, plate -> cell.placement.movedBy(plate.x, plate.y) },
+			plates,
+		)
 	}
 
-	private fun cell(label: Double, textHeight: Double, position: TextPosition): Cell =
+	private data class Cell(val width: Double, val height: Double, val placement: Placement)
+
+	private fun cell(info: Double, infoHeight: Double, position: TextPosition): Cell =
 		when {
-			label <= 0.0 -> Cell(ICON_SIZE, ICON_SIZE, Placement(0.0, 0.0, 0.0, 0.0))
-			position.stacked -> stackedCell(label, textHeight, position.beforeIcon)
-			else -> besideCell(label, textHeight, position.beforeIcon)
+			info <= 0.0 -> {
+				val size = ICON_SIZE + PLATE_PADDING * 2
+				Cell(size, size, Placement(PLATE_PADDING, PLATE_PADDING, PLATE_PADDING, PLATE_PADDING))
+			}
+			position.stacked -> stackedCell(info, infoHeight, position.beforeIcon)
+			else -> besideCell(info, infoHeight, position.beforeIcon)
 		}
 
-	private fun stackedCell(label: Double, textHeight: Double, textFirst: Boolean): Cell {
-		val width = maxOf(ICON_SIZE, label)
-		val iconY = if (textFirst) textHeight + TEXT_GAP else 0.0
-		val textY = if (textFirst) 0.0 else ICON_SIZE + TEXT_GAP
-		val placement = Placement((width - ICON_SIZE) / 2, iconY, (width - label) / 2, textY)
-		return Cell(width, ICON_SIZE + TEXT_GAP + textHeight, placement)
+	private fun stackedCell(info: Double, infoHeight: Double, textFirst: Boolean): Cell {
+		val width = maxOf(ICON_SIZE, info) + TEXT_PADDING * 2
+		val height = ICON_SIZE + infoHeight + PLATE_PADDING * 3 + TEXT_GAP
+		val textEdge = PLATE_PADDING * 2
+		val placement =
+			Placement(
+				(width - ICON_SIZE) / 2,
+				if (textFirst) height - ICON_SIZE - PLATE_PADDING else PLATE_PADDING,
+				(width - info) / 2,
+				if (textFirst) textEdge else height - infoHeight - textEdge,
+			)
+		return Cell(width, height, placement)
 	}
 
-	private fun besideCell(label: Double, textHeight: Double, textFirst: Boolean): Cell {
-		val height = maxOf(ICON_SIZE, textHeight)
-		val iconX = if (textFirst) label + TEXT_GAP else 0.0
-		val textX = if (textFirst) 0.0 else ICON_SIZE + TEXT_GAP
-		val placement = Placement(iconX, (height - ICON_SIZE) / 2, textX, (height - textHeight) / 2)
-		return Cell(ICON_SIZE + TEXT_GAP + label, height, placement)
-	}
-
-	private fun row(cells: List<Cell>, padding: Double): Result {
-		val height = cells.maxOf { it.height }
-		var x = 0.0
-		val slots =
-			cells.map { cell ->
-				cell.placement.movedBy(x, (height - cell.height) / 2).also { x += cell.width + padding }
-			}
-		return Result(x - padding, height, slots)
-	}
-
-	private fun column(cells: List<Cell>, padding: Double, position: TextPosition): Result {
-		val width = cells.maxOf { it.width }
-		var y = 0.0
-		val slots =
-			cells.map { cell ->
-				val spare = width - cell.width
-				val x =
-					when (position) {
-						TextPosition.LEFT -> spare
-						TextPosition.RIGHT -> 0.0
-						TextPosition.ABOVE, TextPosition.BELOW -> spare / 2
-					}
-				cell.placement.movedBy(x, y).also { y += cell.height + padding }
-			}
-		return Result(width, y - padding, slots)
+	private fun besideCell(info: Double, infoHeight: Double, textFirst: Boolean): Cell {
+		val width = TEXT_PADDING + info + ICON_GAP + ICON_SIZE + ICON_PADDING
+		val height = maxOf(ICON_SIZE, infoHeight) + PLATE_PADDING * 2
+		val placement =
+			Placement(
+				if (textFirst) width - ICON_PADDING - ICON_SIZE else ICON_PADDING,
+				(height - ICON_SIZE) / 2,
+				if (textFirst) TEXT_PADDING else width - TEXT_PADDING - info,
+				(height - infoHeight) / 2,
+			)
+		return Cell(width, height, placement)
 	}
 }

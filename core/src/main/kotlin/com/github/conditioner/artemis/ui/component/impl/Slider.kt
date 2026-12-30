@@ -7,9 +7,11 @@ import com.github.conditioner.artemis.ui.callback.Pressed
 import com.github.conditioner.artemis.ui.component.Size
 import com.github.conditioner.artemis.ui.component.ValueComponent
 import com.github.conditioner.artemis.ui.motion.Animated
+import com.github.conditioner.artemis.ui.motion.Motion
 import com.github.conditioner.artemis.ui.motion.MotionToken
 import com.github.conditioner.artemis.ui.render.GuiRenderer
 import com.github.conditioner.artemis.ui.style.ComponentStyles
+import com.github.conditioner.artemis.ui.theme.Theme
 import com.github.conditioner.artemis.ui.theme.colorScheme
 import java.util.Locale
 
@@ -45,35 +47,35 @@ class Slider(
 
 	var format: (Double) -> String = { "%.2f".format(Locale.ROOT, it) }
 
-	private val grip = Animated(0.0, MotionToken.QUICK)
+	private val glow = Animated(0.0, MotionToken.TOUCH, essential = true)
 
-	override fun intrinsicSize(renderer: GuiRenderer) = Size(140.0, 20.0)
+	override fun intrinsicSize(renderer: GuiRenderer) = Size(115.0, Theme.CONTROL_HEIGHT)
 
 	override fun render(renderer: GuiRenderer) {
-		val ratio =
-			if (range.start == range.endInclusive) 0.0
-			else (value - range.start) / (range.endInclusive - range.start)
+		val span = range.endInclusive - range.start
+		val ratio = if (span == 0.0) 0.0 else (value - range.start) / span
 		val caption = format(value)
-		val captionWidth = maxOf(24.0, renderer.stringWidth(caption) * CAPTION_SCALE + 4.0)
-		val trackWidth = (measuredWidth - captionWidth - 10.0).coerceAtLeast(0.0)
-		val trackY = measuredHeight / 2.0 - 1.0
-		roundedRectangle(renderer, 4.0, trackY, trackWidth, 2.0, 1.0, colorScheme.disabled)
-		roundedRectangle(renderer, 4.0, trackY, trackWidth * ratio, 2.0, 1.0, if (effectiveEnabled) colorScheme.accent else colorScheme.muted)
-		grip.animateTo(if (focused || hovered) 1.0 else 0.0)
-		val radius = 3.0 + grip.value
-		roundedRectangle(renderer, 4.0 + trackWidth * ratio - radius, trackY + 1.0 - radius, radius * 2, radius * 2, radius, if (effectiveEnabled) colorScheme.accent else colorScheme.muted)
+		val captionWidth = maxOf(CAPTION_WIDTH, renderer.stringWidth(caption) * Theme.SMALL_SIZE + CAPTION_GAP)
+		trackWidth = (measuredWidth - captionWidth - THUMB).coerceAtLeast(1.0)
+		glow.animateTo(if (effectiveEnabled && (focused || hovered)) 1.0 else 0.0)
+		val middle = measuredHeight / 2
+		val lit = if (effectiveEnabled) colorScheme.white else colorScheme.lineStrong
+		val thumbX = trackWidth * ratio
+		rectangle(renderer, THUMB / 2, middle - Theme.STROKE / 2, trackWidth, Theme.STROKE, if (effectiveEnabled) colorScheme.lineStrong else colorScheme.line)
+		rectangle(renderer, THUMB / 2, middle - Theme.STROKE / 2, thumbX, Theme.STROKE, lit)
+		focusRing(renderer, thumbX, middle - THUMB / 2, THUMB, THUMB, THUMB / 2)
+		roundedRectangle(renderer, thumbX, middle - THUMB / 2, THUMB, THUMB, THUMB / 2, lit)
 		text(
 			renderer,
 			caption,
-			measuredWidth - renderer.stringWidth(caption) * CAPTION_SCALE,
-			(measuredHeight - renderer.fontHeight * CAPTION_SCALE) / 2.0,
-			if (effectiveEnabled) colorScheme.text else colorScheme.muted,
-			CAPTION_SCALE,
+			measuredWidth - renderer.stringWidth(caption) * Theme.SMALL_SIZE,
+			textTop(renderer, Theme.SMALL_SIZE),
+			Motion.mix(if (effectiveEnabled) colorScheme.silver else colorScheme.muted, colorScheme.white, glow.value),
+			Theme.SMALL_SIZE,
 		)
-		trackRight = 4.0 + trackWidth
 	}
 
-	private var trackRight = 0.0
+	private var trackWidth = 1.0
 
 	private fun change(next: Double) {
 		val previous = value
@@ -82,8 +84,7 @@ class Slider(
 	}
 
 	private fun at(x: Double) {
-		val trackWidth = (trackRight - 4.0).coerceAtLeast(1.0)
-		val ratio = (((x - left) / worldScale - 4.0) / trackWidth).coerceIn(0.0, 1.0)
+		val ratio = (((x - left) / worldScale - THUMB / 2) / trackWidth).coerceIn(0.0, 1.0)
 		change(range.start + ratio * (range.endInclusive - range.start))
 	}
 
@@ -99,6 +100,8 @@ class Slider(
 		}
 
 	private companion object {
-		const val CAPTION_SCALE = 0.8
+		const val THUMB = 5.5
+		const val CAPTION_WIDTH = 27.0
+		const val CAPTION_GAP = 6.0
 	}
 }

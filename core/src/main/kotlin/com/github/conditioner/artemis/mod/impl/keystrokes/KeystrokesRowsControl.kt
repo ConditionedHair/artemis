@@ -3,15 +3,19 @@ package com.github.conditioner.artemis.mod.impl.keystrokes
 import com.github.conditioner.artemis.mod.settings.Setting
 import com.github.conditioner.artemis.ui.callback.Clicked
 import com.github.conditioner.artemis.ui.callback.Updated
+import com.github.conditioner.artemis.ui.component.BoundingBox
 import com.github.conditioner.artemis.ui.component.Component
 import com.github.conditioner.artemis.ui.component.configure
 import com.github.conditioner.artemis.ui.component.impl.Block
 import com.github.conditioner.artemis.ui.component.impl.Button
+import com.github.conditioner.artemis.ui.component.impl.ButtonLook
 import com.github.conditioner.artemis.ui.component.impl.Toggle
 import com.github.conditioner.artemis.ui.layout.Direction
 import com.github.conditioner.artemis.ui.layout.Gap
 import com.github.conditioner.artemis.ui.layout.Justify
 import com.github.conditioner.artemis.ui.settings.control.SettingsContent
+import com.github.conditioner.artemis.ui.theme.Theme
+import com.github.conditioner.artemis.ui.theme.colorScheme
 
 internal class KeystrokesRowsControl(
 	private val order: Setting<List<KeystrokesLayout.Row>>,
@@ -20,16 +24,19 @@ internal class KeystrokesRowsControl(
 	override fun createView(width: Double): Component<*> =
 		Block().configure {
 			bounds.width = width
-			layout {
-				direction = Direction.VERTICAL
-				gap = Gap(4.0)
-			}
-			children(KeystrokesLayout.Row.entries.indices.map(::row))
+			layout { direction = Direction.VERTICAL }
+			children(KeystrokesLayout.Row.entries.indices.flatMap { listOf(row(it, width), line(width)) })
 		}
 
-	private fun row(index: Int) =
+	private fun line(width: Double) =
 		Block().configure {
-			fillWidth = true
+			bounds = BoundingBox(width = width, height = Theme.STROKE)
+			style { backgroundColor = colorScheme.line }
+		}
+
+	private fun row(index: Int, width: Double) =
+		Block().configure {
+			bounds = BoundingBox(width = width, height = 29.5)
 			layout {
 				justify = Justify.CENTER
 				gap = Gap(4.0)
@@ -44,13 +51,13 @@ internal class KeystrokesRowsControl(
 						checked = shown.getValue(item).value
 					}
 				},
-				Button("Up").configure {
-					bounds.width = 40.0
+				Button("Up", ButtonLook.GHOST).configure {
+					bounds.width = 28.0
 					enabled = index > 0
 					on<Clicked> { move(index, index - 1) }
 				},
-				Button("Down").configure {
-					bounds.width = 40.0
+				Button("Down", ButtonLook.GHOST).configure {
+					bounds.width = 28.0
 					enabled = index < KeystrokesLayout.Row.entries.lastIndex
 					on<Clicked> { move(index, index + 1) }
 				},

@@ -9,6 +9,6 @@ data class PositionSample(
 	val dimension: Int = 0,
 ) {
 	companion object {
-		val PREVIEW = PositionSample(128.5, 64.0, -256.5, -135.0, 12.5)
+		val PREVIEW = PositionSample(128.5, 64.0, -256.5, -150.0, 12.5)
 	}
 }

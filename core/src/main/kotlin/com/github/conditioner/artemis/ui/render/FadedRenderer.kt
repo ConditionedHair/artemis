@@ -16,6 +16,16 @@ class FadedRenderer(val base: GuiRenderer) : GuiRenderer() {
 	override val menuRenderer: GuiRenderer
 		get() = if (base.menuRenderer === base) this else menu.also { it.alpha = alpha }
 
+	private val title by lazy(LazyThreadSafetyMode.NONE) { FadedRenderer(base.titleRenderer) }
+
+	override val titleRenderer: GuiRenderer
+		get() = title.also { it.alpha = alpha }
+
+	private val hud by lazy(LazyThreadSafetyMode.NONE) { FadedRenderer(base.hudRenderer) }
+
+	override val hudRenderer: GuiRenderer
+		get() = hud.also { it.alpha = alpha }
+
 	override fun beginScreenLayer() = base.beginScreenLayer()
 
 	override fun drawString(
@@ -29,7 +39,7 @@ class FadedRenderer(val base: GuiRenderer) : GuiRenderer() {
 		if (alpha > 0.02) base.drawString(text, x, y, scaleX, scaleY, fade(color))
 	}
 
-	override fun stringWidth(text: String): Int = base.stringWidth(text)
+	override fun stringWidth(text: String): Double = base.stringWidth(text)
 
 	override val fontHeight: Int
 		get() = base.fontHeight

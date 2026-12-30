@@ -2,6 +2,7 @@ package com.github.conditioner.artemis.mod.impl.waypoints
 
 import com.github.conditioner.artemis.client.ArtemisClient
 import com.github.conditioner.artemis.platform.PositionSample
+import com.github.conditioner.artemis.ui.hud.HudElements
 import com.github.conditioner.artemis.ui.render.Canvas
 import com.github.conditioner.artemis.ui.render.GuiRenderer
 import com.github.conditioner.artemis.ui.theme.colorScheme
@@ -51,26 +52,28 @@ internal class WaypointRenderer(private val mod: WaypointsMod) {
 		val scale = mod.scale.value.coerceIn(0.5, 2.0)
 		val padding = mod.padding.value.coerceIn(0.0, 10.0)
 		val metres = if (mod.showDistance.value) "${distance.roundToInt()}m" else ""
+		val inset = padding + SIDE_PADDING
 		val nameWidth = renderer.stringWidth(waypoint.name)
 		val metresWidth = if (metres.isEmpty()) 0.0 else renderer.stringWidth(metres) + SPACING
-		val width = DOT + SPACING + nameWidth + metresWidth + padding * 2
+		val width = nameWidth + metresWidth + inset * 2
 		val height = renderer.fontHeight + padding * 2
-		val radius = minOf(CORNER, height / 2)
-		Canvas(renderer, point.x - width * scale / 2, point.y - height * scale / 2, scale).at(0.0, 0.0) {
+		val radius = minOf(HudElements.PLATE_RADIUS, height / 2)
+		Canvas(renderer, point.x - width * scale / 2, point.y - (height + LEADER_LENGTH) * scale, scale).at(0.0, 0.0) {
+			rectangle((width - LEADER_WIDTH) / 2, height, LEADER_WIDTH, LEADER_LENGTH, waypoint.color)
 			if (mod.background.value) rectangle(0.0, 0.0, width, height, mod.backgroundStyle.resolve(), radius)
 			if (mod.border.value) roundedOutline(0.0, 0.0, width, height, radius, BORDER, waypoint.color)
-			rectangle(padding, (height - DOT) / 2, DOT, DOT, waypoint.color, DOT / 2)
-			val end = text(waypoint.name, padding + DOT + SPACING, padding, colorScheme.text)
-			if (metres.isNotEmpty()) text(metres, end + SPACING, padding, colorScheme.muted)
+			val end = text(waypoint.name, inset, padding, colorScheme.white)
+			if (metres.isNotEmpty()) text(metres, end + SPACING, padding, colorScheme.silver)
 		}
 	}
 
 	private companion object {
 		const val BEAM_HEIGHT = 256.0
 		const val LABEL_HEIGHT = 1.5
-		const val DOT = 5.0
-		const val SPACING = 4.0
-		const val CORNER = 5.0
+		const val SIDE_PADDING = 2.0
+		const val SPACING = 2.5
+		const val LEADER_LENGTH = 17.0
+		const val LEADER_WIDTH = 0.6
 		const val BORDER = 0.75
 		val BEAM_LAYERS = listOf(0.32 to 60, 0.14 to 120)
 	}

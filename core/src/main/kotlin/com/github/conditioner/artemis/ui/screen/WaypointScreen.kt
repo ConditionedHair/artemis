@@ -13,18 +13,20 @@ import com.github.conditioner.artemis.ui.component.Component
 import com.github.conditioner.artemis.ui.component.configure
 import com.github.conditioner.artemis.ui.component.impl.Block
 import com.github.conditioner.artemis.ui.component.impl.Button
+import com.github.conditioner.artemis.ui.component.impl.ButtonLook
 import com.github.conditioner.artemis.ui.component.impl.Choice
 import com.github.conditioner.artemis.ui.component.impl.ColorField
-import com.github.conditioner.artemis.ui.component.impl.Label
 import com.github.conditioner.artemis.ui.component.impl.Scroll
 import com.github.conditioner.artemis.ui.component.impl.Swatches
 import com.github.conditioner.artemis.ui.component.impl.TextField
+import com.github.conditioner.artemis.ui.component.impl.Title
 import com.github.conditioner.artemis.ui.component.impl.Toggle
 import com.github.conditioner.artemis.ui.layout.Direction
 import com.github.conditioner.artemis.ui.layout.Gap
+import com.github.conditioner.artemis.ui.render.GlyphShape
 import com.github.conditioner.artemis.ui.settings.control.settingRow
+import com.github.conditioner.artemis.ui.style.Padding
 import com.github.conditioner.artemis.ui.theme.Theme
-import com.github.conditioner.artemis.ui.theme.colorScheme
 import com.github.conditioner.artemis.util.opaque
 import java.util.Locale
 
@@ -33,14 +35,14 @@ class WaypointScreen(
 	private val original: Waypoint,
 	private val isNew: Boolean,
 	private val onBack: (() -> Unit)? = null,
-) : MenuScreen(onBack != null) {
+) : MenuScreen(fadesIn = onBack == null) {
 	private var color = original.color
 	private var saved = false
 
 	private val name = TextField(original.name, "Name").configure { maxLength = NAME_LENGTH }
-	private val x = coordinateField(original.x)
-	private val y = coordinateField(original.y)
-	private val z = coordinateField(original.z)
+	private val x = coordinateField("X", original.x)
+	private val y = coordinateField("Y", original.y)
+	private val z = coordinateField("Z", original.z)
 	private val dimension = Choice(WaypointDimension.entries, WaypointDimension.of(original.dimension)) { it.label }
 	private val beam = Toggle(original.beam)
 	private val label = Toggle(original.label)
@@ -50,57 +52,59 @@ class WaypointScreen(
 		listOf(name, x, y, z).forEach { field -> field.on<Submitted> { save() } }
 	}
 
-	override fun closeMenu() = animateClose { onBack?.invoke() }
+	override fun closeMenu() {
+		val back = onBack ?: return animateClose {}
+		ScreenController.close(this)
+		back()
+	}
 
-	override fun content(): List<Component<*>> = header() + divider() + form()
+	override fun content(): List<Component<*>> = header() + form()
 
 	private fun header(): List<Component<*>> =
 		listOf(
-			Button(if (onBack != null) "Back" else "Cancel").configure {
-				bounds = BoundingBox(14.0, 12.0, 58.0, 22.0)
+			horizontalLine(Theme.STROKE, HEADER_HEIGHT, PANEL_WIDTH - Theme.STROKE * 2),
+			Button(look = ButtonLook.GHOST, glyph = GlyphShape.BACK).configure {
+				bounds = BoundingBox(PANE_PADDING, 14.5, 16.0)
 				on<Clicked> { closeMenu() }
 			},
-			Label(if (isNew) "New waypoint" else "Edit waypoint").configure {
-				bounds = BoundingBox(84.0, 16.0, 260.0)
-				style { fontSize = 1.25 }
-			},
-			Button("Save").configure {
-				bounds = BoundingBox(PANEL_WIDTH - 14.0 - 60.0, 12.0, 60.0, 22.0)
-				primary()
+			Title(if (isNew) "New waypoint" else "Edit waypoint").configure { bounds = BoundingBox(46.0, 15.0, 260.0, 20.0) },
+			Button("Save", ButtonLook.PRIMARY).configure {
+				bounds = BoundingBox(PANEL_WIDTH - PANE_PADDING - 42.0, 14.5, 42.0)
 				on<Clicked> { save() }
 				on<Updated> { enabled = edited() != null }
 			},
 		)
 
-	private fun divider() =
-		Block().configure {
-			bounds = BoundingBox(y = HEADER, width = PANEL_WIDTH, height = Theme.STROKE)
-			style { backgroundColor = colorScheme.border }
-		}
-
 	private fun form() =
 		Scroll().configure {
-			bounds = BoundingBox(14.0, HEADER + 8.0, FORM_WIDTH, PANEL_HEIGHT - HEADER - 18.0)
+			bounds = BoundingBox(PANE_PADDING, HEADER_HEIGHT + 10.0, FORM_WIDTH, PANEL_HEIGHT - HEADER_HEIGHT - 11.0)
 			children(
 				Block().configure {
 					bounds.width = FORM_WIDTH
-					layout {
-						direction = Direction.VERTICAL
-						gap = Gap(3.0)
-					}
+					layout { direction = Direction.VERTICAL }
 					children(
-						settingRow("Name", FORM_WIDTH, name),
-						settingRow("Dimension", FORM_WIDTH, dimension),
-						settingRow("X", FORM_WIDTH, x),
-						settingRow("Y", FORM_WIDTH, y),
-						settingRow("Z", FORM_WIDTH, z),
-						settingRow("Show Beam", FORM_WIDTH, beam),
-						settingRow("Show Label", FORM_WIDTH, label),
-						settingRow("Color", FORM_WIDTH, swatches()),
+						field("Name", name),
+						field("Position", position()),
+						field("Dimension", dimension),
+						field("Beam", beam),
+						field("Label", label),
+						field("Color", swatches()),
 						customColor(),
 					)
 				}
 			)
+		}
+
+	private fun field(title: String, control: Component<*>): Component<*> {
+		if (control is TextField || control is Choice<*>) control.bounds.width = CONTROL_WIDTH
+		return settingRow(title, FORM_WIDTH, control)
+	}
+
+	private fun position() =
+		Block().configure {
+			bounds.width = CONTROL_WIDTH
+			layout { gap = Gap(COORDINATE_GAP) }
+			children(listOf(x, y, z).onEach { it.bounds.width = (CONTROL_WIDTH - COORDINATE_GAP * 2) / 3 })
 		}
 
 	private fun swatches() =
@@ -111,14 +115,20 @@ class WaypointScreen(
 		}
 
 	private fun customColor() =
-		ColorField(color).configure {
-			fillWidth = true
-			onChange { color = it.opaque() }
-			on<Updated> { value = color }
+		Block().configure {
+			bounds.width = FORM_WIDTH
+			style { padding = Padding(top = 8.0, bottom = 8.0) }
+			children(
+				ColorField(color).configure {
+					fillWidth = true
+					onChange { color = it.opaque() }
+					on<Updated> { value = color }
+				}
+			)
 		}
 
-	private fun coordinateField(value: Double) =
-		TextField("%.2f".format(Locale.ROOT, value)).configure { maxLength = COORDINATE_LENGTH }
+	private fun coordinateField(axis: String, value: Double) =
+		TextField("%.2f".format(Locale.ROOT, value), prefix = axis).configure { maxLength = COORDINATE_LENGTH }
 
 	private fun edited(): Waypoint? {
 		return original.copy(
@@ -142,8 +152,9 @@ class WaypointScreen(
 	}
 
 	private companion object {
-		const val HEADER = 44.0
-		const val FORM_WIDTH = PANEL_WIDTH - 28.0 - 6.0
+		const val FORM_WIDTH = 348.0
+		const val CONTROL_WIDTH = 190.0
+		const val COORDINATE_GAP = 10.0
 		const val NAME_LENGTH = 40
 		const val COORDINATE_LENGTH = 16
 	}

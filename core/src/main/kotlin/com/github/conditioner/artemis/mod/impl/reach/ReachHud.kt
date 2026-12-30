@@ -5,17 +5,19 @@ import com.github.conditioner.artemis.event.EventManager
 import com.github.conditioner.artemis.event.impl.PlayerAttackEvent
 import com.github.conditioner.artemis.mod.HudMod
 import com.github.conditioner.artemis.mod.ModDescriptor
+import com.github.conditioner.artemis.mod.ScreenPosition
 import com.github.conditioner.artemis.platform.GameVersion
 import com.github.conditioner.artemis.ui.hud.HudElements
 import com.github.conditioner.artemis.ui.hud.HudTag
 import com.github.conditioner.artemis.ui.hud.TagPosition
 import com.github.conditioner.artemis.ui.render.Canvas
+import com.github.conditioner.artemis.ui.theme.colorScheme
 import java.awt.Color
 import kotlin.math.roundToInt
 
-class ReachHud : HudMod(), ModDescriptor by Companion {
+class ReachHud : HudMod({ ScreenPosition(0.15, 0.111, ScreenPosition.Anchor.TOP_LEFT) }), ModDescriptor by Companion {
 	val mode =
-		settings.choice("mode", TagPosition.BEFORE, "Mode", listOf(TagPosition.BEFORE, TagPosition.AFTER), { label.example(it, "3.0") })
+		settings.choice("mode", TagPosition.AFTER, "Mode", listOf(TagPosition.BEFORE, TagPosition.AFTER), { label.example(it, "3.0") })
 
 	init {
 		settings.group()
@@ -23,10 +25,15 @@ class ReachHud : HudMod(), ModDescriptor by Companion {
 		settings.show(backgroundRadius, "Background Radius", 0.0..16.0)
 	}
 
-	val tag = settings.colorStyle("tag", Color.WHITE, "Reach Tag Color")
-	val reachStyle = settings.colorStyle("reach", Color.WHITE, "Reach Color")
+	val tag = settings.colorStyle("tag", colorScheme.silver, "Reach Tag Color")
+	val reachStyle = settings.colorStyle("reach", colorScheme.white, "Reach Color")
+
+	override val look get() = super.look + mode
 
 	private var reach = 0.0
+
+	private val display: String
+		get() = (if (showPreview && reach == 0.0) PREVIEW_REACH else reach).toString()
 
 	init {
 		EventManager.register(this::onPlayerAttack)
@@ -34,11 +41,11 @@ class ReachHud : HudMod(), ModDescriptor by Companion {
 
 	override fun Canvas.render() {
 		drawBackground()
-		drawTagged(label, mode.value, reach.toString(), tag, reachStyle)
+		drawTagged(label, mode.value, display, tag, reachStyle)
 	}
 
 	override val width: Double
-		get() = HudElements.textWidth(label.join(mode.value, reach.toString()))
+		get() = HudElements.textWidth(label.join(mode.value, display))
 
 	override val height: Double
 		get() = HudElements.textHeight()
@@ -52,7 +59,8 @@ class ReachHud : HudMod(), ModDescriptor by Companion {
 	}
 
 	companion object : ModDescriptor {
-		private val label = HudTag("Reach: ", " blocks")
+		private const val PREVIEW_REACH = 2.94
+		private val label = HudTag("Reach ", " blocks")
 
 		override val id = "Reach"
 		override val previousIds = listOf("ReachDisplay")

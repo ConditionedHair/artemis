@@ -3,11 +3,12 @@ package com.github.conditioner.artemis.ui.component
 import com.github.conditioner.artemis.ui.callback.ComponentEvent
 import com.github.conditioner.artemis.ui.callback.ComponentEventBus
 import com.github.conditioner.artemis.ui.render.GuiRenderer
+import com.github.conditioner.artemis.ui.render.drawOutline
 import com.github.conditioner.artemis.ui.screen.Screen
 import com.github.conditioner.artemis.ui.style.ComponentStyles
 import com.github.conditioner.artemis.ui.style.Position
 import com.github.conditioner.artemis.ui.theme.Theme
-import com.github.conditioner.artemis.ui.theme.ThemeManager
+import com.github.conditioner.artemis.ui.theme.colorScheme
 import java.awt.Color
 
 data class Size(val width: Double, val height: Double) {
@@ -64,6 +65,9 @@ abstract class Component<S : ComponentStyles> {
 	val focused: Boolean
 		get() = screen?.input?.focused === this
 
+	val focusVisible: Boolean
+		get() = focused && screen?.input?.navigatedByKey == true
+
 	val effectiveVisible: Boolean
 		get() = visible && parent?.effectiveVisible != false
 
@@ -106,23 +110,10 @@ abstract class Component<S : ComponentStyles> {
 	internal val area: Rect
 		get() = Rect(left, top, right, bottom)
 
-	private var hoverStylesUsed = false
-
 	@Suppress("UNCHECKED_CAST")
-	protected val baseStyles: S by lazy(LazyThreadSafetyMode.NONE) { ThemeManager.currentTheme.createStyles(this) as S }
+	val styles: S by lazy(LazyThreadSafetyMode.NONE) { ComponentStyles() as S }
 
-	@Suppress("UNCHECKED_CAST")
-	protected val hoverStyles: S by lazy(LazyThreadSafetyMode.NONE) {
-		hoverStylesUsed = true
-		ThemeManager.currentTheme.createStyles(this, baseStyles) as S
-	}
-
-	val styles: S
-		get() = if (hovered && hoverStylesUsed) hoverStyles else baseStyles
-
-	fun style(block: S.() -> Unit) = baseStyles.block()
-
-	fun hoverStyles(block: S.() -> Unit) = hoverStyles.block()
+	fun style(block: S.() -> Unit) = styles.block()
 
 	val events = ComponentEventBus()
 
@@ -138,6 +129,8 @@ abstract class Component<S : ComponentStyles> {
 	}
 
 	protected open fun intrinsicSize(renderer: GuiRenderer): Size = Size.ZERO
+
+	internal fun naturalWidth(renderer: GuiRenderer) = intrinsicSize(renderer).width
 
 	internal open fun measure(renderer: GuiRenderer) {
 		val (width, height) = intrinsicSize(renderer)
@@ -186,6 +179,32 @@ abstract class Component<S : ComponentStyles> {
 		color,
 	)
 
+	protected fun outline(
+		renderer: GuiRenderer,
+		x: Double,
+		y: Double,
+		width: Double,
+		height: Double,
+		radius: Double,
+		color: Color,
+	) = renderer.drawOutline(
+		left + x * worldScale,
+		top + y * worldScale,
+		width * worldScale,
+		height * worldScale,
+		radius * worldScale,
+		Theme.STROKE * worldScale,
+		color,
+	)
+
+	protected fun focusRing(renderer: GuiRenderer, x: Double, y: Double, width: Double, height: Double, radius: Double) {
+		if (!focusVisible) return
+		val reach = FOCUS_REACH
+		outline(renderer, x - reach, y - reach, width + reach * 2, height + reach * 2, radius + reach, colorScheme.white)
+	}
+
+	protected fun textTop(renderer: GuiRenderer, size: Double) = (measuredHeight - renderer.fontHeight * size) / 2
+
 	protected fun rectangle(renderer: GuiRenderer, x: Double, y: Double, width: Double, height: Double, color: Color) =
 		renderer.drawRectangle(left + x * worldScale, top + y * worldScale, width * worldScale, height * worldScale, color)
 
@@ -197,4 +216,8 @@ abstract class Component<S : ComponentStyles> {
 		color: Color = styles.color,
 		size: Double = 1.0,
 	) = renderer.drawString(text, left + x * worldScale, top + y * worldScale, size * worldScale, size * worldScale, color)
+
+	private companion object {
+		const val FOCUS_REACH = 1.5
+	}
 }

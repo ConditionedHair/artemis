@@ -9,6 +9,8 @@ import net.minecraft.client.gui.screens.LoadingOverlay
 
 internal object Minecraft12110Splash {
 	private const val RELOAD_FADE_MILLIS = 500.0
+	private const val SCREEN_VISIBLE = 1F
+	private const val OVERLAY_GONE = 2F
 
 	private var overlay: LoadingOverlay? = null
 	private var animation: SplashAnimation? = null
@@ -17,6 +19,18 @@ internal object Minecraft12110Splash {
 	fun report(progress: Float) = guarded { current()?.report(progress.toDouble()) }
 
 	fun complete() = guarded { current()?.complete() }
+
+	fun fadeOut(vanilla: Float): Float {
+		val splash = animation
+		return when {
+			vanilla < 0F || failed || splash == null -> vanilla
+			splash.finished -> OVERLAY_GONE
+			splash.entering -> SCREEN_VISIBLE
+			else -> 0F
+		}
+	}
+
+	fun backgroundAlpha(vanilla: Int): Int = if (failed || animation == null) vanilla else 0
 
 	fun draw(graphics: GuiGraphics, elements: GuiRenderState) = guarded {
 		val splash = current() ?: return

@@ -36,7 +36,7 @@ class Minecraft12110Platform : GamePlatform() {
 	override val camera: GameCamera = Minecraft12110Freelook
 	override val items: GameItems = Minecraft12110Items
 	override val renderer: GuiRenderer = nativeRenderer
-	override val font: FontRenderer = Minecraft12110FontRenderer(nativeRenderer)
+	override val font: FontRenderer = Minecraft12110FontRenderer(nativeRenderer.hudRenderer)
 
 	override val player: GamePlayer?
 		get() = minecraft.player?.let(::Minecraft12110Player)

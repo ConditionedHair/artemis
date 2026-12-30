@@ -11,12 +11,14 @@ import com.github.conditioner.artemis.platform.GameItemStack
 import com.github.conditioner.artemis.platform.GamePlatform
 import com.github.conditioner.artemis.platform.GameVersion
 import com.github.conditioner.artemis.ui.render.Canvas
+import com.github.conditioner.artemis.ui.theme.colorScheme
+import com.github.conditioner.artemis.util.faded
 import java.awt.Color
 import kotlin.math.ceil
 import kotlin.math.roundToInt
 
 class ArmorHud(private val platform: () -> GamePlatform = { ArtemisClient.platform }) :
-	MeasuredHud({ ScreenPosition(0.71, 1.0, ScreenPosition.Anchor.BOTTOM_LEFT) }),
+	MeasuredHud({ ScreenPosition(1.0 - ScreenPosition.INSET_X, 1.0 - ScreenPosition.INSET_Y, ScreenPosition.Anchor.BOTTOM_RIGHT) }),
 	ModDescriptor by Companion {
 	enum class Style(override val label: String) : Labeled {
 		CUSTOM("Custom"),
@@ -54,19 +56,26 @@ class ArmorHud(private val platform: () -> GamePlatform = { ArtemisClient.platfo
 			settings.booleanAsInt("boots", true, "Boots"),
 			settings.booleanAsInt("mainHand", true, "Main Hand"),
 		)
-	val padding = settings.double("padding", 5.0, "Padding", 0.0..20.0) { style.value == Style.CUSTOM }
-	val direction = settings.choice("direction", Direction.HORIZONTAL, "Direction")
+	val padding = settings.double("padding", 3.0, "Item Spacing", 0.0..20.0) { style.value == Style.CUSTOM }
+	val direction = settings.choice("direction", Direction.VERTICAL, "Direction")
 	val reversed = settings.booleanAsInt("reversed", false, "Reversed")
 	val decorations = settings.booleanAsInt("decorations", true, "Item Decorations")
 	val arrowCount = settings.booleanAsInt("arrowCount", true, "Bow Arrow Count")
 	val heldCount = settings.booleanAsInt("heldCount", false, "Held Item Count")
-	val extraInfo = settings.choice("extraInfo", ExtraInfo.NONE, "Extra Info")
-	val textPosition = settings.choice("textPosition", TextPosition.RIGHT, "Text Position")
+	val extraInfo = settings.choice("extraInfo", ExtraInfo.DURABILITY, "Extra Info")
+	val durabilityLine = settings.boolean("durabilityLine", true, "Durability Line") { style.value == Style.CUSTOM }
+	val textPosition = settings.choice("textPosition", TextPosition.LEFT, "Text Position")
 	val dynamicColor = settings.booleanAsInt("dynamicColor", false, "Dynamic Durability Color")
-	val fullDurability = settings.colorStyle("full", Color.WHITE, "Full Durability Color") { dynamicColor.value }
+	val fullDurability = settings.colorStyle("full", colorScheme.white, "Full Durability Color") { dynamicColor.value }
 	val emptyDurability =
-		settings.colorStyle("empty", Color(255, 85, 85), "Empty Durability Color") { dynamicColor.value }
-	val text = settings.colorStyle("text", Color.WHITE, "Text Color")
+		settings.colorStyle("empty", colorScheme.danger, "Empty Durability Color") { dynamicColor.value }
+	val text = settings.colorStyle("text", colorScheme.white, "Text Color")
+	val worn = settings.colorStyle("worn", colorScheme.danger, "Nearly Broken Color") { !dynamicColor.value }
+
+	override val look
+		get() = super.look + listOf(style, padding, direction, extraInfo, durabilityLine, textPosition, dynamicColor)
+
+	override val formerPosition get() = ScreenPosition(0.71, 1.0, ScreenPosition.Anchor.BOTTOM_LEFT)
 
 	init {
 		settings.show(backgroundRadius, "Background Radius", 0.0..16.0) { style.value == Style.CUSTOM }
@@ -92,7 +101,10 @@ class ArmorHud(private val platform: () -> GamePlatform = { ArtemisClient.platfo
 		val text: String,
 		val count: String?,
 		val color: Color?,
+		val wear: Double?,
 	)
+
+	private val lined get() = durabilityLine.value && style.value == Style.CUSTOM
 
 	private fun entries(): List<Entry> {
 		val inventory = platform().player?.inventory
@@ -145,21 +157,26 @@ class ArmorHud(private val platform: () -> GamePlatform = { ArtemisClient.platfo
 					(info == ExtraInfo.DURABILITY || info == ExtraInfo.DURABILITY_PERCENT)
 				) {
 					interpolate(emptyDurability.resolve(), fullDurability.resolve(), percent)
-				} else null
-			Entry(stack, text, count, color)
+				} else if (stack.maxDurability > 0 && percent < WORN_PERCENT) worn.resolve()
+				else null
+			val wear = stack.durabilityFraction.takeIf { stack.maxDurability > 0 && lined }
+			Entry(stack, text, count, color, wear)
 		}
 	}
 
 	private fun layout(entries: List<Entry>): ArmorLayout.Result {
 		val font = platform().font
-		val labels = entries.map { if (it.text.isEmpty()) 0.0 else font.stringWidth(it.text).toDouble() }
+		val labels = entries.map { if (it.text.isEmpty()) 0.0 else font.stringWidth(it.text) }
 		val textHeight = font.fontHeight.toDouble()
 		val horizontal = direction.value == Direction.HORIZONTAL
 		return when (style.value) {
 			Style.VANILLA -> ArmorLayout.hotbar(labels, textHeight, horizontal, textPosition.value)
 			Style.CUSTOM -> {
 				val gap = padding.value.coerceIn(0.0, 20.0).roundToInt().toDouble()
-				ArmorLayout.spaced(labels, textHeight, horizontal, gap, textPosition.value)
+				val infoWidths = entries.zip(labels) { entry, label -> if (entry.wear == null) label else maxOf(label, LINE_WIDTH) }
+				val infoHeight =
+					(if (labels.any { it > 0.0 }) textHeight else 0.0) + if (entries.any { it.wear != null }) LINE_DROP + LINE_THICKNESS else 0.0
+				ArmorLayout.plates(infoWidths, infoHeight, horizontal, gap, textPosition.value)
 			}
 		}
 	}
@@ -169,20 +186,42 @@ class ArmorHud(private val platform: () -> GamePlatform = { ArtemisClient.platfo
 		if (entries.isEmpty()) return HudLayout.EMPTY
 		val layout = layout(entries)
 		return HudLayout(layout.width, layout.height) {
-			if (style.value == Style.CUSTOM) drawBackground()
+			if (style.value == Style.CUSTOM) layout.plates.forEach { drawPlate(it) }
 			else hotbar(layout.stripX, layout.stripY, entries.size, direction.value == Direction.VERTICAL)
 			entries.zip(layout.slots).forEach { (entry, slot) -> drawEntry(entry, slot) }
 		}
 	}
 
 	private fun Canvas.drawEntry(entry: Entry, slot: ArmorLayout.Placement) {
-		item(entry.stack.renderHandle, slot.iconX, slot.iconY, decorations.value, entry.count)
+		val decorated = decorations.value && (entry.wear == null || entry.count != null)
+		item(entry.stack.renderHandle, slot.iconX, slot.iconY, decorated, entry.count)
+		if (entry.wear != null) drawWear(entry.wear, entry.color, slot, below = entry.text.isNotEmpty())
 		if (entry.text.isEmpty()) return
 		if (entry.color == null) text(entry.text, slot.textX, slot.textY, text)
 		else text(entry.text, slot.textX, slot.textY, entry.color)
 	}
 
+	private fun Canvas.drawPlate(plate: ArmorLayout.Plate) {
+		val position = position.value
+		val color = background.resolve(position.absoluteX(this@ArmorHud) + plate.x, position.absoluteY(this@ArmorHud) + plate.y)
+		val radius = backgroundRadius.value.coerceIn(0.0, minOf(plate.width, plate.height) / 2)
+		rectangle(plate.x, plate.y, plate.width, plate.height, color, radius)
+	}
+
+	private fun Canvas.drawWear(fraction: Double, color: Color?, slot: ArmorLayout.Placement, below: Boolean) {
+		val fill = color ?: text.resolve()
+		val y = slot.textY + if (below) textHeight + LINE_DROP else 0.0
+		rectangle(slot.textX, y, LINE_WIDTH, LINE_THICKNESS, text.resolve().faded(TRACK_OPACITY))
+		rectangle(slot.textX, y, LINE_WIDTH * fraction.coerceIn(0.0, 1.0), LINE_THICKNESS, fill)
+	}
+
 	companion object : ModDescriptor {
+		private const val WORN_PERCENT = 15
+		private const val LINE_WIDTH = 17.5
+		private const val LINE_THICKNESS = 0.8
+		private const val LINE_DROP = 1.0
+		private const val TRACK_OPACITY = 0.28
+
 		override val id = "Armor"
 		override val previousIds = listOf("ArmorDisplay")
 		override val displayName = "Armor"

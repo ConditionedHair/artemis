@@ -104,6 +104,9 @@ abstract class Screen(val capturesGameInput: Boolean = true) : ComponentWithChil
 		if (component is ComponentWithChildren<*>) {
 			val inner = component.childClip(clip)
 			component.children.forEach { paint(renderer, it, inner, alpha) }
+			renderer.alpha = alpha
+			applyClip(renderer, clip)
+			component.renderAbove(renderer)
 		}
 		renderer.alpha = inherited
 		applyClip(renderer, clip)

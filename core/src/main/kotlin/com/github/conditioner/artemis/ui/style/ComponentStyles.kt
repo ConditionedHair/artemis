@@ -52,6 +52,6 @@ open class ComponentStyles(private val base: ComponentStyles? = null) {
 	var backgroundColor: Color? by styled { null }
 	var border: Border? by styled { null }
 	var borderRadius: Double by styled { 0.0 }
-	var color: Color by styled { colorScheme.text }
+	var color: Color by styled { colorScheme.white }
 	var fontSize: Double by styled { 1.0 }
 }

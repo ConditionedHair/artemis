@@ -19,43 +19,42 @@ import com.github.conditioner.artemis.ui.screen.ModCatalogScreen
 import com.github.conditioner.artemis.ui.screen.ScreenController
 import com.github.conditioner.artemis.ui.theme.Theme
 import com.github.conditioner.artemis.ui.theme.colorScheme
-import java.awt.Color
+import com.github.conditioner.artemis.ui.callback.CursorExit
+import com.github.conditioner.artemis.ui.style.Padding
 
 internal class HudEditorDock(private val dragging: () -> Boolean, private val resetLayout: () -> Unit) :
 	HudEditorPanel(PADDING, GAP) {
 	private enum class Action(val label: String, val glyph: GlyphShape?, val width: Double) {
-		MODULES("Modules", GlyphShape.SLIDERS, 70.0),
-		SNAP("Snap", GlyphShape.SNAP, 48.0),
-		GRID("Grid", GlyphShape.GRID, 46.0),
-		RESET("Reset", GlyphShape.RESET, 50.0),
-		DONE("Done", null, 48.0),
+		MODULES("Modules", GlyphShape.ROWS, 51.0),
+		SNAP("Snap", GlyphShape.SNAP, 36.0),
+		GRID("Grid", GlyphShape.GRID, 33.0),
+		RESET("Reset", GlyphShape.RESET, 39.0),
+		DONE("Done", null, 44.0),
 	}
 
-	private val rise = Animated(0.0, MotionToken.SPRING)
+	private val shown = Animated(0.0, MotionToken.ENTER, essential = true)
+	private var confirmingReset = false
 
 	init {
 		bounds = BoundingBox(width = WIDTH, height = HEIGHT)
+		style { padding = Padding(PADDING, PADDING, PADDING, LEFT_PADDING) }
 		layout { childHeight = ChildSize.FILL }
-		on<Updated> { moveTo(place()) }
-		children(
-			backdrop {
-				rectangle(0.0, 2.0, WIDTH, HEIGHT, SHADOW, Theme.PANEL_RADIUS)
-				rectangle(0.0, 0.0, WIDTH, HEIGHT, colorScheme.surface, Theme.PANEL_RADIUS)
-				roundedOutline(0.0, 0.0, WIDTH, HEIGHT, Theme.PANEL_RADIUS, 0.5, colorScheme.border)
-			}
-		)
+		on<Updated> {
+			opacity = shown.value
+			moveTo(place())
+		}
+		children(floatingPanel(WIDTH, HEIGHT))
 		children(Action.entries.map(::button))
 	}
 
-	fun slideIn() = rise.play(0.0, 1.0, MotionToken.SPRING, 60L)
+	fun fadeIn() = shown.play(0.0, 1.0)
 
 	private fun place(): PanelPlace {
 		val width = platform.scaledWidth.coerceAtLeast(0.0)
 		val height = platform.scaledHeight.coerceAtLeast(0.0)
 		val margin = minOf(12.0, width / 20.0, height / 20.0)
 		val scale = minOf(1.0, (width - margin * 2) / WIDTH, (height - margin * 2) / HEIGHT)
-		val hidden = (1 - rise.value) * (HEIGHT * scale + margin + 4.0)
-		return PanelPlace((width - WIDTH * scale) / 2, height - margin - HEIGHT * scale + hidden, scale)
+		return PanelPlace((width - WIDTH * scale) / 2, height - margin - HEIGHT * scale, scale)
 	}
 
 	private fun button(action: Action) =
@@ -65,6 +64,7 @@ internal class HudEditorDock(private val dragging: () -> Boolean, private val re
 				it.consume()
 				perform(action)
 			}
+			on<CursorExit> { if (action == Action.RESET) confirmingReset = false }
 			onRender { drawButton(action, measuredWidth, measuredHeight, hovered && !dragging()) }
 		}
 
@@ -72,11 +72,14 @@ internal class HudEditorDock(private val dragging: () -> Boolean, private val re
 		when (action) {
 			Action.MODULES -> {
 				ScreenController.close(screen)
-				ScreenController.show(ModCatalogScreen(ModRegistry.findMods<ConfigurableMod>(), false))
+				ScreenController.show(ModCatalogScreen(ModRegistry.findMods<ConfigurableMod>()))
 			}
 			Action.SNAP -> flip(ClientPreferences.hudSnap)
 			Action.GRID -> flip(ClientPreferences.hudGrid)
-			Action.RESET -> resetLayout()
+			Action.RESET -> {
+				if (confirmingReset) resetLayout()
+				confirmingReset = !confirmingReset
+			}
 			Action.DONE -> ScreenController.close(screen)
 		}
 	}
@@ -94,36 +97,34 @@ internal class HudEditorDock(private val dragging: () -> Boolean, private val re
 		}
 
 	private fun Canvas.drawButton(action: Action, width: Double, height: Double, hovered: Boolean) {
-		val on = isOn(action)
-		val done = action == Action.DONE
-		val fill =
+		val textTop = (height - textHeight * Theme.BODY_SIZE) / 2
+		if (action == Action.DONE) {
+			val fill = if (hovered) colorScheme.silver else colorScheme.white
+			rectangle(0.0, 0.0, width, height, fill, Theme.CONTROL_RADIUS)
+			text(action.label, (width - textWidth(action.label, Theme.BODY_SIZE)) / 2, textTop, colorScheme.onWhite, Theme.BODY_SIZE)
+			return
+		}
+		val confirming = action == Action.RESET && confirmingReset
+		val switch = action == Action.SNAP || action == Action.GRID
+		val ink =
 			when {
-				done -> if (hovered) DONE_HOVER else colorScheme.accent
-				on -> colorScheme.selected
-				hovered -> colorScheme.hover
-				else -> colorScheme.control
+				confirming -> colorScheme.danger
+				hovered || isOn(action) -> colorScheme.white
+				switch -> colorScheme.muted
+				else -> colorScheme.silver
 			}
-		val ink = if (done) colorScheme.accentInk else if (on) colorScheme.accent else colorScheme.text
-		rectangle(0.0, 0.0, width, height, fill, Theme.CONTROL_RADIUS)
-		if (on) roundedOutline(0.0, 0.0, width, height, Theme.CONTROL_RADIUS, 0.5, colorScheme.cardOnBorder)
-		action.glyph?.let { glyph(it, 7.0, (height - 9.0) / 2, 9.0, ink) }
-		drawLabel(action.label, if (action.glyph != null) GLYPH_SPACE else 0.0, width, height, ink)
-	}
-
-	private fun Canvas.drawLabel(label: String, left: Double, width: Double, height: Double, ink: Color) {
-		val widthFit = (width - left - 6.0) / textWidth(label).coerceAtLeast(1.0)
-		val size = minOf(0.85, widthFit, 16.0 / textHeight.coerceAtLeast(1.0))
-		val x = if (left > 0.0) left else (width - textWidth(label, size)) / 2
-		text(label, x, (height - textHeight * size) / 2, ink, size)
+		action.glyph?.let { glyph(it, 0.0, (height - GLYPH_SIZE) / 2, GLYPH_SIZE, ink) }
+		text(if (confirming) "Sure?" else action.label, GLYPH_SPACE, textTop, ink, Theme.BODY_SIZE)
+		if (isOn(action)) rectangle(0.0, height - 2.0, width, Theme.STROKE, colorScheme.white)
 	}
 
 	private companion object {
-		const val PADDING = 6.0
-		const val GAP = 4.0
-		const val HEIGHT = 34.0
-		const val GLYPH_SPACE = 20.0
-		val WIDTH = Action.entries.sumOf { it.width } + GAP * (Action.entries.size - 1) + PADDING * 2
-		val DONE_HOVER = Color(0xcfc3ff)
-		val SHADOW = Color(0, 0, 0, 90)
+		const val PADDING = 5.0
+		const val LEFT_PADDING = 12.0
+		const val GAP = 14.0
+		const val HEIGHT = 31.0
+		const val GLYPH_SIZE = 9.0
+		const val GLYPH_SPACE = 13.5
+		val WIDTH = Action.entries.sumOf { it.width } + GAP * (Action.entries.size - 1) + PADDING + LEFT_PADDING
 	}
 }

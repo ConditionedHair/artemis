@@ -7,10 +7,10 @@ import kotlin.math.sin
 enum class GlyphShape {
 	CLOSE,
 	BACK,
+	NEXT,
 	SEARCH,
-	SLIDERS,
-	GRID,
 	ROWS,
+	GRID,
 	SNAP,
 	RESET,
 }
@@ -36,7 +36,7 @@ object Glyphs {
 
 	fun draw(renderer: GuiRenderer, shape: GlyphShape, x: Double, y: Double, size: Double, color: Color) {
 		val u = size / 16.0
-		val stroke = maxOf(1.4 * u, 0.5)
+		val stroke = maxOf(1.1 * u, 0.5)
 		fun l(ax: Double, ay: Double, bx: Double, by: Double) =
 			renderer.drawLine(x + ax * u, y + ay * u, x + bx * u, y + by * u, stroke, color)
 		when (shape) {
@@ -48,19 +48,21 @@ object Glyphs {
 				l(10.0, 3.5, 5.5, 8.0)
 				l(5.5, 8.0, 10.0, 12.5)
 			}
+			GlyphShape.NEXT -> {
+				l(6.0, 3.5, 10.5, 8.0)
+				l(10.5, 8.0, 6.0, 12.5)
+			}
 			GlyphShape.SEARCH -> {
 				arc(renderer, x + 7 * u, y + 7 * u, 4.5 * u, 0.0, 360.0, stroke, color)
 				l(10.5, 10.5, 13.5, 13.5)
 			}
-			GlyphShape.SLIDERS -> {
-				l(2.5, 5.0, 13.5, 5.0)
-				l(2.5, 11.0, 13.5, 11.0)
-				renderer.drawDiscs(listOf(GuiRenderer.Disc(x + 10 * u, y + 5 * u, 2.2 * u, color), GuiRenderer.Disc(x + 6 * u, y + 11 * u, 2.2 * u, color)))
-			}
 			GlyphShape.GRID -> {
-				for (row in 0..1) for (column in 0..1) {
-					renderer.drawRoundedRectangle(x + (2.5 + column * 6.0) * u, y + (2.5 + row * 6.0) * u, 5 * u, 5 * u, 1.2 * u, color)
-				}
+				l(2.5, 2.5, 13.5, 2.5)
+				l(2.5, 13.5, 13.5, 13.5)
+				l(2.5, 2.5, 2.5, 13.5)
+				l(13.5, 2.5, 13.5, 13.5)
+				l(8.0, 2.5, 8.0, 13.5)
+				l(2.5, 8.0, 13.5, 8.0)
 			}
 			GlyphShape.ROWS -> for (row in 0..2) l(2.5, 4.0 + row * 4.0, 13.5, 4.0 + row * 4.0)
 			GlyphShape.SNAP -> {

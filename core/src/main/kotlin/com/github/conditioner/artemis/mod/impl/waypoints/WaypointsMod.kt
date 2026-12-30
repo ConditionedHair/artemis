@@ -10,6 +10,7 @@ import com.github.conditioner.artemis.mod.ConfigurableMod
 import com.github.conditioner.artemis.mod.ModCategory
 import com.github.conditioner.artemis.mod.ModDescriptor
 import com.github.conditioner.artemis.platform.GameVersion
+import com.github.conditioner.artemis.ui.hud.HudElements
 import com.github.conditioner.artemis.ui.screen.ScreenController
 import com.github.conditioner.artemis.ui.screen.WaypointScreen
 import com.github.conditioner.artemis.ui.settings.section.WaypointListSection
@@ -40,10 +41,14 @@ class WaypointsMod : ConfigurableMod(), ModDescriptor by Companion {
 
 	val showDistance = settings.boolean("showDistance", true, "Show Distance")
 	val scale = settings.double("scale", 1.0, "Scale", 0.5..2.0)
-	val padding = settings.double("padding", 4.0, "Padding", 0.0..10.0)
+	val padding = settings.double("padding", 3.5, "Padding", 0.0..10.0)
 	val border = settings.boolean("border", false, "Border")
 	val background = settings.boolean("background", true, "Background")
-	val backgroundStyle = settings.colorStyle("background", Color(0x0e0e12), "Background Color", alpha = 170)
+	val backgroundStyle = settings.colorStyle("background", HudElements.PLATE, "Background Color", alpha = HudElements.PLATE_ALPHA)
+
+	init {
+		settings.adoptLook { listOf(padding, border, background) }
+	}
 
 	private val renderer = WaypointRenderer(this)
 	private var wasDead = false
@@ -66,7 +71,7 @@ class WaypointsMod : ConfigurableMod(), ModDescriptor by Companion {
 	fun onRender(event: RenderGuiEvent) {
 		val platform = ArtemisClient.platform
 		if (!enabled.value || platform.currentScreen != null || platform.observations.hudHidden) return
-		renderer.draw(ScreenController.renderer)
+		renderer.draw(ScreenController.renderer.hudRenderer)
 	}
 
 	fun onKeyPress(event: KeyPressEvent) {

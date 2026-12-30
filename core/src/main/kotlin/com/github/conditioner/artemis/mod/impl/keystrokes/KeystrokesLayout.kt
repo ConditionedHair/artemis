@@ -3,7 +3,7 @@ package com.github.conditioner.artemis.mod.impl.keystrokes
 import com.github.conditioner.artemis.platform.Keybind
 
 internal object KeystrokesLayout {
-	private const val KEY_SIZE = 16.0
+	private const val KEY_SIZE = 19.0
 
 	enum class Row(val title: String, val settingKey: String) {
 		MOVEMENT("Movement", "movement"),

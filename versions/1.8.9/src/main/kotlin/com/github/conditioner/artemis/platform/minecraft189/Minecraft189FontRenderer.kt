@@ -9,8 +9,8 @@ internal object Minecraft189FontRenderer : FontRenderer {
 	override val fontHeight: Int
 		get() = Minecraft.getMinecraft().fontRendererObj.FONT_HEIGHT
 
-	override fun stringWidth(text: String): Int =
-		Minecraft.getMinecraft().fontRendererObj.getStringWidth(text)
+	override fun stringWidth(text: String): Double =
+		Minecraft.getMinecraft().fontRendererObj.getStringWidth(text).toDouble()
 
 	override fun drawString(
 		text: String,

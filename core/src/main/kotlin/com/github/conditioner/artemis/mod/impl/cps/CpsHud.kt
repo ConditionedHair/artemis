@@ -4,6 +4,7 @@ import com.github.conditioner.artemis.event.EventManager
 import com.github.conditioner.artemis.event.impl.RenderGuiEvent
 import com.github.conditioner.artemis.mod.HudMod
 import com.github.conditioner.artemis.mod.ModDescriptor
+import com.github.conditioner.artemis.mod.ScreenPosition
 import com.github.conditioner.artemis.mod.impl.keystrokes.KeystrokesInput
 import com.github.conditioner.artemis.platform.GameVersion
 import com.github.conditioner.artemis.platform.Keybind
@@ -11,11 +12,12 @@ import com.github.conditioner.artemis.ui.hud.HudElements
 import com.github.conditioner.artemis.ui.hud.HudTag
 import com.github.conditioner.artemis.ui.hud.TagPosition
 import com.github.conditioner.artemis.ui.render.Canvas
+import com.github.conditioner.artemis.ui.theme.colorScheme
 import java.awt.Color
 
-class CpsHud : HudMod(), ModDescriptor by Companion {
+class CpsHud : HudMod({ ScreenPosition(ScreenPosition.INSET_X, 0.111, ScreenPosition.Anchor.TOP_LEFT) }), ModDescriptor by Companion {
 	val mode =
-		settings.choice("mode", TagPosition.NONE, "Mode", TagPosition.entries, { label.example(it, "6") })
+		settings.choice("mode", TagPosition.AFTER, "Mode", TagPosition.entries, { label.example(it, "6") })
 	val button = settings.choice("button", 2, "Button", listOf("Left (Attack)", "Right (Use)", "Both"))
 	val divider = settings.string("divider", " | ", "CPS Button Divider")
 	val hideAfter = settings.double("hideAfter", 0.0, "Hide After (seconds, 0 = always show)", 0.0..30.0)
@@ -26,8 +28,10 @@ class CpsHud : HudMod(), ModDescriptor by Companion {
 		settings.show(backgroundRadius, "Background Radius", 0.0..16.0)
 	}
 
-	val tag = settings.colorStyle("tag", Color.WHITE, "CPS Tag Color")
-	val cps = settings.colorStyle("cps", Color.WHITE, "CPS Color")
+	val tag = settings.colorStyle("tag", colorScheme.silver, "CPS Tag Color")
+	val cps = settings.colorStyle("cps", colorScheme.white, "CPS Color")
+
+	override val look get() = super.look + mode
 
 	private val presentation = ClickRatePresentation()
 	private var current = ClickRateDisplay("0 | 0", true)
@@ -70,7 +74,7 @@ class CpsHud : HudMod(), ModDescriptor by Companion {
 		get() = HudElements.textHeight()
 
 	companion object : ModDescriptor {
-		private val label = HudTag("CPS: ", " CPS")
+		private val label = HudTag("CPS ", " CPS")
 
 		override val id = "CPS"
 		override val previousIds = listOf("CPSDisplay")

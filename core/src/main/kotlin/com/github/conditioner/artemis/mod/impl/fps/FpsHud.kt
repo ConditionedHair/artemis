@@ -6,14 +6,16 @@ import com.github.conditioner.artemis.event.impl.RenderGuiEvent
 import com.github.conditioner.artemis.event.impl.TickEvent
 import com.github.conditioner.artemis.mod.HudMod
 import com.github.conditioner.artemis.mod.ModDescriptor
+import com.github.conditioner.artemis.mod.ScreenPosition
 import com.github.conditioner.artemis.platform.GameVersion
 import com.github.conditioner.artemis.ui.hud.HudElements
 import com.github.conditioner.artemis.ui.hud.HudTag
 import com.github.conditioner.artemis.ui.hud.TagPosition
 import com.github.conditioner.artemis.ui.render.Canvas
+import com.github.conditioner.artemis.ui.theme.colorScheme
 import java.awt.Color
 
-class FpsHud : HudMod(), ModDescriptor by Companion {
+class FpsHud : HudMod({ ScreenPosition(ScreenPosition.INSET_X, ScreenPosition.INSET_Y, ScreenPosition.Anchor.TOP_LEFT) }), ModDescriptor by Companion {
 	val mode =
 		settings.choice("mode", TagPosition.BEFORE, "Mode", TagPosition.entries, { label.example(it, "60") })
 	val format = settings.string("format", "#fps", "Format String")
@@ -39,8 +41,8 @@ class FpsHud : HudMod(), ModDescriptor by Companion {
 		settings.show(backgroundRadius, "Background Radius", 0.0..16.0)
 	}
 
-	val tagStyle = settings.colorStyle("tag", Color.WHITE, "FPS Tag Color")
-	val fpsStyle = settings.colorStyle("fps", Color.WHITE, "FPS Color")
+	val tagStyle = settings.colorStyle("tag", colorScheme.silver, "FPS Tag Color")
+	val fpsStyle = settings.colorStyle("fps", colorScheme.white, "FPS Color")
 
 	init {
 		settings.group()
@@ -50,6 +52,8 @@ class FpsHud : HudMod(), ModDescriptor by Companion {
 	val qualityMin = settings.double("qualityMin", 0.0, "Minimum Quality (%)", 0.0..100.0)
 	val qualityMax = settings.double("qualityMax", 100.0, "Maximum Quality (%)", 0.0..100.0)
 	val hideAbove = settings.int("hideAbove", 0, "Hide Above FPS (0 = always show)", 0..100000)
+
+	override val look get() = super.look + mode
 
 	private var fps = 0
 	private val statistics = FrameStatistics()
@@ -112,7 +116,7 @@ class FpsHud : HudMod(), ModDescriptor by Companion {
 	}
 
 	companion object : ModDescriptor {
-		private val label = HudTag("FPS: ", " FPS")
+		private val label = HudTag("FPS ", " FPS")
 
 		override val id = "FPS"
 		override val previousIds = listOf("FPSDisplay")

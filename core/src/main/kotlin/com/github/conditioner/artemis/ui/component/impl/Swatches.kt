@@ -9,6 +9,7 @@ import com.github.conditioner.artemis.ui.motion.Animated
 import com.github.conditioner.artemis.ui.motion.MotionToken
 import com.github.conditioner.artemis.ui.render.GuiRenderer
 import com.github.conditioner.artemis.ui.style.ComponentStyles
+import com.github.conditioner.artemis.ui.theme.Theme
 import com.github.conditioner.artemis.ui.theme.colorScheme
 import com.github.conditioner.artemis.util.opaque
 import java.awt.Color
@@ -17,7 +18,7 @@ class Swatches(
 	private val colors: List<Color>,
 	var value: Color,
 ) : ValueComponent<Color, ComponentStyles>() {
-	private val ring = Animated(selectedIndex().toDouble(), MotionToken.SPRING)
+	private val ring = Animated(selectedIndex().toDouble(), MotionToken.LINE)
 
 	init {
 		focusable = true
@@ -43,15 +44,12 @@ class Swatches(
 		val selected = selectedIndex()
 		if (selected >= 0) ring.animateTo(selected.toDouble()) else ring.snapTo(-1.0)
 		val centreY = measuredHeight / 2
-		if (selected >= 0) {
-			val cx = STEP / 2 + STEP * ring.value
-			roundedRectangle(renderer, cx - 6.0, centreY - 6.0, 12.0, 12.0, 6.0, if (focused) colorScheme.text else colorScheme.accent)
-			roundedRectangle(renderer, cx - 5.0, centreY - 5.0, 10.0, 10.0, 5.0, colorScheme.surface)
-		}
+		focusRing(renderer, 0.0, centreY - 7.0, measuredWidth, 14.0, Theme.CONTROL_RADIUS)
+		if (selected >= 0) outline(renderer, STEP / 2 + STEP * ring.value - 6.0, centreY - 6.0, 12.0, 12.0, 6.0, colorScheme.white)
 		colors.forEachIndexed { index, color ->
 			val cx = STEP / 2 + STEP * index
-			roundedRectangle(renderer, cx - 4.0, centreY - 4.0, 8.0, 8.0, 4.0, colorScheme.line)
-			roundedRectangle(renderer, cx - 3.5, centreY - 3.5, 7.0, 7.0, 3.5, color.opaque())
+			roundedRectangle(renderer, cx - 4.0, centreY - 4.0, 8.0, 8.0, 4.0, color.opaque())
+			if (index != selected) outline(renderer, cx - 4.0, centreY - 4.0, 8.0, 8.0, 4.0, colorScheme.lineStrong)
 		}
 	}
 

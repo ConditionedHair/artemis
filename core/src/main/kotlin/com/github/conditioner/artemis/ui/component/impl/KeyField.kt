@@ -15,10 +15,7 @@ class KeyField(var value: KeyMapping) : ValueComponent<KeyMapping, ComponentStyl
 
 	init {
 		focusable = true
-		style {
-			backgroundColor = colorScheme.control
-			borderRadius = Theme.CONTROL_RADIUS
-		}
+		style { fontSize = Theme.BODY_SIZE }
 		on<Pressed> {
 			it.consume()
 			listening = true
@@ -26,18 +23,24 @@ class KeyField(var value: KeyMapping) : ValueComponent<KeyMapping, ComponentStyl
 		on<KeyPressed> { if (listening) capture(it) else startListening(it) }
 	}
 
-	override fun intrinsicSize(renderer: GuiRenderer) = Size(90.0, 20.0)
+	private fun caption() = if (listening) "Press a key" else value.displayName.removePrefix("KEY_")
+
+	override fun intrinsicSize(renderer: GuiRenderer) =
+		Size(maxOf(60.0, renderer.stringWidth(caption()) * styles.fontSize + 16.0), Theme.CONTROL_HEIGHT)
 
 	override fun render(renderer: GuiRenderer) {
 		if (!focused) listening = false
-		surface(renderer, colorScheme.control, if (focused) colorScheme.accent else colorScheme.border)
-		val caption = if (listening) "Press a key" else value.displayName.removePrefix("KEY_")
+		focusRing(renderer, 0.0, 0.0, measuredWidth, measuredHeight, Theme.CONTROL_RADIUS)
+		val edge = if (listening || hovered) colorScheme.white else colorScheme.lineStrong
+		outline(renderer, 0.0, 0.0, measuredWidth, measuredHeight, Theme.CONTROL_RADIUS, edge)
+		val size = styles.fontSize
 		text(
 			renderer,
-			caption,
-			(measuredWidth - renderer.stringWidth(caption)) / 2,
-			(measuredHeight - renderer.fontHeight) / 2,
-			if (listening) colorScheme.muted else colorScheme.text,
+			caption(),
+			(measuredWidth - renderer.stringWidth(caption()) * size) / 2,
+			textTop(renderer, size),
+			if (listening) colorScheme.muted else colorScheme.white,
+			size,
 		)
 	}
 

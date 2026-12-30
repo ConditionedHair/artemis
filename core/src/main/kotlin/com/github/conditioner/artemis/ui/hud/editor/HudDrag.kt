@@ -9,14 +9,14 @@ internal enum class HudCorner(val isLeft: Boolean, val isTop: Boolean) {
 	TOP_LEFT(isLeft = true, isTop = true),
 	BOTTOM_LEFT(isLeft = true, isTop = false);
 
-	fun x(box: HudBox) = if (isLeft) box.x else box.right
+	fun x(box: HudBox) = if (isLeft) box.x - HudBox.FRAME else box.right + HudBox.FRAME
 
-	fun y(box: HudBox) = if (isTop) box.y else box.bottom
+	fun y(box: HudBox) = if (isTop) box.y - HudBox.FRAME else box.bottom + HudBox.FRAME
 
 	fun isNear(box: HudBox, x: Double, y: Double) = hypot(x - x(box), y - y(box)) < GRAB_RADIUS
 
 	private companion object {
-		const val GRAB_RADIUS = 1.5
+		const val GRAB_RADIUS = 2.5
 	}
 }
 

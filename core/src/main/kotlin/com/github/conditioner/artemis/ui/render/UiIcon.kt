@@ -4,27 +4,29 @@ import com.github.conditioner.artemis.util.ImageResources
 
 enum class UiIcon {
 	MODULES_GRID,
-	ARTEMIS_BOW,
-	HUD_FRAME,
 	ARMOR,
+	CHAT,
 	CPS,
 	FOV,
 	FPS,
+	FREELOOK,
 	GPS,
+	INVENTORY,
 	ITEM_PHYSICS,
 	KEYSTROKES,
+	MOUSE_STROKES,
+	NAMETAGS,
 	OLD_ANIMATIONS,
-	CHAT,
 	PING,
 	POTIONS,
 	REACH,
+	RESOURCE_PACK,
+	SKIN_LAYERS,
 	TOGGLE_SPRINT,
-	MOUSE_DELAY_FIX,
-	WINDOWED_FULLSCREEN,
-	SETTINGS,
-	MOUSE_STROKES;
+	WAYPOINTS,
+	WINDOWED_FULLSCREEN;
 
-	fun draw(renderer: GuiRenderer, x: Double, y: Double, width: Double, height: Double) {
+	fun draw(renderer: GuiRenderer, x: Double, y: Double, width: Double, height: Double, alpha: Double = 1.0) {
 		renderer.drawImage(
 			ImageResources.texture(RESOURCE, CELL_SIZE / width),
 			x,
@@ -37,6 +39,7 @@ enum class UiIcon {
 			CELL_SIZE,
 			entries.size * CELL_SIZE,
 			CELL_SIZE,
+			alpha,
 		)
 	}
 
@@ -47,20 +50,25 @@ enum class UiIcon {
 		fun forModule(id: String): UiIcon =
 			when (id) {
 				"Armor" -> ARMOR
+				"Chat" -> CHAT
 				"CPS" -> CPS
-				"FOVModifier", "Freelook" -> FOV
+				"FOVModifier" -> FOV
 				"FPS" -> FPS
-				"Coordinates", "Waypoints" -> GPS
+				"Freelook" -> FREELOOK
+				"Coordinates" -> GPS
+				"Inventory" -> INVENTORY
 				"ItemPhysics" -> ITEM_PHYSICS
 				"Keystrokes" -> KEYSTROKES
+				"MouseStrokes" -> MOUSE_STROKES
+				"Nametags" -> NAMETAGS
 				"OldAnimations" -> OLD_ANIMATIONS
-				"Chat" -> CHAT
 				"Ping" -> PING
 				"Potions" -> POTIONS
 				"Reach" -> REACH
+				"ResourcePack" -> RESOURCE_PACK
+				"SkinLayers" -> SKIN_LAYERS
 				"ToggleSprintSneak" -> TOGGLE_SPRINT
-				"MouseDelayFix" -> MOUSE_DELAY_FIX
-				"MouseStrokes" -> MOUSE_STROKES
+				"Waypoints" -> WAYPOINTS
 				"WindowedFullscreen" -> WINDOWED_FULLSCREEN
 				else -> MODULES_GRID
 			}

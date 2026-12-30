@@ -57,11 +57,11 @@ internal class LatencyState(private val request: (String) -> PingRequest) {
 		pending = null
 	}
 
-	fun text(template: String, singleplayer: Boolean = false, preview: Boolean = false): String {
-		val current = if (preview) null else if (singleplayer) 0L else ping
-		return template.replace("#ping", (current ?: -1).toString())
-			.replace("#avg", (if (current == null) -1 else average).toString())
-			.replace("#high", (if (current == null) -1 else highest).toString())
+	fun parts(template: String, singleplayer: Boolean, preview: Boolean): List<LatencyText> {
+		if (preview) return LatencyText.parts(template, 38, 41, 56)
+		val current = if (singleplayer) 0L else ping
+		return if (current == null) LatencyText.parts(template, -1, -1, -1)
+		else LatencyText.parts(template, current, average, highest)
 	}
 }
 
