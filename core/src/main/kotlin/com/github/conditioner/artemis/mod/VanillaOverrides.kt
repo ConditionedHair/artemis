@@ -6,22 +6,19 @@ import com.github.conditioner.artemis.mod.impl.itemphysics.ItemPhysicsInput
 import com.github.conditioner.artemis.mod.impl.itemphysics.ItemPhysicsMod
 import com.github.conditioner.artemis.mod.impl.legacyanimations.HeldItem
 import com.github.conditioner.artemis.mod.impl.legacyanimations.LegacyAnimationsMod
-import com.github.conditioner.artemis.mod.impl.optimizations.OptimizationsMod
+import com.github.conditioner.artemis.mod.impl.chat.ChatMod
 import com.github.conditioner.artemis.ui.render.FirstPersonItemRenderer
 import com.github.conditioner.artemis.ui.render.ModelTransform
 
 object VanillaOverrides {
 	val chatTextShadow: Boolean
-		get() = OptimizationsMod.instance?.shouldDrawTextShadow ?: true
+		get() = ChatMod.instance?.shouldDrawTextShadow ?: true
 
 	val chatBackgroundScalar: Int
-		get() = OptimizationsMod.instance?.chatBackgroundScalar ?: 1
+		get() = ChatMod.instance?.chatBackgroundScalar ?: 1
 
 	val combinesArmorTextures: Boolean
 		get() = LegacyAnimationsMod.instance?.shouldCombineTextures ?: false
-
-	val cachesHud: Boolean
-		get() = OptimizationsMod.instance?.hudCachingActive ?: false
 
 	fun capeTexture(playerName: String?): Any? = CapesMod.cape(playerName)?.texture
 

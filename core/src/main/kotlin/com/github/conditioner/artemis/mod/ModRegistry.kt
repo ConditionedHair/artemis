@@ -2,8 +2,8 @@ package com.github.conditioner.artemis.mod
 
 import com.github.conditioner.artemis.mod.impl.armor.ArmorHud
 import com.github.conditioner.artemis.mod.impl.borderless.BorderlessWindowMod
-import com.github.conditioner.artemis.mod.impl.optimizations.OptimizationsMod
 import com.github.conditioner.artemis.mod.impl.capes.CapesMod
+import com.github.conditioner.artemis.mod.impl.chat.ChatMod
 import com.github.conditioner.artemis.mod.impl.clickrate.ClickRateHud
 import com.github.conditioner.artemis.mod.impl.coordinates.CoordinatesHud
 import com.github.conditioner.artemis.mod.impl.fieldofview.FieldOfViewMod
@@ -39,7 +39,7 @@ object ModRegistry {
 			Registration(KeystrokesHud, ::KeystrokesHud),
 			Registration(MouseStrokesHud, ::MouseStrokesHud),
 			Registration(LegacyAnimationsMod, ::LegacyAnimationsMod),
-			Registration(OptimizationsMod, ::OptimizationsMod),
+			Registration(ChatMod, ::ChatMod),
 			Registration(LatencyHud, ::LatencyHud),
 			Registration(PotionEffectsHud, ::PotionEffectsHud),
 			Registration(ReachDistanceHud, ::ReachDistanceHud),
@@ -53,9 +53,6 @@ object ModRegistry {
 		)
 
 	private val registered = mutableListOf<Mod>()
-
-	val descriptors: List<ModDescriptor>
-		get() = catalogue.map { it.descriptor }
 
 	val mods: List<Mod>
 		get() = registered

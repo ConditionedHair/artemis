@@ -2,6 +2,8 @@ package com.github.conditioner.artemis.platform.minecraft189
 
 import com.github.conditioner.artemis.platform.ResourcePackInfo
 import com.github.conditioner.artemis.client.ArtemisClient
+import java.awt.RenderingHints
+import java.awt.image.BufferedImage
 import java.io.File
 import java.util.zip.ZipFile
 import javax.imageio.ImageIO
@@ -15,6 +17,7 @@ import net.minecraft.client.resources.ResourcePackRepository
 import net.minecraft.util.ResourceLocation
 
 internal object Minecraft189ResourcePacks {
+	private const val ICON_SIZE = 64
 	private const val POLL_NANOS = 1_000_000_000L
 	private val unknownIcon = ResourceLocation("textures/misc/unknown_pack.png")
 	val defaultPack: ResourcePackInfo by lazy {
@@ -85,6 +88,19 @@ internal object Minecraft189ResourcePacks {
 			snapshot = defaultPack
 			snapshot
 		}
+	}
+
+	fun scaleIcon(image: BufferedImage?): BufferedImage? {
+		if (image == null || (image.width <= ICON_SIZE && image.height <= ICON_SIZE)) return image
+		val scaled = BufferedImage(ICON_SIZE, ICON_SIZE, BufferedImage.TYPE_INT_ARGB)
+		val graphics = scaled.createGraphics()
+		try {
+			graphics.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BILINEAR)
+			graphics.drawImage(image, 0, 0, ICON_SIZE, ICON_SIZE, null)
+		} finally {
+			graphics.dispose()
+		}
+		return scaled
 	}
 
 	private fun candidate(pack: IResourcePack, entry: ResourcePackRepository.Entry?, repository: ResourcePackRepository): Candidate? =

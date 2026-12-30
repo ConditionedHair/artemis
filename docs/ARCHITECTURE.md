@@ -1,17 +1,16 @@
 # Architecture
 
-Artemis has three game modules and a [launcher](LAUNCHER.md). `core` holds every mod, setting, event and menu, and compiles without Minecraft or LWJGL. `versions/1.8.9` and `versions/1.21.10` supply native adapters, hooks and startup, and depend on `core`, never the reverse. `launcher` is a separate desktop program that reads mod descriptors from `core` and starts the versions through Gradle. Nothing depends on it. [MULTIVERSION.md](MULTIVERSION.md) covers the version side.
+Artemis has three game modules. `core` holds every mod, setting, event and menu, and compiles without Minecraft or LWJGL. `versions/1.8.9` and `versions/1.21.10` supply native adapters, hooks and startup, and depend on `core`, never the reverse. [MULTIVERSION.md](MULTIVERSION.md) covers the version side.
 
 ## Startup
 
-1. **1.8.9:** LaunchWrapper runs `launch.ArtemisTweaker`, which registers `launch.ArtemisClassTransformer`. It passes class bytes through the shared `InjectionEngine` before each class is defined.
-   **1.21.10:** `launch.PatchClient` applies the same engine offline and writes a patched client JAR.
-2. `MinecraftInjector.start` calls `ArtemisClient.initialize` at `Minecraft.run` HEAD, on the game thread.
+1. The [Java agent](AGENT.md) runs before the game, unpacks the JARs its setup needs and prepares Mixin. On Fabric it hands them to Fabric instead.
+2. `MinecraftMixin` calls `ArtemisClient.initialize` at `Minecraft.run` HEAD, on the game thread.
 3. `ArtemisClient.registerClientFeatures` installs the renderer, registers mods, restores settings, loads images and registers listeners. Register other client-owned listeners and resources there too.
 
 4. While the game loads, the version's splash adapter reports progress to a `SplashAnimation`, calls `complete` once loading ends, and keeps drawing the ending over the title screen until it finishes.
 
-There is no Java agent and no retransformation. Injector registration does not depend on `GamePlatform` or on which mods are enabled.
+Which mixins are applied does not depend on `GamePlatform` or on which mods are enabled.
 
 ## Packages
 
@@ -24,15 +23,13 @@ There is no Java agent and no retransformation. Injector registration does not d
 | `mod.impl.<purpose>` | One package per mod |
 | `platform` | The interfaces and value types each version implements |
 | `input` | Key codes, and `InputGeneration`, a counter of presses and releases, fed by `InputEvent` |
-| `injection`, `mapping` | Injector API, class transformation and name mapping |
 | `ui.component`, `ui.layout`, `ui.style`, `ui.theme`, `ui.callback` | The menu engine: components, layouts, styles, themes and events. See [UI.md](UI.md) |
 | `ui.screen`, `ui.motion` | Screens, their lifecycle, and animation |
 | `ui.settings` | Settings rows and sections built from components |
 | `ui.splash` | The loading screen animation. See [UI.md](UI.md#splash) |
 | `ui.hud` | HUD composition and visibility |
-| `ui.render` | `GuiRenderer`, `Canvas`, `FontRenderer`, `ShapeMesh`, icons and the `LayerCache` seam |
+| `ui.render` | `GuiRenderer`, `Canvas`, `FontRenderer`, `ShapeMesh` and icons |
 | `cape` | Cape lookup, decoding and texture lifetime |
-| `perf` | Frame phase timing, GUI submission counts and CSV capture |
 | `resource` | `ImageResources`: decoding and queued texture uploads |
 
 ## Platform seam
@@ -74,10 +71,9 @@ Where both versions need the same rule, `core` decides and the version supplies 
 | `platform.StatusPing` | The thread, timing and completion of a server ping. Every way it can end closes the connection once | A `StatusConnection`: connect, send, tick and close |
 | `EnderChestTracker` | When to look, keep and forget Ender Chest contents | An `EnderChestSource`, and on 1.8.9 the targeted block |
 | `NametagVisibility` | Which labels show, including your own and in the inventory | The entity's category and the current view |
-| `EntityCulling` | When to take a snapshot and whether an entity or block entity is hidden | The snapshot, the block lookup and what must always be drawn |
 | `VanillaOverrides` | What the remaining single-value hooks return while a mod is off, on or missing | The vanilla values |
 
-- An injector never names a mod. It calls an event, an adapter or one of these.
+- A mixin never names a mod. It calls an event, an adapter or one of these.
 - `StatusPing` takes its connector as a function because it starts its thread while it is being constructed. A subclass would not be ready yet.
 - `StatusPing` is not cancelled while it is still connecting. If it is closed then, the connection is closed as soon as it exists.
 
@@ -147,7 +143,7 @@ override fun measure(): HudLayout {
 
 `HudOverlayScreen` calls it every frame and the settings preview calls it with `showPreview` set. `drawTagged` centres a value with a `HudTag` before or after it, and `HudTag.join` gives the same text for measuring.
 
-Then add `register(ExampleMod, ::ExampleMod)` to `ModRegistry.registerMods`, in display order. A mod is only constructed on a version its descriptor lists. Constructors do not install hooks: native hooks go in each supported version's injectors, which look the mod up when the game calls them.
+Then add `register(ExampleMod, ::ExampleMod)` to `ModRegistry.registerMods`, in display order. A mod is only constructed on a version its descriptor lists. Constructors do not install hooks: native hooks go in each supported version's mixins, which look the mod up when the game calls them.
 
 - **One declaration.** A setting with a title gets a row in the mod's settings, in declaration order. Without a title it is only stored. Declaring a key twice fails at construction.
 - `double` and `int` take a range after the title. A trailing lambda hides the row while it returns false, and `versions` limits the row to some game versions.
@@ -171,7 +167,7 @@ subscription.close()
 
 Dispatch runs on the calling thread, in registration order, and matches only the exact event class. Registering or closing during dispatch is safe and affects the next call. An ordinary listener failure is printed and delivery continues, while a `VirtualMachineError` escapes.
 
-A hook that reports something raises an event. A hook that asks something calls one `core` function and uses its answer, so events need no way to cancel. Work that runs very often, such as culling checks, sorting, clouds and terrain, keeps direct calls.
+A hook that reports something raises an event. A hook that asks something calls one `core` function and uses its answer, so events need no way to cancel. Work that runs very often keeps direct calls.
 
 | Event | Raised for | Listeners |
 | --- | --- | --- |
@@ -188,55 +184,29 @@ A hook that reports something raises an event. A hook that asks something calls 
 
 `ModSettingsStore` merges defaults, repairs invalid values, keeps unknown keys and logs corrupt files without rewriting them. Legacy spellings of a key are migrated to the declared one, which wins when both exist. Saving writes a temporary file and then replaces the old one. File names cannot leave the settings directory.
 
+`SettingsFormat` reads and writes the files, which are JSON in the layout json-io used before it. `Integer`, `Color` and `ScreenPosition` are objects with an `@type`; other values are plain. Older files may use former package names, or `@id` and `@ref` for a shared color, so it still reads both. A setting with a new stored type needs a case in `SettingsFormat`.
+
 `ImageResources.load(name)` decodes a packaged image and queues it. The upload happens on the next tick, and a failed upload is retried without blocking later ones. `uploadPending` uploads at once, for code that draws before the first tick.
 
 ## Hooks
 
-`InjectionEngine` implements a Sorus-style API over readable names:
+Each version has one Java mixin per hooked class. [AGENT.md](AGENT.md#mixins) has the rules for writing one and the check that all of them apply.
 
-- `@Hook("net/minecraft/…")` names the target class of an `Injector` object.
-- `@Inject("run", "()V", At("HEAD"))` calls a static callback at a site. Its `effect` decides what the answer does.
-- `@Modify("clickMouse", "()V")` edits the `MethodNode`. `owner` resolves a member against the vanilla class that declares it.
-- `callback(name, desc)` builds the call to one of the injector's own callbacks, and `hasCallback(method, name)` tells whether an edit was already applied.
-
-| Effect | Allowed at | Callback returns | Result |
-| --- | --- | --- | --- |
-| `NOTIFY` (default) | `HEAD`, `RETURN`, `INVOKE` | Nothing | None |
-| `SKIP` | `HEAD` of a `void` method | `Boolean` | `true` returns from the target |
-| `REPLACE_ARGUMENT` | `HEAD` | The new argument | Stored in argument number `argument`, counted from 1 |
-| `REPLACE_RESULT` | `RETURN` of a method with a result | The new result | Returned instead |
-
-A callback takes nothing, or these in order: the current result (`REPLACE_RESULT` only), the target object (unless the target is static), then as many of the target's arguments as it needs, from the first. `INVOKE` callbacks take nothing. Declare game types as `Any`: the engine casts the answer back. It checks all of this while transforming and names both methods when they do not fit.
-
-Use `@Inject` when one of these effects is enough and `@Modify` for anything else. `Patches.kt` has the helpers both versions' edits share.
-
-Prefer one hook that many classes pass through over one hook for each class.
-
-Rules for injectors:
-
-- Edits are named `patch<Method>`. Only callbacks are `@JvmStatic`. Their signatures use `Any` and primitives, because the engine reflects on injectors during transformation and must not load a game class. The body casts and delegates to a platform adapter.
-- Edits must be idempotent and must assert the instruction shape they expect.
-- Several edits of one method run in order of their Kotlin function names, so renaming one can reorder them. `@Modify` edits run before `@Inject` callbacks are added. Callbacks at one method's `HEAD` run in reverse name order, because each is inserted at the start.
-- At `RETURN`, arguments have whatever value the method last stored in them. The compiler may also reuse an argument's slot for another variable, and the game then refuses to load the class. The engine cannot see this, so check the target's bytecode before taking arguments at `RETURN`, and use `@Modify` if a slot is reused.
-- An `@Inject` that matches its method but finds no site fails while transforming, as does `SKIP` on a constructor.
-- `callsTo` compares the class a call names. Pass `calledOn` when the game calls an inherited method through a subclass.
-- The engine writes with `COMPUTE_MAXS`, which does not repair frames. A new branch target needs its own frame.
-- Never load a game class during transformation.
-- A callback for a missing or disabled mod must leave vanilla's behaviour unchanged.
-
-`RuntimeMappings` resolves readable names to the obfuscated ones. On 1.8.9, the JVM option `-Dartemis.mappings=name` loads `Artemis/mappings/name.txt` from the working directory instead. Classes missing from that file use readable names, and members missing from a listed class use obfuscated names. Use `descriptor`, `method` and `field` for references inside injected instructions, with the owner that declares the member.
+- A mixin raises an event, or passes the game's values to an adapter or `VanillaOverrides`. The logic stays in Kotlin.
+- Prefer one hook that many classes pass through over one hook for each class.
+- A hook for a missing or disabled mod must leave vanilla's behaviour unchanged.
 
 ## Permanent 1.8.9 fixes
 
-These injectors do not consult any mod:
+These mixins do not consult any mod:
 
-| Injector | Change |
+| Mixin | Change |
 | --- | --- |
-| `EntityLivingBaseInjector.patchGetLook` | For the local player only, `getLook` calls `Entity.getLook`, which uses the camera's yaw. |
-| `MinecraftInjector.patchClickMouse` | The miss penalty stored in `leftClickCounter` becomes 0. The 10000-tick refocus guard stays. |
-| `MinecraftInjector.patchGetLimitFramerate` | Menus outside a world run at your frame limit, up to 60 FPS, instead of 30. |
-| `MinecraftInjector.handleScreenInputEachFrame` | Screens handle input every frame instead of every tick. See [MULTIVERSION.md](MULTIVERSION.md#189-input). |
-| `MinecraftInjector.patchLoadWorld`, `patchLaunchIntegratedServer` | Removes `System.gc()`. Out-of-memory recovery and shutdown keep theirs. |
-| `AbstractResourcePackInjector` | Pack icons larger than 64×64 are scaled down. |
+| `EntityLivingBaseMixin` | For the local player only, `getLook` calls `Entity.getLook`, which uses the camera's yaw. |
+| `MinecraftMixin`, `clickMouse` | The miss penalty stored in `leftClickCounter` becomes 0. The 10000-tick refocus guard stays. |
+| `MinecraftMixin`, `getLimitFramerate` | Menus outside a world run at your frame limit, up to 60 FPS, instead of 30. |
+| `MinecraftMixin`, `runGameLoop` | Screens handle input every frame instead of every tick. See [MULTIVERSION.md](MULTIVERSION.md#189-input). |
+| `MinecraftMixin`, `loadWorld`, `launchIntegratedServer` | Removes `System.gc()`. Out-of-memory recovery and shutdown keep theirs. |
+| `AbstractResourcePackMixin` | Pack icons larger than 64×64 are scaled down. |
 
 MemoryFix's cape patch is not ported, because it targets an OptiFine class.

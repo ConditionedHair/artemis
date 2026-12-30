@@ -1,0 +1,39 @@
+{
+  "required": true,
+  "minVersion": "0.8.7",
+  "package": "com.github.conditioner.artemis.platform.minecraft189.mixin",
+  "compatibilityLevel": "JAVA_8",
+  "client": [
+    "AbstractClientPlayerMixin",
+    "AbstractResourcePackMixin",
+    "ActiveRenderInfoMixin",
+    "EntityLivingBaseMixin",
+    "EntityMixin",
+    "EntityRendererMixin",
+    "GuiContainerMixin",
+    "GuiIngameMixin",
+    "GuiInventoryMixin",
+    "GuiNewChatMixin",
+    "GuiScreenMixin",
+    "ItemRendererMixin",
+    "LayerArmorBaseMixin",
+    "LayerHeldItemMixin",
+    "MinecraftMixin",
+    "ModelBakeryMixin",
+    "ModelBipedMixin",
+    "ModelHumanoidHeadMixin",
+    "MouseHelperMixin",
+    "RenderEntityItemMixin",
+    "RenderItemMixin",
+    "RenderMixin",
+    "RenderPlayerMixin",
+    "RendererLivingEntityMixin",
+    "SoundHandlerMixin",
+    "TextureMapMixin",
+    "ThreadDownloadImageDataMixin",
+    "TileEntitySkullRendererMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

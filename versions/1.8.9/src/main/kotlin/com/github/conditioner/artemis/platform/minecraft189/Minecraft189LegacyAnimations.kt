@@ -3,6 +3,7 @@ package com.github.conditioner.artemis.platform.minecraft189
 import com.github.conditioner.artemis.mod.VanillaOverrides
 import com.github.conditioner.artemis.mod.impl.legacyanimations.HeldItem
 import com.github.conditioner.artemis.mod.impl.legacyanimations.HeldItemUse
+import com.github.conditioner.artemis.ui.render.FirstPersonItemRenderer
 import net.minecraft.block.Block
 import net.minecraft.block.BlockCarpet
 import net.minecraft.block.BlockSnow
@@ -52,10 +53,8 @@ internal object Minecraft189LegacyAnimations {
 			restartSwingIfReady(player)
 	}
 
-	fun transformFirstPerson(renderer: ItemRenderer, stack: ItemStack, equipProgress: Float, swingProgress: Float) =
-		VanillaOverrides.transformHeldItem(
-			Minecraft189FirstPersonItemRenderer(renderer), describe(stack), equipProgress, swingProgress,
-		)
+	fun transformFirstPerson(renderer: FirstPersonItemRenderer, stack: ItemStack, equipProgress: Float, swingProgress: Float) =
+		VanillaOverrides.transformHeldItem(renderer, describe(stack), equipProgress, swingProgress)
 
 	fun renderFirstPerson(renderer: ItemRenderer, holder: EntityLivingBase, stack: ItemStack, vanilla: TransformType) {
 		val posed = VanillaOverrides.poseFirstPersonItem(Minecraft189ModelTransform, describe(stack))

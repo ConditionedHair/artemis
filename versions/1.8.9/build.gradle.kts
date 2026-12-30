@@ -1,252 +1,115 @@
-import com.github.jengelman.gradle.plugins.shadow.tasks.ShadowJar
-import java.net.URI
-import java.nio.file.Files
-import java.nio.file.StandardCopyOption
-import java.security.MessageDigest
-import java.util.zip.ZipEntry
-import java.util.zip.ZipFile
-import java.util.zip.ZipOutputStream
+import com.github.conditioner.artemis.build.downloadVerified
+import com.github.conditioner.artemis.build.optifineJar
+import com.github.conditioner.artemis.build.writeMcpTinyMappings
 
 plugins {
-	kotlin("jvm")
-	id("com.gradleup.shadow")
+	id("artemis.minecraft")
 }
 
 repositories {
-	maven("https://libraries.minecraft.net")
 	maven("https://maven.cloverclient.com/releases") { content { includeGroup("pl.tomgirl") } }
 }
 
-val remapper = configurations.create("remapper")
 val decompiler = configurations.create("decompiler")
-val gameCache = rootProject.layout.projectDirectory.dir(".cache/minecraft")
-val originalClient = gameCache.file("client-1.8.9.jar").asFile
-val namedClient = gameCache.file("client-1.8.9-mcp.jar").asFile
-val mappingFile = gameCache.file("obf-to-mcp.srg").asFile
+val pylon = configurations.create("pylon") { isTransitive = false }
+val launchWrapper = configurations.create("launchWrapper")
+val cache = minecraft.cache
 
 dependencies {
-	implementation(project(":core"))
-	compileOnly(files(namedClient))
 	compileOnly("com.google.code.gson:gson:2.15.0")
 	compileOnly("com.google.guava:guava:33.8.0-jre")
-	compileOnly("net.minecraft:launchwrapper:1.12") { isTransitive = false }
 	compileOnly("com.mojang:authlib:1.5.21")
 	compileOnly("io.netty:netty-all:4.0.23.Final")
 	compileOnly("pl.tomgirl:pylon:0.3.3") { isTransitive = false }
-	remapper("net.md-5:SpecialSource:1.11.6")
 	decompiler("org.vineflower:vineflower:1.11.2")
+	pylon("pl.tomgirl:pylon:0.3.3")
+	launchWrapper(project(":agent", "optifineRuntime"))
 }
 
-fun download(address: String, target: File, digest: String, algorithm: String) {
-	fun checksum(file: File) =
-		MessageDigest.getInstance(algorithm).digest(file.readBytes()).joinToString("") {
-			"%02x".format(it)
-		}
-	if (target.exists() && checksum(target) == digest) return
-	target.parentFile.mkdirs()
-	val temporary = File(target.path + ".download")
-	URI(address).toURL().openStream().use { input ->
-		temporary.outputStream().use(input::copyTo)
+tasks.prepareMappings {
+	doLast {
+		val maven = "https://maven.minecraftforge.net/de/oceanlabs/mcp"
+		val srg =
+			downloadVerified(
+				"$maven/mcp/1.8.9/mcp-1.8.9-srg.zip",
+				cache.input("mcp-1.8.9-srg.zip"),
+				"ea6fdd37e68569a378fd149b0ab7cfede1de7fa3e794f4ed81f9018366fbdc51",
+			)
+		val names =
+			downloadVerified(
+				"$maven/mcp_stable/22-1.8.9/mcp_stable-22-1.8.9.zip",
+				cache.input("mcp-stable-22.zip"),
+				"aeed0aaba9d159b7ce60a21e2dcc36adb249fade65ce2f76c730dd0ec7270763",
+			)
+		writeMcpTinyMappings(srg, names, cache.client, cache.mappings)
 	}
-	if (checksum(temporary) != digest) {
-		temporary.delete()
-		throw GradleException("Checksum mismatch downloading $address")
-	}
-	Files.move(temporary.toPath(), target.toPath(), StandardCopyOption.REPLACE_EXISTING)
 }
 
-val prepareMappings =
-	tasks.register("prepareMappings") {
-		group = "development"
-		description = "Download MCP 1.8.9/stable 22 mappings and generate the named SRG mapping."
-		inputs.property("srgSha256", providers.gradleProperty("MCP_SRG_SHA256"))
-		inputs.property("namesSha256", providers.gradleProperty("MCP_NAMES_SHA256"))
-		outputs.file(mappingFile)
+tasks.gameJar {
+	libraries.setFrom(configurations.compileClasspath.map { files -> files.filter { !it.name.startsWith("pylon") } })
+}
+
+val tokenSafeLogging =
+	tasks.register("tokenSafeLogging") {
+		description = "Derive a Log4j configuration that never prints the session token."
+		dependsOn(tasks.prepareClientRuntime)
+		val config = layout.buildDirectory.file("client/log4j2.xml")
+		inputs.file(cache.logging)
+		outputs.file(config)
 		doLast {
-			val srg = gameCache.file("mcp-1.8.9-srg.zip").asFile
-			val names = gameCache.file("mcp-stable-22.zip").asFile
-			download(
-				"https://maven.minecraftforge.net/de/oceanlabs/mcp/mcp/1.8.9/mcp-1.8.9-srg.zip",
-				srg,
-				providers.gradleProperty("MCP_SRG_SHA256").get(),
-				"SHA-256",
-			)
-			download(
-				"https://maven.minecraftforge.net/de/oceanlabs/mcp/mcp_stable/22-1.8.9/mcp_stable-22-1.8.9.zip",
-				names,
-				providers.gradleProperty("MCP_NAMES_SHA256").get(),
-				"SHA-256",
-			)
-			val members = mutableMapOf<String, String>()
-			ZipFile(names).use { zip ->
-				listOf("fields.csv", "methods.csv").forEach { name ->
-					zip.getInputStream(zip.getEntry(name))
-						.bufferedReader(Charsets.UTF_8)
-						.useLines { lines ->
-							lines.drop(1).forEach { line ->
-								val columns = line.split(',', limit = 3)
-								if (columns.size >= 2) members[columns[0]] = columns[1]
-							}
-						}
-				}
-			}
-			ZipFile(srg).use { zip ->
-				val lines =
-					zip.getInputStream(zip.getEntry("joined.srg"))
-						.bufferedReader(Charsets.UTF_8)
-						.use { it.readLines() }
-				mappingFile.writeText(
-					lines.joinToString("\n", postfix = "\n") { line ->
-						val parts = line.split(' ').toMutableList()
-						if (parts[0] == "FD:" || parts[0] == "MD:") {
-							val index = if (parts[0] == "FD:") 2 else 3
-							val slash = parts[index].lastIndexOf('/')
-							val member = parts[index].substring(slash + 1)
-							parts[index] =
-								parts[index].substring(0, slash + 1) +
-								members.getOrDefault(member, member)
-						}
-						parts.joinToString(" ")
-					}
-				)
-			}
+			val vanilla = cache.logging.readText()
+			val filters = "<filters>"
+			check(filters in vanilla) { "Cannot hide the session token: no $filters in ${cache.logging}" }
+			val sessionFilter =
+				"""<RegexFilter regex="(?s).*Session ID is.*" onMatch="DENY" onMismatch="NEUTRAL"/>"""
+			config.get().asFile.writeText(vanilla.replace(filters, filters + sessionFilter))
 		}
 	}
 
-val downloadMinecraft =
-	tasks.register("downloadMinecraft") {
-		group = "development"
-		description = "Download the checksum-verified official Minecraft 1.8.9 client JAR."
-		outputs.file(originalClient)
-		doLast {
-			download(
-				"https://launcher.mojang.com/v1/objects/3870888a6c3d349d3771a3e9d16c9bf5e076b908/client.jar",
-				originalClient,
-				"3870888a6c3d349d3771a3e9d16c9bf5e076b908",
-				"SHA-1",
-			)
+fun JavaExec.useLegacyRuntime() {
+	val highDpi = providers.gradleProperty("clientHighDpi").getOrElse("true")
+	dependsOn(tokenSafeLogging)
+	javaLauncher =
+		javaToolchains.launcherFor {
+			languageVersion = JavaLanguageVersion.of(8)
+			vendor = JvmVendorSpec.AZUL
+		}
+	maxHeapSize = "2G"
+	classpath = classpath.filter { "/org/lwjgl/lwjgl/" !in it.invariantSeparatorsPath } + pylon
+	args("--userProperties", "{}", "--userType", "legacy")
+	jvmArgs(
+		"-Dpylon.fullscreen=borderless",
+		"-Dpylon.highDpi=$highDpi",
+		"-Dlog4j.configurationFile=${layout.buildDirectory.file("client/log4j2.xml").get()}",
+		"-Dlog4j2.formatMsgNoLookups=true",
+	)
+	jvmArgumentProviders.add { listOf("-javaagent:${pylon.singleFile}") }
+}
+
+minecraft {
+	metadataSha1 = "d546f1707a3f2b7d034eece5ea2e311eda875787"
+	client(loader = null, "net.minecraft.client.main.Main") { useLegacyRuntime() }
+	client("OptiFine", "net.minecraft.launchwrapper.Launch") {
+		val optifine = optifineJar()
+		useLegacyRuntime()
+		classpath += files(optifine) + launchWrapper
+		args("--tweakClass", "optifine.OptiFineTweaker")
+		doFirst {
+			check(optifine.isFile) {
+				"OptiFine not found at $optifine. Download OptiFine 1.8.9 HD U M5 from optifine.net and " +
+					"save it there, or set optifineJar to its path."
+			}
 		}
 	}
-
-val prepareMinecraft =
-	tasks.register<JavaExec>("prepareMinecraft") {
-		group = "development"
-		description = "Prepare the MCP-named Minecraft 1.8.9 compile-only JAR."
-		dependsOn(prepareMappings, downloadMinecraft)
-		inputs.files(originalClient, mappingFile)
-		outputs.file(namedClient)
-		classpath = remapper
-		mainClass = "net.md_5.specialsource.SpecialSource"
-		args("-i", originalClient, "-o", namedClient, "-m", mappingFile, "--stable")
-	}
+}
 
 tasks.register<JavaExec>("minecraftSources") {
-	group = "development"
-	description = "Decompile the MCP-named client for local source browsing (not needed to build)."
-	dependsOn(prepareMinecraft)
-	inputs.file(namedClient)
-	val destination = gameCache.dir("sources")
-	outputs.dir(destination)
+	group = "minecraft"
+	description = "Decompile Minecraft 1.8.9 for local reading."
+	inputs.files(tasks.prepareMinecraft)
+	outputs.dir(cache.sources)
 	classpath = decompiler
 	mainClass = "org.jetbrains.java.decompiler.main.decompiler.ConsoleDecompiler"
 	maxHeapSize = "2G"
-	args("-dgs=1", "-rsy=1", namedClient, destination.asFile)
-	doFirst { destination.asFile.mkdirs() }
+	args("-dgs=1", "-rsy=1", cache.namedClient, cache.sources)
 }
-
-listOf("compileKotlin", "compileJava").forEach { tasks.named(it) { dependsOn(prepareMinecraft) } }
-
-tasks.processResources {
-	dependsOn(prepareMappings)
-	from(mappingFile) { into("com/github/conditioner/artemis/mapping") }
-}
-
-tasks.jar { archiveClassifier = "dev" }
-
-val shadowJar =
-	tasks.named<ShadowJar>("shadowJar") {
-		archiveClassifier = "named-all"
-		filesMatching("META-INF/*.kotlin_module") {
-			duplicatesStrategy = DuplicatesStrategy.INCLUDE
-		}
-		relocate("org.objectweb.asm", "com.github.conditioner.artemis.internal.asm")
-		relocate("com.cedarsoftware", "com.github.conditioner.artemis.internal.jsonio")
-		relocate("kotlin", "com.github.conditioner.artemis.internal.kotlin")
-		exclude(
-			"META-INF/*.SF",
-			"META-INF/*.RSA",
-			"META-INF/*.DSA",
-			"module-info.class",
-			"META-INF/versions/**",
-		)
-		manifest {
-			attributes("Implementation-Version" to project.version)
-		}
-		doLast {
-			val artifact = archiveFile.get().asFile
-			val staged = File(temporaryDir, "relocated-metadata.jar")
-			ZipFile(artifact).use { source ->
-				ZipOutputStream(staged.outputStream()).use { target ->
-					source
-						.entries()
-						.asSequence()
-						.sortedBy { it.name }
-						.forEach { entry ->
-							val copy = ZipEntry(entry.name).apply { time = 0L }
-							target.putNextEntry(copy)
-							if (!entry.isDirectory) {
-								var content = source.getInputStream(entry).use { it.readBytes() }
-								if (
-									entry.name.startsWith("config/") && entry.name.endsWith(".txt")
-								) {
-									content =
-										content
-											.toString(Charsets.UTF_8)
-											.replace(
-												"com.cedarsoftware.",
-												"com.github.conditioner.artemis.internal.jsonio.",
-											)
-											.toByteArray(Charsets.UTF_8)
-								}
-								target.write(content)
-							}
-							target.closeEntry()
-						}
-				}
-			}
-			Files.move(staged.toPath(), artifact.toPath(), StandardCopyOption.REPLACE_EXISTING)
-		}
-	}
-
-val clientJar =
-	tasks.register<JavaExec>("clientJar") {
-		group = "build"
-		description = "Build the installable Artemis.jar, remapped to production names."
-		dependsOn(shadowJar, prepareMinecraft)
-		val namedJar = shadowJar.flatMap { it.archiveFile }
-		val outputJar = rootProject.layout.buildDirectory.file("libs/Artemis.jar")
-		inputs.file(namedJar)
-		inputs.file(mappingFile)
-		outputs.file(outputJar)
-		classpath = remapper + sourceSets.main.get().compileClasspath + sourceSets.main.get().output
-		mainClass = "net.md_5.specialsource.SpecialSource"
-		doFirst {
-			setArgs(
-				listOf(
-					"-i",
-					namedJar.get().asFile.path,
-					"-o",
-					outputJar.get().asFile.path,
-					"-m",
-					mappingFile.path,
-					"--reverse",
-					"--live",
-					"--stable",
-				)
-			)
-		}
-	}
-
-tasks.assemble { dependsOn(clientJar) }
-
-apply(from = "gradle/client.gradle.kts")

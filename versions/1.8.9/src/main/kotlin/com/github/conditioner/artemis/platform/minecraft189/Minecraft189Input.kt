@@ -6,11 +6,15 @@ import com.github.conditioner.artemis.platform.MouseMotionSample
 import com.github.conditioner.artemis.platform.Keybind
 import com.github.conditioner.artemis.event.call
 import com.github.conditioner.artemis.event.impl.InputEvent
+import com.github.conditioner.artemis.event.impl.KeyPressEvent
+import com.github.conditioner.artemis.event.impl.KeyReleaseEvent
 import com.github.conditioner.artemis.input.InputCodes
 import com.github.conditioner.artemis.platform.GameInput
 import com.github.conditioner.artemis.platform.MovementPolicy
 import net.minecraft.client.Minecraft
 import net.minecraft.client.gui.ScaledResolution
+import net.minecraft.crash.CrashReport
+import net.minecraft.util.ReportedException
 import org.lwjgl.input.Keyboard
 import org.lwjgl.input.Mouse
 import org.lwjgl.opengl.Display
@@ -80,6 +84,24 @@ internal object Minecraft189Input : GameInput {
 		val next = Keyboard.next()
 		if (next) InputEvent(Keyboard.getEventKey(), Keyboard.getEventKeyState(), Keyboard.isRepeatEvent()).call()
 		return next
+	}
+
+	fun dispatchKeyEvent() {
+		val key = InputCodes.KeyMapping.fromCode(Keyboard.getEventKey(), InputCodes.LwjglVersion.LWJGL2)
+		if (Keyboard.getEventKeyState()) {
+			KeyPressEvent(key, Keyboard.getEventCharacter(), Keyboard.isRepeatEvent()).call()
+		} else {
+			KeyReleaseEvent(key).call()
+		}
+	}
+
+	fun handleScreenInput() {
+		val screen = Minecraft.getMinecraft().currentScreen ?: return
+		try {
+			screen.handleInput()
+		} catch (failure: Throwable) {
+			throw ReportedException(CrashReport.makeCrashReport(failure, "Updating screen events"))
+		}
 	}
 
 	fun recordMotion(deltaX: Double, deltaY: Double) = motion.record(deltaX, deltaY)

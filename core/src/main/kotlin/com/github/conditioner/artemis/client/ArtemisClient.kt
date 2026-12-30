@@ -4,7 +4,6 @@ import com.github.conditioner.artemis.event.EventManager
 import com.github.conditioner.artemis.event.impl.KeyPressEvent
 import com.github.conditioner.artemis.input.InputCodes
 import com.github.conditioner.artemis.input.InputGeneration
-import com.github.conditioner.artemis.mapping.Mappings
 import com.github.conditioner.artemis.mod.HudMod
 import com.github.conditioner.artemis.mod.ModRegistry
 import com.github.conditioner.artemis.mod.impl.inventory.EnderChestTracker
@@ -30,21 +29,16 @@ object ArtemisClient {
 	val initialized: Boolean
 		get() = ::version.isInitialized
 
-	@Volatile
-	var mappings: Mappings? = null
-		private set
-
 	val platform: GamePlatform
 		get() = version.platform
 
-	fun initialize(versionName: String, mappings: Mappings? = null) {
+	fun initialize(versionName: String) {
 		val selectedVersion = GameVersion.parse(versionName)
 		require(selectedVersion != GameVersion.UNKNOWN) {
 			"Unsupported Minecraft version: $versionName"
 		}
 		if (!started.compareAndSet(false, true)) return
 		version = selectedVersion
-		this.mappings = mappings
 		registerClientFeatures()
 	}
 

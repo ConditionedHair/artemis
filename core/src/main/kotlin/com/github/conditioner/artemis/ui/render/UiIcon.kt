@@ -14,7 +14,7 @@ enum class UiIcon {
 	ITEM_PHYSICS,
 	KEYSTROKES,
 	OLD_ANIMATIONS,
-	OPTIMIZATIONS,
+	CHAT,
 	PING,
 	POTIONS,
 	REACH,
@@ -54,7 +54,7 @@ enum class UiIcon {
 				"ItemPhysics" -> ITEM_PHYSICS
 				"KeystrokesDisplay" -> KEYSTROKES
 				"OldAnimations" -> OLD_ANIMATIONS
-				"Optimizations" -> OPTIMIZATIONS
+				"Optimizations" -> CHAT
 				"PingDisplay" -> PING
 				"PotionDisplay" -> POTIONS
 				"ReachDisplay" -> REACH

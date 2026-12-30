@@ -1,0 +1,10 @@
+{
+  "schemaVersion": 1,
+  "id": "artemis-audit",
+  "version": "1.0.0",
+  "name": "Artemis Mixin Audit",
+  "environment": "client",
+  "entrypoints": {
+    "preLaunch": ["com.github.conditioner.artemis.agent.audit.FabricAudit"]
+  }
+}

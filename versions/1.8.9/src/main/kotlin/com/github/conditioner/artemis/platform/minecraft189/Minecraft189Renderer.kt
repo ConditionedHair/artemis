@@ -1,10 +1,7 @@
 package com.github.conditioner.artemis.platform.minecraft189
 
-import com.github.conditioner.artemis.perf.GuiDrawCalls
 import com.github.conditioner.artemis.ui.render.FontRenderer
-import com.github.conditioner.artemis.platform.minecraft189.hud.Minecraft189LayerCache
 import com.github.conditioner.artemis.ui.render.GuiRenderer
-import com.github.conditioner.artemis.ui.render.cache.LayerCache
 import java.awt.Color
 import net.minecraft.client.Minecraft
 import net.minecraft.client.gui.Gui
@@ -20,9 +17,6 @@ internal class Minecraft189Renderer(private val font: FontRenderer = Minecraft18
 	override val menuRenderer: GuiRenderer by lazy {
 		if (font === Minecraft189MenuFont) this else Minecraft189Renderer(Minecraft189MenuFont)
 	}
-
-	override val layerCache: LayerCache
-		get() = Minecraft189LayerCache
 
 	override fun beginScreenLayer() {
 		GL11.glPushAttrib(GL11.GL_DEPTH_BUFFER_BIT or GL11.GL_SCISSOR_BIT)
@@ -44,7 +38,6 @@ internal class Minecraft189Renderer(private val font: FontRenderer = Minecraft18
 		scaleY: Double,
 		color: Color,
 	) {
-		GuiDrawCalls.record(GuiDrawCalls.Kind.STRING)
 		font.drawString(text, x, y, scaleX, scaleY, color)
 	}
 
@@ -54,7 +47,6 @@ internal class Minecraft189Renderer(private val font: FontRenderer = Minecraft18
 		get() = font.fontHeight
 
 	override fun enableScissor(x: Double, y: Double, width: Double, height: Double) {
-		GuiDrawCalls.record(GuiDrawCalls.Kind.SCISSOR)
 		Minecraft189Shapes.flush()
 		val minecraft = Minecraft.getMinecraft()
 		val resolution = ScaledResolution(minecraft)
@@ -70,14 +62,12 @@ internal class Minecraft189Renderer(private val font: FontRenderer = Minecraft18
 	}
 
 	override fun disableScissor() {
-		GuiDrawCalls.record(GuiDrawCalls.Kind.SCISSOR)
 		Minecraft189Shapes.flush()
 		GL11.glDisable(GL11.GL_SCISSOR_TEST)
 	}
 
 	override fun drawRectangle(x: Double, y: Double, width: Double, height: Double, color: Color) {
 		if (width == 0.0 || height == 0.0) return
-		GuiDrawCalls.record(GuiDrawCalls.Kind.RECTANGLE)
 		if (Minecraft189RenderState.sharing) {
 			Minecraft189Shapes.paint(color) { rectangle(x, y, width, height) }
 			return
@@ -119,7 +109,6 @@ internal class Minecraft189Renderer(private val font: FontRenderer = Minecraft18
 	) {
 		if (width == 0.0 || height == 0.0 || regionWidth == 0.0 || regionHeight == 0.0) return
 		if (alpha <= 0.0) return
-		GuiDrawCalls.record(GuiDrawCalls.Kind.IMAGE)
 		Minecraft189RenderState().use {
 			GlStateManager.enableTexture2D()
 			GlStateManager.enableBlend()
@@ -155,7 +144,6 @@ internal class Minecraft189Renderer(private val font: FontRenderer = Minecraft18
 		countOverride: String?,
 	) {
 		if (item == null) return
-		GuiDrawCalls.record(GuiDrawCalls.Kind.ITEM)
 		val stack = item as ItemStack
 		val minecraft = Minecraft.getMinecraft()
 		val renderer = minecraft.renderItem
@@ -195,7 +183,6 @@ internal class Minecraft189Renderer(private val font: FontRenderer = Minecraft18
 		scaleY: Double,
 	) {
 		require(slots in 1..5) { "Hotbar slots must be between 1 and 5" }
-		GuiDrawCalls.record(GuiDrawCalls.Kind.HOTBAR)
 		Minecraft189RenderState().use {
 			GlStateManager.enableTexture2D()
 			GlStateManager.enableBlend()
@@ -250,7 +237,6 @@ internal class Minecraft189Renderer(private val font: FontRenderer = Minecraft18
 
 	override fun drawDiscs(discs: List<Disc>) {
 		if (discs.isEmpty()) return
-		GuiDrawCalls.record(GuiDrawCalls.Kind.DISC)
 		Minecraft189RenderState.shared {
 			for ((x, y, radius, color) in discs) {
 				if (color.alpha > 0 && radius > 0.0) Minecraft189Shapes.paint(color) { disc(x, y, radius) }
@@ -268,13 +254,11 @@ internal class Minecraft189Renderer(private val font: FontRenderer = Minecraft18
 		color: Color,
 	) {
 		if (color.alpha == 0) return
-		GuiDrawCalls.record(GuiDrawCalls.Kind.TRIANGLE)
 		Minecraft189Shapes.paint(color) { triangle(x1, y1, x2, y2, x3, y3) }
 	}
 
 	override fun drawTriangleStrip(points: List<Pair<Double, Double>>, color: Color) {
 		if (color.alpha == 0 || points.size < 3) return
-		GuiDrawCalls.record(GuiDrawCalls.Kind.TRIANGLE)
 		Minecraft189Shapes.paint(color) { strip(points) }
 	}
 
@@ -292,12 +276,10 @@ internal class Minecraft189Renderer(private val font: FontRenderer = Minecraft18
 			drawRectangle(x, y, width, height, color)
 			return
 		}
-		GuiDrawCalls.record(GuiDrawCalls.Kind.ARC)
 		Minecraft189Shapes.paint(color) { roundedRectangle(x, y, width, height, corner) }
 	}
 
 	override fun drawArc(x: Double, y: Double, radius: Double, start: Int, end: Int, color: Color) {
-		GuiDrawCalls.record(GuiDrawCalls.Kind.ARC)
 		Minecraft189RenderState().use {
 			arcState(color)
 			val vertices = Tessellator.getInstance().worldRenderer
@@ -322,7 +304,6 @@ internal class Minecraft189Renderer(private val font: FontRenderer = Minecraft18
 		thickness: Double,
 		color: Color,
 	) {
-		GuiDrawCalls.record(GuiDrawCalls.Kind.HOLLOW_ARC)
 		Minecraft189RenderState().use {
 			arcState(color)
 			val vertices = Tessellator.getInstance().worldRenderer

@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "id": "artemis",
+  "version": "1.0.0",
+  "name": "Artemis",
+  "environment": "client",
+  "mixins": ["artemis.mixins.json"],
+  "depends": {
+    "artemis-core": "*",
+    "minecraft": "1.21.10"
+  }
+}

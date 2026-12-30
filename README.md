@@ -6,8 +6,8 @@ A source-built **Kotlin/JVM Minecraft client mod**.
 
 | Target | Loader | Java (game) | Status |
 | --- | --- | --- | --- |
-| **Minecraft 1.8.9** | LaunchWrapper (vanilla, no OptiFine) | Java 8 (x64, or arm64 on macOS) | Supported |
-| **Minecraft 1.21.10** | Locally patched vanilla client (no Fabric) | Java 21+ | Experimental |
+| **Minecraft 1.8.9** | Java agent, on vanilla or OptiFine | Java 8 (x64, or arm64 on macOS) | Supported |
+| **Minecraft 1.21.10** | Java agent, on vanilla or Fabric | Java 21+ | Experimental |
 
 Original client credit: **Danterus** ([upstream publisher](https://github.com/LynithDev)).
 
@@ -25,13 +25,7 @@ The first three show 1.8.9. HUD positions, colours and backgrounds are all confi
 
 ## Requirements
 
-| Tool | Needed for |
-| --- | --- |
-| **JDK 21+** | The full Gradle build and 1.21.10. The 1.8.9 module alone builds on JDK 17+. |
-| **Java 8** | Running 1.8.9. On Apple Silicon use a native arm64 Java 8, such as Azul Zulu 8: it loads worlds several times faster than x86_64 Java under Rosetta. |
-| **Python 3.10+** | Downloading the 1.21.10 inputs, so also the full build, and preparing a runtime. |
-
-Gradle comes from the checked-in wrapper. The first build downloads checksum-verified official game files into `.cache/minecraft/`. Minecraft is compile-only and is never bundled into Artemis.
+Install a **JDK 21 or newer**. Everything else is automatic: the checked-in wrapper brings Gradle, and the first build or launch downloads checksum-verified game files into `.cache/minecraft/`. The first 1.8.9 launch also downloads Azul Zulu 8 into Gradle's own folder. Minecraft is never bundled into Artemis.
 
 ## Build
 
@@ -39,57 +33,60 @@ Gradle comes from the checked-in wrapper. The first build downloads checksum-ver
 ./gradlew build
 ```
 
-This compiles every module, checks formatting and writes the installable 1.8.9 JAR to **`build/libs/Artemis.jar`**. Do not install the development or named JARs. On Windows use `gradlew.bat`. See [BUILDING.md](docs/BUILDING.md) for tasks, inputs and Java selection.
+This compiles every module, checks formatting and writes **`build/libs/Artemis.jar`**, one Java agent for both versions. On Windows use `gradlew.bat`. See [BUILDING.md](docs/BUILDING.md) for tasks, inputs and Java selection.
 
 A build does not launch Minecraft. [VALIDATION.md](docs/VALIDATION.md) lists what has and has not been checked in-game.
 
 ## Launch
 
 ```bash
-./gradlew :launcher:run
+./gradlew run1.8.9
 ```
 
-This opens a 3D launcher that signs in with Microsoft, switches mods and starts either version from this checkout. See [LAUNCHER.md](docs/LAUNCHER.md).
+```bash
+./gradlew run1.21.10
+```
 
-## Install on Minecraft 1.8.9
+Each builds Artemis, prepares the game and starts it, signed in to your Microsoft account.
 
-1. Create a Minecraft 1.8.9 profile that runs **Java 8** with main class `net.minecraft.launchwrapper.Launch`.
-2. Put `Artemis.jar` on its classpath.
-3. Add [Pylon](https://github.com/notdevcody/pylon) 0.3.3, either as `-javaagent:/path/to/pylon-0.3.3.jar` or in place of the LWJGL 2 jars. Pylon in a Launcher install has not been verified natively yet.
-4. Add the tweaker to the game arguments, and remove OptiFine's if the profile has it:
+| Setup | Signed in | Offline |
+| --- | --- | --- |
+| 1.8.9 | `run1.8.9` | `run1.8.9Offline` |
+| 1.8.9 with OptiFine | `run1.8.9OptiFine` | `run1.8.9OptiFineOffline` |
+| 1.21.10 | `run1.21.10` | `run1.21.10Offline` |
+| 1.21.10 with Fabric | `run1.21.10Fabric` | `run1.21.10FabricOffline` |
 
-   ```text
-   --tweakClass com.github.conditioner.artemis.launch.ArtemisTweaker
-   ```
+OptiFine needs [its JAR](docs/BUILDING.md#loaders). The first signed-in launch opens a Microsoft sign-in page. See [Microsoft login](docs/BUILDING.md#microsoft-login), including its warning about saved tokens.
 
-5. Remove any old Artemis `-javaagent` option. Pylon's stays.
+## Install
 
-On a Retina display, add `-Dpylon.highDpi=true` to render at full pixel density.
+Add `Artemis.jar` to the JVM arguments of a Minecraft Launcher installation. Artemis runs on an unmodified game, so no other file or version has to be installed. A Launcher install has not been checked natively yet.
 
-## Install on Minecraft 1.21.10 (experimental)
+**Minecraft 1.8.9**, vanilla or OptiFine, with **Java 8**:
 
-1. Install the launcher version:
+```text
+-javaagent:/path/to/Artemis.jar=1.8.9 -javaagent:/path/to/pylon-0.3.3.jar
+```
 
-   ```bash
-   ./gradlew :versions:1.21.10:installClientProfile -PminecraftDir="/absolute/path/to/.minecraft"
-   ```
+[Pylon](https://github.com/notdevcody/pylon) 0.3.3 replaces LWJGL 2 and must come after Artemis. On a Retina display, add `-Dpylon.highDpi=true` to render at full pixel density.
 
-2. Restart the Minecraft Launcher and create an installation for `artemis-1.21.10` with a **separate Game Directory**.
+**Minecraft 1.21.10** (experimental), vanilla or Fabric:
 
-To update, close the launcher and run the task again. It leaves vanilla and `launcher_profiles.json` alone, and refuses to touch a `versions/artemis-1.21.10` folder it does not recognise.
+```text
+-javaagent:/path/to/Artemis.jar=1.21.10
+```
 
-> [!WARNING]
-> Do not distribute the patched client JAR. It contains Minecraft game code.
+Give each version its own Game Directory. When updating from an earlier build, remove the `ArtemisTweaker` argument and the old `Artemis.jar` from the 1.8.9 classpath, and delete the `artemis-1.21.10` version.
 
 ## Use
 
 - Press **Right Shift** in a world to open the HUD editor. Mods start disabled.
 - Settings are saved under `Artemis/settings/` in the game directory.
-- Artemis loads only its built-in mods.
+- Artemis has only its built-in mods. For better performance add OptiFine on 1.8.9 or Fabric mods on 1.21.10.
 
 | Mods | 1.8.9 | 1.21.10 |
 | --- | --- | --- |
-| [3D Skin Layers](docs/SKIN_LAYERS.md), Armor, Capes, Coordinates, CPS, FPS, Inventory, Keystrokes, Latency, Mouse Strokes, Nametags, Optimizations, Potions, Reach, Resource Pack, Toggle Sprint/Sneak, [Waypoints](docs/WAYPOINTS.md) | Yes | Yes (some options differ) |
+| [3D Skin Layers](docs/SKIN_LAYERS.md), Armor, Capes, Chat, Coordinates, CPS, FPS, Inventory, Keystrokes, Latency, Mouse Strokes, Nametags, Potions, Reach, Resource Pack, Toggle Sprint/Sneak, [Waypoints](docs/WAYPOINTS.md) | Yes | Yes (some options differ) |
 | Borderless Window, FOV, Item Physics, [Old Animations](docs/LEGACY_ANIMATIONS.md) | Yes | No |
 
 Four 1.8.9 fixes are always on and have no settings:
@@ -103,41 +100,17 @@ Upgrading from `GPSDisplay`? Rename `GPSDisplay.config` to `Coordinates.config` 
 
 ## Develop
 
-Open the project in IntelliJ with a JDK 21+ Gradle JVM and use the shared run configurations:
-
-| Configuration | What it does |
-| --- | --- |
-| **Build Artemis** | Runs the Gradle build. |
-| **Run Minecraft 1.8.9**, **Run Minecraft 1.21.10** | Builds and launches the client, signed in to your Microsoft account. |
-| **Run Minecraft … (Offline)** | The same, as the offline user `ArtemisDev`. |
-| **Attach Minecraft 1.8.9** | Attaches to a game started with `--debug-jvm`. |
-
-For 1.8.9, first point Gradle at Java 8 in `~/.gradle/gradle.properties`. Give the Java home, not `bin/java`:
-
-```properties
-clientJavaHome=/absolute/path/to/java8/Contents/Home
-```
-
-The same launches from a terminal:
-
-```bash
-./gradlew :versions:1.8.9:runClient
-```
-
-```bash
-./gradlew :versions:1.21.10:runClient
-```
-
-These start offline. Add `-PclientLogin=microsoft` to sign in, which online-mode servers need. See [Microsoft login](docs/BUILDING.md#microsoft-login), including its warning about saved tokens.
+Open the project in IntelliJ with a JDK 21+ Gradle JVM. The launches are in the Gradle tool window under **versions > 1.8.9** or **1.21.10 > Tasks > minecraft**. Start one with Debug to attach the debugger, or add `--debug-jvm` in a terminal and attach to port 5005.
 
 ## Documentation
 
+- [AGENT.md](docs/AGENT.md): startup, mixins and mappings
 - [ARCHITECTURE.md](docs/ARCHITECTURE.md): modules, seams, mods, settings, events and hooks
 - [MULTIVERSION.md](docs/MULTIVERSION.md): version layout, hooks and adding a version
 - [BUILDING.md](docs/BUILDING.md): tasks, inputs, runtimes and login
 - [UI.md](docs/UI.md): the menu engine, motion and the HUD editor
 - [HUDS.md](docs/HUDS.md), [NAMETAGS.md](docs/NAMETAGS.md), [CAPES.md](docs/CAPES.md), [SKIN_LAYERS.md](docs/SKIN_LAYERS.md), [LEGACY_ANIMATIONS.md](docs/LEGACY_ANIMATIONS.md): what each mod does
-- [OPTIMIZATIONS.md](docs/OPTIMIZATIONS.md), [RENDERER.md](docs/RENDERER.md): performance features and the 1.8.9 terrain renderer
+- [OPTIMIZATIONS.md](docs/OPTIMIZATIONS.md), [RENDERER.md](docs/RENDERER.md): what replaced the performance features, the Chat mod, and the order vanilla 1.8.9 draws a frame in
 - [VALIDATION.md](docs/VALIDATION.md): manual checks and known limitations
 
 ## Licence

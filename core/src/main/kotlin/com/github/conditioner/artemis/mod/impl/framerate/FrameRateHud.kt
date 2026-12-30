@@ -6,9 +6,6 @@ import com.github.conditioner.artemis.event.impl.RenderGuiEvent
 import com.github.conditioner.artemis.event.impl.TickEvent
 import com.github.conditioner.artemis.mod.HudMod
 import com.github.conditioner.artemis.mod.ModDescriptor
-import com.github.conditioner.artemis.perf.FramePhaseCsv
-import com.github.conditioner.artemis.perf.FramePhases
-import com.github.conditioner.artemis.perf.GuiDrawCalls
 import com.github.conditioner.artemis.platform.GameVersion
 import com.github.conditioner.artemis.ui.hud.HudElements
 import com.github.conditioner.artemis.ui.hud.HudTag
@@ -54,17 +51,6 @@ class FrameRateHud : HudMod(), ModDescriptor by Companion {
 	val qualityMax = settings.double("qualityMax", 100.0, "Maximum Quality (%)", 0.0..100.0)
 	val hideAbove = settings.int("hideAbove", 0, "Hide Above FPS (0 = always show)", 0..100000)
 
-	init {
-		settings.group()
-		settings.hint("Frame phases: #render #overlay #gui (ms), #calls")
-	}
-
-	val recordPhases = settings.boolean("recordPhases", false, "Record Frame Phases (CSV)")
-
-	init {
-		settings.hint("Writes one row per second to .cache/perf")
-	}
-
 	private var fps = 0
 	private val statistics = FrameStatistics()
 	private val cache = FrameRateCache()
@@ -89,18 +75,8 @@ class FrameRateHud : HudMod(), ModDescriptor by Companion {
 
 	private val display: FrameRateDisplay
 		get() =
-			if (showPreview)
-				FrameRateCache.present(
-					141,
-					FrameData.PREVIEW,
-					144.0,
-					options(),
-					FrameDiagnostics.PREVIEW,
-				)
-					.copy(visible = true)
+			if (showPreview) FrameRateCache.present(141, FrameData.PREVIEW, 144.0, options()).copy(visible = true)
 			else cache.display
-
-	private fun diagnostics() = FrameDiagnostics(FramePhases.latest, GuiDrawCalls.lastTotal)
 
 	override fun Canvas.render() {
 		val display = display
@@ -132,15 +108,7 @@ class FrameRateHud : HudMod(), ModDescriptor by Companion {
 			statistics.latest,
 			statistics.baseline,
 			options,
-			diagnostics(),
 		)
-		if (recordPhases.value)
-			FramePhaseCsv.append(
-				now,
-				FramePhases.latest,
-				GuiDrawCalls.lastTotal,
-				FramePhases.discarded,
-			)
 	}
 
 	companion object : ModDescriptor {

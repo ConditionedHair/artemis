@@ -51,8 +51,6 @@ Counts presses of the bound Attack and Use actions over the last second, includi
 | `#p95`, `#p99` | FPS of the 95th and 99th percentile frame times |
 | `#low1`, `#low01` | FPS of the slowest 1% and 0.1% of frames |
 | `#cst` | Consistency percentage |
-| `#render`, `#overlay`, `#gui` | Milliseconds before the vanilla overlay, inside it, and in it plus everything after |
-| `#calls` | GUI drawing calls in the last frame |
 
 Use the **Value only** mode for a complete format, such as `#fps FPS | 1% #low1`.
 
@@ -60,8 +58,6 @@ Use the **Value only** mode for a complete format, such as `#fps FPS | 1% #low1`
 - **Minimum/Maximum Quality** and **Hide Above FPS** hide the HUD outside a range. The limit itself stays visible.
 - Statistics cover the last second, and lows cover the last ten. Sampling continues while the HUD is hidden, so it can reappear. Percentiles interpolate, and samples expire by completion time.
 - The usual FPS follows the average slowly, by 0.4% per update.
-
-**Record Frame Phases (CSV)** appends one row a second to `.cache/perf`, or to `-Dartemis.perf.dir`. The marks behind it are always on and cost three `nanoTime` calls a frame. The three phases add up to the whole frame, and vsync wait falls in the first. A frame that misses a mark is dropped and counted in `FramePhases.discarded`, so a broken hook shows up as a rising count. `GuiDrawCalls` counts calls into the renderer, not GL calls.
 
 ## Inventory (`InventoryDisplay`)
 
@@ -99,7 +95,7 @@ Measures its own server-status round trip rather than the tab list's value, so i
 - **Raw Mouse Input** follows the mouse itself instead of the camera. Its units differ, so readjust sensitivity.
 - Sensitivity, range, sizes and four colours are configurable.
 
-Raw deltas are read after Minecraft takes them and are never consumed. Sampling resets in menus, on lost focus and after a world change. The trail is capped at 512 circles and drawn in one batch. The HUD is always drawn live, even with HUD Caching on.
+Raw deltas are read after Minecraft takes them and are never consumed. Sampling resets in menus, on lost focus and after a world change. The trail is capped at 512 circles and drawn in one batch.
 
 ## Potions (`PotionDisplay`)
 

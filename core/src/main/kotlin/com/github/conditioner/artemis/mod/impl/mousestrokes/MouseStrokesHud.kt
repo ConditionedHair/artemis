@@ -107,8 +107,6 @@ class MouseStrokesHud : HudMod(), ModDescriptor by Companion {
 		return discs
 	}
 
-	override val drawsLive get() = true
-
 	override val width get() = size.value.coerceIn(16.0, 128.0)
 	override val height get() = width
 

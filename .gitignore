@@ -7,8 +7,11 @@
 /.gradle/
 /.kotlin/
 /build/
+/agent/build/
+/buildSrc/build/
+/buildSrc/.gradle/
+/buildSrc/.kotlin/
 /core/build/
-/launcher/build/
 /versions/*/build/
 /.idea/
 *.iml

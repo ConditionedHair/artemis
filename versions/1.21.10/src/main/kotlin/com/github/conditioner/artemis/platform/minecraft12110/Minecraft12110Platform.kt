@@ -1,5 +1,7 @@
 package com.github.conditioner.artemis.platform.minecraft12110
 
+import com.github.conditioner.artemis.event.impl.RenderGuiEvent
+import com.github.conditioner.artemis.event.call
 import com.github.conditioner.artemis.platform.EnderChestSource
 import com.github.conditioner.artemis.platform.GameInput
 import com.github.conditioner.artemis.platform.GameItems
@@ -107,4 +109,12 @@ class Minecraft12110Platform : GamePlatform() {
 
 	fun render(graphics: GuiGraphics, elements: GuiRenderState, action: () -> Unit) =
 		nativeRenderer.render(graphics, elements, action)
+
+	fun renderFrame(graphics: GuiGraphics, elements: GuiRenderState) {
+		val game = Minecraft.getInstance()
+		if (game.player != null && game.overlay == null) {
+			render(graphics, elements) { RenderGuiEvent().call() }
+		}
+		Minecraft12110Splash.draw(graphics, elements)
+	}
 }
