@@ -1,17 +1,7 @@
 package com.github.conditioner.artemis.mod.settings
 
-import com.cedarsoftware.io.ClassFactory
-import com.cedarsoftware.io.JsonClassWriter
-import com.cedarsoftware.io.JsonGenerator
-import com.cedarsoftware.io.JsonIo
-import com.cedarsoftware.io.JsonObject
-import com.cedarsoftware.io.ReadOptionsBuilder
-import com.cedarsoftware.io.Resolver
-import com.cedarsoftware.io.WriteOptionsBuilder
-import com.cedarsoftware.io.WriterContext
 import com.github.conditioner.artemis.mod.ConfigurableMod
 import com.github.conditioner.artemis.mod.ScreenPosition
-import java.awt.Color
 import java.io.IOException
 import java.nio.charset.Charset
 import java.nio.file.AtomicMoveNotSupportedException
@@ -23,53 +13,6 @@ import java.util.HashMap
 import java.util.Locale
 
 object ModSettingsStore {
-	private object ColorJsonAdapter : ClassFactory, JsonClassWriter<Color> {
-		override fun newInstance(type: Class<*>, obj: JsonObject, resolver: Resolver): Any =
-			Color((obj["value"] as Number).toInt(), true)
-
-		override fun isObjectFinal(): Boolean = true
-
-		@Throws(IOException::class)
-		override fun write(
-			color: Color,
-			showType: Boolean,
-			generator: JsonGenerator,
-			context: WriterContext,
-		) {
-			generator.writeFieldName("value").writeNumber(color.rgb)
-		}
-
-		override fun toData(color: Color): Any = mapOf("value" to color.rgb)
-	}
-
-	private val READ_OPTIONS =
-		ReadOptionsBuilder()
-			.classLoader(ModSettingsStore::class.java.classLoader)
-			.allowNanAndInfinity(true)
-			.coerceClass("java.awt.Color", Color::class.java)
-			.aliasTypeName(ScreenPosition::class.java, "me.danterus.artemis.mod.ScreenPosition")
-			.aliasTypeName(
-				ScreenPosition.Anchor::class.java,
-				$$"me.danterus.artemis.mod.ScreenPosition$Anchor",
-			)
-			.aliasTypeName(
-				ScreenPosition::class.java,
-				"com.github.conditoner.artemis.mod.ScreenPosition",
-			)
-			.aliasTypeName(
-				ScreenPosition.Anchor::class.java,
-				$$"com.github.conditoner.artemis.mod.ScreenPosition$Anchor",
-			)
-			.addClassFactory(Color::class.java, ColorJsonAdapter)
-			.build()
-	private val WRITE_OPTIONS =
-		WriteOptionsBuilder()
-			.prettyPrint(true)
-			.showTypeInfoMinimalLegacy()
-			.aliasTypeName(Color::class.java, "java.awt.Color")
-			.addCustomWrittenClass(Color::class.java, ColorJsonAdapter)
-			.build()
-
 	fun load(mod: ConfigurableMod): SettingValues =
 		load(Paths.get("Artemis", "settings"), mod)
 
@@ -107,7 +50,7 @@ object ModSettingsStore {
 				val file = settingsFile(directory, mod.id)
 				Files.createDirectories(directory)
 				val snapshot = HashMap(mod.settings.values.asMap())
-				val json = JsonIo.toJson(snapshot, WRITE_OPTIONS)
+				val json = SettingsFormat.encode(snapshot)
 				val pending = Files.createTempFile(directory, ".artemis-settings-", ".tmp")
 				temporary = pending
 				Files.newBufferedWriter(pending, Charset.defaultCharset()).use { it.write(json) }
@@ -143,14 +86,7 @@ object ModSettingsStore {
 
 	private fun readSettings(file: Path): HashMap<String, Any?> {
 		val json = Files.newBufferedReader(file, Charset.defaultCharset()).use { it.readText() }
-		val decoded = JsonIo.toJava(json, READ_OPTIONS).asClass(Any::class.java)
-		require(decoded is Map<*, *>) { "Settings must contain a map" }
-		return HashMap<String, Any?>().apply {
-			decoded.forEach { (key, value) ->
-				require(key is String) { "Settings keys must be strings" }
-				put(key, value)
-			}
-		}
+		return HashMap(SettingsFormat.decode(json))
 	}
 
 	private fun isValid(saved: Any?, fallback: Any?): Boolean {
