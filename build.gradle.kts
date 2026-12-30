@@ -8,7 +8,7 @@ plugins {
 }
 
 val javaReleases =
-	mapOf(":core" to 8, ":launcher" to 21, ":versions:1.8.9" to 8, ":versions:1.21.10" to 21)
+	mapOf(":core" to 8, ":versions:1.8.9" to 8, ":versions:1.21.10" to 21)
 
 allprojects {
 	group = "com.github.conditioner"
@@ -53,7 +53,7 @@ dependencies { kotlinFormatter("com.pinterest.ktlint:ktlint-cli:1.7.1") }
 val kotlinSources =
 	fileTree(projectDir) {
 		include("*.gradle.kts", "gradle/**/*.gradle.kts")
-		listOf("core", "launcher", "versions").forEach { include("$it/**/*.kt", "$it/**/*.gradle.kts") }
+		listOf("core", "versions").forEach { include("$it/**/*.kt", "$it/**/*.gradle.kts") }
 		exclude("**/build/**")
 	}
 
