@@ -6,16 +6,13 @@ After any native run, restore the world, settings, inventory and HUD positions, 
 
 ## Checked natively
 
-All runs were on macOS arm64. Evidence is in the folder named in each row.
+All runs were on macOS arm64. Evidence is in the folder named in each row. Results for culling, HUD Caching and the other [removed performance features](OPTIMIZATIONS.md#what-was-removed) no longer apply.
 
 | Area | What was seen | Not checked |
 | --- | --- | --- |
 | **1.8.9 on arm64 Java 8**, 2026-12-22, `.cache/arm64-support/` | Reached the main menu with Pylon's arm64 natives. The default Java lookup picks arm64 | Input and F11, an x86_64 launch |
 | **1.21.10 on arm64**, 2026-12-22, `.cache/arm64-support/`, `.cache/support-1.21.10/` | Title screen, logo, icons and catalogue fade. `CloseGameEvent` fired once and the game quit cleanly | Other GUI scales, x86_64 macOS |
-| **Cached Fancy Clouds**, 2026-12-18, `.cache/cloud-cache/` | On and off differ by 3 to 22 of 1.6 M pixels, all on cloud edges, below, inside and above the layer, and with Use VBOs on | Anaglyph, a dusk or rain transition |
-| **Region Terrain Renderer**, 2026-12-17, `.cache/region-renderer-m1-premerge/` | See [RENDERER.md](RENDERER.md#verification) | Visual parity and speed of multi-draw |
 | **Microsoft login**, 2026-12-23, `.cache/microsoft-login/` | 1.8.9: real sign-in, single player, reused login, no token in the log or process list. 1.21.10: fabricated account only. A rejected login fails the task | A real 1.21.10 sign-in, an expired login, online servers, the IntelliJ configurations, Windows and Linux |
-| **Launcher**, 2026-12-26, `.cache/launcher-build/` | macOS arm64, Chrome: saved login and account skin, both versions opened signed in from Play, cancelling a build, no session token in the log or process list. DevLogin's code screen and cancelling it. Against a stand-in game: a failed build, mod switches, sign-out and exit after the window closes | Approving a new sign-in from the launcher, switching accounts, an expired login, quitting from the game's own menu, other browsers, Windows and Linux |
 | **Capes**, 2026-12-23, `.cache/capes/native/` | See [CAPES.md](CAPES.md#verification) | Other players on a server |
 | **Splash screen**, 2026-12-23, `.cache/splash/` | See [Splash screen](#splash-screen) | See the same section |
 | **Shared hook forms**, 2026-12-24, `.cache/hook-points/` in the main checkout | All 86 patched classes link on a JVM, and every changed instruction is a callback's new arguments or name. On both versions: the jump tile, reach, the Ender Chest HUD, and entity culling going from 1 to 4 pigs when off. | Custom capes, cached clouds after a world change, block entity culling by count |
@@ -25,10 +22,44 @@ All runs were on macOS arm64. Evidence is in the folder named in each row.
 | **Canvas HUDs, and vanilla menus restored**, 2026-12-26, `.cache/remove-replacements/game/` | See [Canvas HUDs and vanilla menus](#canvas-huds-and-vanilla-menus) | See the same section |
 | **Waypoints**, 2026-12-27, `.cache/waypoints/run/` | Both versions, simulated input, copied game folders: beam and label on a marked pillar from the front, turned, side, above, third person and while walking, through a wall, hidden with F1 and in another world or dimension. Creating, hiding, deleting, opening Edit, rebinding, the border and the last death waypoint | Servers, LAN, Realms, saving an edit, dying twice, other GUI scales, nausea, Maximum Distance, Windows and Linux |
 | **3D Skin Layers**, 2026-12-28, `.cache/skin-layers/run/` | See [SKIN_LAYERS.md](SKIN_LAYERS.md#verification) | See the same section |
+| **Performance features removed**, 2026-12-30, `.cache/remove-performance/` | See [Performance features removed](#performance-features-removed) | See the same section |
 | **Old Animations**, 2026-12-29, `.cache/legacy-animations/` | See [LEGACY_ANIMATIONS.md](LEGACY_ANIMATIONS.md#verification) | See the same section |
 | **Per-frame screen input**, 2026-12-18 | The hook loads and a world starts | The raised menu frame limit |
 
 These runs predate the December 2026 cleanup, which removed the legacy settings view and moved the input, platform and injector code. That cleanup was checked by building both clients and comparing the patched 1.8.9 bytecode with the previous build. On 2026-12-23 both clients also started offline and loaded their resources with no Artemis error in the log (`.cache/cleanup/native/`). **No world was entered and nothing was checked on screen.** Start with input, mouse motion, the Ender Chest view, Reach, the Legacy Animations first-person view and the settings menus.
+
+### Performance features removed
+
+The builds before and after ran the same script in copies of one game folder, opened a flat single-player world and were compared by eye. A test agent that is not in the source drove them.
+
+- **Both versions:** the world, clouds, hotbar, hand, the FPS HUD, the Modules menu and the HUD editor match, and on 1.8.9 also the CPS and Armor HUDs. A settings file saved by the old Optimizations mod loaded with both chat options off, and kept the removed keys when saved again.
+- **Chat:** the text shadow on both versions and the background on 1.8.9 changed at once when switched on.
+- **Not checked:** frame times, a normal generated world, water and stained glass, pumpkin, portal and vignette overlays, the other HUDs, servers, a physical mouse or keyboard, Windows, Linux and x86_64 macOS.
+
+### Hooks ported to Mixin
+
+`verifyMixins` applies all 28 mixins on 1.8.9, vanilla and OptiFine, and all 23 on 1.21.10, vanilla and Fabric. A mixin broken on purpose made it fail.
+
+On 2026-12-30 the build before the port and the agent build ran the same script in copies of one flat world. Test players were placed by a test agent that is not in the source. Screenshots were compared by eye, with the mods off and on.
+
+- **Both versions:** nametags, capes, skin layers, player heads, waypoints, HUDs, chat, the survival inventory, and the jump, attack, key and container events.
+- **1.8.9:** Old Animations in first and third person, hurt shake, red armor, health flashing, item physics, custom FOV, the menu frame limit, the hit delay, mouse look and pack icon scaling.
+- **1.21.10:** the elytra without a cape texture, and the loading screen during a reload.
+- **OptiFine** differs only by its own shorter cape while sneaking and its own cosmetics.
+- **After the old injectors and launch code were deleted**, all four setups were run again and still match. The development client reaches the title screen on both versions.
+- **Loaders:** the development client reaches the title screen with `optifine`, `fabric` and vanilla, and Fabric loaded a test mod from the `mods` folder.
+- **Fabric mods:** 1.21.10 with Sodium 0.7.3, Lithium 0.20.1, EntityCulling 1.12.3 and Fabric API 0.138.4 looks the same as Fabric alone in every scene, and all 17 mod settings pages open, save and reload. With players behind a wall, EntityCulling skips them while their name tags keep the Artemis style and waypoints stay visible. Frame rates, a normal generated world and Sodium's settings screen were not checked.
+- **1.8.9 splash:** the moon, lockup and title appear in order through the development client.
+- **Not checked:** Microsoft login through the development client, a Minecraft Launcher install, a cape's elytra texture, Use Items While Digging, Ender Chest contents, Toggle Sprint and Sneak, frame times, servers, other Fabric mods, a physical mouse or keyboard, Windows, Linux and x86_64 macOS.
+
+### Slimmer libraries
+
+Replacing json-io and shrinking Kotlin took `Artemis.jar` from 6.47 MB to 2.99 MB on 2026-12-30.
+
+- **Settings:** the json-io store and the new one read 11,394 saved files (100 distinct) identically, and each reads what the other saves. Files without a shared color are written byte for byte the same.
+- **Kotlin:** every Kotlin and core member the version JARs refer to is present, and `core` lost no class.
+- **In game:** the scripted scenes match in all four setups. The HUD editor, the Modules menu and every mod's settings open, save and load again.
+- **Not checked:** clicking through the menus by hand, and the items listed above.
 
 ### Splash screen
 
@@ -115,9 +146,7 @@ The FPS, CPS and Reach HUDs share `HudTag`, colour copies moved to `util/Colors.
 
 ## Checked offline only
 
-The patched classes pass bytecode verification and patching twice changes nothing, but these have not been checked in-game: the Entity Culling cases listed under [Shared rules](#shared-rules), Particle Culling, Builder Threads, Async Nearby Rebuilds, Fast Visibility Search, Fast Translucent Sorting, Text Mesh Cache, HUD Caching, and the 1.21.10 HUDs and mods other than Frame Rate and Capes.
-
-`QuadSorter` matched both vanilla sorts on 7,225 seeded arrays, and the patched sorters matched vanilla's output on thousands of runs.
+The patched classes pass bytecode verification and patching twice changes nothing, but these have not been checked in-game: the 1.21.10 HUDs and mods other than Frame Rate and Capes.
 
 ## Smoke test, both versions
 
@@ -146,7 +175,8 @@ At GUI scales 1 to 4, with Reduce motion on and off:
 - **Capes:** Mojang capes unchanged and nothing sent to `s.optifine.net` while off. Then a player with an OptiFine cape, one with only a Mojang cape and one with neither. Transparent capes, the Cape setting, invisibility, rejoining, and elytra on 1.21.10.
 - **Coordinates:** compare with F3, including third person, both sides of zero and the Nether conversion.
 - **CPS and Keystrokes:** steady clicking, holding, and rebinding to other keys and mouse buttons, including Right Control. The jump tile lights only for your own jumps.
-- **FPS:** each token, and CSV rows only while recording. `FramePhases.discarded` stays flat.
+- **Chat:** Text Shadow on both versions and Background on 1.8.9, then vanilla with the mod off.
+- **FPS:** each token.
 - **Inventory:** compare with the real inventory. Open and close a real Ender Chest, then a renamed chest, then leave the world.
 - **Latency:** single player, a server, and disconnecting during a ping. Include offline play, which once caused a null pointer error here.
 - **Mouse Strokes:** both modes, stopping in menus and on lost focus.
@@ -157,28 +187,6 @@ At GUI scales 1 to 4, with Reduce motion on and off:
 - **Toggle Sprint/Sneak:** a tap under 500 ms latches and a longer hold does not. A tap within one tick counts. On 1.21.10, vanilla's own Toggle option takes over.
 - **1.8.9 only:** FOV, Item Physics, Legacy Animations and Borderless Window, including F11 with Pylon.
 - **Permanent 1.8.9 fixes:** after a miss in survival the next click attacks, the click that refocuses the window does not, there is no long freeze entering or leaving a world, and large pack icons still show.
-
-## Optimizations
-
-For each: compare with the setting off, then with the mod off, which must restore vanilla.
-
-- **Entity Culling:** F3's entity count drops behind a wall. Nothing pops in at corners or doorways. Check third person, riding, nametags through walls, beacons, double chests, glass and leaves. On 1.21.10 also check spectator mode, glowing mobs, guardian and end crystal beams, and leashes.
-- **Particle Culling:** F3's `P:` does not change, so compare the profiler's `particles` section while facing away from many particles. Look for pop-in at screen edges with explosions, rain, fireworks and item pickups.
-- **Builder Threads:** changes need a game restart. F3's `aB` rests at threads + 3 (5 in vanilla). F3+A must not hang or change the thread count.
-- **Async Nearby Rebuilds:** `build near` leaves the profiler. Block changes in your own section may appear a frame or more late.
-- **Fast Visibility Search:** F3's `C:` matches with the setting on and off from one spot. Look for holes in caves, underwater, above and below the world, in spectator mode inside blocks, after `/tp`, and after a render distance change.
-- **Region Terrain Renderer:** the list in [RENDERER.md](RENDERER.md#verification).
-- **Cached Fancy Clouds:** open the Artemis screen, which pauses single player, and compare F2 screenshots. Then rejoin, change render distance and press F3+T.
-- **Fast Translucent Sorting:** nothing on screen should change. Look at water, stained glass and ice from many angles, and on 1.21.10 at translucent entities and items.
-
-### HUD and text caching (1.8.9)
-
-Both settings stay off by default until this passes.
-
-- With each setting on and off, compare screenshots of the hotbar, chat, scoreboard, tab list, boss bar, title, action bar and nametags. Text must keep its colour, shadow and formatting, and `§k` must still scramble.
-- With HUD Caching on, check translucent HUD backgrounds, item icons, pumpkin, portal, vignette and the crosshair's inverted colour. Mouse Strokes stays smooth.
-- Resize the window, change GUI scale, open menus and the HUD editor, and press F3+T. Nothing should be stale, missing or doubled.
-- Record FPS with both off, each on, and both on.
 
 ## Known limitations
 

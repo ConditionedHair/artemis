@@ -28,13 +28,13 @@ Open Right Shift, choose Mods, then enable **Old Animations**. The mod is off by
 
 - `ClassicItemPose` holds the 1.7.10 transforms. The item is then drawn with the `NONE` camera
   transform, so its model's own 1.8 display settings never apply. Nothing is corrected by eye.
-- `LayerHeldItemInjector` moves the hand by the sneaking model's 0.2 blocks before the arm is applied,
+- `LayerHeldItemMixin` moves the hand by the sneaking model's 0.2 blocks before the arm is applied,
   and undoes vanilla's 0.203125 after it, so items stay in the hand.
-- `ModelBipedInjector` removes the 30 degree inward turn 1.8 added to the blocking arm. The 1.7
+- `ModelBipedMixin` removes the 30 degree inward turn 1.8 added to the blocking arm. The 1.7
   blocking pose needs a straight arm.
 - `Minecraft189ItemGlint` maps the sprite's atlas coordinates back to 0 to 1 in the texture matrix.
   1.7 drew two layers in the hand. In a slot only its first layer showed, because that layer cleared
-  the alpha the second one was multiplied by. The slot glint leaves alpha alone, for HUD Caching.
+  the alpha the second one was multiplied by. The slot glint leaves alpha alone.
 - `SneakCamera` moves the whole 0.08 blocks down in one tick and 60% of the rest up each tick, as 1.7 did.
 - The swing restarts on the client tick, not when the HUD draws, so it also works with F1.
 - A cast rod is shown as a stick in third person, as in 1.7. Armour stands are left alone.
@@ -54,4 +54,4 @@ Evidence is in `.cache/legacy-animations/`.
 
 **Not checked:** a side-by-side with a real 1.7.10 client, servers and anti-cheats, resource packs,
 drinking, mobs holding items, Red Armor on Damage, the separate item switches, Sneak Speed other than
-1, HUD Caching with the slot glint, Windows and Linux.
+1, Windows and Linux.

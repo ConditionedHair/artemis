@@ -40,9 +40,7 @@ did not answer over HTTPS when checked on 2026-12-23. Nothing is sent while the 
 - **1.8.9:** `AbstractClientPlayer.getLocationCape` passes its result through the mod. A released
   location is pointed at the shared missing texture, because `TextureManager.deleteTexture` keeps
   the old texture object, and its pixels, in its map.
-- **1.21.10:** `AbstractClientPlayer.getSkin` returns a skin with the replaced cape. Vanilla's
-  frames declare the player dead after the first branch, so the injector marks it live again before
-  reading it at the return. A null elytra lets vanilla fall back to the cape texture under its own
+- **1.21.10:** `AbstractClientPlayer.getSkin` returns a skin with the replaced cape. A null elytra lets vanilla fall back to the cape texture under its own
   Cape setting. `CapeLayer.submit` draws Artemis textures with `entityCutoutNoCull`, because vanilla's
   `entitySolid` paints transparent pixels; vanilla capes keep `entitySolid`.
 
