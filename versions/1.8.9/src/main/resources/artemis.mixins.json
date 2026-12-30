@@ -16,6 +16,7 @@
     "GuiScreenMixin",
     "ItemRendererMixin",
     "LayerArmorBaseMixin",
+    "LayerCapeMixin",
     "LayerHeldItemMixin",
     "MinecraftMixin",
     "ModelBakeryMixin",

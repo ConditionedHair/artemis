@@ -19,6 +19,7 @@ import com.github.conditioner.artemis.mod.impl.reach.ReachHud
 import com.github.conditioner.artemis.mod.impl.resourcepack.ResourcePackHud
 import com.github.conditioner.artemis.mod.impl.skinlayers.SkinLayersMod
 import com.github.conditioner.artemis.mod.impl.togglesprintsneak.ToggleSprintSneakMod
+import com.github.conditioner.artemis.mod.impl.waveycapes.WaveyCapesMod
 import com.github.conditioner.artemis.mod.impl.waypoints.WaypointsMod
 import com.github.conditioner.artemis.mod.impl.windowedfullscreen.WindowedFullscreenMod
 import com.github.conditioner.artemis.mod.settings.ModSettingsStore
@@ -46,6 +47,7 @@ object ModRegistry {
 			Registration(ResourcePackHud, ::ResourcePackHud),
 			Registration(NametagsMod, ::NametagsMod),
 			Registration(SkinLayersMod, ::SkinLayersMod),
+			Registration(WaveyCapesMod, ::WaveyCapesMod),
 			Registration(WaypointsMod, ::WaypointsMod),
 			Registration(ToggleSprintSneakMod, ::ToggleSprintSneakMod),
 			Registration(FreelookMod, ::FreelookMod),

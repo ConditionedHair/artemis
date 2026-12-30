@@ -89,10 +89,11 @@ Give each version its own Game Directory. When updating from an earlier build, r
 - Settings are saved under `Artemis/settings/` in the game directory.
 - Artemis has only its built-in mods. For better performance add OptiFine on 1.8.9 or Fabric mods on 1.21.10.
 - Artemis does not draw OptiFine capes itself. On 1.8.9, play with OptiFine to see them.
+- Wavey Capes animates any cape the game draws, including OptiFine's. The idea comes from tr7zw's [WaveyCapes](https://github.com/tr7zw/WaveyCapes); the code is Artemis's own.
 
 | Mods | 1.8.9 | 1.21.10 |
 | --- | --- | --- |
-| 3D Skin Layers, Armor, Chat, Coordinates, CPS, FPS, Freelook, Inventory, Keystrokes, Mouse Strokes, Nametags, Ping, Potions, Reach, Resource Pack, Toggle Sprint/Sneak, Waypoints | Yes | Yes (some options differ) |
+| 3D Skin Layers, Armor, Chat, Coordinates, CPS, FPS, Freelook, Inventory, Keystrokes, Mouse Strokes, Nametags, Ping, Potions, Reach, Resource Pack, Toggle Sprint/Sneak, Wavey Capes, Waypoints | Yes | Yes (some options differ) |
 | FOV Modifier, Item Physics, Old Animations, Windowed Fullscreen | Yes | No |
 
 Four 1.8.9 fixes are always on and have no settings:
