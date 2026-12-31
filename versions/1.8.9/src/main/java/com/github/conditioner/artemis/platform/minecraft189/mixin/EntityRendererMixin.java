@@ -5,8 +5,10 @@ import com.github.conditioner.artemis.event.impl.RenderGuiEvent;
 import com.github.conditioner.artemis.mod.VanillaOverrides;
 import com.github.conditioner.artemis.platform.minecraft189.Minecraft189Freelook;
 import com.github.conditioner.artemis.platform.minecraft189.Minecraft189OldAnimations;
+import com.github.conditioner.artemis.platform.minecraft189.Minecraft189VolumetricClouds;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.EntityRenderer;
+import net.minecraft.client.renderer.RenderGlobal;
 import net.minecraft.entity.Entity;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -75,5 +77,31 @@ abstract class EntityRendererMixin {
 	)
 	private float artemis$hurtShakeAngle(float vanilla) {
 		return VanillaOverrides.INSTANCE.hurtShakeAngle(vanilla);
+	}
+
+	@Inject(method = "renderCloudsCheck", at = @At("HEAD"), cancellable = true)
+	private void artemis$replaceClouds(RenderGlobal renderer, float partialTicks, int pass, CallbackInfo callback) {
+		if (Minecraft189VolumetricClouds.INSTANCE.replacesVanilla(partialTicks)) callback.cancel();
+	}
+
+	@Inject(
+		method = "renderWorldPass",
+		at = @At(
+			value = "INVOKE",
+			target = "Lnet/minecraft/client/particle/EffectRenderer;renderLitParticles(Lnet/minecraft/entity/Entity;F)V"
+		),
+		allow = 1
+	)
+	private void artemis$renderCloudsAbove(int pass, float partialTicks, long finishTime, CallbackInfo callback) {
+		Minecraft189VolumetricClouds.INSTANCE.renderBeforeParticles(partialTicks);
+	}
+
+	@Inject(
+		method = "renderWorldPass",
+		at = @At(value = "FIELD", target = "Lnet/minecraft/client/renderer/EntityRenderer;renderHand:Z"),
+		allow = 1
+	)
+	private void artemis$renderCloudsBelow(int pass, float partialTicks, long finishTime, CallbackInfo callback) {
+		Minecraft189VolumetricClouds.INSTANCE.renderAfterWater(partialTicks);
 	}
 }

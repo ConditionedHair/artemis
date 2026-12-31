@@ -20,6 +20,7 @@ import com.github.conditioner.artemis.mod.impl.resourcepack.ResourcePackHud
 import com.github.conditioner.artemis.mod.impl.shulkerpreview.ShulkerPreviewMod
 import com.github.conditioner.artemis.mod.impl.skinlayers.SkinLayersMod
 import com.github.conditioner.artemis.mod.impl.togglesprintsneak.ToggleSprintSneakMod
+import com.github.conditioner.artemis.mod.impl.volumetricclouds.VolumetricCloudsMod
 import com.github.conditioner.artemis.mod.impl.waveycapes.WaveyCapesMod
 import com.github.conditioner.artemis.mod.impl.waypoints.WaypointsMod
 import com.github.conditioner.artemis.mod.impl.windowedfullscreen.WindowedFullscreenMod
@@ -49,6 +50,7 @@ object ModRegistry {
 			Registration(NametagsMod, ::NametagsMod),
 			Registration(ShulkerPreviewMod, ::ShulkerPreviewMod),
 			Registration(SkinLayersMod, ::SkinLayersMod),
+			Registration(VolumetricCloudsMod, ::VolumetricCloudsMod),
 			Registration(WaveyCapesMod, ::WaveyCapesMod),
 			Registration(WaypointsMod, ::WaypointsMod),
 			Registration(ToggleSprintSneakMod, ::ToggleSprintSneakMod),
