@@ -28,9 +28,6 @@ object ArtemisClient {
 	lateinit var version: GameVersion
 		private set
 
-	val initialized: Boolean
-		get() = ::version.isInitialized
-
 	val platform: GamePlatform
 		get() = version.platform
 
