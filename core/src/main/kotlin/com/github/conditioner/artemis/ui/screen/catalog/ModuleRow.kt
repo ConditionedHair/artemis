@@ -15,11 +15,14 @@ import com.github.conditioner.artemis.ui.render.UiIcon
 import com.github.conditioner.artemis.ui.render.fitText
 import com.github.conditioner.artemis.ui.theme.Theme
 import com.github.conditioner.artemis.ui.theme.colorScheme
-import com.github.conditioner.artemis.util.withAlpha
+import com.github.conditioner.artemis.util.faded
 
 internal class ModuleRow(val mod: ConfigurableMod, width: Double, private val current: () -> Boolean) :
 	Button(mod.displayName, ButtonLook.GHOST) {
 	private val on = Animated(enabledShare(), MotionToken.TOUCH, essential = true)
+
+	private val chosen = Animated(0.0, MotionToken.TOUCH, essential = true)
+	private val line = Animated(0.0, MotionToken.ARRIVE)
 
 	init {
 		bounds = BoundingBox(width = width, height = HEIGHT)
@@ -36,16 +39,14 @@ internal class ModuleRow(val mod: ConfigurableMod, width: Double, private val cu
 
 	override fun render(renderer: GuiRenderer) {
 		on.animateTo(enabledShare())
-		val chosen = current()
-		when {
-			chosen -> rectangle(renderer, 0.0, 0.0, measuredWidth, measuredHeight, colorScheme.raised)
-			highlight > 0.0 -> {
-				val fill = colorScheme.hover
-				rectangle(renderer, 0.0, 0.0, measuredWidth, measuredHeight, fill.withAlpha((255 * highlight).toInt()))
-			}
-		}
-		val line = if (chosen) colorScheme.white else colorScheme.line
-		rectangle(renderer, 0.0, measuredHeight - Theme.STROKE, measuredWidth, Theme.STROKE, line)
+		val target = if (current()) 1.0 else 0.0
+		chosen.animateTo(target)
+		line.animateTo(target)
+		rectangle(renderer, 0.0, 0.0, measuredWidth, measuredHeight, colorScheme.hover.faded(highlight))
+		rectangle(renderer, 0.0, 0.0, measuredWidth, measuredHeight, colorScheme.raised.faded(chosen.value))
+		val lineTop = measuredHeight - Theme.STROKE
+		rectangle(renderer, 0.0, lineTop, measuredWidth, Theme.STROKE, colorScheme.line)
+		rectangle(renderer, 0.0, lineTop, measuredWidth * line.value, Theme.STROKE, colorScheme.white)
 		focusRing(renderer, 3.0, 3.0, measuredWidth - 6.0, measuredHeight - 6.0, Theme.CONTROL_RADIUS)
 		UiIcon.forModule(mod.id)
 			.draw(

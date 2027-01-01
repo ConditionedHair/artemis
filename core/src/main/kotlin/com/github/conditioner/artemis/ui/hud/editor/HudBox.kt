@@ -3,6 +3,7 @@ package com.github.conditioner.artemis.ui.hud.editor
 import com.github.conditioner.artemis.client.ArtemisClient.platform
 import com.github.conditioner.artemis.mod.HudMod
 import com.github.conditioner.artemis.mod.ScreenPosition
+import com.github.conditioner.artemis.ui.hud.HudGlide
 
 private const val FIRST_THIRD = 0.3333333432674408
 private const val SECOND_THIRD = 0.6666666865348816
@@ -28,8 +29,9 @@ internal class HudBox(val mod: HudMod, val x: Double, val y: Double, val width: 
 
 internal fun HudMod.box(): HudBox = withLayout {
 	val position = position.value
-	val scale = scale.value
-	HudBox(this, position.absoluteX(this), position.absoluteY(this), realWidth * scale, realHeight * scale)
+	val shift = HudGlide.shift(this)
+	val scale = scale.value * shift.scale
+	HudBox(this, position.absoluteX(this) + shift.x, position.absoluteY(this) + shift.y, realWidth * scale, realHeight * scale)
 }
 
 internal fun HudMod.moveTo(x: Double, y: Double) = withLayout {

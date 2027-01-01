@@ -6,6 +6,7 @@ import com.github.conditioner.artemis.ui.component.Size
 import com.github.conditioner.artemis.ui.motion.Animated
 import com.github.conditioner.artemis.ui.motion.Motion
 import com.github.conditioner.artemis.ui.motion.MotionToken
+import com.github.conditioner.artemis.ui.motion.Span
 import com.github.conditioner.artemis.ui.render.GuiRenderer
 import com.github.conditioner.artemis.ui.render.fitText
 import com.github.conditioner.artemis.ui.theme.colorScheme
@@ -13,7 +14,7 @@ import com.github.conditioner.artemis.util.withAlpha
 
 class Toggle(var checked: Boolean = false) : Button() {
 	private val changes = ChangeListeners<Boolean>()
-	private val knob = Animated(if (checked) 1.0 else 0.0, MotionToken.TOUCH)
+	private val knob = Span(restingLeft(), restingLeft() + THUMB, MotionToken.LEAD, MotionToken.LINE)
 	private val fill = Animated(if (checked) 1.0 else 0.0, MotionToken.TOUCH, essential = true)
 
 	init {
@@ -23,6 +24,8 @@ class Toggle(var checked: Boolean = false) : Button() {
 		}
 	}
 
+	private fun restingLeft() = if (checked) TRACK_WIDTH - INSET - THUMB else INSET
+
 	fun onChange(listener: (Boolean) -> Unit) = changes.add(listener)
 
 	override fun intrinsicSize(renderer: GuiRenderer) =
@@ -30,7 +33,7 @@ class Toggle(var checked: Boolean = false) : Button() {
 
 	override fun render(renderer: GuiRenderer) {
 		val on = if (checked) 1.0 else 0.0
-		knob.animateTo(on)
+		knob.moveTo(restingLeft(), restingLeft() + THUMB)
 		fill.animateTo(on)
 		val x = measuredWidth - TRACK_WIDTH
 		val y = (measuredHeight - TRACK_HEIGHT) / 2
@@ -44,10 +47,10 @@ class Toggle(var checked: Boolean = false) : Button() {
 		if (fill.value > 0.0) {
 			roundedRectangle(renderer, x, y, TRACK_WIDTH, TRACK_HEIGHT, radius, white.withAlpha((255 * fill.value).toInt()))
 		}
-		val inset = (TRACK_HEIGHT - THUMB) / 2
-		val travel = TRACK_WIDTH - THUMB - inset * 2
-		val thumb = Motion.mix(if (effectiveEnabled) colorScheme.muted else colorScheme.line, colorScheme.onWhite, fill.value)
-		roundedRectangle(renderer, x + inset + travel * knob.value, y + inset, THUMB, THUMB, THUMB / 2, thumb)
+		val thumb = Motion.mix(if (effectiveEnabled) colorScheme.muted else colorScheme.line, colorScheme.onWhite, (fill.value - INK_START) / INK_SPAN)
+		val reach = Motion.travel(PRESS_REACH * pressure)
+		val thumbLeft = knob.start - if (checked) reach else 0.0
+		roundedRectangle(renderer, x + thumbLeft, y + INSET, knob.end - knob.start + reach, THUMB, THUMB / 2, thumb)
 		if (text.isEmpty()) return
 		val size = styles.fontSize
 		text(renderer, renderer.fitText(text, (x - GAP).coerceAtLeast(0.0) / size), 0.0, textTop(renderer, size), size = size)
@@ -58,6 +61,10 @@ class Toggle(var checked: Boolean = false) : Button() {
 		private const val TRACK_HEIGHT = 10.0
 		private const val HIT_HEIGHT = 18.0
 		private const val THUMB = 6.0
+		private const val INSET = (TRACK_HEIGHT - THUMB) / 2
+		private const val PRESS_REACH = 2.0
 		private const val GAP = 6.0
+		private const val INK_START = 0.3
+		private const val INK_SPAN = 0.15
 	}
 }

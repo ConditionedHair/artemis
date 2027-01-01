@@ -9,6 +9,7 @@ import com.github.conditioner.artemis.ui.component.ValueComponent
 import com.github.conditioner.artemis.ui.motion.Animated
 import com.github.conditioner.artemis.ui.motion.Motion
 import com.github.conditioner.artemis.ui.motion.MotionToken
+import com.github.conditioner.artemis.ui.motion.Span
 import com.github.conditioner.artemis.ui.render.GuiRenderer
 import com.github.conditioner.artemis.ui.style.ComponentStyles
 import com.github.conditioner.artemis.ui.theme.Theme
@@ -22,12 +23,9 @@ class Segmented<T>(
 	private class Segment(val start: Double, val width: Double)
 
 	var value: T = value
-		set(next) {
-			field = next
-			slide.animateTo(selectedIndex().toDouble())
-		}
 
-	private val slide = Animated(options.indexOf(value).coerceAtLeast(0).toDouble(), MotionToken.LINE)
+	private val underline = Span(0.0, 0.0)
+	private val lit = options.map { Animated(if (it == value) 1.0 else 0.0, MotionToken.TOUCH, essential = true) }
 	private var segments = emptyList<Segment>()
 
 	init {
@@ -61,22 +59,22 @@ class Segmented<T>(
 	fun fits(renderer: GuiRenderer, width: Double) = intrinsicSize(renderer).width <= width
 
 	override fun render(renderer: GuiRenderer) {
+		val unplaced = segments.isEmpty()
 		segments = segments(renderer)
+		val current = segments[selectedIndex()]
+		if (unplaced) underline.snapTo(current.start, current.start + current.width)
+		else underline.moveTo(current.start, current.start + current.width)
 		focusRing(renderer, 0.0, 2.0, measuredWidth, measuredHeight - 4.0, Theme.CONTROL_RADIUS)
-		val current = options.indexOf(value)
 		options.forEachIndexed { index, option ->
-			val chosen = effectiveEnabled && index == current
-			val color = if (chosen) colorScheme.white else colorScheme.muted
+			lit[index].animateTo(if (effectiveEnabled && option == value) 1.0 else 0.0)
+			val color = Motion.mix(colorScheme.muted, colorScheme.white, lit[index].value)
 			text(renderer, label(option), segments[index].start, textTop(renderer, styles.fontSize), color, styles.fontSize)
 		}
-		val from = segments[slide.value.toInt().coerceIn(segments.indices)]
-		val to = segments[(slide.value.toInt() + 1).coerceIn(segments.indices)]
-		val share = slide.value - slide.value.toInt()
 		rectangle(
 			renderer,
-			Motion.mix(from.start, to.start, share),
+			underline.start,
 			measuredHeight - UNDERLINE_RISE,
-			Motion.mix(from.width, to.width, share),
+			underline.end - underline.start,
 			Theme.STROKE,
 			if (effectiveEnabled) colorScheme.white else colorScheme.line,
 		)

@@ -11,6 +11,7 @@ import com.github.conditioner.artemis.ui.layout.StackLayout
 import com.github.conditioner.artemis.ui.motion.Animated
 import com.github.conditioner.artemis.ui.motion.Motion
 import com.github.conditioner.artemis.ui.motion.MotionToken
+import com.github.conditioner.artemis.ui.motion.TextChange
 import com.github.conditioner.artemis.ui.render.GlyphShape
 import com.github.conditioner.artemis.ui.render.Glyphs
 import com.github.conditioner.artemis.ui.render.GuiRenderer
@@ -18,6 +19,7 @@ import com.github.conditioner.artemis.ui.render.fitText
 import com.github.conditioner.artemis.ui.style.ComponentStyles
 import com.github.conditioner.artemis.ui.theme.Theme
 import com.github.conditioner.artemis.ui.theme.colorScheme
+import com.github.conditioner.artemis.util.faded
 import java.awt.Color
 
 enum class ButtonLook {
@@ -34,6 +36,12 @@ open class Button(
 ) : ComponentWithChildren<ComponentStyles>() {
 	private val hoverFade = Animated(0.0, MotionToken.TOUCH, essential = true)
 
+	private val press = Animated(0.0, MotionToken.TOUCH, essential = true)
+	private val caption = TextChange()
+
+	protected val pressure: Double
+		get() = press.value
+
 	protected val highlight: Double
 		get() = hoverFade.value
 
@@ -45,7 +53,10 @@ open class Button(
 			borderRadius = Theme.CONTROL_RADIUS
 		}
 		on<Pressed> { it.consume() }
-		on<Updated> { hoverFade.animateTo(if (effectiveEnabled && (pressed || hovered)) 1.0 else 0.0) }
+		on<Updated> {
+			hoverFade.animateTo(if (effectiveEnabled && (pressed || hovered)) 1.0 else 0.0)
+			press.animateTo(if (effectiveEnabled && pressed) 1.0 else 0.0)
+		}
 		on<KeyPressed> {
 			if (it.key == KeyMapping.KEY_ENTER || it.key == KeyMapping.KEY_SPACE) {
 				it.consume()
@@ -75,7 +86,9 @@ open class Button(
 			glyph(renderer, glyph, x, GLYPH_SIZE, ink())
 			x += GLYPH_SIZE + GLYPH_GAP
 		}
-		text(renderer, renderer.fitText(text, (measuredWidth - x) / size + ROUNDING), x, textTop(renderer, size), ink(), size)
+		caption.show(text)
+		val shown = renderer.fitText(text, (measuredWidth - x) / size + ROUNDING)
+		text(renderer, shown, x, textTop(renderer, size) + caption.rise, ink().faded(caption.opacity), size)
 	}
 
 	protected fun glyph(renderer: GuiRenderer, shape: GlyphShape, x: Double, size: Double, color: Color) =
@@ -91,7 +104,7 @@ open class Button(
 			return
 		}
 		if (look == ButtonLook.GHOST || look == ButtonLook.DANGER) return
-		if (pressed) roundedRectangle(renderer, 0.0, 0.0, measuredWidth, measuredHeight, radius, colorScheme.raised)
+		if (pressure > 0.0) roundedRectangle(renderer, 0.0, 0.0, measuredWidth, measuredHeight, radius, colorScheme.raised.faded(pressure))
 		val edge = if (effectiveEnabled) Motion.mix(colorScheme.lineStrong, colorScheme.white, highlight) else colorScheme.line
 		outline(renderer, 0.0, 0.0, measuredWidth, measuredHeight, radius, edge)
 	}

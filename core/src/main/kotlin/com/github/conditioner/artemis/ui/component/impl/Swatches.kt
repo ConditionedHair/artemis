@@ -11,6 +11,7 @@ import com.github.conditioner.artemis.ui.render.GuiRenderer
 import com.github.conditioner.artemis.ui.style.ComponentStyles
 import com.github.conditioner.artemis.ui.theme.Theme
 import com.github.conditioner.artemis.ui.theme.colorScheme
+import com.github.conditioner.artemis.util.faded
 import com.github.conditioner.artemis.util.opaque
 import java.awt.Color
 
@@ -19,6 +20,7 @@ class Swatches(
 	var value: Color,
 ) : ValueComponent<Color, ComponentStyles>() {
 	private val ring = Animated(selectedIndex().toDouble(), MotionToken.LINE)
+	private val ringShown = Animated(if (selectedIndex() >= 0) 1.0 else 0.0, MotionToken.TOUCH, essential = true)
 
 	init {
 		focusable = true
@@ -42,10 +44,14 @@ class Swatches(
 
 	override fun render(renderer: GuiRenderer) {
 		val selected = selectedIndex()
-		if (selected >= 0) ring.animateTo(selected.toDouble()) else ring.snapTo(-1.0)
+		if (selected >= 0) {
+			if (ringShown.target > 0.0) ring.animateTo(selected.toDouble()) else ring.snapTo(selected.toDouble())
+		}
+		ringShown.animateTo(if (selected >= 0) 1.0 else 0.0)
 		val centreY = measuredHeight / 2
 		focusRing(renderer, 0.0, centreY - 7.0, measuredWidth, 14.0, Theme.CONTROL_RADIUS)
-		if (selected >= 0) outline(renderer, STEP / 2 + STEP * ring.value - 6.0, centreY - 6.0, 12.0, 12.0, 6.0, colorScheme.white)
+		val ringColor = colorScheme.white.faded(ringShown.value)
+		if (ringShown.value > 0.0) outline(renderer, STEP / 2 + STEP * ring.value - 6.0, centreY - 6.0, 12.0, 12.0, 6.0, ringColor)
 		colors.forEachIndexed { index, color ->
 			val cx = STEP / 2 + STEP * index
 			roundedRectangle(renderer, cx - 4.0, centreY - 4.0, 8.0, 8.0, 4.0, color.opaque())

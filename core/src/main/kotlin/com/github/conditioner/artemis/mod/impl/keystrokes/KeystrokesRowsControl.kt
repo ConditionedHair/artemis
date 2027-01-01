@@ -42,7 +42,7 @@ internal class KeystrokesRowsControl(
 				gap = Gap(4.0)
 			}
 			children(
-				Toggle().configure {
+				Toggle(shown.getValue(order.value[index]).value).configure {
 					fillWidth = true
 					onChange { shown.getValue(order.value[index]).value = it }
 					on<Updated> {

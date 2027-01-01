@@ -28,13 +28,13 @@ class ModSettingsScreen(private val mod: ConfigurableMod) : MenuScreen() {
 
 	override fun content(): List<Component<*>> =
 		listOfNotNull(
-			horizontalLine(Theme.STROKE, HEADER_HEIGHT, PANEL_WIDTH - Theme.STROKE * 2),
-			Button(look = ButtonLook.GHOST, glyph = GlyphShape.BACK).configure {
+			stage.draw(horizontalLine(Theme.STROKE, HEADER_HEIGHT, PANEL_WIDTH - Theme.STROKE * 2), 60),
+			stage.settle(Button(look = ButtonLook.GHOST, glyph = GlyphShape.BACK), 40).configure {
 				bounds = BoundingBox(PANE_PADDING, 14.5, 16.0)
 				on<Clicked> { closeMenu() }
 			},
-			Title(mod.displayName).configure { bounds = BoundingBox(TITLE_LEFT, 9.0, TITLE_WIDTH, 20.0) },
-			Label(mod.description).configure {
+			stage.settle(Title(mod.displayName), 60).configure { bounds = BoundingBox(TITLE_LEFT, 9.0, TITLE_WIDTH, 20.0) },
+			stage.settle(Label(mod.description), 80).configure {
 				bounds = BoundingBox(TITLE_LEFT, 31.0, TITLE_WIDTH)
 				style {
 					fontSize = Theme.SMALL_SIZE
@@ -47,7 +47,7 @@ class ModSettingsScreen(private val mod: ConfigurableMod) : MenuScreen() {
 		)
 
 	private fun resetButton() =
-		Block().configure {
+		stage.settle(Block(), 80).configure {
 			bounds = BoundingBox(PANEL_WIDTH - PANE_PADDING - RESET_WIDTH, 14.5, RESET_WIDTH, Theme.CONTROL_HEIGHT)
 			layout { align = Align.END }
 			children(
@@ -60,7 +60,7 @@ class ModSettingsScreen(private val mod: ConfigurableMod) : MenuScreen() {
 
 	private fun settings(): Component<*> {
 		val pane = if (mod is HudMod) PANEL_WIDTH - PREVIEW_WIDTH else PANEL_WIDTH
-		return moduleSettings(mod, pane - PANE_PADDING * 2, gutter = 7.0).configure {
+		return moduleSettings(mod, pane - PANE_PADDING * 2, gutter = 7.0) { row, index -> stage.settle(row, 100L + index.coerceAtMost(10) * 24) }.configure {
 			bounds.x = PANE_PADDING
 			bounds.y = HEADER_HEIGHT + 10.0
 			bounds.height = PANEL_HEIGHT - HEADER_HEIGHT - 11.0
@@ -69,7 +69,7 @@ class ModSettingsScreen(private val mod: ConfigurableMod) : MenuScreen() {
 
 	private fun preview(): Component<*>? {
 		if (mod !is HudMod) return null
-		return HudPreview(mod).configure {
+		return stage.settle(HudPreview(mod), 140).configure {
 			val edge = Theme.STROKE
 			bounds =
 				BoundingBox(PANEL_WIDTH - PREVIEW_WIDTH, HEADER_HEIGHT + edge, PREVIEW_WIDTH - edge, PANEL_HEIGHT - HEADER_HEIGHT - edge * 2)

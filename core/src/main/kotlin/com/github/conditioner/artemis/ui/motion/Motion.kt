@@ -15,6 +15,8 @@ object Easings {
 
 	val standard = cubicBezier(0.2, 0.8, 0.2, 1.0)
 
+	val settle = cubicBezier(0.16, 1.0, 0.3, 1.0)
+
 	val exit = cubicBezier(0.4, 0.0, 1.0, 1.0)
 
 	fun cubicBezier(x1: Double, y1: Double, x2: Double, y2: Double): Easing {
@@ -57,7 +59,14 @@ object Easings {
 enum class MotionToken(val millis: Long, val easing: Easing) {
 	TOUCH(160, Easings.quick),
 	LINE(200, Easings.quick),
-	ENTER(220, Easings.quick),
+	LEAD(140, Easings.quick),
+	TRAIL(280, Easings.quick),
+	FOLD(240, Easings.quick),
+	SCROLL(220, Easings.settle),
+	ARRIVE(260, Easings.settle),
+	ENTER(320, Easings.settle),
+	GLIDE(360, Easings.settle),
+	DRAW(420, Easings.settle),
 	EXIT(140, Easings.exit),
 	CAMERA(260, Easings.standard),
 }
@@ -81,6 +90,10 @@ object Motion {
 		val linear = ((elapsedMillis - startMillis) / durationMillis).coerceIn(0.0, 1.0)
 		return easing.ease(linear)
 	}
+
+	fun travel(distance: Double) = if (reduced) 0.0 else distance
+
+	fun delay(millis: Long) = if (reduced) 0L else millis
 
 	fun mix(from: Double, to: Double, progress: Double) = from + (to - from) * progress
 

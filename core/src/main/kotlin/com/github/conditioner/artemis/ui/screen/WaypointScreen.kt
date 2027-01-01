@@ -35,7 +35,7 @@ class WaypointScreen(
 	private val original: Waypoint,
 	private val isNew: Boolean,
 	private val onBack: (() -> Unit)? = null,
-) : MenuScreen(fadesIn = onBack == null) {
+) : MenuScreen(if (onBack == null) MenuArrival.OPEN else MenuArrival.FORWARD) {
 	private var color = original.color
 	private var saved = false
 
@@ -62,13 +62,13 @@ class WaypointScreen(
 
 	private fun header(): List<Component<*>> =
 		listOf(
-			horizontalLine(Theme.STROKE, HEADER_HEIGHT, PANEL_WIDTH - Theme.STROKE * 2),
-			Button(look = ButtonLook.GHOST, glyph = GlyphShape.BACK).configure {
+			stage.draw(horizontalLine(Theme.STROKE, HEADER_HEIGHT, PANEL_WIDTH - Theme.STROKE * 2), 60),
+			stage.settle(Button(look = ButtonLook.GHOST, glyph = GlyphShape.BACK), 40).configure {
 				bounds = BoundingBox(PANE_PADDING, 14.5, 16.0)
 				on<Clicked> { closeMenu() }
 			},
-			Title(if (isNew) "New waypoint" else "Edit waypoint").configure { bounds = BoundingBox(46.0, 15.0, 260.0, 20.0) },
-			Button("Save", ButtonLook.PRIMARY).configure {
+			stage.settle(Title(if (isNew) "New waypoint" else "Edit waypoint"), 60).configure { bounds = BoundingBox(46.0, 15.0, 260.0, 20.0) },
+			stage.settle(Button("Save", ButtonLook.PRIMARY), 80).configure {
 				bounds = BoundingBox(PANEL_WIDTH - PANE_PADDING - 42.0, 14.5, 42.0)
 				on<Clicked> { save() }
 				on<Updated> { enabled = edited() != null }
@@ -91,6 +91,7 @@ class WaypointScreen(
 						field("Color", swatches()),
 						customColor(),
 					)
+					children.forEachIndexed { index, row -> stage.settle(row, 100L + index * 24) }
 				}
 			)
 		}

@@ -3,17 +3,20 @@ package com.github.conditioner.artemis.ui.component.impl
 import com.github.conditioner.artemis.ui.callback.Clicked
 import com.github.conditioner.artemis.ui.component.ChangeListeners
 import com.github.conditioner.artemis.ui.component.Size
+import com.github.conditioner.artemis.ui.motion.TextChange
 import com.github.conditioner.artemis.ui.render.GlyphShape
 import com.github.conditioner.artemis.ui.render.GuiRenderer
 import com.github.conditioner.artemis.ui.render.fitText
 import com.github.conditioner.artemis.ui.theme.Theme
 import com.github.conditioner.artemis.ui.theme.colorScheme
+import com.github.conditioner.artemis.util.faded
 
 class Choice<T>(
 	private val options: List<T>,
 	var value: T,
 	private val label: (T) -> String = { it.toString() },
 ) : Button() {
+	private val shownLabel = TextChange()
 	private val changes = ChangeListeners<T>()
 
 	init {
@@ -37,7 +40,9 @@ class Choice<T>(
 		frame(renderer)
 		val size = styles.fontSize
 		val caption = renderer.fitText(label(value), (measuredWidth - PADDING * 2 - ARROW_SPACE) / size + ROUNDING)
-		text(renderer, caption, PADDING, textTop(renderer, size), if (effectiveEnabled) colorScheme.white else colorScheme.muted, size)
+		shownLabel.show(caption)
+		val ink = (if (effectiveEnabled) colorScheme.white else colorScheme.muted).faded(shownLabel.opacity)
+		text(renderer, caption, PADDING, textTop(renderer, size) + shownLabel.rise, ink, size)
 		glyph(renderer, GlyphShape.NEXT, measuredWidth - PADDING - ARROW, ARROW, colorScheme.silver)
 	}
 

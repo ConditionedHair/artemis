@@ -17,7 +17,7 @@ class HudPreview(private val hud: HudMod) : Component<ComponentStyles>() {
 		val previous = hud.showPreview
 		hud.showPreview = true
 		try {
-			ScreenController.withBaseRenderer { hud.withLayout { drawHud(width, height) } }
+			ScreenController.withBaseRenderer { hud.withLayout { drawHud(renderer, width, height) } }
 		} finally {
 			hud.showPreview = previous
 		}
@@ -42,13 +42,13 @@ class HudPreview(private val hud: HudMod) : Component<ComponentStyles>() {
 		)
 	}
 
-	private fun drawHud(width: Double, height: Double) {
+	private fun drawHud(renderer: GuiRenderer, width: Double, height: Double) {
 		if (hud.width <= 0.0 || hud.height <= 0.0) return
 		val margin = MARGIN * worldScale
 		val fit = minOf((width - margin * 2) / hud.width, (height - margin * 2) / hud.height, LARGEST * worldScale)
 		val x = left + (width - hud.width * fit) / 2
 		val y = top + (height - hud.height * fit) / 2
-		hud.draw(Canvas(ScreenController.renderer.hudRenderer, x, y, fit))
+		hud.draw(Canvas(renderer.hudRenderer, x, y, fit))
 	}
 
 	companion object {

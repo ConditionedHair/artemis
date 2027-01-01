@@ -7,6 +7,9 @@ import com.github.conditioner.artemis.ui.callback.Pressed
 import com.github.conditioner.artemis.ui.callback.Submitted
 import com.github.conditioner.artemis.ui.component.Size
 import com.github.conditioner.artemis.ui.component.ValueComponent
+import com.github.conditioner.artemis.ui.motion.Animated
+import com.github.conditioner.artemis.ui.motion.Motion
+import com.github.conditioner.artemis.ui.motion.MotionToken
 import com.github.conditioner.artemis.ui.render.GlyphShape
 import com.github.conditioner.artemis.ui.render.Glyphs
 import com.github.conditioner.artemis.ui.render.GuiRenderer
@@ -15,6 +18,7 @@ import com.github.conditioner.artemis.ui.render.fitText
 import com.github.conditioner.artemis.ui.style.ComponentStyles
 import com.github.conditioner.artemis.ui.theme.Theme
 import com.github.conditioner.artemis.ui.theme.colorScheme
+import com.github.conditioner.artemis.util.faded
 import kotlin.math.abs
 
 class TextField(
@@ -32,6 +36,9 @@ class TextField(
 
 	var maxLength = 256
 
+	private val edge = Animated(0.0, MotionToken.TOUCH, essential = true)
+	private val focusLine = Animated(0.0, MotionToken.ARRIVE)
+	private var caretNanos = Motion.now()
 	private var caret = value.length
 	private var anchor = caret
 	private var first = 0
@@ -65,9 +72,13 @@ class TextField(
 		val size = styles.fontSize
 		val textTop = textTop(renderer, size)
 		val textHeight = renderer.fontHeight * size
-		val lineHeight = if (focused) Theme.STROKE * 2 else Theme.STROKE
-		val line = if (focused || hovered) colorScheme.white else colorScheme.lineStrong
-		rectangle(renderer, 0.0, measuredHeight - lineHeight, measuredWidth, lineHeight, line)
+		edge.animateTo(if (hovered && !focused) 1.0 else 0.0)
+		if (!focused) caretNanos = Motion.now()
+		focusLine.animateTo(if (focused) 1.0 else 0.0)
+		val line = Motion.mix(colorScheme.lineStrong, colorScheme.white, edge.value)
+		rectangle(renderer, 0.0, measuredHeight - Theme.STROKE, measuredWidth, Theme.STROKE, line)
+		val focusHeight = Theme.STROKE * 2
+		rectangle(renderer, 0.0, measuredHeight - focusHeight, measuredWidth * focusLine.value, focusHeight, colorScheme.white)
 		glyph?.let {
 			val glyphTop = top + (measuredHeight - GLYPH_SIZE) / 2 * worldScale
 			Glyphs.draw(renderer, it, left, glyphTop, GLYPH_SIZE * worldScale, colorScheme.muted)
@@ -86,7 +97,18 @@ class TextField(
 		} else if (!focused) {
 			text(renderer, renderer.fitText(placeholder, space / size), textLeft, textTop, colorScheme.muted, size)
 		}
-		if (focused) rectangle(renderer, xOf(caret), textTop, Theme.STROKE, textHeight, colorScheme.white)
+		if (focused) rectangle(renderer, xOf(caret), textTop, Theme.STROKE, textHeight, colorScheme.white.faded(caretOpacity()))
+	}
+
+	private fun caretOpacity(): Double {
+		if (Motion.reduced) return 1.0
+		val phase = (Motion.now() - caretNanos) / 1_000_000.0 % CARET_CYCLE
+		return when {
+			phase < CARET_SHOWN -> 1.0
+			phase < CARET_SHOWN + CARET_FADE -> 1 - (phase - CARET_SHOWN) / CARET_FADE
+			phase < CARET_CYCLE - CARET_FADE -> 0.0
+			else -> (phase - CARET_CYCLE + CARET_FADE) / CARET_FADE
+		}
 	}
 
 	private fun xOf(index: Int): Double = textLeft + measure(value.substring(first, index.coerceAtLeast(first)))
@@ -102,6 +124,7 @@ class TextField(
 	private fun held(vararg keys: KeyMapping): Boolean = screen?.input?.let { keys.any(it::isHeld) } == true
 
 	private fun moveTo(index: Int, select: Boolean): Boolean {
+		caretNanos = Motion.now()
 		caret = index.coerceIn(0, value.length)
 		if (!select) anchor = caret
 		return true
@@ -171,6 +194,9 @@ class TextField(
 	}
 
 	private companion object {
+		const val CARET_CYCLE = 1100.0
+		const val CARET_SHOWN = 550.0
+		const val CARET_FADE = 120.0
 		const val GLYPH_SIZE = 9.0
 		const val GLYPH_SPACE = 15.0
 		const val PREFIX_SPACE = 12.0

@@ -20,9 +20,9 @@ class ModCatalogScreen(private val mods: List<ConfigurableMod>) : MenuScreen() {
 			modules.show(value)
 		}
 
-	private val rail = CatalogRail(mods, { filter.category }, { filter = filter.copy(category = it) }, ::editHud)
-	private val modules = ModulePane(mods, { selected }, { selected = it }) { filter = filter.copy(query = it) }
-	private val detail = ModuleDetail({ selected }, ::closeMenu)
+	private val rail = CatalogRail(mods, { filter.category }, { filter = filter.copy(category = it) }, ::editHud, stage)
+	private val modules = ModulePane(mods, { selected }, { selected = it }, stage) { filter = filter.copy(query = it) }
+	private val detail = ModuleDetail({ selected }, mods::indexOf, ::closeMenu, stage)
 
 	init {
 		on<Closed> { mods.forEach(ModSettingsStore::save) }
@@ -32,7 +32,7 @@ class ModCatalogScreen(private val mods: List<ConfigurableMod>) : MenuScreen() {
 		listOf(
 			rail,
 			modules.configure { bounds.x = CatalogRail.WIDTH },
-			verticalLine(DETAIL_LEFT, 0.0, PANEL_HEIGHT),
+			stage.draw(verticalLine(DETAIL_LEFT, 0.0, PANEL_HEIGHT), 90),
 			detail.configure { bounds.x = DETAIL_LEFT },
 		)
 

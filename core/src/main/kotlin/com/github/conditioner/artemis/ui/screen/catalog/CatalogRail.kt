@@ -20,6 +20,7 @@ import com.github.conditioner.artemis.ui.layout.StackLayout
 import com.github.conditioner.artemis.ui.motion.Animated
 import com.github.conditioner.artemis.ui.motion.Motion
 import com.github.conditioner.artemis.ui.motion.MotionToken
+import com.github.conditioner.artemis.ui.motion.Stage
 import com.github.conditioner.artemis.ui.render.GuiRenderer
 import com.github.conditioner.artemis.ui.screen.MenuScreen
 import com.github.conditioner.artemis.ui.screen.MenuScreen.Companion.PANEL_HEIGHT
@@ -32,6 +33,7 @@ internal class CatalogRail(
 	private val category: () -> ModCategory?,
 	private val choose: (ModCategory?) -> Unit,
 	editHud: () -> Unit,
+	stage: Stage,
 ) : ComponentWithChildren<ComponentStyles>() {
 	private val categories = listOf<ModCategory?>(null) + ModCategory.entries
 	private val line = Animated(0.0, MotionToken.LINE)
@@ -41,12 +43,12 @@ internal class CatalogRail(
 		bounds = BoundingBox(width = WIDTH, height = PANEL_HEIGHT)
 		children(background())
 		children(
-			MenuScreen.verticalLine(WIDTH - Theme.STROKE, 0.0, PANEL_HEIGHT),
-			Lockup().configure { bounds = BoundingBox(PADDING, 14.0) },
+			stage.draw(MenuScreen.verticalLine(WIDTH - Theme.STROKE, 0.0, PANEL_HEIGHT), 40),
+			stage.settle(Lockup(), 60).configure { bounds = BoundingBox(PADDING, 14.0) },
 		)
-		children(categories.mapIndexed(::categoryItem))
+		children(categories.mapIndexed { index, entry -> stage.settle(categoryItem(index, entry), 80L + index * 24) })
 		children(
-			Block().configure {
+			stage.settle(Block(), 80).configure {
 				bounds = BoundingBox(PADDING, width = INSIDE, height = Theme.STROKE)
 				style { backgroundColor = colorScheme.white }
 				on<Updated> {
@@ -54,19 +56,19 @@ internal class CatalogRail(
 					bounds.y = ITEMS_TOP + ITEM_HEIGHT * (line.value + 1) - Theme.STROKE
 				}
 			},
-			Label("Reduce motion").configure {
+			stage.settle(Label("Reduce motion"), 180).configure {
 				bounds = BoundingBox(PADDING, SWITCH_TOP + 4.2)
 				style {
 					fontSize = Theme.SMALL_SIZE
 					color = colorScheme.muted
 				}
 			},
-			Toggle(ClientPreferences.reduceMotion.value).configure {
+			stage.settle(Toggle(ClientPreferences.reduceMotion.value), 180).configure {
 				bounds = BoundingBox(PADDING + INSIDE - Toggle.TRACK_WIDTH, SWITCH_TOP)
 				onChange(ClientPreferences::setReduceMotion)
 				on<Updated> { checked = ClientPreferences.reduceMotion.value }
 			},
-			Button("Edit HUD", ButtonLook.PRIMARY).configure {
+			stage.settle(Button("Edit HUD", ButtonLook.PRIMARY), 200).configure {
 				bounds = BoundingBox(PADDING, PANEL_HEIGHT - PADDING - Theme.CONTROL_HEIGHT, INSIDE)
 				on<Updated> { visible = ArtemisClient.platform.player != null }
 				on<Clicked> { editHud() }

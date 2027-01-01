@@ -13,44 +13,89 @@ import com.github.conditioner.artemis.ui.callback.Released
 import com.github.conditioner.artemis.ui.callback.Updated
 import com.github.conditioner.artemis.ui.component.configure
 import com.github.conditioner.artemis.ui.component.impl.CustomWidget
+import com.github.conditioner.artemis.ui.hud.HudGlide
+import com.github.conditioner.artemis.ui.hud.editor.GridMotion
+import com.github.conditioner.artemis.ui.hud.editor.GuideMotion
 import com.github.conditioner.artemis.ui.hud.editor.HudBox
 import com.github.conditioner.artemis.ui.hud.editor.HudDrag
 import com.github.conditioner.artemis.ui.hud.editor.HudEditorDock
 import com.github.conditioner.artemis.ui.hud.editor.HudEditorToolbar
 import com.github.conditioner.artemis.ui.hud.editor.HudSnapping
+import com.github.conditioner.artemis.ui.hud.editor.OutlineMotion
 import com.github.conditioner.artemis.ui.hud.editor.OutlineState
+import com.github.conditioner.artemis.ui.hud.editor.SelectionMotion
 import com.github.conditioner.artemis.ui.hud.editor.SnapMode
 import com.github.conditioner.artemis.ui.hud.editor.box
 import com.github.conditioner.artemis.ui.hud.editor.drawGrid
-import com.github.conditioner.artemis.ui.hud.editor.drawGuides
+import com.github.conditioner.artemis.ui.hud.editor.drawGuide
 import com.github.conditioner.artemis.ui.hud.editor.drawLabelChip
 import com.github.conditioner.artemis.ui.hud.editor.drawOutline
+import com.github.conditioner.artemis.ui.hud.editor.guideLines
 import com.github.conditioner.artemis.ui.hud.editor.moveTo
 import com.github.conditioner.artemis.ui.layout.StackLayout
+import com.github.conditioner.artemis.ui.motion.Animated
+import com.github.conditioner.artemis.ui.motion.Motion
+import com.github.conditioner.artemis.ui.motion.MotionToken
 import com.github.conditioner.artemis.ui.render.Canvas
 import com.github.conditioner.artemis.util.Maths
 
 class HudEditorScreen(draggableMods: List<HudMod>) : Screen() {
 	private val mods = draggableMods.toList()
-	private val dock = HudEditorDock(dragging = { drag != null }, resetLayout = ::resetLayout)
-	private val toolbar = HudEditorToolbar(selected = { selected }, dragging = { drag != null })
+	private val dock = HudEditorDock(dragging = { drag != null }, resetLayout = ::resetLayout, leave = ::leave)
+	private val selection = SelectionMotion()
+	private val toolbar = HudEditorToolbar({ selected }, { drag != null }, selection) { presence }
+	private val guides = GuideMotion()
+	private val grid = GridMotion()
+	private val outlines = HashMap<HudMod, OutlineMotion>()
+	private val enter = Animated(0.0, MotionToken.ENTER, essential = true)
+	private val exit = Animated(0.0, MotionToken.EXIT, essential = true)
+	private var afterExit: (() -> Unit)? = null
 	private var selected: HudMod? = null
 	private var drag: HudDrag? = null
-	private var snapping: HudSnapping? = null
 	private var boxes = emptyList<HudBox>()
 	private var pointerX = 0.0
 	private var pointerY = 0.0
 
+	private val presence: Double
+		get() = enter.value * (1 - exit.value)
+
 	override val usesMenuFont = true
 
 	init {
-		on<Opened> { dock.fadeIn() }
-		on<Closed> { mods.forEach(ModSettingsStore::save) }
+		on<Opened> {
+			afterExit = null
+			exit.snapTo(0.0)
+			enter.play(0.0, 1.0)
+			grid.reset()
+		}
+		on<Updated> { animateChrome() }
+		on<Closed> {
+			HudGlide.stop()
+			mods.forEach(ModSettingsStore::save)
+		}
 	}
 
 	override fun init() {
 		layout = StackLayout()
 		children(layoutView(), toolbar, dock)
+	}
+
+	private fun animateChrome() {
+		dock.opacity = presence
+		dock.offsetY = Motion.travel(DOCK_RISE * (1 - enter.value) + DOCK_SINK * exit.value)
+		grid.update(ClientPreferences.hudGrid.value)
+		val then = afterExit ?: return
+		if (exit.value < 1.0) return
+		afterExit = null
+		ScreenController.close(this)
+		then()
+	}
+
+	private fun leave(then: () -> Unit) {
+		if (afterExit != null) return
+		cancelInteraction()
+		afterExit = then
+		exit.animateTo(1.0)
 	}
 
 	private fun layoutView() =
@@ -62,17 +107,23 @@ class HudEditorScreen(draggableMods: List<HudMod>) : Screen() {
 			}
 			on<Released> { drag = null }
 			on<InputCancelled> { drag = null }
-			on<Updated> { updateLayout() }
+			on<Updated> {
+				opacity = presence
+				updateLayout()
+			}
 			onRender { drawLayout() }
 		}
 
 	private fun Canvas.drawLayout() {
-		if (ClientPreferences.hudGrid.value) drawGrid()
+		drawGrid(grid)
 		for (box in boxes) {
-			drawOutline(box, OutlineState(box.mod == selected, drag?.takeIf { it.mod == box.mod }, pointerX, pointerY))
+			val state = OutlineState(box.mod == selected, drag?.takeIf { it.mod == box.mod }, pointerX, pointerY)
+			val motion = outlines.getOrPut(box.mod, ::OutlineMotion)
+			motion.update(box, state)
+			drawOutline(box, state, motion)
 		}
-		snapping?.let { drawGuides(it) }
-		selected?.box()?.takeIf { it.hasContent }?.let { drawLabelChip(it) }
+		guides.guides.forEach { drawGuide(it) }
+		selection.mod?.box()?.takeIf { it.hasContent }?.let { drawLabelChip(it, selection) }
 	}
 
 	private fun visibleBoxes() = mods.filter { it.enabled.value }.map { it.box() }.filter { it.hasContent }
@@ -84,21 +135,23 @@ class HudEditorScreen(draggableMods: List<HudMod>) : Screen() {
 		}
 		if (selected?.enabled?.value != true) selected = null
 		boxes = visibleBoxes()
-		snapping = null
-		drag?.let(::updateDrag)
+		val snapping = drag?.let(::updateDrag)
+		guides.update(snapping?.guideLines().orEmpty(), drag?.mod?.box())
+		selection.update(selected)
 	}
 
-	private fun updateDrag(current: HudDrag) {
+	private fun updateDrag(current: HudDrag): HudSnapping? {
 		if (current.mod.locked.value || boxes.none { it.mod == current.mod }) {
 			drag = null
-			return
+			return null
 		}
 		val next = HudSnapping(SnapMode.current, boxes.filter { it.mod != current.mod })
 		current.update(platform.input.mouseX, platform.input.mouseY, next)
-		snapping = next
+		return next
 	}
 
 	private fun grab(mouseX: Double, mouseY: Double) {
+		HudGlide.stop()
 		val grabbed = visibleBoxes().asReversed().firstNotNullOfOrNull { HudDrag.grab(it, mouseX, mouseY) }
 		selected = grabbed?.mod
 		drag = grabbed?.takeUnless { it.mod.locked.value }
@@ -107,7 +160,7 @@ class HudEditorScreen(draggableMods: List<HudMod>) : Screen() {
 	override fun keyTyped(key: KeyMapping?, character: Char, repeatEvent: Boolean) {
 		val step = if (ClientPreferences.hudGrid.value && !SnapMode.freePlacement) HudSnapping.GRID_STEP else 1.0
 		when (key) {
-			KeyMapping.KEY_ESCAPE -> if (selected != null) selected = null else ScreenController.close(this)
+			KeyMapping.KEY_ESCAPE -> if (selected != null) selected = null else leave {}
 			KeyMapping.KEY_LEFT -> nudge(-step, 0.0)
 			KeyMapping.KEY_RIGHT -> nudge(step, 0.0)
 			KeyMapping.KEY_UP -> nudge(0.0, -step)
@@ -117,6 +170,7 @@ class HudEditorScreen(draggableMods: List<HudMod>) : Screen() {
 	}
 
 	private fun nudge(deltaX: Double, deltaY: Double) {
+		selected?.let(HudGlide::stop)
 		val box = selected?.box() ?: return
 		if (drag != null || box.mod.locked.value || !box.hasContent) return
 		box.mod.moveTo(
@@ -127,8 +181,19 @@ class HudEditorScreen(draggableMods: List<HudMod>) : Screen() {
 
 	private fun resetLayout() {
 		for (mod in mods.filterNot { it.locked.value }) {
+			val before = mod.box()
+			HudGlide.stop(mod)
 			mod.resetLayout()
+			val after = mod.box()
+			if (before.hasContent && after.hasContent) {
+				HudGlide.start(mod, before.x - after.x, before.y - after.y, before.width / after.width)
+			}
 			ModSettingsStore.save(mod)
 		}
+	}
+
+	private companion object {
+		const val DOCK_RISE = 12.0
+		const val DOCK_SINK = 6.0
 	}
 }

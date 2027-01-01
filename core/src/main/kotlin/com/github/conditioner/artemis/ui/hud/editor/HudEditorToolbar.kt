@@ -8,13 +8,20 @@ import com.github.conditioner.artemis.ui.callback.Updated
 import com.github.conditioner.artemis.ui.component.BoundingBox
 import com.github.conditioner.artemis.ui.component.configure
 import com.github.conditioner.artemis.ui.component.impl.CustomWidget
+import com.github.conditioner.artemis.ui.motion.Animated
+import com.github.conditioner.artemis.ui.motion.MotionToken
 import com.github.conditioner.artemis.ui.screen.ModSettingsScreen
 import com.github.conditioner.artemis.ui.screen.ScreenController
 import com.github.conditioner.artemis.ui.theme.Theme
 import com.github.conditioner.artemis.ui.theme.colorScheme
+import com.github.conditioner.artemis.util.faded
 
-internal class HudEditorToolbar(private val selected: () -> HudMod?, private val dragging: () -> Boolean) :
-	HudEditorPanel(PADDING, GAP) {
+internal class HudEditorToolbar(
+	private val selected: () -> HudMod?,
+	private val dragging: () -> Boolean,
+	private val motion: SelectionMotion,
+	private val presence: () -> Double,
+) : HudEditorPanel(PADDING, GAP) {
 	private enum class Action(val icon: EditorIcon) {
 		SETTINGS(EditorIcon.SETTINGS),
 		LOCK(EditorIcon.UNLOCKED),
@@ -23,7 +30,10 @@ internal class HudEditorToolbar(private val selected: () -> HudMod?, private val
 
 	init {
 		on<Updated> {
-			val mod = selected()
+			val mod = motion.mod
+			enabled = selected() != null
+			opacity = motion.opacity * presence()
+			offsetY = -motion.rise
 			if (mod == null) visible = false else moveTo(placeNear(mod.box()))
 		}
 		children(floatingPanel(WIDTH, HEIGHT))
@@ -37,8 +47,10 @@ internal class HudEditorToolbar(private val selected: () -> HudMod?, private val
 				it.consume()
 				selected()?.let { mod -> perform(action, mod) }
 			}
+			val lit = Animated(0.0, MotionToken.TOUCH, essential = true)
 			onRender {
-				if (hovered && !dragging()) rectangle(0.0, 0.0, BUTTON_SIZE, BUTTON_SIZE, colorScheme.raised, Theme.CONTROL_RADIUS)
+				lit.animateTo(if (hovered && !dragging()) 1.0 else 0.0)
+				rectangle(0.0, 0.0, BUTTON_SIZE, BUTTON_SIZE, colorScheme.raised.faded(lit.value), Theme.CONTROL_RADIUS)
 				val locked = action == Action.LOCK && selected()?.locked?.value == true
 				editorIcon(if (locked) EditorIcon.LOCKED else action.icon, 2.5, 2.5, 11.0)
 			}

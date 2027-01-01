@@ -17,6 +17,7 @@ import com.github.conditioner.artemis.ui.component.impl.Label
 import com.github.conditioner.artemis.ui.component.impl.Toggle
 import com.github.conditioner.artemis.ui.layout.Direction
 import com.github.conditioner.artemis.ui.layout.StackLayout
+import com.github.conditioner.artemis.ui.motion.Entrance
 import com.github.conditioner.artemis.ui.screen.MenuScreen
 import com.github.conditioner.artemis.ui.screen.ScreenController
 import com.github.conditioner.artemis.ui.screen.WaypointScreen
@@ -33,20 +34,26 @@ class WaypointListSection(private val mod: WaypointsMod) : SettingsSection {
 				direction = Direction.VERTICAL
 			}
 			var shown: Pair<String?, Int>? = null
+			var known = emptySet<Waypoint>()
 			on<Updated> {
 				val current = ArtemisClient.platform.observations.worldId to mod.store.revision
 				if (shown != current) {
+					val sameWorld = shown?.first == current.first
 					shown = current
-					rebuild(this, width)
+					val waypoints = mod.current()
+					rebuild(this, waypoints, width) { sameWorld && waypoints.size > known.size && it !in known }
+					known = waypoints.toSet()
 				}
 			}
 		}
 
-	private fun rebuild(view: Block, width: Double) {
+	private fun rebuild(view: Block, waypoints: List<Waypoint>, width: Double, isNew: (Waypoint) -> Boolean) {
 		view.children.toList().forEach(view::removeChild)
-		val waypoints = mod.current()
 		if (waypoints.isEmpty()) view.child(emptyMessage(width))
-		waypoints.forEach { view.child(row(view, it, width)) }
+		for (waypoint in waypoints) {
+			val row = view.child(row(view, waypoint, width))
+			if (isNew(waypoint)) Entrance(row).play()
+		}
 		view.child(newButton(view, width))
 	}
 

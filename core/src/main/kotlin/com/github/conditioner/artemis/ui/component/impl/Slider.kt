@@ -49,22 +49,32 @@ class Slider(
 
 	private val glow = Animated(0.0, MotionToken.TOUCH, essential = true)
 
+	private val grip = Animated(0.0, MotionToken.TOUCH)
+	private val shownRatio = Animated(ratio(), MotionToken.LINE)
+
+	private fun ratio(): Double {
+		val span = range.endInclusive - range.start
+		return if (span == 0.0) 0.0 else (value - range.start) / span
+	}
+
 	override fun intrinsicSize(renderer: GuiRenderer) = Size(115.0, Theme.CONTROL_HEIGHT)
 
 	override fun render(renderer: GuiRenderer) {
-		val span = range.endInclusive - range.start
-		val ratio = if (span == 0.0) 0.0 else (value - range.start) / span
+		if (pressed) shownRatio.snapTo(ratio()) else shownRatio.animateTo(ratio())
 		val caption = format(value)
 		val captionWidth = maxOf(CAPTION_WIDTH, renderer.stringWidth(caption) * Theme.SMALL_SIZE + CAPTION_GAP)
 		trackWidth = (measuredWidth - captionWidth - THUMB).coerceAtLeast(1.0)
 		glow.animateTo(if (effectiveEnabled && (focused || hovered)) 1.0 else 0.0)
+		grip.animateTo(if (!effectiveEnabled) 0.0 else if (pressed) 1.0 else if (hovered) HOVER_GRIP else 0.0)
 		val middle = measuredHeight / 2
 		val lit = if (effectiveEnabled) colorScheme.white else colorScheme.lineStrong
-		val thumbX = trackWidth * ratio
+		val thumbX = trackWidth * shownRatio.value
+		val growth = GRIP * grip.value
+		val thumb = THUMB + growth
 		rectangle(renderer, THUMB / 2, middle - Theme.STROKE / 2, trackWidth, Theme.STROKE, if (effectiveEnabled) colorScheme.lineStrong else colorScheme.line)
 		rectangle(renderer, THUMB / 2, middle - Theme.STROKE / 2, thumbX, Theme.STROKE, lit)
 		focusRing(renderer, thumbX, middle - THUMB / 2, THUMB, THUMB, THUMB / 2)
-		roundedRectangle(renderer, thumbX, middle - THUMB / 2, THUMB, THUMB, THUMB / 2, lit)
+		roundedRectangle(renderer, thumbX - growth / 2, middle - thumb / 2, thumb, thumb, thumb / 2, lit)
 		text(
 			renderer,
 			caption,
@@ -101,6 +111,8 @@ class Slider(
 
 	private companion object {
 		const val THUMB = 5.5
+		const val GRIP = 2.5
+		const val HOVER_GRIP = 0.5
 		const val CAPTION_WIDTH = 27.0
 		const val CAPTION_GAP = 6.0
 	}

@@ -10,6 +10,7 @@ import com.github.conditioner.artemis.ui.component.impl.Block
 import com.github.conditioner.artemis.ui.component.impl.Button
 import com.github.conditioner.artemis.ui.component.impl.ButtonLook
 import com.github.conditioner.artemis.ui.component.impl.ColorField
+import com.github.conditioner.artemis.ui.component.impl.Fold
 import com.github.conditioner.artemis.ui.component.impl.Slider
 import com.github.conditioner.artemis.ui.component.impl.Swatches
 import com.github.conditioner.artemis.ui.component.impl.Toggle
@@ -25,17 +26,18 @@ import java.awt.Color
 
 class ColorSettingControl(text: String, private val colors: ColorStyle) : SettingsContent(text) {
 	override fun createView(width: Double): Component<*> {
-		val details = details(width)
+		var open = false
+		val details = Fold(details(width)) { open }
 		return Block().configure {
 			bounds.width = width
 			layout {
 				direction = Direction.VERTICAL
 			}
-			children(settingRow(this@ColorSettingControl.text, width, header(details)), details)
+			children(settingRow(this@ColorSettingControl.text, width, header({ open }) { open = !open }), details)
 		}
 	}
 
-	private fun header(details: Block) =
+	private fun header(isOpen: () -> Boolean, toggle: () -> Unit) =
 		Block().configure {
 			bounds.width = Swatches.STEP * PRESETS.size + 4.0 + 14.0
 			layout {
@@ -49,20 +51,20 @@ class ColorSettingControl(text: String, private val colors: ColorStyle) : Settin
 				},
 				Button(look = ButtonLook.GHOST).configure {
 					bounds = BoundingBox(width = 14.0, height = 14.0)
-					on<Clicked> { details.visible = !details.visible }
-					children(preview(details))
+					on<Clicked> { toggle() }
+					children(preview(isOpen))
 				},
 			)
 		}
 
-	private fun preview(details: Block) =
+	private fun preview(isOpen: () -> Boolean) =
 		Block().configure {
 			bounds = BoundingBox(2.0, 2.0, 10.0, 10.0)
 			style { borderRadius = 5.0 }
 			on<Updated> {
 				style {
 					backgroundColor = colors.base()
-					border = Border(if (details.visible) colorScheme.white else colorScheme.lineStrong)
+					border = Border(if (isOpen()) colorScheme.white else colorScheme.lineStrong)
 				}
 			}
 		}
@@ -70,7 +72,6 @@ class ColorSettingControl(text: String, private val colors: ColorStyle) : Settin
 	private fun details(width: Double) =
 		Block().configure {
 			bounds.width = width
-			visible = false
 			layout {
 				direction = Direction.VERTICAL
 			}

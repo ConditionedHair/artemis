@@ -4,6 +4,8 @@ import com.github.conditioner.artemis.ui.callback.Dragged
 import com.github.conditioner.artemis.ui.callback.Pressed
 import com.github.conditioner.artemis.ui.component.Size
 import com.github.conditioner.artemis.ui.component.ValueComponent
+import com.github.conditioner.artemis.ui.motion.Animated
+import com.github.conditioner.artemis.ui.motion.MotionToken
 import com.github.conditioner.artemis.ui.render.GuiRenderer
 import com.github.conditioner.artemis.ui.style.ComponentStyles
 import com.github.conditioner.artemis.ui.theme.Theme
@@ -12,6 +14,7 @@ import java.awt.Color
 
 class ColorField(var value: Color = Color.WHITE) : ValueComponent<Color, ComponentStyles>() {
 	private var channel = 0
+	private val shown = channels().map { Animated(it.toDouble(), MotionToken.LINE) }
 
 	init {
 		focusable = true
@@ -36,7 +39,8 @@ class ColorField(var value: Color = Color.WHITE) : ValueComponent<Color, Compone
 			val top = index * rowHeight
 			val textTop = top + (rowHeight - renderer.fontHeight * Theme.SMALL_SIZE) / 2
 			val lineTop = top + (rowHeight - Theme.STROKE) / 2
-			val reach = trackWidth * component / 255
+			if (pressed) shown[index].snapTo(component.toDouble()) else shown[index].animateTo(component.toDouble())
+			val reach = trackWidth * shown[index].value / 255
 			text(renderer, "RGBA"[index].toString(), 0.0, textTop, colorScheme.muted, Theme.SMALL_SIZE)
 			rectangle(renderer, LABEL_WIDTH + THUMB / 2, lineTop, trackWidth, Theme.STROKE, colorScheme.lineStrong)
 			rectangle(renderer, LABEL_WIDTH + THUMB / 2, lineTop, reach, Theme.STROKE, colorScheme.white)
